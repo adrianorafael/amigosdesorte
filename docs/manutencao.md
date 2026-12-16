@@ -83,7 +83,10 @@ voltar o deploy não quebra o banco.
 
 ## Deploy e volta
 
-- Push no ramo `main` publica em produção; outros ramos viram preview.
+- Projeto na Vercel: `amigos-de-sorte` (time adrianorafael's projects, região gru1).
+  Supabase: projeto `amigos-de-sorte`, ref `kzqlmuptzmcjcgthxfzw`, região sa-east-1, plano gratuito.
+- O ramo de produção é o ramo padrão do GitHub (hoje `claude/compassionate-ramanujan-j9f9qb`):
+  todo push nele publica em produção; outros ramos viram preview.
 - Para voltar: no painel da Vercel, Deployments, escolha o anterior e "Instant Rollback".
   O banco não volta junto: por isso as migrações são compatíveis.
 - Build quebrado: leia o log do deploy, reproduza com `npm run build` local, corrija, prove
