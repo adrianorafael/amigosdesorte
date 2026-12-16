@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigos de Sorte · Amigo secreto e amigo oculto de Natal</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .hero { background: var(--blue); color: var(--paper); padding-bottom: 40px; }
+  .hero .grid { display: grid; gap: 32px; padding-top: 24px; }
+  .hero .lead { color: var(--blue-text); margin: 18px 0 26px; }
+  .hero .actions { display: flex; flex-direction: column; gap: 12px; }
+  .hero .fine { font-size: 14px; color: var(--blue-text); margin-top: 14px; }
+  .env { position: relative; aspect-ratio: 16/10; background: var(--paper); border-radius: 8px; box-shadow: 0 24px 40px -20px oklch(10% 0.08 255 / .9); overflow: hidden; }
+  .env .flap { position: absolute; inset: 0 0 auto 0; height: 52%; background: var(--paper-2); clip-path: polygon(0 0,100% 0,50% 100%); }
+  .env .seal { position: absolute; left: 50%; top: 52%; width: 18%; aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%; background: var(--wax); box-shadow: inset 0 -4px 0 var(--wax-deep); }
+  .env .stamp { position: absolute; right: 5%; top: 7%; width: 15%; aspect-ratio: 5/6; background: var(--wax); outline: 2px dashed var(--paper); outline-offset: -6px; color: var(--paper); font-family: var(--display); font-weight: 800; font-size: clamp(10px, 1.3vw, 15px); display: grid; place-items: center; text-align: center; line-height: 1; }
+  .env .to { position: absolute; left: 6%; bottom: 9%; }
+  .env .to small { display: block; font-size: 12px; color: var(--blue-2); }
+  .env .to span { font-family: var(--hand); font-size: clamp(15px, 2vw, 22px); color: var(--ink); }
+  .codebox { background: var(--blue-deep); border-radius: var(--radius); padding: 18px; margin-top: 28px; }
+  .codebox label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+  .codebox .row { display: flex; gap: 8px; }
+  .codebox .input { border-color: transparent; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; }
+  .codebox .btn { flex: 0 0 auto; }
+  section.flow { padding: 48px 0; }
+  .flow .grid { display: grid; gap: 24px; }
+  .step { display: grid; grid-template-columns: 92px 1fr; gap: 14px; }
+  .step .d { font-family: var(--display); font-weight: 600; color: var(--wax); font-size: 16px; line-height: 1.35; }
+  .step b { display: block; font-size: 17px; }
+  .step p { color: var(--ink-2); }
+  .free { background: var(--paper-2); padding: 48px 0; }
+  .free ul { display: grid; gap: 0; margin-top: 22px; }
+  .free li { display: flex; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .free li svg { flex: 0 0 22px; color: var(--wax); margin-top: 2px; }
+  .free li b { display: block; }
+  .free li span { color: var(--ink-2); }
+  .quote { padding: 48px 0; }
+  .quote p { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.3; color: var(--blue); max-width: 30ch; }
+  .quote small { display: block; margin-top: 12px; color: var(--ink-2); }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 36px; font-size: 14px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+  @media (min-width: 900px) {
+    .hero { padding-bottom: 72px; }
+    .hero .grid { grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; padding-top: 48px; }
+    .hero .actions { flex-direction: row; }
+    .codebox { max-width: 520px; }
+    section.flow { padding: 88px 0; }
+    .flow .grid { grid-template-columns: 380px 1fr; gap: 80px; }
+    .step { grid-template-columns: 120px 1fr; }
+    .free { padding: 88px 0; }
+    .free .grid { display: grid; grid-template-columns: 380px 1fr; gap: 80px; }
+    .free ul { grid-template-columns: 1fr 1fr; column-gap: 48px; margin-top: 0; }
+    .quote { padding: 88px 0; }
+    .quote p { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="hero on-blue">
+  <div class="wrap">
+    <div class="topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a>
+      <nav class="nav" style="color:var(--blue-text)"><a>Como funciona</a><a>Perguntas</a></nav>
+      <a class="btn btn-paper" style="min-height:40px;padding:0 16px">Entrar</a></div>
+    <div class="grid">
+      <div>
+        <h1 class="display h1">Todo mundo recebe uma carta. Só você lê a sua.</h1>
+        <p class="lead">Amigo secreto (ou amigo oculto) de Natal para a família, os amigos e a firma. Crie o grupo, mande o link e o sorteio acontece sozinho na data marcada.</p>
+        <div class="actions"><a class="btn btn-paper">Criar um grupo</a><a class="btn" style="box-shadow:inset 0 0 0 1.5px oklch(60% 0.08 255);color:var(--paper)">Como funciona</a></div>
+        <p class="fine">Entre com Google, Facebook ou Microsoft. Sem senha nova e sem CPF.</p>
+        <div class="codebox"><label for="c">Recebeu um código de grupo?</label>
+          <div class="row"><input id="c" class="input" placeholder="Ex.: K7QM-4XZP"><a class="btn btn-wax">Abrir</a></div></div>
+      </div>
+      <div class="env"><div class="flap"></div><div class="seal"></div><div class="stamp">NATAL<br>2026</div><div class="to"><small>Para</small><span>Helena Andrade</span></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="flow"><div class="wrap grid">
+  <div><h2 class="display h2" style="color:var(--blue)">Do convite à troca de presentes</h2>
+    <p class="muted" style="margin-top:14px;max-width:38ch">O organizador cria o grupo uma vez. O resto acontece no celular de cada pessoa.</p></div>
+  <ol class="rule-list">
+    <li class="step"><span class="d">1º de dez.</span><div><b>Você cria o grupo</b><p>Nome, descrição, capa, valor do presente, limite de pessoas e as datas do sorteio e da troca.</p></div></li>
+    <li class="step"><span class="d">até 10/12</span><div><b>A turma entra pelo link</b><p>Cada pessoa entra com a conta que já tem, completa o cadastro e cai direto no grupo. Sem esperar aprovação.</p></div></li>
+    <li class="step"><span class="d">11/12</span><div><b>O sorteio acontece sozinho</b><p>Na data marcada, cada um recebe a sua carta lacrada. Nem o organizador sabe os pares.</p></div></li>
+    <li class="step"><span class="d">24/12</span><div><b>A troca</b><p>Até lá, dá pra mandar cartas anônimas pra perguntar o tamanho sem se entregar.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="free"><div class="wrap grid">
+  <h2 class="display h2" style="color:var(--blue)">De graça, do jeito que a família precisa</h2>
+  <ul>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Casal não tira casal</b><span>Regras de exclusão sem pagar nada.</span></div></li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Sorteio automático</b><span>Ninguém precisa lembrar de sortear.</span></div></li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Grupos privados</b><span>Ninguém acha o seu grupo numa busca. Só entra quem tem o link ou o código.</span></div></li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Vários grupos</b><span>Família, firma e faculdade na mesma conta.</span></div></li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Até 200 pessoas</b><span>O organizador escolhe o limite do grupo.</span></div></li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><div><b>Sem anúncio na lista de desejos</b><span>A lista é de quem escreve, não de loja.</span></div></li>
+  </ul>
+</div></section>
+
+<section class="quote"><div class="wrap"><p>"Pela primeira vez a minha mãe, que mora em Recife, participou do sorteio junto com a gente."</p><small>Bruna, organiza o amigo oculto da família em BH</small></div></section>
+<div class="wrap"><footer><span>Amigos de Sorte, 2026</span><span>Privacidade · Termos · Contato</span></footer></div>
+</body>
+</html>

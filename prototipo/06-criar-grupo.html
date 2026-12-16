@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criar grupo · Amigos de Sorte</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .head { border-bottom: 1px solid var(--line); }
+  .main { padding: 26px 0 40px; }
+  .main h1 { color: var(--blue); margin-bottom: 6px; }
+  fieldset { border: 0; padding: 26px 0 0; margin-top: 26px; }
+  fieldset::before { content: ''; display: block; height: 1px; background: var(--line); margin-bottom: 24px; }
+  legend { float: left; width: 100%; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--blue); padding: 0; margin-bottom: 16px; }
+  fieldset > .field, fieldset > .rule, fieldset > .two, fieldset > p { clear: both; }
+  .count-hint { display: flex; justify-content: space-between; }
+  .covers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .covers .cover { height: 74px; border-radius: 10px; }
+  .covers .cover.sel { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--blue); }
+  .covers .cover-foto { flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; background: var(--paper-2); color: var(--blue); box-shadow: inset 0 0 0 1.5px dashed var(--line); border: 1.5px dashed oklch(75% 0.04 255); }
+  .stepper { display: flex; align-items: center; gap: 0; border: 1.5px solid var(--line); border-radius: var(--radius); height: 52px; width: 180px; background: #fff; }
+  .stepper span { width: 52px; text-align: center; font-size: 22px; color: var(--blue); font-weight: 700; }
+  .stepper b { flex: 1; text-align: center; font-size: 18px; border-left: 1.5px solid var(--line); border-right: 1.5px solid var(--line); line-height: 49px; }
+  .range { position: relative; height: 6px; border-radius: 3px; background: var(--line); margin: 22px 0 8px; }
+  .range i { position: absolute; left: 0; top: 0; bottom: 0; width: 15%; background: var(--blue); border-radius: 3px; }
+  .range b { position: absolute; left: 15%; top: 50%; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--blue); transform: translate(-50%,-50%); }
+  .two { display: grid; gap: 20px; }
+  .two .field + .field { margin-top: 0; }
+  .rule { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; }
+  .rule + .rule { border-top: 1px solid var(--line); }
+  .rule b { display: block; }
+  .rule span.d { font-size: 14px; color: var(--ink-2); }
+  .rule .toggle { margin-left: auto; margin-top: 2px; }
+  .submit { position: static; background: var(--paper); padding: 14px 0 20px; border-top: 1px solid var(--line); }
+  .preview { display: none; }
+  @media (min-width: 900px) {
+    .layout { display: grid; grid-template-columns: 1fr 380px; gap: 72px; align-items: start; }
+    .main { padding: 56px 0 72px; max-width: 640px; }
+    .covers { grid-template-columns: repeat(6, 1fr); }
+    .two { grid-template-columns: 1fr 1fr; }
+    .submit { position: static; border: 0; padding: 26px 0 0; }
+    .submit .btn { width: auto; padding: 0 40px; }
+    .preview { display: block; position: sticky; top: 32px; margin-top: 56px; }
+    .preview .label { margin-bottom: 10px; display: block; }
+    .preview .card { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 50px -28px oklch(20% 0.06 255 / .4), inset 0 0 0 1px var(--line); }
+    .preview .cover { height: 150px; }
+    .preview .body { padding: 22px; }
+    .preview h3 { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--blue); }
+    .preview p { color: var(--ink-2); font-size: 15px; margin-top: 10px; }
+    .preview .count { margin: 14px 0 16px; font-weight: 600; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><span class="avatar av-1">HA</span></div></div>
+<div class="wrap layout">
+  <div class="main">
+    <a class="small muted">← Meus grupos</a>
+    <h1 class="display h2" style="margin-top:12px">Criar um grupo</h1>
+    <p class="muted">Você pode mudar tudo isso até o dia do sorteio.</p>
+
+    <fieldset><legend>O convite</legend>
+      <div class="field"><label class="label" for="nome">Nome do grupo</label><input id="nome" class="input" value="Natal da família Andrade"></div>
+      <div class="field"><label class="label" for="desc">Descrição</label><textarea id="desc" class="input focus">O amigo oculto de sempre, agora com a tia Ana participando lá de Recife.</textarea><span class="hint count-hint"><span>Aparece no convite, para quem tiver o link.</span><span>73/280</span></span></div>
+      <div class="field"><span class="label">Capa</span>
+        <div class="covers"><div class="cover cover-pinheiros sel"></div><div class="cover cover-lacre"></div><div class="cover cover-estrelas"></div><div class="cover cover-selos"></div><div class="cover cover-fita"></div>
+          <div class="cover cover-foto"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5v12M5 11h12"/></svg>Sua foto</div></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Tamanho do grupo</legend>
+      <div class="field"><label class="label">Limite de participantes</label>
+        <div class="stepper"><span>−</span><b>30</b><span>+</span></div>
+        <div class="range"><i></i><b></b></div>
+        <span class="hint">Mínimo de 3 e máximo de 200 pessoas. Quando o grupo enche, o link deixa de aceitar gente nova.</span></div>
+    </fieldset>
+
+    <fieldset><legend>Datas e valor</legend>
+      <div class="two">
+        <div class="field"><label class="label">Sorteio automático</label><input class="input" value="20/12/2026, 20:00"></div>
+        <div class="field"><label class="label">Troca de presentes</label><input class="input" value="24/12/2026"></div>
+        <div class="field"><label class="label">Valor sugerido</label><input class="input" value="R$ 80"></div>
+        <div class="field"><label class="label">Local (opcional)</label><input class="input" value="Casa da vó Dirce"></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Datas, valor e local só aparecem para quem está no grupo.</p>
+    </fieldset>
+
+    <fieldset><legend>Regras do sorteio</legend>
+      <div class="rule"><div><b>Casais não se tiram</b><span class="d">Você marca os casais depois que a turma entrar.</span></div><span class="toggle on"></span></div>
+      <div class="rule"><div><b>Evitar o par do ano passado</b><span class="d">Usa o sorteio de 2025 deste grupo.</span></div><span class="toggle on"></span></div>
+      <div class="rule"><div><b>Eu também participo</b><span class="d">Desligue se você só vai organizar.</span></div><span class="toggle on"></span></div>
+    </fieldset>
+
+    <div class="submit"><a class="btn btn-blue btn-block">Criar grupo e pegar o link</a></div>
+  </div>
+  <aside class="preview"><span class="label">Assim o convite aparece para quem recebe o link</span>
+    <div class="card"><div class="cover cover-pinheiros"></div><div class="body"><h3>Natal da família Andrade</h3><p>O amigo oculto de sempre, agora com a tia Ana participando lá de Recife.</p><p class="count">1 de 30 participantes</p><a class="btn btn-blue btn-block">Entrar no grupo</a></div></div>
+    <div class="lock" style="margin-top:14px"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="12" height="8" rx="2"/><path d="M6 8V6a3 3 0 016 0v2"/></svg>Só nome, capa, descrição e número de participantes são públicos.</div>
+  </aside>
+</div>
+</body>
+</html>

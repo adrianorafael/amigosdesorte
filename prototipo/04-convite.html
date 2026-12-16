@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natal da família Andrade · Convite · Amigos de Sorte</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body { background: var(--paper-2); }
+  .head { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .card { background: var(--paper); margin: 0 auto; max-width: 640px; }
+  .card .cover { height: 200px; }
+  .letter { padding: 26px 20px 30px; position: relative; }
+  .letter .seal { position: absolute; right: 20px; top: -28px; width: 56px; height: 56px; border-radius: 50%; background: var(--wax); box-shadow: inset 0 -4px 0 var(--wax-deep), 0 6px 12px -4px oklch(20% 0.1 25 / .5); }
+  .letter small { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+  .letter h1 { color: var(--blue); margin: 8px 0 14px; }
+  .letter p.desc { font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+  .count { display: flex; align-items: center; gap: 12px; margin: 22px 0 26px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .faces { display: flex; }
+  .faces span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--paper); margin-left: -8px; }
+  .faces span:first-child { margin-left: 0; }
+  .count b { font-size: 16px; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; width: 160px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 60%; background: var(--blue); }
+  .after { display: grid; gap: 12px; margin-top: 26px; }
+  .after li { display: flex; gap: 12px; font-size: 15px; color: var(--ink-2); }
+  .after li b { color: var(--ink); }
+  .after .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--blue); }
+  .privacy { margin-top: 26px; padding: 16px; border-radius: var(--radius); background: var(--paper-2); }
+  @media (min-width: 900px) {
+    .outer { padding: 56px 0 80px; }
+    .card { border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -30px oklch(20% 0.06 255 / .35); }
+    .card .cover { height: 260px; }
+    .letter { padding: 40px 48px 44px; }
+    .letter .seal { right: 48px; top: -34px; width: 68px; height: 68px; }
+  }
+</style>
+</head>
+<body>
+<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><a class="link small">Entrar</a></div></div>
+<div class="outer">
+<div class="card">
+  <div class="cover cover-pinheiros"></div>
+  <div class="letter"><div class="seal"></div>
+    <small>Você recebeu um convite para o amigo secreto</small>
+    <h1 class="display h2">Natal da família Andrade</h1>
+    <p class="desc">O amigo oculto de sempre, agora com a tia Ana participando lá de Recife. Depois do sorteio cada um vê o valor combinado e a lista de desejos de quem tirou.</p>
+    <div class="count">
+      <div class="faces"><span class="av-1"></span><span class="av-2"></span><span class="av-3"></span><span class="av-4"></span></div>
+      <div><b>18 de 30 participantes</b><div class="bar"><i></i></div></div>
+    </div>
+    <a class="btn btn-blue btn-block">Entrar no grupo</a>
+    <ol class="after">
+      <li><span class="n">1</span><span><b>Entre</b> com Google, Facebook ou Microsoft.</span></li>
+      <li><span class="n">2</span><span><b>Confirme seu nome</b> e pronto, você já está no grupo.</span></li>
+    </ol>
+    <div class="privacy lock"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="12" height="8" rx="2"/><path d="M6 8V6a3 3 0 016 0v2"/></svg><span>Este grupo é privado. Quem está participando, as datas e as listas de desejos só aparecem para quem entrar.</span></div>
+  </div>
+</div>
+</div>
+</body>
+</html>

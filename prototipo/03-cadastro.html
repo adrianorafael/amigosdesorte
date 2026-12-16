@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completar cadastro · Amigos de Sorte</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .head { border-bottom: 1px solid var(--line); }
+  .main { padding: 28px 0 40px; }
+  .steps { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
+  .steps i { width: 28px; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps i.on { background: var(--blue); }
+  .main h1 { color: var(--blue); }
+  .main .lead { color: var(--ink-2); margin: 12px 0 26px; }
+  .who { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: var(--radius); background: var(--paper-2); margin-bottom: 26px; }
+  .who .avatar { width: 52px; height: 52px; font-size: 18px; }
+  .who small { display: block; color: var(--ink-2); font-size: 13px; }
+  .who a { margin-left: auto; font-size: 14px; }
+  .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 24px; font-size: 15px; }
+  .box { width: 22px; height: 22px; border-radius: 6px; background: var(--blue); display: grid; place-items: center; flex: 0 0 22px; margin-top: 1px; }
+  .aside { display: none; }
+  .email { display: none; }
+  @media (min-width: 900px) { .email { display: inline; } }
+  .actions { margin-top: 28px; }
+  @media (min-width: 900px) {
+    .layout { display: grid; grid-template-columns: 1fr 400px; gap: 80px; align-items: start; }
+    .main { padding: 64px 0; max-width: 560px; }
+    .aside { display: block; margin-top: 64px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+    .aside .cover { height: 160px; }
+    .aside .body { padding: 22px 24px 26px; }
+    .aside h3 { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--blue); line-height: 1.1; }
+    .aside p { color: var(--ink-2); margin-top: 10px; font-size: 15px; }
+    .aside .count { margin-top: 16px; font-weight: 600; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><span class="small muted email">helena.andrade@gmail.com</span></div></div>
+<div class="wrap layout">
+  <div class="main">
+    <div class="steps"><i class="on"></i><i class="on"></i><span>Último passo</span></div>
+    <h1 class="display h2">Como você quer aparecer no grupo?</h1>
+    <p class="lead">É assim que a turma vai te ver na lista e na carta de quem te tirar.</p>
+    <div class="who"><span class="avatar av-1">HA</span><div><b>Helena Andrade</b><small>Foto e nome vindos do Google</small></div><a class="link">Trocar foto</a></div>
+    <div class="field"><label class="label" for="n">Nome completo</label><input id="n" class="input" value="Helena Andrade"></div>
+    <div class="field"><label class="label" for="a">Como a família te chama</label><input id="a" class="input focus" value="Helena"><span class="hint">Aparece na lista do grupo. Pode ser um apelido, tipo "Tia Lena".</span></div>
+    <div class="check"><span class="box"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3L11.5 4"/></svg></span><span>Li e concordo com os Termos de uso e a Política de privacidade.</span></div>
+    <div class="actions"><a class="btn btn-blue btn-block">Concluir e entrar no grupo</a></div>
+    <p class="hint" style="margin-top:14px;text-align:center">Você vai entrar em <b style="color:var(--ink)">Natal da família Andrade</b>.</p>
+  </div>
+  <aside class="aside">
+    <div class="cover cover-pinheiros"></div>
+    <div class="body"><h3>Natal da família Andrade</h3><p>O amigo oculto de sempre, agora com a tia Ana participando lá de Recife. Valor combinado no grupo.</p><p class="count">18 de 30 participantes</p></div>
+  </aside>
+</div>
+</body>
+</html>

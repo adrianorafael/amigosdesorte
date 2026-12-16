@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus grupos · Amigos de Sorte</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .head { border-bottom: 1px solid var(--line); }
+  .head .right { display: flex; align-items: center; gap: 22px; }
+  .intro { padding: 28px 0 18px; }
+  .intro h1 { color: var(--blue); }
+  .intro .actions { display: grid; gap: 10px; margin-top: 20px; }
+  .join { display: flex; gap: 8px; }
+  .join .input { letter-spacing: .1em; font-weight: 700; }
+  .group { display: grid; grid-template-columns: 88px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); align-items: start; }
+  .group .cover { height: 66px; border-radius: 10px; }
+  .group h2 { font-family: var(--display); font-weight: 800; font-size: 21px; line-height: 1.15; color: var(--ink); }
+  .group .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--ink-2); margin: 6px 0 12px; }
+  .group .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .group .go { margin-top: 4px; grid-column: 2; justify-self: start; min-height: 44px; }
+  .group.featured { background: var(--blue); color: var(--paper); border-radius: 16px; padding: 18px; border: 0; margin-bottom: 12px; }
+  .group.featured h2 { color: var(--paper); }
+  .group.featured .meta { color: var(--blue-text); }
+  .list { padding-bottom: 40px; }
+  .past { margin-top: 28px; }
+  .past h3 { font-size: 15px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+  @media (min-width: 900px) {
+    .intro { display: flex; justify-content: space-between; align-items: flex-end; padding: 56px 0 32px; }
+    .intro .actions { display: flex; align-items: center; margin-top: 0; }
+    .join .input { width: 200px; }
+    .group { grid-template-columns: 180px 1fr auto; gap: 28px; padding: 24px 0; align-items: center; }
+    .group .cover { height: 112px; }
+    .group h2 { font-size: 26px; }
+    .group .go { margin-top: 0; grid-column: 3; }
+    .group.featured { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><div class="right"><nav class="nav"><a style="color:var(--blue)">Meus grupos</a><a>Minhas listas</a></nav><span class="avatar av-1">HA</span></div></div></div>
+<div class="wrap">
+  <div class="intro">
+    <div><h1 class="display h2">Olá, Helena</h1><p class="muted" style="margin-top:6px">Você está em 3 grupos este ano.</p></div>
+    <div class="actions">
+      <div class="join"><input class="input" placeholder="Código do grupo"><a class="btn btn-line">Entrar</a></div>
+      <a class="btn btn-blue">Criar um grupo</a>
+    </div>
+  </div>
+  <div class="list">
+    <div class="group featured">
+      <div class="cover cover-lacre"></div>
+      <div><h2>Amigo secreto da firma</h2>
+        <div class="meta"><span>42 de 60 pessoas</span><span>Troca em 19/12</span></div>
+        <div class="row"><span class="chip wax">Sua carta chegou</span></div></div>
+      <a class="btn btn-paper go">Abrir minha carta</a>
+    </div>
+    <div class="group">
+      <div class="cover cover-pinheiros"></div>
+      <div><h2>Natal da família Andrade</h2>
+        <div class="meta"><span>18 de 30 pessoas</span><span>Sorteio automático em 20/12</span></div>
+        <div class="row"><span class="chip">Você organiza</span><span class="chip">Sua lista: 3 desejos</span></div></div>
+      <a class="btn btn-line go">Ver grupo</a>
+    </div>
+    <div class="group">
+      <div class="cover cover-estrelas"></div>
+      <div><h2>Turma de Engenharia 2014</h2>
+        <div class="meta"><span>11 de 20 pessoas</span><span>Sorteio em 15/12</span></div>
+        <div class="row"><span class="chip wax">Falta escrever sua lista</span></div></div>
+      <a class="btn btn-line go">Ver grupo</a>
+    </div>
+    <div class="past"><h3>Anos anteriores</h3>
+      <div class="group" style="opacity:.75">
+        <div class="cover cover-pinheiros"></div>
+        <div><h2>Natal da família Andrade 2025</h2><div class="meta"><span>26 pessoas</span><span>Encerrado</span></div></div>
+        <a class="btn btn-line go">Usar como modelo</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
