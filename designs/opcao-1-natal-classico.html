@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte — Opção 1: Natal Clássico</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#B3202A; --red-dark:#8A1620; --green:#1F5A3A; --gold:#E2B04A; --cream:#FBF5EA; --ink:#2B1B17; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Nunito',sans-serif; color:var(--ink); background:var(--cream); width:1440px; }
+  .stripe { height:14px; background:repeating-linear-gradient(45deg,var(--red) 0 18px,#fff 18px 36px,var(--green) 36px 54px,#fff 54px 72px); }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:26px 96px; }
+  .logo { display:flex; align-items:center; gap:12px; font-family:'Playfair Display',serif; font-weight:900; font-size:28px; color:var(--red); }
+  .logo .badge { width:46px; height:46px; border-radius:50%; background:var(--red); display:grid; place-items:center; font-size:24px; box-shadow:0 0 0 4px var(--gold); }
+  nav ul { display:flex; gap:36px; list-style:none; font-weight:600; }
+  .btn { display:inline-block; padding:14px 28px; border-radius:999px; font-weight:800; text-decoration:none; }
+  .btn-red { background:var(--red); color:#fff; box-shadow:0 6px 0 var(--red-dark); }
+  .btn-ghost { border:2px solid var(--green); color:var(--green); }
+  .hero { position:relative; background:radial-gradient(circle at 75% 40%, #2a7350 0%, var(--green) 55%, #143D27 100%); color:#fff; margin:0 40px; border-radius:36px; padding:80px 70px; display:grid; grid-template-columns:1.1fr 1fr; gap:40px; overflow:hidden; }
+  .snow { position:absolute; inset:0; background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px); background-size:60px 60px,34px 34px; background-position:0 0,17px 23px; opacity:.25; }
+  .hero > *:not(.snow) { position:relative; }
+  .eyebrow { display:inline-block; background:var(--gold); color:var(--ink); padding:6px 16px; border-radius:999px; font-weight:800; font-size:14px; letter-spacing:1px; text-transform:uppercase; }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:76px; line-height:1.02; margin:22px 0; font-weight:900; }
+  .hero h1 em { color:var(--gold); }
+  .hero p { font-size:20px; opacity:.9; max-width:520px; line-height:1.55; }
+  .hero .ctas { margin-top:34px; display:flex; gap:16px; }
+  .hero .btn-ghost { border-color:#fff; color:#fff; }
+  .card { background:#fff; color:var(--ink); border-radius:24px; padding:30px; box-shadow:0 30px 60px rgba(0,0,0,.35); transform:rotate(2deg); }
+  .card h3 { font-family:'Playfair Display',serif; font-size:26px; color:var(--red); margin-bottom:6px; }
+  .card small { color:#7a6a62; }
+  .people { margin:20px 0; display:flex; flex-direction:column; gap:10px; }
+  .person { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--cream); border-radius:14px; font-weight:700; }
+  .av { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:18px; }
+  .person span.tag { margin-left:auto; font-size:12px; color:var(--green); background:#e3efe7; padding:4px 10px; border-radius:999px; }
+  .card .btn { width:100%; text-align:center; }
+  .gift { position:absolute; right:-30px; bottom:-30px; font-size:120px; transform:rotate(-12deg); }
+  section.steps { padding:90px 96px 60px; text-align:center; }
+  .steps h2 { font-family:'Playfair Display',serif; font-size:48px; color:var(--red); }
+  .steps .sub { color:#7a6a62; font-size:19px; margin-top:10px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:50px; }
+  .step { background:#fff; border-radius:24px; padding:36px 30px; text-align:left; border:2px dashed #e6d6bd; position:relative; }
+  .step .num { position:absolute; top:-20px; left:30px; background:var(--gold); width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-family:'Playfair Display',serif; font-size:22px; }
+  .step .ic { font-size:46px; }
+  .step h4 { font-size:22px; margin:12px 0 8px; color:var(--green); }
+  .step p { color:#6b5b53; line-height:1.5; }
+  .banner { margin:30px 96px 60px; background:var(--red); color:#fff; border-radius:28px; padding:44px 56px; display:flex; align-items:center; justify-content:space-between; }
+  .banner h3 { font-family:'Playfair Display',serif; font-size:36px; font-style:italic; }
+  .banner .btn { background:var(--gold); color:var(--ink); box-shadow:0 6px 0 #b98a2c; }
+  footer { text-align:center; padding:30px; color:#8a7a72; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<nav>
+  <div class="logo"><div class="badge">🎁</div>Amigos de Sorte</div>
+  <ul><li>Como funciona</li><li>Ideias de presente</li><li>Meus grupos</li></ul>
+  <a class="btn btn-ghost">Entrar</a>
+</nav>
+<div class="hero">
+  <div class="snow"></div>
+  <div>
+    <span class="eyebrow">✨ Natal 2026</span>
+    <h1>O amigo oculto mais <em>sortudo</em> do ano!</h1>
+    <p>Monte o grupo, convide a turma pelo WhatsApp e deixe a sorte decidir quem tira quem. Sem papelzinho, sem trapaça, só alegria.</p>
+    <div class="ctas"><a class="btn btn-red">🎄 Criar sorteio grátis</a><a class="btn btn-ghost">Ver como funciona</a></div>
+  </div>
+  <div style="position:relative">
+    <div class="card">
+      <h3>Família Silva 2026</h3>
+      <small>Valor sugerido: R$ 80 · Troca em 24/12</small>
+      <div class="people">
+        <div class="person"><div class="av" style="background:#fde2e2">🎅</div>Vó Lúcia<span class="tag">confirmou</span></div>
+        <div class="person"><div class="av" style="background:#e3efe7">🦌</div>Tio Marcos<span class="tag">confirmou</span></div>
+        <div class="person"><div class="av" style="background:#fdf1d6">⛄</div>Ana Clara<span class="tag">confirmou</span></div>
+        <div class="person"><div class="av" style="background:#e5e8fb">🍪</div>Pedro<span class="tag" style="color:#a06d10;background:#fdf1d6">aguardando</span></div>
+      </div>
+      <a class="btn btn-red">Sortear agora!</a>
+    </div>
+    <div class="gift">🎁</div>
+  </div>
+</div>
+<section class="steps">
+  <h2>Três passos e pronto</h2>
+  <p class="sub">Tão fácil que até o vovô consegue participar.</p>
+  <div class="grid">
+    <div class="step"><div class="num">1</div><div class="ic">📝</div><h4>Crie o grupo</h4><p>Dê um nome, defina o valor do presente e a data da troca.</p></div>
+    <div class="step"><div class="num">2</div><div class="ic">💌</div><h4>Convide a turma</h4><p>Mande o link pelo WhatsApp e cada um entra com sua lista de desejos.</p></div>
+    <div class="step"><div class="num">3</div><div class="ic">🎲</div><h4>Sorteie em segredo</h4><p>Cada pessoa descobre só o seu amigo. O segredo fica guardado até a festa.</p></div>
+  </div>
+</section>
+<div class="banner"><h3>Que a sorte esteja com a sua turma! 🍀</h3><a class="btn">Começar agora</a></div>
+<footer>Feito com 💚 e muito panetone · Amigos de Sorte © 2026</footer>
+</body>
+</html>
