@@ -1,0 +1,48 @@
+{
+  "name": "amigosdesorte",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "node --conditions=react-server --env-file-if-exists=.env.local lib/env.ts",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:rls": "vitest run --config vitest.rls.config.ts",
+    "test:e2e": "playwright test --trace off",
+    "check:env": "node --conditions=react-server --env-file-if-exists=.env.local lib/env.ts",
+    "db:migrate": "supabase db push",
+    "db:seed": "node --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
+    "scan": "bash scripts/scan/scan-secrets.sh . && bash scripts/scan/scan-sql-injection.sh . && bash scripts/scan/scan-linguagem.sh app components && bash scripts/scan/scan-doc-sync.sh ."
+  },
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.1",
+    "next": "16.5.2",
+    "postgres": "3.4.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.2",
+    "supabase": "3.6.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
