@@ -1,0 +1,320 @@
+/**
+ * scripts/seed.ts: cria o administrador inicial no Supabase Auth, de forma idempotente,
+ * e, com --com-exemplos, os usuários de teste A e B com os chamados do roteiro de QA.
+ *
+ * Parte de "Development Pattern for Web Apps": regras R9 e R11.
+ * Detalhes: references/bootstrap-do-ambiente.md
+ *
+ * EXECUÇÃO
+ *   Node 24 executa TypeScript direto, por remoção de tipos. No package.json:
+ *
+ *     "db:seed":          "node --env-file-if-exists=.env.local scripts/seed.ts",
+ *     "db:seed:exemplos": "node --env-file-if-exists=.env.local scripts/seed.ts --com-exemplos"
+ *
+ *   Contra o Supabase local (`supabase start`), as variáveis apontam para a URL e as
+ *   chaves que `supabase status` mostra; contra Preview e Production, para as que a
+ *   integração da Vercel criou (`vercel env pull`).
+ *
+ *   Este arquivo NÃO importa lib/env.ts nem lib/supabase/server.ts: os dois começam
+ *   com `import 'server-only'`, que lança erro fora do Next. Por isso ele valida as
+ *   próprias variáveis e cria o próprio cliente administrativo.
+ *
+ * O QUE ELE FAZ
+ *   1. Lê NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_EMAIL,
+ *      ADMIN_SENHA_INICIAL e ADMIN_NOME (opcional). Senha ausente ou com menos de
+ *      12 caracteres: recusa e sai com código 1. Não existe senha padrão. Nunca.
+ *   2. Procura o e-mail no Auth. Existe: não toca em nada (nem na senha de quem já
+ *      trocou a sua). Não existe: cria com auth.admin.createUser.
+ *   3. O papel vai em app_metadata ({ papel: 'admin' }), que só a secret key altera.
+ *      Nunca em user_metadata: o próprio usuário edita, e uma política de RLS que
+ *      confia nele é falha de segurança (supabase.com/docs/guides/database/postgres/row-level-security).
+ *   4. app_metadata.deve_trocar_senha = true: o primeiro login leva direto à troca de
+ *      senha, e a variável deixa de valer como credencial. A action de troca usa
+ *      criarClienteAdmin() para zerar a marca, porque o usuário não altera app_metadata.
+ *   5. Garante a linha em public.perfis (id, nome, papel) sem sobrescrever a existente.
+ *   6. Com --com-exemplos (Preview e local), cria o estado inicial do roteiro de QA
+ *      (qa/roteiro-de-testes.md, seção 0):
+ *        - usuario.a@example.com e usuario.b@example.com, pela mesma
+ *          auth.admin.createUser, com papel 'usuario' e a senha lida de
+ *          QA_SENHA_DE_TESTE. Variável ausente ou com menos de 12 caracteres: recusa.
+ *          Usuário que já existe não é tocado.
+ *        - 5 chamados SINTÉTICOS do usuário A (três abertos, dois fechados) e 2 do
+ *          usuário B (abertos), só para quem ainda não tem nenhum. Num banco recém
+ *          criado (`npm run db:reset:local`, ou branch de preview novo) eles recebem
+ *          os ids 1 a 5 e 6 a 7, que é o que o roteiro cita.
+ *      Recusa --com-exemplos quando VERCEL_ENV=production: usuário de teste com senha
+ *      conhecida do time e dado sintético nunca entram no banco real.
+ *
+ * COLUNAS USADAS (confira contra supabase/migrations/ e schema.sql)
+ *   perfis(id uuid → auth.users, nome, papel)
+ *   chamados(titulo, descricao, status, prioridade, usuario_id uuid, criado_em)
+ *
+ * A secret key IGNORA a RLS: é por isso que o seed consegue escrever em qualquer
+ * tabela. Ele roda no terminal de quem desenvolve ou no CI, nunca no app.
+ *
+ * DEPENDÊNCIAS
+ *   @supabase/supabase-js@2.117.3 (auth.admin.createUser e listUsers:
+ *   auth-js dist/module/GoTrueAdminApi.d.ts; AdminUserAttributes com app_metadata,
+ *   user_metadata e email_confirm: lib/types.d.ts) e zod@4.6.5, conferidos em 2026-10-10.
+ *   O arquivo inteiro passa em `tsc --strict --noEmit` contra
+ *   @supabase/supabase-js@2.119.2 e zod@4.6.7 (conferido em 2026-11-28).
+ */
+
+import { createClient } from '@supabase/supabase-js';
+import { z } from 'zod';
+
+// ── Variáveis ───────────────────────────────────────────────────────────────
+/** Tamanho mínimo de toda senha que o seed aceita: a do administrador e a de teste. */
+const SENHA_MINIMA = 12;
+
+/**
+ * As variáveis que o seed lê. Mais estrito que lib/env.ts num ponto de
+ * propósito: aqui ADMIN_SENHA_INICIAL é obrigatória, porque sem ela não há
+ * administrador a criar.
+ */
+const Esquema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https?$/, error: 'precisa ser a URL do projeto Supabase' }),
+  // eyJ...: a service_role legada, que o stack local (`supabase status`) pode mostrar.
+  SUPABASE_SECRET_KEY: z.string().regex(/^(sb_secret_|eyJ)/, 'precisa ser a chave secret (sb_secret_...)'),
+  ADMIN_EMAIL: z.email('precisa ser um e-mail válido'),
+  ADMIN_SENHA_INICIAL: z.string().min(SENHA_MINIMA, 'precisa ter pelo menos ' + SENHA_MINIMA + ' caracteres'),
+  ADMIN_NOME: z.string().trim().min(1).max(120).default('Administrador'),
+  VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
+});
+
+const r = Esquema.safeParse(process.env);
+if (!r.success) {
+  console.error('❌ Seed recusado. Variáveis com problema:');
+  for (const problema of r.error.issues) {
+    const nome = String(problema.path[0]);
+    const vazio = process.env[nome] === undefined || process.env[nome] === '';
+    // Só o NOME da variável. O valor nunca é impresso.
+    console.error('   - ' + nome + ': ' + (vazio ? 'não definida' : problema.message));
+  }
+  console.error(
+    '\nDefina no painel da Vercel (por ambiente) e rode `vercel env pull .env.local`.' +
+    '\nNão existe senha padrão: sem ADMIN_SENHA_INICIAL, nenhum administrador é criado.',
+  );
+  process.exit(1);
+}
+const cfg = r.data;
+
+const comExemplos = process.argv.includes('--com-exemplos');
+if (comExemplos && cfg.VERCEL_ENV === 'production') {
+  console.error(
+    '❌ --com-exemplos recusado em produção: usuário de teste e dado sintético não entram no banco real.',
+  );
+  process.exit(1);
+}
+
+// A senha dos usuários de teste só é exigida com --com-exemplos: o seed comum
+// (o administrador) não depende dela. Fica fora do Esquema por isso.
+const senhaDeTeste = process.env.QA_SENHA_DE_TESTE ?? '';
+if (comExemplos && senhaDeTeste.length < SENHA_MINIMA) {
+  // Só o NOME da variável. O valor nunca é impresso.
+  console.error(
+    '❌ --com-exemplos recusado. QA_SENHA_DE_TESTE: ' +
+    (senhaDeTeste === '' ? 'não definida' : 'precisa ter pelo menos ' + SENHA_MINIMA + ' caracteres') +
+    '.\nEla é a senha de usuario.a@example.com e usuario.b@example.com, os usuários do roteiro de QA.' +
+    '\nDefina no .env.local (um `vercel env pull` posterior sobrescreve o arquivo) ou cadastre nos' +
+    '\nambientes Development e Preview da Vercel. Nunca em Production.' +
+    '\nNão existe senha de teste padrão: sem a variável, nenhum usuário de teste é criado.',
+  );
+  process.exit(1);
+}
+
+// ── Cliente administrativo: secret key, sem sessão ──────────────────────────
+const supabase = createClient(cfg.NEXT_PUBLIC_SUPABASE_URL, cfg.SUPABASE_SECRET_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+/**
+ * Procura um usuário do Auth pelo e-mail, página a página (a API admin não
+ * tem busca por e-mail).
+ *
+ * @param email - O e-mail JÁ em minúsculas: a comparação só converte o lado
+ *   do Auth.
+ * @returns O id (uuid) do usuário, ou null se nenhuma página o contém.
+ * @throws Error com a mensagem do Auth se alguma página falhar.
+ */
+async function buscarIdPorEmail(email: string): Promise<string | null> {
+  const porPagina = 1000;
+  for (let pagina = 1; ; pagina++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page: pagina, perPage: porPagina });
+    if (error) throw new Error('listUsers falhou: ' + error.message);
+    const achado = data.users.find((u) => u.email?.toLowerCase() === email);
+    if (achado) return achado.id;
+    if (data.users.length < porPagina) return null;
+  }
+}
+
+/** O que o seed precisa saber para garantir um usuário no Auth e o perfil dele. */
+type UsuarioDoSeed = {
+  /** E-mail de login. É convertido para minúsculas antes de procurar e de criar. */
+  email: string;
+  /** Senha usada SÓ na criação. Usuário que já existe não tem a senha tocada. */
+  senha: string;
+  /** Nome de exibição: vai em user_metadata e na linha de perfis. */
+  nome: string;
+  /** Papel gravado em app_metadata (a autorização lê de lá) e espelhado em perfis. */
+  papel: 'admin' | 'usuario';
+  /** true marca app_metadata.deve_trocar_senha: o primeiro login obriga a troca. */
+  deveTrocarSenha: boolean;
+};
+
+/**
+ * Garante um usuário no Supabase Auth e a linha dele em perfis. Rodar duas
+ * vezes dá o mesmo resultado que rodar uma: quem já existe não é alterado.
+ *
+ * @param usuario - E-mail, senha de criação, nome, papel e a marca de troca de senha.
+ * @returns O id (uuid) do usuário e `criado`: true se esta execução o criou,
+ *   false se ele já existia.
+ * @throws Error quando a criação no Auth ou o upsert em perfis falham. A
+ *   mensagem nunca leva a senha nem a secret key.
+ */
+async function garantirUsuario(usuario: UsuarioDoSeed): Promise<{ id: string; criado: boolean }> {
+  const email = usuario.email.toLowerCase();
+  let id = await buscarIdPorEmail(email);
+  // Já existe: não toca na senha. Quem já trocou a sua não pode voltar à inicial.
+  const criado = id === null;
+
+  if (id === null) {
+    const { data, error } = await supabase.auth.admin.createUser({
+      email,
+      password: usuario.senha,
+      email_confirm: true,
+      user_metadata: { nome: usuario.nome },
+      app_metadata: { papel: usuario.papel, deve_trocar_senha: usuario.deveTrocarSenha },
+    });
+    if (error || !data.user) {
+      // A mensagem do Auth não contém a senha; ainda assim, nada de imprimir `cfg`.
+      throw new Error('createUser falhou: ' + (error?.message ?? 'sem usuário na resposta'));
+    }
+    id = data.user.id;
+  }
+
+  // Perfil: cria se não existe; se existe (por gatilho ou seed anterior), não mexe.
+  const { error: erroPerfil } = await supabase
+    .from('perfis')
+    .upsert({ id, nome: usuario.nome, papel: usuario.papel }, { onConflict: 'id', ignoreDuplicates: true });
+  if (erroPerfil) throw new Error('perfis: ' + erroPerfil.message);
+
+  return { id, criado };
+}
+
+// ── Execução ────────────────────────────────────────────────────────────────
+/**
+ * Cria o administrador se ele não existe, garante a linha dele em perfis e,
+ * com --com-exemplos, cria os usuários de teste e os chamados sintéticos.
+ * Rodar duas vezes dá o mesmo resultado que rodar uma.
+ *
+ * @throws Error quando a criação no Auth, o upsert em perfis ou a semeadura
+ *   falham. A mensagem nunca leva a senha nem a secret key.
+ */
+async function principal(): Promise<void> {
+  const admin = await garantirUsuario({
+    email: cfg.ADMIN_EMAIL,
+    senha: cfg.ADMIN_SENHA_INICIAL,
+    nome: cfg.ADMIN_NOME,
+    papel: 'admin',
+    deveTrocarSenha: true,
+  });
+  console.log(
+    admin.criado
+      ? '✅ Administrador criado. No primeiro login, a troca de senha é obrigatória.'
+      : 'ℹ️  Administrador já existe. Nada alterado.',
+  );
+
+  if (comExemplos) await semearExemplos();
+}
+
+// ── Estado inicial do roteiro de QA (só com --com-exemplos) ─────────────────
+/** Um chamado sintético, sem o dono: o dono é o usuário de teste da lista. */
+type ChamadoDeExemplo = {
+  titulo: string;
+  status: 'aberto' | 'andamento' | 'fechado';
+  prioridade: number;
+  /** Data fixa (ISO 8601, UTC): o roteiro promete as mesmas datas a cada execução. */
+  criado_em: string;
+};
+
+/**
+ * Os dois usuários de teste do roteiro de QA e os chamados de cada um, na
+ * ordem em que são inseridos: A primeiro (ids 1 a 5 num banco novo), depois B
+ * (ids 6 a 7). Mudou aqui, mude a tabela "Estado inicial" de
+ * qa/roteiro-de-testes.md na mesma entrega.
+ */
+const USUARIOS_DE_TESTE: ReadonlyArray<{ email: string; nome: string; chamados: ChamadoDeExemplo[] }> = [
+  {
+    email: 'usuario.a@example.com',
+    nome: 'Usuário de teste A',
+    chamados: [
+      { titulo: 'Exemplo: impressora não liga', status: 'aberto', prioridade: 3, criado_em: '2026-01-05T12:00:00Z' },
+      { titulo: 'Exemplo: trocar senha do Wi-Fi', status: 'aberto', prioridade: 2, criado_em: '2026-01-06T12:00:00Z' },
+      { titulo: 'Exemplo: monitor piscando', status: 'aberto', prioridade: 4, criado_em: '2026-01-07T12:00:00Z' },
+      { titulo: 'Exemplo: instalar leitor de PDF', status: 'fechado', prioridade: 1, criado_em: '2026-01-08T12:00:00Z' },
+      { titulo: 'Exemplo: liberar acesso à pasta', status: 'fechado', prioridade: 2, criado_em: '2026-01-09T12:00:00Z' },
+    ],
+  },
+  {
+    email: 'usuario.b@example.com',
+    nome: 'Usuário de teste B',
+    chamados: [
+      { titulo: 'Exemplo: teclado com tecla presa', status: 'aberto', prioridade: 3, criado_em: '2026-01-10T12:00:00Z' },
+      { titulo: 'Exemplo: e-mail não sincroniza', status: 'aberto', prioridade: 5, criado_em: '2026-01-11T12:00:00Z' },
+    ],
+  },
+];
+
+/**
+ * Cria os usuários de teste A e B (papel 'usuario', senha de QA_SENHA_DE_TESTE)
+ * e os chamados SINTÉTICOS de cada um. Usuário que já existe não é tocado;
+ * usuário que já tem algum chamado não recebe outros: rodar de novo não duplica.
+ *
+ * Só é chamada com --com-exemplos, depois de o topo do arquivo ter recusado
+ * produção e senha de teste ausente ou curta.
+ *
+ * @throws Error com a mensagem do Auth ou do banco se a criação, a contagem ou
+ *   o insert falharem. A mensagem nunca leva a senha.
+ */
+async function semearExemplos(): Promise<void> {
+  for (const exemplo of USUARIOS_DE_TESTE) {
+    const usuario = await garantirUsuario({
+      email: exemplo.email,
+      senha: senhaDeTeste,
+      nome: exemplo.nome,
+      papel: 'usuario',
+      // Conta descartável do roteiro: quem executa precisa entrar direto, sem tela de troca.
+      deveTrocarSenha: false,
+    });
+    console.log(
+      (usuario.criado ? '✅ Usuário de teste criado: ' : 'ℹ️  Usuário de teste já existe: ') + exemplo.email,
+    );
+
+    const { count, error } = await supabase
+      .from('chamados')
+      .select('*', { count: 'exact', head: true })
+      .eq('usuario_id', usuario.id);
+    if (error) throw new Error('chamados: ' + error.message);
+    if ((count ?? 0) > 0) {
+      console.log('ℹ️  ' + exemplo.email + ' já tem chamados. Nada alterado.');
+      continue;
+    }
+
+    const linhas = exemplo.chamados.map((c) => ({
+      ...c,
+      descricao: 'Chamado sintético criado pelo seed.',
+      usuario_id: usuario.id,
+    }));
+    // Métodos tipados do cliente: cada valor vai como parâmetro, nunca concatenado (R5).
+    const { error: erroInsert } = await supabase.from('chamados').insert(linhas);
+    if (erroInsert) throw new Error('chamados: ' + erroInsert.message);
+    console.log('✅ ' + linhas.length + ' chamados sintéticos criados para ' + exemplo.email + '.');
+  }
+}
+
+principal().catch((erro: unknown) => {
+  // Só a mensagem. A secret key e a senha nunca são impressas.
+  console.error('❌ Seed falhou:', erro instanceof Error ? erro.message : erro);
+  process.exit(1);
+});
