@@ -1,0 +1,93 @@
+# Amigos de Sorte
+
+Site gratuito para montar o amigo secreto (ou amigo oculto) de fim de ano. Quem organiza
+cria o grupo, manda o link no WhatsApp e faz o sorteio pelo celular. Cada pessoa abre a sua
+portinha e descobre só o nome que tirou: nem quem organiza vê os pares.
+
+Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
+
+**Versão:** 0.1.0 · **Spec:** [`specs/0001-amigos-de-sorte.md`](specs/0001-amigos-de-sorte.md)
+
+## O que o site faz
+
+- Login com Google, Facebook ou Microsoft; quem chega por um convite entra no grupo
+  sozinho ao terminar o cadastro.
+- Grupo de 3 a 200 pessoas, com capa (arte ou foto), descrição, data, valor e local.
+- Convite por código de 8 caracteres, aleatório e não sequencial. Ninguém pesquisa grupos:
+  só entra quem tem o link ou o código.
+- Fora do grupo, só aparecem nome, capa, descrição e número de participantes.
+- Lista de desejos, mural do grupo e casais que não se tiram.
+- Sorteio feito pela organizadora, que pode refazer ou desfazer.
+- Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
+- Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
+- Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
+
+## Stack
+
+Next.js 16 (App Router) com React 19 e TypeScript, Tailwind CSS 4, Supabase (Postgres com
+RLS em toda tabela, Auth e Storage privado) e Vercel. Detalhes em
+[`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Rodar na sua máquina
+
+Precisa de Node.js 22 ou mais novo e do Docker (para o Supabase local).
+
+```bash
+npm install
+```
+
+```bash
+npx supabase start
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Preencha o `.env.local` com o que o `supabase start` mostrou (URL, chaves e banco) e gere os
+segredos com `openssl rand -hex 32`. Para usar a tela de login de teste, ponha
+`LOGIN_DE_TESTE="ligado"` e uma senha em `SENHA_USUARIOS_DE_TESTE`.
+
+```bash
+npx supabase db reset
+```
+
+```bash
+npm run db:seed -- --com-exemplos
+```
+
+```bash
+npm run dev
+```
+
+Abra `http://localhost:3000/entrar-de-teste` e entre como `ana@example.com`. Os usuários de
+teste estão em [`qa/dados-de-teste.md`](qa/dados-de-teste.md).
+
+No projeto ligado à Vercel, o caminho curto é `vercel env pull .env.local`,
+`npm run db:migrate` e `npm run db:seed`.
+
+## Testes
+
+| Comando | O que roda |
+| --- | --- |
+| `npm test` | Unitários: sorteio, código do convite, cifra, datas |
+| `npm run test:rls` | RLS no Supabase local: quem vê o quê |
+| `npm run test:e2e` | Fluxo completo no navegador (Playwright) |
+| `npm run typecheck` e `npm run lint` | TypeScript e ESLint |
+| `npm run scan` | Segredos, SQL concatenado, texto e documentação |
+
+O roteiro manual para o Claude Cowork está em [`qa/roteiro-de-testes.md`](qa/roteiro-de-testes.md).
+
+## Documentação
+
+- [`docs/arquitetura.md`](docs/arquitetura.md): camadas, pastas e os três caminhos até o banco
+- [`docs/banco-de-dados.md`](docs/banco-de-dados.md): tabelas, quem lê e quem escreve, migrações
+- [`docs/api.md`](docs/api.md): Server Actions e Route Handlers
+- [`docs/seguranca.md`](docs/seguranca.md): nível N3, sigilo do sorteio, backup, como reportar falha
+- [`docs/manutencao.md`](docs/manutencao.md): onde mudar cada limite, tarefa diária, deploy e volta
+- [`docs/squad.md`](docs/squad.md): como o trabalho foi feito e revisado
+- [`docs/decisoes/`](docs/decisoes/): as decisões de arquitetura
+
+## Licença
+
+Todos os direitos reservados ao dono do projeto.

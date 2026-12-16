@@ -8,6 +8,12 @@ import { entrar, sql } from './ajuda';
 const TURMA = { bruno: 'Bruno', carla: 'Carla', davi: 'Davi' } as const;
 let grupoId = '';
 
+// O login de teste tem limite por IP; rodadas seguidas da suíte esbarram nele.
+test.beforeAll(async () => {
+  await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'criar-grupo:%' or chave like 'sorteio:%'`;
+  await sql`delete from public.grupos where nome like 'Teste E2E %' or nome like 'Descartável %'`;
+});
+
 test.afterAll(async () => {
   if (grupoId) await sql`delete from public.grupos where id = ${grupoId}`;
   await sql.end();
@@ -86,6 +92,24 @@ test('código inexistente e formato inválido dão o mesmo 404', async ({ page }
   expect(a?.status()).toBe(404);
   expect(b?.status()).toBe(404);
   expect(textoA).toBe(textoB);
+});
+
+test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
+  const ana = await entrar(browser, 'ana@example.com');
+  const nome = `Descartável ${Date.now() % 100000}`;
+  await ana.goto('/criar-grupo');
+  await ana.fill('#nome', nome);
+  await ana.click('button[type=submit]');
+  await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
+  const id = ana.url().split('/').pop()!;
+  await ana.getByRole('button', { name: 'Excluir o grupo' }).click();
+  const confirmar = ana.getByRole('button', { name: 'Excluir para sempre' });
+  await expect(confirmar).toBeDisabled();
+  await ana.getByLabel(`Digite ${nome} para confirmar`).fill(nome);
+  await confirmar.click();
+  await ana.waitForURL(/\/grupos$/);
+  const [g] = await sql`select 1 from public.grupos where id = ${id}`;
+  expect(g).toBeUndefined();
 });
 
 test('área logada exige login', async ({ page }) => {

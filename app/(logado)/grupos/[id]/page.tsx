@@ -14,7 +14,7 @@ import { BotaoWhatsApp } from '@/components/botao-whatsapp';
 import { fazerSorteio, sortearDeNovo, desfazerSorteio } from '@/actions/sorteio';
 import { gerarCodigoNovo } from '@/actions/grupo';
 import { apagarRecado } from '@/actions/conteudo';
-import { sairDoGrupo, encerrarGrupo } from '@/actions/membros';
+import { sairDoGrupo, encerrarGrupo, excluirGrupo } from '@/actions/membros';
 import { mandarLembrete } from '@/actions/avisos';
 import { diasEntre, formatarData, formatarReais, hojeEmSaoPaulo, somarDias, textoDias } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
@@ -255,6 +255,11 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
               {!souOrg && grupo.status !== 'sorteado' && (
                 <BotaoDeAcao acao={sairDoGrupo} campos={{ grupoId: id }} rotulo="Sair do grupo" enviando="Saindo" className="btn btn-outline"
                   confirmar={{ botao: 'Sair do grupo', texto: <p>Sua lista de desejos neste grupo é apagada. Seus recados ficam no mural.</p> }} />
+              )}
+              {souOrg && (
+                <BotaoDeAcao acao={excluirGrupo} campos={{ grupoId: id }} rotulo="Excluir o grupo" enviando="Excluindo" className="btn btn-outline"
+                  digitarParaConfirmar={{ rotulo: `Digite ${grupo.nome} para confirmar`, esperado: grupo.nome }}
+                  confirmar={{ botao: 'Excluir para sempre', texto: <p>O grupo some para todo mundo, com sorteio, listas, mural e mensagens. Os membros recebem um aviso. Não dá para desfazer.</p> }} />
               )}
             </div>
           </section>

@@ -1,0 +1,62 @@
+# API: Server Actions e Route Handlers
+
+Toda escrita é uma Server Action em `actions/`. Toda ação valida a entrada com Zod, confere
+a sessão e a permissão no servidor e devolve `{ ok, dados }` ou `{ erro, campos }`, com
+mensagens em português prontas para a tela. Nenhuma resposta traz par de sorteio ou autor
+de mensagem anônima.
+
+## Server Actions
+
+| Ação | Arquivo | Quem pode | Limite |
+| --- | --- | --- | --- |
+| `entrarCom` | `conta.ts` | Qualquer pessoa | Do Supabase Auth |
+| `concluirCadastro` | `conta.ts` | Logada | |
+| `salvarConta` | `conta.ts` | Logada | |
+| `sair` | `conta.ts` | Logada | |
+| `excluirMinhaConta` | `conta.ts` | Logada, digitando EXCLUIR | |
+| `abrirCodigo` | `convite.ts` | Qualquer pessoa | 20/min por IP; códigos errados à parte |
+| `guardarConvite` | `convite.ts` | Qualquer pessoa | |
+| `entrarNoGrupo` | `convite.ts` | Logada com cadastro | 10/hora por pessoa |
+| `criarGrupo` | `grupo.ts` | Logada (com `origem`: organizadora do grupo encerrado) | 5/dia; 10 organizando |
+| `editarGrupo` | `grupo.ts` | Organizadora | Capa: 10/hora |
+| `gerarCodigoNovo` | `grupo.ts` | Organizadora | 5/dia por grupo |
+| `sairDoGrupo` | `membros.ts` | Participante, antes do sorteio | |
+| `removerParticipante`, `liberarParticipante` | `membros.ts` | Organizadora | |
+| `transferirOrganizacao` | `membros.ts` | Organizadora | |
+| `encerrarGrupo` | `membros.ts` | Organizadora, depois do sorteio | |
+| `excluirGrupo` | `membros.ts` | Organizadora, digitando o nome | |
+| `salvarDesejo`, `apagarDesejo`, `reordenarDesejos` | `conteudo.ts` | Membro, na própria lista | 20 itens |
+| `publicarRecado` | `conteudo.ts` | Membro | 10/min |
+| `apagarRecado` | `conteudo.ts` | Autora ou organizadora | |
+| `salvarCasal`, `apagarCasal` | `conteudo.ts` | Organizadora, antes do sorteio | 100 pares |
+| `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | 5 a cada 24 h |
+| `abrirPorta` | `porta.ts` | Quem tirou (via 1) | |
+| `enviarMensagemAnonima` | `mensagens.ts` | Os dois lados da conversa | 30/dia por lado |
+| `silenciarConversa` | `mensagens.ts` | Quem foi tirado | |
+| `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
+| `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
+| `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP |
+| `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
+| `resolverDenuncia` | `denuncias.ts` | Administrador | |
+| `entrarDeTeste` | `teste.ts` | Só fora de produção, com `LOGIN_DE_TESTE=ligado` | 5 a cada 15 min por e-mail |
+
+## Route Handlers
+
+Todos `GET`. Nenhum muda estado, menos os dois indicados.
+
+| Rota | O que faz | Proteção |
+| --- | --- | --- |
+| `/autenticacao/retorno` | Troca o código do provedor pela sessão e decide o destino | PKCE do Supabase; destino sempre interno |
+| `/api/tarefas/diaria` | Lembretes, encerramento, retenção | `Authorization: Bearer <CRON_SECRET>`, comparado em tempo constante |
+| `/convite/[codigo]/capa` | Capa pública do convite | Limite por IP; código válido |
+| `/grupos/[id]/capa` | Capa para os membros | Sessão e membro |
+| `/administracao/denuncias/[id]/capa` | Capa do grupo denunciado | Administrador |
+| `/minha-conta/exportar-dados` | JSON com os dados da pessoa | Sessão; 5 por dia |
+
+Exemplo da tarefa diária no ambiente local:
+
+```bash
+curl -H "Authorization: Bearer SEU-CRON-SECRET" http://localhost:3000/api/tarefas/diaria
+```
+
+Resposta: `{"ok":true,"gruposEncerrados":0,"lembreteSortear":0,...}` com a contagem de cada passo.

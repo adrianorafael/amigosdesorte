@@ -2,6 +2,11 @@
 import type { AvisoLido } from '@/lib/dados/avisos';
 import { rota } from '@/lib/rotas';
 
+/**
+ * Monta a frase e o link de um aviso.
+ *
+ * @returns `link` nulo quando o grupo não existe mais ou a pessoa saiu dele.
+ */
 export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null } {
   const g = String(a.dados.grupo ?? 'seu grupo');
   const link = a.grupoId ? rota.grupo(a.grupoId) : null;

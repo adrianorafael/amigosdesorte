@@ -11,6 +11,7 @@ export type DenunciaAberta = {
   grupo: { nome: string; descricao: string; totalMembros: number; temFoto: boolean } | null;
 };
 
+/** Até 100 denúncias abertas, da mais antiga para a mais nova, só com dados públicos do grupo. */
 export async function listarDenunciasAbertas(): Promise<DenunciaAberta[]> {
   const l = await sql<{
     id: string; tipo: DenunciaAberta['tipo']; motivo: string; alvo_texto: string | null; criado_em: Date;

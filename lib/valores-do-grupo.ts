@@ -3,6 +3,9 @@ import type { Grupo } from '@/lib/dados/grupos';
 import type { ValoresGrupo } from '@/components/form-grupo';
 import { rota } from '@/lib/rotas';
 
+/**
+ * @param comFoto false na cópia: a foto não é copiada, só a arte.
+ */
 export function valoresDoGrupo(g: Grupo, comFoto: boolean): ValoresGrupo {
   const temFoto = comFoto && g.capaTipo === 'foto' && !!g.capaCaminho;
   return {

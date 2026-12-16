@@ -1,0 +1,194 @@
+# Roteiro de testes: Amigos de Sorte 0.1.0
+
+Procedimento para outro agente (Claude Cowork) executar navegando pelo site, sem perguntar
+nada. Cada caso vem da spec (`specs/0001-amigos-de-sorte.md`, seção de casos de teste).
+
+- **Onde:** build local (`npm run build && npm start`) com o Supabase local no ar, ou a URL
+  de preview que a pessoa informar. Nunca em produção: lá não existe `/entrar-de-teste`.
+- **Tela:** celular (390 px de largura), salvo quando o caso pede computador.
+- **Dados:** `qa/dados-de-teste.md`. Comece sempre com o banco recém-criado.
+- **Resultado:** para cada caso, anote PASSOU ou FALHOU, com uma captura em
+  `qa/evidencias/<caso>.png`. Falha vira um `DEF-nnn` no fim deste arquivo.
+- **Regra de ouro:** se qualquer tela mostrar quem tirou quem para alguém que não seja a
+  própria pessoa, pare e registre como DEF de severidade crítica.
+
+Automatizados que cobrem parte disto: `npm test` (23 unitários), `npm run test:rls`
+(16 de RLS no banco local) e `npm run test:e2e` (4 de ponta a ponta).
+
+---
+
+## Grupo e convite
+
+### CT-002 · Criar grupo e pegar o link
+1. Entre como `ana@example.com`.
+2. Em Meus grupos, toque em "Criar grupo".
+3. Nome: `Natal da Família`. Limite: `4`. Escolha a capa "Foto", envie um JPEG qualquer.
+4. Toque em "Criar grupo e pegar o link".
+5. **Confira:** a página do grupo abre; a capa mostra a foto; o bloco "Chame a turma"
+   mostra o código em 8 portinhas no formato `XXXX-XXXX`.
+6. Toque em "Copiar link". **Confira:** aparece "Link copiado.".
+
+### CT-004 · Código seguro
+1. Anote o código do CT-002. Crie outro grupo qualquer e anote o código.
+2. **Confira:** os dois têm 8 caracteres, só letras maiúsculas e números de 2 a 9, sem
+   `0`, `1`, `I`, `L` ou `O`, e não têm parte em comum na mesma posição de forma óbvia.
+
+### CT-006 · Página pública do convite
+1. Numa janela anônima, abra `/convite/<código do CT-002>`.
+2. **Confira:** aparecem só o nome do grupo, a capa, a descrição e "1 de 4" pessoas.
+   Não aparece nome de nenhuma pessoa, nem "Ana".
+3. Veja o código-fonte da página. **Confira:** nenhum nome de pessoa nem e-mail no HTML.
+
+### CT-007 · Código digitado de qualquer jeito
+1. Abra `/convite/` seguido do código em minúsculas e com hífen no meio (ex.: `abcd-ef23`).
+2. **Confira:** o endereço vira o código em maiúsculas, sem hífen, e a página do convite
+   abre normalmente.
+
+### CT-001 · Entrar pelo convite sem conta
+1. Na janela anônima do CT-006, toque em "Entrar no grupo".
+2. **Confira:** vai para `/entrar`, com os botões Google, Facebook e Microsoft.
+3. Abra `/entrar-de-teste` e entre como `novo@example.com`.
+4. **Confira:** cai em "Concluir cadastro". Preencha nome `Nina Souza`, apelido `Nina`,
+   marque o aceite e toque em "Concluir e entrar no grupo".
+5. **Confira:** a página do grupo abre e mostra "2 de 4".
+
+### CT-003 · Grupo cheio
+1. Entre como `bruno@example.com` e depois `carla@example.com`, cada um pelo convite.
+   **Confira:** o grupo fica "4 de 4".
+2. Entre como `davi@example.com` e abra o convite.
+3. **Confira:** a página diz que o grupo está cheio e não há botão de entrar.
+
+### CT-008 · Limite abaixo de quem já entrou
+1. Como Ana, abra "Editar o grupo" e ponha limite `3`. Salve.
+2. **Confira:** o formulário recusa e diz que o limite não pode ficar abaixo de quem já entrou.
+3. Ponha `6` e salve. **Confira:** volta para o grupo com "4 de 6".
+
+### CT-005 · Código novo
+1. Como Ana, no bloco "Chame a turma", toque em "Gerar código novo" e confirme.
+2. Abra o código antigo numa janela anônima. **Confira:** página "Essa porta não abre", com
+   a frase sobre convite trocado. É exatamente a mesma página de `/convite/ABCD2345`.
+
+### CT-013 · Navegador de aplicativo
+1. Com o user agent de um navegador do Instagram (ex.: contendo `Instagram`), abra `/entrar`.
+2. **Confira:** no lugar dos três botões, aparece a instrução de abrir no navegador do
+   celular e o botão "Copiar o link".
+
+## Participantes
+
+### CT-020 · Lista de desejos
+1. Como Bruno, abra "Lista de desejos" e adicione `Livro de receitas`, preço `80`, link
+   `https://example.com/livro`.
+2. **Confira:** o item aparece; na página do grupo, a linha de Bruno indica lista pronta.
+3. Como Carla, tente abrir a lista de Bruno pela página de participantes. **Confira:** ela
+   vê só o número de itens, nunca os títulos.
+
+### CT-021 · Mural
+1. Como Carla, publique o recado `Troca no sábado?`. **Confira:** aparece com "Carla".
+2. Como Ana (organizadora), apague o recado. **Confira:** some para todos.
+
+### CT-010 · Sair, remover, transferir
+1. Como Nina, toque em "Sair do grupo" e confirme. **Confira:** volta para Meus grupos.
+2. Como Ana, abra Participantes, remova Carla e confirme. **Confira:** Carla some da lista e
+   aparece em "Bloqueados". Como Carla, abra o convite: **confira** que ela não consegue entrar.
+3. Como Ana, libere Carla. Como Carla, entre de novo pelo convite.
+4. Como Ana, transfira a organização para Bruno. **Confira:** Bruno passa a ver os botões
+   de organizar e recebe o aviso "Agora você organiza".
+5. Transfira de volta para Ana (como Bruno).
+
+### CT-012 · Excluir grupo
+1. Como Ana, crie um grupo `Descartável`, toque em "Excluir o grupo".
+2. Digite um nome diferente. **Confira:** o botão fica desabilitado.
+3. Digite `Descartável` e confirme. **Confira:** volta para Meus grupos sem o grupo.
+
+## Sorteio e porta
+
+Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisar).
+
+### CT-040 · Casal e sorteio
+1. Como Ana, em "Casais que não se tiram", marque Bruno e Carla.
+2. Toque em "Fazer o sorteio agora" e confirme.
+3. **Confira:** aparece "Sorteio número 1 feito" e o botão de avisar no WhatsApp.
+4. Entre como cada um dos quatro e abra a própria porta.
+5. **Confira:** ninguém tirou a si mesmo; Bruno não tirou Carla e Carla não tirou Bruno;
+   os quatro nomes tirados são diferentes.
+
+### CT-043 · A porta guarda o segredo
+1. Como Davi, abra "Minha porta" e, antes de tocar, veja o código-fonte.
+2. **Confira:** o nome tirado não está no HTML.
+3. Toque na porta. **Confira:** ela abre e mostra apelido, nome completo e a lista de desejos.
+4. Com o sistema em "reduzir movimento", repita. **Confira:** a porta abre sem animação.
+
+### CT-042 · Convite fecha depois do sorteio
+1. Abra o convite do grupo numa janela anônima.
+2. **Confira:** a página diz que o sorteio já foi feito e não há botão de entrar.
+
+### CT-041 · Sorteio impossível
+1. Crie um grupo com Ana, Bruno e Carla, com Ana fora do sorteio, e marque Bruno e Carla
+   como casal.
+2. Toque em sortear. **Confira:** aparece a explicação de que não há sorteio possível com
+   essas regras, e nada é gravado (a página continua com "Fazer o sorteio agora").
+
+### CT-044 · Mensagens anônimas
+1. Como Davi, abra "Mensagens", "Para quem eu tirei", e envie `Qual o seu tamanho?`.
+2. Entre como a pessoa que Davi tirou e abra "De quem me tirou".
+3. **Confira:** a mensagem aparece como de "Seu amigo secreto"; a palavra "Davi" não
+   aparece em lugar nenhum da tela nem do aviso no sino.
+4. Responda `M`. Como Davi, **confira** que a resposta aparece com o apelido da pessoa.
+5. Como a pessoa tirada, toque em "Silenciar" e confirme. Como Davi, envie outra mensagem.
+   **Confira:** "Esta conversa foi silenciada."
+
+### CT-045 · Sortear de novo
+1. Como Ana, toque em "Sortear de novo" e confirme.
+2. **Confira:** "Sorteio número 2 feito"; as conversas anteriores sumiram; cada um tem o
+   aviso de que o sorteio foi refeito, com o número 2.
+
+### Organizadora não vê pares
+1. Como Ana, abra Participantes e a página do grupo.
+2. **Confira:** nenhuma tela mostra quem tirou quem, só quem já abriu a porta.
+
+## Avisos, conta e administração
+
+### CT-060 · Sino e lembrete
+1. Num grupo aberto com alguém sem lista, como Ana toque em "Mandar um lembrete".
+2. **Confira:** quem está sem lista vê o sino com 1 e o aviso leva à lista de desejos.
+3. Toque de novo. **Confira:** é recusado com o motivo (um por dia).
+4. **Confira:** o texto do botão do WhatsApp não traz nenhum nome sorteado.
+
+### CT-061 · Natais passados e copiar grupo
+1. Peça a quem executa o banco para encerrar um grupo (ou espere a tarefa diária).
+2. Como Ana, em Meus grupos, **confira** o grupo em "Natais passados".
+3. Toque em "Copiar grupo". **Confira:** o nome vem com o ano trocado e a data vazia.
+4. Salve. **Confira:** o grupo novo só tem Ana e código novo; os antigos membros recebem o
+   aviso com o convite.
+
+### CT-062 · Exportar e excluir conta
+1. Como `fabio@example.com`, entre num grupo e abra "Minha conta".
+2. Toque em "Baixar meus dados". **Confira:** baixa um JSON com cadastro, grupos e lista;
+   não há nenhum campo com quem tirou Fábio.
+3. Toque em "Excluir minha conta", digite `EXCLUIR` e confirme.
+4. **Confira:** vai para "Sua conta foi excluída"; o grupo mostra uma pessoa a menos.
+
+### CT-070 · Administração
+1. Numa janela anônima, abra um convite e denuncie o grupo.
+2. Como `bruno@example.com`, abra `/administracao/denuncias`. **Confira:** 404.
+3. Como `admin@example.com`, abra a mesma página. **Confira:** a denúncia aparece com nome,
+   descrição, capa e número de pessoas, e nenhum participante, par ou conversa.
+4. Toque em "Remover capa" e confirme. **Confira:** o grupo volta para a arte padrão.
+
+### CT-071 · Buscadores
+1. Abra `/robots.txt` e `/sitemap.xml`. **Confira:** o sitemap só lista início, como
+   funciona, ajuda, amigo oculto, termos e privacidade.
+2. Abra um convite e veja os cabeçalhos da resposta. **Confira:** `X-Robots-Tag: noindex`.
+
+## Acessibilidade e desempenho (a cada release)
+
+1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e
+   o foco é visível.
+2. Rode o Lighthouse no celular na página inicial e no convite. **Confira:** LCP abaixo de
+   2,5 s e CLS abaixo de 0,1; acessibilidade sem erro.
+
+---
+
+## Defeitos encontrados
+
+Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu · captura`.
