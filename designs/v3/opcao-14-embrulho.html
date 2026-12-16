@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte · Opção 14: Papel de presente</title>
+<link rel="stylesheet" href="board.css">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* TESE: recusa o fundo liso. MUNDO: o papel de presente estampado da loja do bairro, com trevos desenhados à mão.
+     COR: encharcada. A estampa de trevos em vermelho cobre o topo e o conteúdo fica em etiquetas brancas recortadas. */
+  .s { --red:oklch(50% 0.18 25); --red-2:oklch(44% 0.16 25); --leaf:oklch(78% 0.1 145); --paper:oklch(99% 0.003 25); --ink:oklch(25% 0.05 25); --ink-2:oklch(45% 0.04 25); --line:oklch(90% 0.01 25);
+       font-family:'Karla',sans-serif; color:var(--ink); background:var(--paper); font-size:16px; }
+  .wrap { background-color:var(--red); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23d9604c'%3E%3Ccircle cx='13' cy='18' r='5'/%3E%3Ccircle cx='23' cy='18' r='5'/%3E%3Ccircle cx='18' cy='13' r='5'/%3E%3Ccircle cx='18' cy='23' r='5'/%3E%3Ccircle cx='50' cy='54' r='4'/%3E%3Ccircle cx='58' cy='54' r='4'/%3E%3Ccircle cx='54' cy='50' r='4'/%3E%3Ccircle cx='54' cy='58' r='4'/%3E%3C/g%3E%3Cpath d='M18 22c1 6 3 10 7 13M54 57c1 5 2 7 5 9' fill='none' stroke='%23d9604c' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .s nav { display:flex; justify-content:space-between; align-items:center; padding:20px 22px; color:var(--paper); background:var(--red-2); }
+  .s .logo { font-family:'Shrikhand'; font-size:22px; }
+  .s nav a { font-weight:700; font-size:15px; background:var(--paper); color:var(--red-2); padding:8px 14px; border-radius:999px; }
+  .s .label { margin:14px 18px 0; background:var(--paper); padding:28px 22px 26px; border-radius:10px; position:relative; box-shadow:0 18px 30px -16px oklch(20% 0.1 25 / .8); }
+  .s .ribbon { position:absolute; top:-10px; left:50%; width:34px; height:44px; transform:translateX(-50%); background:var(--leaf); clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); }
+  .s h2 { font-family:'Shrikhand'; font-weight:400; font-size:40px; line-height:1.05; color:var(--red); text-wrap:balance; margin-top:10px; }
+  .s .lead { margin:14px 0 22px; line-height:1.6; color:var(--ink-2); }
+  .s .btn { display:flex; justify-content:center; align-items:center; height:56px; border-radius:12px; background:var(--red); color:var(--paper); font-weight:700; font-size:17px; }
+  .s .fine { text-align:center; font-size:14px; color:var(--ink-2); margin-top:10px; }
+  .s .gap { height:34px; }
+  .s .section { padding:30px 22px 8px; }
+  .s h3 { font-family:'Shrikhand'; font-weight:400; font-size:28px; line-height:1.1; color:var(--red); margin-bottom:16px; }
+  .s .pairs { display:flex; flex-direction:column; gap:10px; }
+  .s .pair { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; box-shadow:inset 0 0 0 1.5px var(--line); }
+  .s .pair .av { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:var(--paper); flex:0 0 38px; }
+  .s .pair div b { display:block; } .s .pair div span { font-size:14px; color:var(--ink-2); }
+  .s .pair em { margin-left:auto; font-style:normal; font-size:13px; font-weight:700; color:oklch(45% 0.1 145); }
+  .s .pair em.w { color:var(--red); }
+  .s .section p { line-height:1.6; color:var(--ink-2); margin-top:16px; }
+  .s footer { padding:20px 22px 30px; font-size:14px; color:var(--ink-2); }
+  /* Revelação */
+  .r { height:100%; display:flex; flex-direction:column; }
+  .r .top { flex:1; position:relative; display:flex; flex-direction:column; }
+  .r .bar { display:flex; justify-content:space-between; padding:20px 22px; font-size:14px; color:var(--paper); background:var(--red-2); font-weight:700; }
+  .r .torn { margin:20px 18px 0; position:relative; }
+  .r .torn .card { background:var(--paper); border-radius:10px; padding:34px 24px 30px; text-align:center; clip-path:polygon(0 6%,8% 0,18% 5%,30% 1%,42% 6%,55% 0,68% 5%,80% 1%,92% 6%,100% 2%,100% 100%,0 100%); }
+  .r .card small { font-size:14px; color:var(--ink-2); font-weight:500; }
+  .r .card .nm { font-family:'Shrikhand'; font-size:58px; line-height:1; color:var(--red); margin:12px 0 14px; }
+  .r .card p { line-height:1.55; color:var(--ink-2); }
+  .r .card .tags { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
+  .r .card .tags span { padding:7px 12px; border-radius:999px; box-shadow:inset 0 0 0 1.5px var(--line); font-size:14px; font-weight:700; color:var(--ink); }
+  .r .foot { padding:18px 22px 28px; background:var(--paper); }
+  .r .btn2 { display:flex; justify-content:center; align-items:center; height:56px; border-radius:12px; background:var(--red); color:var(--paper); font-weight:700; font-size:17px; }
+  .r .alt { text-align:center; margin-top:12px; font-weight:700; color:var(--red-2); font-size:15px; }
+</style>
+</head>
+<body class="board">
+<div class="board-head"><h1>Opção 14 · Papel de presente</h1><p>Mundo: o papel de presente estampado da loja do bairro, com trevos de quatro folhas desenhados à mão em vez de Papai Noel. Vermelho encharcado, letreiro em Shrikhand e conteúdo em etiquetas brancas. A revelação é rasgar o papel.</p></div>
+<div class="screens">
+<div class="screen"><small>Página inicial</small>
+<div class="phone s">
+  <div class="wrap">
+    <nav><span class="logo">Amigos de Sorte</span><a>Entrar</a></nav>
+    <div class="label"><div class="ribbon"></div>
+      <h2>Embrulhe a festa. A gente sorteia.</h2>
+      <p class="lead">Amigo secreto de Natal sem papelzinho e sem confusão. Você cria o grupo, a turma entra pelo WhatsApp e cada um descobre quem tirou no próprio celular.</p>
+      <a class="btn">Criar o amigo secreto</a>
+      <p class="fine">Grátis para família e amigos.</p>
+    </div>
+    <div class="gap"></div>
+  </div>
+  <div class="section">
+    <h3>Quem já entrou</h3>
+    <div class="pairs">
+      <div class="pair"><div class="av" style="background:oklch(50% 0.18 25)">D</div><div><b>Vó Dirce</b><span>quer toalha de mesa</span></div><em>confirmou</em></div>
+      <div class="pair"><div class="av" style="background:oklch(48% 0.1 145)">M</div><div><b>Marcelo</b><span>quer vinho tinto</span></div><em>confirmou</em></div>
+      <div class="pair"><div class="av" style="background:oklch(45% 0.08 255)">R</div><div><b>Rafael</b><span>ainda não escreveu</span></div><em class="w">convidado</em></div>
+    </div>
+    <p>O organizador acompanha quem confirmou, mas nunca vê quem tirou quem. Se alguém desistir, dá pra refazer o sorteio sem expor ninguém.</p>
+  </div>
+  <footer>Amigos de Sorte · Natal 2026</footer>
+</div></div>
+<div class="screen"><small>Revelação: quem você tirou</small>
+<div class="phone fixed s r">
+  <div class="top wrap">
+    <div class="bar"><span>Natal da família Andrade</span><span>24/12</span></div>
+    <div class="torn"><div class="card">
+      <small>Você rasgou o papel e tirou</small>
+      <div class="nm">Vó Dirce</div>
+      <p>Ela pediu uma toalha de mesa bonita ou chocolate amargo. Valor combinado: até R$ 80.</p>
+      <div class="tags"><span>Toalha de linho, R$ 75</span><span>Chocolate 70%, R$ 28</span></div>
+    </div></div>
+  </div>
+  <div class="foot"><a class="btn2">Ver a lista da Vó Dirce</a><p class="alt">Esconder o nome</p></div>
+</div></div>
+</div>
+</body>
+</html>
