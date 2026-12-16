@@ -2,15 +2,17 @@
 /** Login, cadastro, conta e saída. */
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { criarClienteServidor } from '@/lib/supabase/server';
-import { exigirSessao } from '@/lib/acesso';
+import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
+import { exigirSessao, ehUuid } from '@/lib/acesso';
+import { prepararExclusaoDaConta } from '@/lib/dados/conta';
+import { apagarArquivos } from '@/lib/dados/capas';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
 import { VERSAO_DOS_TERMOS } from '@/lib/termos';
 import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { executarEntrada } from '@/lib/fluxo-convite';
-import { errosPorCampo, type Resultado } from '@/lib/resultado';
+import { errosPorCampo, ERRO_INESPERADO, type Resultado } from '@/lib/resultado';
 
 const PROVEDORES = { google: 'Google', facebook: 'Facebook', azure: 'Microsoft' } as const;
 type Provedor = keyof typeof PROVEDORES;
@@ -79,4 +81,28 @@ export async function sair(): Promise<void> {
   const supabase = await criarClienteServidor();
   await supabase.auth.signOut();
   redirect(rota.inicio());
+}
+
+/**
+ * RN-38. Confirmação por digitação de EXCLUIR. Escolhas chegam como
+ * `assumir:<grupoId>` = usuarioId ou 'excluir'; o que não for válido cai no membro mais antigo.
+ */
+export async function excluirMinhaConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const sessao = await exigirSessao({ cadastro: false });
+  if (String(dados.get('confirmacao') ?? '').trim().toUpperCase() !== 'EXCLUIR') {
+    return { erro: 'Para confirmar, digite EXCLUIR.', campos: { confirmacao: 'Digite EXCLUIR' } };
+  }
+  const escolhas = new Map<string, string>();
+  for (const [k, v] of dados.entries()) {
+    if (!k.startsWith('assumir:') || typeof v !== 'string') continue;
+    const grupoId = k.slice('assumir:'.length);
+    if (ehUuid(grupoId) && (v === 'excluir' || ehUuid(v))) escolhas.set(grupoId, v);
+  }
+  const capas = await prepararExclusaoDaConta(sessao.usuarioId, escolhas);
+  if (capas.length) await apagarArquivos(capas);
+  const { error } = await criarClienteAdmin().auth.admin.deleteUser(sessao.usuarioId);
+  if (error && error.status !== 404) return { erro: ERRO_INESPERADO };
+  const supabase = await criarClienteServidor();
+  await supabase.auth.signOut();
+  redirect(rota.contaExcluida());
 }

@@ -1,3 +1,4 @@
+import { PRAZO_DO_BACKUP } from '@/lib/textos-legais';
 import type { Metadata } from 'next';
 import { PaginaInstitucional } from '@/components/pagina-institucional';
 
@@ -47,7 +48,7 @@ export default function Privacidade() {
       <h2>Cookies</h2>
       <p>Só os essenciais: o da sua sessão e o que guarda o convite por duas horas enquanto você faz o login. Não usamos cookie de publicidade nem de rastreio.</p>
       <h2>Seus direitos</h2>
-      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. A exclusão apaga o seu cadastro, as suas participações, listas, pares e conversas em que você foi presenteado. Cópias de segurança do banco são guardadas por até 30 dias e depois descartadas.</p>
+      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. A exclusão apaga o seu cadastro, as suas participações, listas, pares e conversas em que você foi presenteado. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
       <h2>Onde ficam os dados</h2>
       <p>Num banco de dados do Supabase e em servidores da Vercel, que hospedam o site.</p>
     </PaginaInstitucional>

@@ -1,0 +1,50 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { exigirSessao } from '@/lib/acesso';
+import { listarAvisos } from '@/lib/dados/avisos';
+import { textoDoAviso } from '@/lib/textos-dos-avisos';
+import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { marcarAvisosComoLidos } from '@/actions/avisos';
+
+export const metadata: Metadata = { title: 'Avisos' };
+
+function quando(d: Date) {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+}
+
+export default async function Avisos() {
+  const sessao = await exigirSessao();
+  const avisos = await listarAvisos(sessao.usuarioId);
+  const naoLidos = avisos.filter((a) => !a.lido).length;
+  return (
+    <>
+      <div className="wrap" style={{ paddingBottom: 26 }}>
+        <h1 className="slab h2">Avisos</h1>
+        <p className="cap" style={{ marginTop: 8 }}>{naoLidos ? (naoLidos === 1 ? '1 aviso novo.' : `${naoLidos} avisos novos.`) : 'Tudo lido.'} Os avisos somem depois de 90 dias.</p>
+      </div>
+      <div className="sheet">
+        <div className="wrap miolo">
+          {avisos.length === 0 ? <p>Nenhum aviso por aqui.</p> : (
+            <>
+              {naoLidos > 0 && <BotaoDeAcao acao={marcarAvisosComoLidos} campos={{}} rotulo="Marcar todos como lidos" enviando="Marcando" className="btn btn-outline btn-small" />}
+              <ul className="rows" style={{ marginTop: 16 }}>
+                {avisos.map((a) => {
+                  const t = textoDoAviso(a);
+                  return (
+                    <li key={a.id} style={{ display: 'block' }}>
+                      <p style={{ color: 'var(--ink)', fontWeight: a.lido ? 400 : 700 }}>
+                        {!a.lido && <span className="sr-only">Novo: </span>}
+                        {t.link ? <Link className="link" href={t.link}>{t.texto}</Link> : t.texto}
+                      </p>
+                      <span className="sub">{quando(a.criadoEm)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

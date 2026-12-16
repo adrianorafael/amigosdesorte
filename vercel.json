@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["gru1"],
+  "schedules": {
+    "tarefa-diaria": {
+      "schedule": "0 12 * * *",
+      "path": "/api/tarefas/diaria",
+      "requestMethod": "GET"
+    }
+  }
+}

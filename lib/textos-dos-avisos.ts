@@ -1,0 +1,40 @@
+/** Texto de cada aviso (spec 2.8). Nunca traz par de sorteio nem quem escreveu mensagem. */
+import type { AvisoLido } from '@/lib/dados/avisos';
+import { rota } from '@/lib/rotas';
+
+export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null } {
+  const g = String(a.dados.grupo ?? 'seu grupo');
+  const link = a.grupoId ? rota.grupo(a.grupoId) : null;
+  switch (a.tipo) {
+    case 'membro_entrou':
+      return { texto: `${a.dados.apelido ?? 'Alguém'} entrou em ${g}.`, link };
+    case 'grupo_cheio':
+      return { texto: `${g} encheu. Se quiser chamar mais gente, aumente o limite do grupo.`, link };
+    case 'sorteio_feito':
+      return { texto: `O sorteio de ${g} saiu. Abra a sua porta para descobrir quem você tirou.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+    case 'sorteio_refeito':
+      return { texto: `O sorteio de ${g} foi feito de novo (sorteio ${a.dados.numero}). O nome que você tirou antes não vale mais: abra a porta de novo.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+    case 'sorteio_desfeito':
+      return { texto: `O sorteio número ${a.dados.numero} de ${g} foi desfeito. O nome que você tirou não vale mais. Espere o próximo sorteio.`, link };
+    case 'mensagem_anonima':
+      return a.dados.lado === 'de-quem-me-tirou'
+        ? { texto: `Seu amigo secreto te escreveu em ${g}.`, link: a.grupoId ? rota.deQuemMeTirou(a.grupoId) : null }
+        : { texto: `${a.dados.apelido ?? 'Quem você tirou'} respondeu em ${g}.`, link: a.grupoId ? rota.paraQuemTirei(a.grupoId) : null };
+    case 'removido':
+      return { texto: `Quem organiza ${g} tirou você do grupo.`, link: null };
+    case 'organizacao_transferida':
+      return { texto: `Agora você organiza ${g}.`, link };
+    case 'grupo_excluido':
+      return { texto: `${g} foi excluído por quem organizava.`, link: null };
+    case 'grupo_reaberto':
+      return { texto: `${g} começou. Quem organizou o do ano passado está chamando a turma de novo.`, link: a.dados.codigo ? rota.convite(String(a.dados.codigo)) : null };
+    case 'lembrete_lista':
+      return { texto: `Sua lista de desejos em ${g} está vazia. Quem te tirar vai agradecer uma dica.`, link: a.grupoId ? rota.listaDeDesejos(a.grupoId) : null };
+    case 'lembrete_sortear':
+      return { texto: `A troca de ${g} está chegando. Que tal fazer o sorteio?`, link };
+    case 'lembrete_porta':
+      return { texto: `Você ainda não abriu a sua porta em ${g}.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+    case 'lembrete_troca':
+      return { texto: `Faltam 3 dias para a troca de ${g}. Já comprou o presente?`, link };
+  }
+}

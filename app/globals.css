@@ -458,3 +458,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   .tela-mensagens .post .input, .tela-grupo .post .input { flex: 1 1 100%; }
   .tela-mensagens .post .btn, .tela-grupo .post .btn { flex: 1 1 100%; }
 }
+
+/* Telas de conta: blocos separados com respiro, título junto do seu texto. */
+.secoes > section + section { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.secoes h2 { margin-bottom: 12px; }
+.secoes section > p + p, .secoes section > p + .btn, .secoes section > p + form, .secoes section > p + div { margin-top: 12px; }

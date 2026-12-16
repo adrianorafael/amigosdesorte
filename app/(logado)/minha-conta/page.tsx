@@ -1,0 +1,60 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { exigirSessao, lerPerfil } from '@/lib/acesso';
+import { gruposQueOrganizo } from '@/lib/dados/conta';
+import { FormConta } from '@/components/form-conta';
+import { FormExcluirConta } from '@/components/form-excluir-conta';
+import { BotaoEnviar } from '@/components/botao-enviar';
+import { sair } from '@/actions/conta';
+import { rota } from '@/lib/rotas';
+import { PRAZO_DO_BACKUP } from '@/lib/textos-legais';
+
+export const metadata: Metadata = { title: 'Minha conta' };
+
+export default async function MinhaConta() {
+  const sessao = await exigirSessao();
+  const [perfil, organizo] = await Promise.all([lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId)]);
+  return (
+    <>
+      <div className="wrap" style={{ paddingBottom: 26 }}>
+        <h1 className="slab h2">Minha conta</h1>
+        {sessao.email && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
+      </div>
+      <div className="sheet">
+        <div className="wrap miolo secoes">
+          <section aria-labelledby="t-dados">
+            <h2 className="slab h3" id="t-dados">Seus dados</h2>
+            <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
+          </section>
+
+          {sessao.papel === 'admin' && (
+            <p><Link className="link" href={rota.denuncias()}>Abrir as denúncias da administração</Link></p>
+          )}
+
+          <section aria-labelledby="t-baixar">
+            <h2 className="slab h3" id="t-baixar">Baixar os seus dados</h2>
+            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os recados, as mensagens que você escreveu e quem você tirou. Quem tirou você não aparece.</p>
+            <a className="btn btn-outline" href={rota.exportarDados()} download>Baixar meus dados</a>
+          </section>
+
+          <section aria-labelledby="t-sair">
+            <h2 className="slab h3" id="t-sair">Sair</h2>
+            <form action={sair}>
+              <BotaoEnviar className="btn btn-outline" enviando="Saindo">Sair da conta</BotaoEnviar>
+            </form>
+          </section>
+
+          <section aria-labelledby="t-excluir">
+            <h2 className="slab h3" id="t-excluir">Excluir conta</h2>
+            <p>
+              Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os recados que você deixou no mural ficam, sem o seu nome.
+              {organizo.length > 0 && ' Nos grupos que você organiza, escolha quem assume; se ninguém assumir, o grupo é excluído.'}
+            </p>
+            <p>Cópias de segurança do site podem guardar esses dados por até {PRAZO_DO_BACKUP}, e depois são apagadas. Veja a <Link className="link" href={rota.privacidade()}>Política de privacidade</Link>.</p>
+            <FormExcluirConta grupos={organizo} />
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

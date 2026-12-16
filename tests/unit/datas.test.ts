@@ -19,3 +19,17 @@ describe('datas', () => {
     expect(formatarReais(8990)).toMatch(/R\$\s89,90$/);
   });
 });
+
+import { anoDaCopia, nomeComAnoNovo } from '@/lib/valores-do-grupo';
+
+describe('cópia do grupo', () => {
+  it('troca o ano do nome pelo seguinte', () => {
+    expect(nomeComAnoNovo('Natal 2025 da firma', anoDaCopia('Natal 2025 da firma', null, '2026-12-16'))).toBe('Natal 2026 da firma');
+  });
+  it('usa o ano da troca quando existe', () => {
+    expect(anoDaCopia('Família', '2026-12-24', '2027-01-10')).toBe(2027);
+  });
+  it('sem ano no nome nem data, usa o ano atual', () => {
+    expect(nomeComAnoNovo('Família', anoDaCopia('Família', null, '2026-12-16'))).toBe('Família 2026');
+  });
+});
