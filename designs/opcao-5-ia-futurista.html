@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte — Opção 5: IA Futurista</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#07080C; --line:rgba(255,255,255,.09); --muted:#8B90A6; --em:#5CFFB0; --red:#FF4D5E; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Geist',sans-serif; background:var(--bg); color:#EDEEF3; width:1440px; position:relative; overflow:hidden; }
+  .grid { position:absolute; inset:0; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:64px 64px; mask-image:radial-gradient(ellipse 70% 50% at 50% 25%, #000 30%, transparent 80%); -webkit-mask-image:radial-gradient(ellipse 70% 50% at 50% 25%, #000 30%, transparent 80%); }
+  .orb { position:absolute; top:120px; left:50%; transform:translateX(-50%); width:760px; height:380px; border-radius:50%; background:radial-gradient(closest-side, rgba(92,255,176,.28), rgba(255,77,94,.18) 55%, transparent); filter:blur(50px); }
+  main { position:relative; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:22px 96px; border-bottom:1px solid var(--line); }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:600; font-size:19px; }
+  .logo svg { width:28px; height:28px; }
+  nav ul { display:flex; gap:30px; list-style:none; color:var(--muted); font-size:14px; }
+  .mono { font-family:'Geist Mono',monospace; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:600; font-size:14px; }
+  .w { background:#fff; color:#07080C; } .o { border:1px solid var(--line); background:rgba(255,255,255,.03); }
+  .hero { text-align:center; padding:90px 0 0; }
+  .kick { font-size:13px; color:var(--em); letter-spacing:2px; }
+  h1 { font-size:92px; font-weight:600; letter-spacing:-4px; line-height:1; margin:22px 0; }
+  h1 i { font-family:'Instrument Serif',serif; font-weight:400; letter-spacing:-1px; background:linear-gradient(90deg,var(--em),#fff 50%,var(--red)); -webkit-background-clip:text; color:transparent; }
+  .hero p { color:var(--muted); font-size:19px; max-width:600px; margin:0 auto; line-height:1.6; }
+  .bar { width:760px; margin:44px auto 0; border-radius:18px; padding:1px; background:linear-gradient(90deg,rgba(92,255,176,.7),rgba(255,255,255,.15),rgba(255,77,94,.7)); box-shadow:0 0 80px rgba(92,255,176,.15); }
+  .bar > div { background:#0D0F15; border-radius:17px; padding:20px 20px 16px; text-align:left; }
+  .bar .q { font-size:18px; color:#EDEEF3; }
+  .bar .q .cur { display:inline-block; width:2px; height:20px; background:var(--em); vertical-align:middle; margin-left:2px; }
+  .bar .row { display:flex; align-items:center; gap:8px; margin-top:18px; }
+  .pill { font-size:12px; color:var(--muted); border:1px solid var(--line); padding:6px 10px; border-radius:8px; }
+  .go { margin-left:auto; background:var(--em); color:#07080C; font-weight:700; padding:9px 16px; border-radius:10px; font-size:14px; }
+  .result { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; width:1100px; margin:60px auto 0; text-align:left; }
+  .panel { border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:20px; padding:24px; }
+  .panel h5 { font-size:12px; color:var(--muted); letter-spacing:2px; margin-bottom:18px; display:flex; justify-content:space-between; }
+  .pair { display:flex; align-items:center; gap:14px; padding:13px 0; border-top:1px solid var(--line); font-size:15px; }
+  .pair:first-of-type { border-top:none; }
+  .av { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:17px; background:rgba(255,255,255,.06); }
+  .arrow { color:var(--em); }
+  .hid { margin-left:auto; filter:blur(6px); color:#fff; }
+  .lock { color:var(--muted); font-size:12px; margin-left:8px; }
+  .score { font-size:56px; font-weight:600; letter-spacing:-2px; }
+  .score small { font-size:16px; color:var(--em); letter-spacing:0; }
+  .bars { margin-top:18px; display:flex; flex-direction:column; gap:12px; }
+  .bars div { font-size:13px; color:var(--muted); }
+  .bars i { display:block; height:6px; border-radius:6px; margin-top:6px; background:linear-gradient(90deg,var(--em),#2fd3ff); }
+  .idea { margin-top:16px; padding:14px; border-radius:12px; background:rgba(92,255,176,.07); border:1px solid rgba(92,255,176,.2); font-size:14px; line-height:1.5; }
+  .feats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:90px; }
+  .ft { padding:36px 32px; border-right:1px solid var(--line); }
+  .ft:last-child { border-right:none; }
+  .ft .n { color:var(--em); font-size:12px; }
+  .ft h4 { font-size:19px; margin:14px 0 8px; font-weight:600; } .ft p { color:var(--muted); font-size:15px; line-height:1.55; }
+  footer { display:flex; justify-content:space-between; padding:28px 96px 36px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="grid"></div><div class="orb"></div>
+<main>
+<nav>
+  <div class="logo"><svg viewBox="0 0 28 28"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#5CFFB0"/><stop offset="1" stop-color="#FF4D5E"/></linearGradient></defs><rect x="2" y="2" width="24" height="24" rx="7" fill="none" stroke="url(#lg)" stroke-width="2"/><path d="M14 7l1.8 5.2L21 14l-5.2 1.8L14 21l-1.8-5.2L7 14l5.2-1.8z" fill="url(#lg)"/></svg>amigos de sorte<span class="mono" style="color:var(--muted);font-size:12px">/ai</span></div>
+  <ul><li>Produto</li><li>Como a IA sorteia</li><li>Empresas</li><li>Changelog</li></ul>
+  <div style="display:flex;gap:10px"><a class="btn o">Entrar</a><a class="btn w">Criar sorteio</a></div>
+</nav>
+<section class="hero">
+  <div class="kick mono">● AMIGO OCULTO 2026 · MOVIDO A IA</div>
+  <h1>A sorte agora é<br><i>inteligente.</i></h1>
+  <p>Descreva sua turma em uma frase. A IA monta o grupo, faz um sorteio justo e criptografado e sugere o presente ideal para cada um.</p>
+  <div class="bar"><div>
+    <div class="q">“Amigo oculto do time de design, 12 pessoas, até R$ 150, troca na sexta antes do recesso”<span class="cur"></span></div>
+    <div class="row"><span class="pill mono">＋ importar contatos</span><span class="pill mono">⚙ regras</span><span class="pill mono">🎁 sugestões on</span><span class="go">Gerar sorteio ↵</span></div>
+  </div></div>
+  <div class="result">
+    <div class="panel">
+      <h5 class="mono"><span>SORTEIO GERADO · 12 PARES</span><span style="color:var(--em)">✓ verificado</span></h5>
+      <div class="pair"><div class="av">🦊</div>Marina<span class="arrow">→</span><span class="hid">Rodrigo Alves</span><span class="lock">🔒</span></div>
+      <div class="pair"><div class="av">🐼</div>Rodrigo<span class="arrow">→</span><span class="hid">Camila Souza</span><span class="lock">🔒</span></div>
+      <div class="pair"><div class="av">🦉</div>Camila<span class="arrow">→</span><span class="hid">Thiago Lima</span><span class="lock">🔒</span></div>
+      <div class="pair"><div class="av">🐙</div>Thiago<span class="arrow">→</span><span class="hid">Marina Costa</span><span class="lock">🔒</span></div>
+    </div>
+    <div class="panel">
+      <h5 class="mono"><span>MATCH DE PRESENTE · CAMILA</span><span>IA</span></h5>
+      <div class="score">94%<small> de chance de acertar</small></div>
+      <div class="bars"><div>Fotografia<i style="width:92%"></i></div><div>Café especial<i style="width:74%"></i></div><div>Plantas<i style="width:51%"></i></div></div>
+      <div class="idea">✦ <b>Sugestão:</b> câmera instantânea + pacote de filmes, R$ 142. Dentro do limite do grupo.</div>
+    </div>
+  </div>
+</section>
+<section class="feats">
+  <div class="ft"><span class="n mono">01</span><h4>Linguagem natural</h4><p>Crie e ajuste o grupo conversando, sem formulários.</p></div>
+  <div class="ft"><span class="n mono">02</span><h4>Sorteio auditável</h4><p>Aleatório de verdade, com regras e sem ninguém tirar a si mesmo.</p></div>
+  <div class="ft"><span class="n mono">03</span><h4>Presentes sob medida</h4><p>A IA cruza a lista de desejos com o valor combinado.</p></div>
+  <div class="ft"><span class="n mono">04</span><h4>Segredo absoluto</h4><p>Nem o organizador vê os pares. Só cada participante vê o seu.</p></div>
+</section>
+<footer><span>© 2026 Amigos de Sorte</span><span class="mono">status: todos os sistemas festivos ●</span></footer>
+</main>
+</body>
+</html>
