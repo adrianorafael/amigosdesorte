@@ -2,98 +2,111 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Natal da família Andrade · Amigos de Sorte</title>
+<title>Turma da faculdade · Amigos de Sorte</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
-  .head { border-bottom: 1px solid var(--line); }
-  .banner { height: 150px; }
-  .title { padding: 20px 0 6px; }
-  .title h1 { color: var(--blue); }
-  .title p { color: var(--ink-2); margin-top: 10px; max-width: 60ch; }
-  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 18px 0; margin: 16px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .facts small { display: block; font-size: 13px; color: var(--ink-2); }
-  .facts b { font-size: 16px; }
-  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-top: 6px; overflow: hidden; }
-  .tabs a { padding: 14px 0 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-  .tabs a.on { color: var(--blue); box-shadow: inset 0 -3px 0 var(--wax); }
-  .invite { background: var(--blue); color: var(--paper); border-radius: 16px; padding: 20px; margin: 22px 0 6px; }
-  .invite h2 { font-family: var(--display); font-weight: 800; font-size: 22px; }
-  .invite p { color: var(--blue-text); font-size: 15px; margin: 6px 0 16px; }
-  .invite .url { background: var(--blue-deep); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: var(--blue-text); display: flex; justify-content: space-between; gap: 10px; }
-  .invite .url b { color: var(--paper); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .invite .url span { flex: 0 0 auto; font-weight: 700; color: var(--paper); }
-  .invite .codeline { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 16px; }
-  .invite .code { color: var(--paper); }
-  .invite .btns { display: grid; gap: 10px; }
-  .invite .renew { display: block; margin-top: 14px; font-size: 14px; color: var(--blue-text); text-decoration: underline; text-underline-offset: 3px; }
-  .people h2 { font-family: var(--display); font-weight: 800; font-size: 24px; color: var(--blue); }
-  .people .top { display: flex; justify-content: space-between; align-items: baseline; padding-top: 24px; }
-  .people .lock { margin: 8px 0 8px; }
-  .person { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
-  .person b { display: block; font-size: 16px; }
-  .person small { color: var(--ink-2); font-size: 14px; }
-  .person .chip { margin-left: auto; }
-  .mine { margin: 28px 0 40px; padding: 20px; border-radius: 16px; background: var(--paper-2); }
-  .mine h2 { font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--blue); }
-  .wish { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .wish span { color: var(--ink-2); font-size: 14px; white-space: nowrap; }
+  .hero { padding-top: 4px; }
+  .hero .count { font-size: 15px; color: var(--g-text); }
+  .hero .count b { font-family: var(--slab); font-weight: 400; color: var(--gold); font-size: 56px; display: block; line-height: 1; }
+  .hero h1 { margin: 22px 0 8px; }
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 22px; }
+  .strip .door.big { grid-column: span 1; aspect-ratio: 1; }
+  .strip .door.big b { font-size: 22px; }
+  .strip .door.mark small, .strip .door.big span { font-size: 11px; }
+  .meta { margin-top: 18px; }
+  .meta .v { color: var(--paper); }
+  .sheet { margin-top: 30px; }
+  .sheet section + section { margin-top: 34px; }
+  .sheet h2 { margin-bottom: 6px; }
+  .sheet .hint { display: block; margin-bottom: 14px; }
+  .cod { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin: 4px 0 12px; }
+  .cod span { aspect-ratio: 3/4; border-radius: 6px; background: var(--g); color: var(--gold); font-family: var(--slab); font-size: 20px; display: grid; place-items: center; }
+  .cod .dash { background: none; color: var(--ink-2); }
+  .url { display: flex; align-items: center; gap: 10px; height: 50px; border-radius: 12px; background: var(--mint); padding: 0 6px 0 14px; font-size: 15px; color: var(--ink); }
+  .url span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .url a { font-weight: 700; color: var(--g); padding: 8px 10px; }
+  .share { display: grid; gap: 10px; margin-top: 12px; }
+  .renew { display: block; margin-top: 12px; font-size: 14px; color: var(--ink-2); text-decoration: underline; }
+  .pp .nm { font-weight: 700; }
+  .pp .v { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .pp .v.ok { color: var(--g); }
+  .pp .v.no { color: var(--red); }
+  .more { display: block; margin-top: 12px; font-weight: 700; color: var(--g); }
+  .wl .v { color: var(--g); }
+  .remind { margin-top: 16px; }
+  @media (max-width: 899px) { .sheet .col + section { margin-top: 34px; } }
   @media (min-width: 900px) {
-    .banner { height: 240px; }
-    .title { padding: 36px 0 10px; }
-    .facts { grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 56px; }
-    .cols { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: start; }
-    .invite { margin-top: 28px; padding: 26px; }
-    .mine { margin-top: 20px; }
+    .hero { display: grid; grid-template-columns: 1fr 420px; gap: 72px; align-items: end; padding-top: 28px; }
+    .hero .count b { font-size: 88px; }
+    .strip { margin-top: 0; }
+    .sheet .inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 72px; }
+    .sheet section + section { margin-top: 0; }
+    .sheet .col section + section { margin-top: 40px; }
   }
 </style>
 </head>
 <body>
-<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><div style="display:flex;gap:22px;align-items:center"><nav class="nav"><a style="color:var(--blue)">Meus grupos</a><a>Minhas listas</a></nav><span class="avatar av-1">HA</span></div></div></div>
-<div class="banner cover cover-pinheiros"></div>
-<div class="wrap">
-  <div class="title">
-    <span class="chip">Você organiza</span>
-    <h1 class="display h2" style="margin-top:12px">Natal da família Andrade</h1>
-    <p>O amigo oculto de sempre, agora com a tia Ana participando lá de Recife.</p>
-  </div>
-  <div class="facts">
-    <div><small>Participantes</small><b>18 de 30</b></div>
-    <div><small>Sorteio automático</small><b>20/12, 20h</b></div>
-    <div><small>Troca</small><b>24/12</b></div>
-    <div><small>Valor</small><b>até R$ 80</b></div>
-  </div>
-  <div class="tabs"><a class="on">Participantes</a><a>Cartas anônimas</a><a>Regras</a><a>Editar grupo</a></div>
-  <div class="cols">
-    <div class="people">
-      <div class="top"><h2>Quem já entrou</h2><span class="small muted">18 pessoas</span></div>
-      <div class="lock"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="12" height="8" rx="2"/><path d="M6 8V6a3 3 0 016 0v2"/></svg>Só quem está no grupo vê esta lista.</div>
-      <div class="person"><span class="avatar av-1">HA</span><div><b>Helena <span class="muted small">(você)</span></b><small>3 desejos na lista</small></div><span class="chip">Organiza</span></div>
-      <div class="person"><span class="avatar av-2">MA</span><div><b>Marcelo</b><small>3 desejos na lista</small></div><span class="chip ok">Pronto</span></div>
-      <div class="person"><span class="avatar av-4">VD</span><div><b>Vó Dirce</b><small>2 desejos na lista</small></div><span class="chip ok">Pronto</span></div>
-      <div class="person"><span class="avatar av-3">TA</span><div><b>Tia Ana</b><small>Entrou ontem</small></div><span class="chip wax">Sem lista</span></div>
-      <div class="person"><span class="avatar av-5">RA</span><div><b>Rafael</b><small>2 desejos na lista</small></div><span class="chip ok">Pronto</span></div>
-      <div class="person"><span class="avatar av-6">LU</span><div><b>Luísa</b><small>1 desejo na lista</small></div><span class="chip ok">Pronto</span></div>
-      <a class="link small" style="display:inline-block;margin-top:14px">Ver as 18 pessoas</a>
+<header class="wrap topbar"><a class="logo" href="05-meus-grupos.html">Amigos de Sorte</a><nav class="right"><span class="links"><a class="on" href="05-meus-grupos.html">Meus grupos</a><a>Ajuda</a></span><a>Marina</a></nav></header>
+<main>
+  <section class="wrap hero">
+    <div>
+      <p class="count"><b>2 dias</b>até o sorteio, na quinta, 20</p>
+      <h1 class="slab h1">Turma da faculdade</h1>
+      <p class="lead">Amigo secreto da turma de Arquitetura 2016. Presente até R$ 100, sorteio no dia 20 e troca no bar do Zé no sábado, 23.</p>
     </div>
     <div>
-      <div class="invite">
-        <h2>Chame a turma</h2>
-        <p>Quem abrir o link entra com a própria conta e já cai no grupo. Faltam 12 vagas.</p>
-        <div class="url"><b>amigosdesorte.com.br/g/K7QM4XZP</b><span>Copiar</span></div>
-        <div class="codeline"><span class="small" style="color:var(--blue-text)">Ou use o código</span><span class="code">K7QM-4XZP</span></div>
-        <div class="btns"><a class="btn btn-paper">Enviar no WhatsApp</a><a class="btn" style="box-shadow:inset 0 0 0 1.5px oklch(60% 0.08 255);color:var(--paper)">Copiar link</a></div>
-        <a class="renew">Gerar um código novo (o antigo para de funcionar)</a>
+      <div class="strip">
+        <div class="door today">18</div><div class="door">19</div><div class="door mark">20<small>sorteio</small></div><div class="door big"><span>troca</span><b>23</b></div>
       </div>
-      <div class="mine">
-        <h2>Minha lista de desejos</h2>
-        <p class="small muted" style="margin:6px 0 10px">Quem te tirar vai ver isto.</p>
-        <div class="wish">Livro da Conceição Evaristo<span>R$ 50 a 70</span></div>
-        <div class="wish">Planta pra varanda<span>até R$ 80</span></div>
-        <div class="wish">Caneca térmica<span>R$ 79</span></div>
-        <a class="btn btn-line btn-block" style="margin-top:12px">Adicionar desejo</a>
+      <div class="rows meta">
+        <div><span>Participantes</span><span class="v">18 de 30</span></div>
+        <div><span>Valor</span><span class="v">até R$ 100</span></div>
+        <div><span>Organização</span><span class="v">você</span></div>
       </div>
     </div>
+  </section>
+
+  <div class="sheet">
+    <div class="wrap inner">
+      <div class="col">
+        <section>
+          <h2 class="slab h3">Chame a turma</h2>
+          <span class="hint">Só você, que organiza, vê esta parte.</span>
+          <div class="cod"><span>K</span><span>7</span><span>Q</span><span>M</span><span class="dash">–</span><span>4</span><span>X</span><span>Z</span><span>P</span></div>
+          <div class="url"><span>amigosdesorte.com.br/g/K7QM4XZP</span><a>Copiar</a></div>
+          <div class="share">
+            <a class="btn btn-gold">Enviar no WhatsApp</a>
+            <a class="btn btn-outline">Copiar convite com o código</a>
+          </div>
+          <a class="renew">Gerar código novo. O link antigo para de funcionar e quem já entrou continua no grupo.</a>
+        </section>
+        <section>
+          <h2 class="slab h3">Minha lista de desejos</h2>
+          <span class="hint">Quem te tirar vê esta lista. Você não sabe quem é.</span>
+          <div class="rows wl">
+            <div><span>Caneca térmica, cor verde</span><span class="v">R$ 60</span></div>
+            <div><span>Livro "O avesso da pele"</span><span class="v">R$ 55</span></div>
+            <div><span>Meia divertida, tamanho 36</span><span class="v">R$ 25</span></div>
+          </div>
+          <a class="more">Adicionar um desejo</a>
+        </section>
+      </div>
+      <section>
+        <h2 class="slab h3">Quem está no grupo</h2>
+        <span class="hint">Só quem entrou no grupo vê esta lista.</span>
+        <div class="rows pp">
+          <div><span class="nm">Marina (você)</span><span class="v ok">lista pronta</span></div>
+          <div><span class="nm">Juliana Prado</span><span class="v ok">lista pronta</span></div>
+          <div><span class="nm">Rafael Moura</span><span class="v ok">lista pronta</span></div>
+          <div><span class="nm">Bruno Teixeira</span><span class="v no">sem lista ainda</span></div>
+          <div><span class="nm">Camila Ruas</span><span class="v ok">lista pronta</span></div>
+          <div><span class="nm">Diego Fonseca</span><span class="v no">sem lista ainda</span></div>
+        </div>
+        <a class="more">Ver as 18 pessoas</a>
+        <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a5 5 0 0110 0c0 5 2 6 2 6H4s2-1 2-6M9 18a2 2 0 004 0"/></svg><p>Dois ainda não escreveram a lista. A gente avisa no dia 19, um dia antes do sorteio.</p></div>
+      </section>
+    </div>
   </div>
-</div>
+</main>
 </body>
 </html>

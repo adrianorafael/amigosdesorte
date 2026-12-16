@@ -1,34 +1,27 @@
-# Protótipo de design: Amigos de Sorte (direção "Carta lacrada")
+# Protótipo de design: Amigos de Sorte (direção 12, Calendário do Advento)
 
-São telas estáticas em HTML e CSS, responsivas: celular primeiro, layout de computador a partir de 900px.
-Abra qualquer `.html` no navegador. As capturas estão em `telas/`.
+Telas estáticas para validar o design antes do desenvolvimento (Next.js na Vercel, login com Google, Meta/Facebook e Microsoft).
+O protótipo usa o vocabulário da opção 12:
+- fundo verde profundo e fonte slab dourada (Alfa Slab One + Albert Sans);
+- portinhas numeradas: a vermelha é "hoje" e a branca grande é a troca;
+- botões dourados;
+- folha branca que sobe;
+- linhas finas e caixinha de lembrete menta.
 
-| Tela | Arquivo | Quem vê |
-|---|---|---|
-| 1. Início | `01-inicio.html` | Qualquer pessoa |
-| 2. Entrar (Google, Facebook/Meta, Microsoft) | `02-entrar.html` | Qualquer pessoa |
-| 3. Completar cadastro | `03-cadastro.html` | Quem acabou de entrar pela primeira vez |
-| 4. Convite público do grupo | `04-convite.html` | Quem tem o link ou o código |
-| 5. Meus grupos | `05-meus-grupos.html` | Usuário logado |
-| 6. Criar grupo | `06-criar-grupo.html` | Usuário logado |
-| 7. Página do grupo | `07-grupo.html` | Só participantes (com o painel de convite para o organizador) |
-| 8. Revelação (carta) | `08-revelacao.html` | Só o próprio participante |
+Cada tela tem versão de celular (390px) e de computador (1280px) em `telas/`. As folhas `celular-1.png` e `celular-2.png` juntam as telas de celular.
 
-## Regras de produto que o design já assume
+| Tela | O que mostra |
+|---|---|
+| 01-inicio | Landing com o calendário de portas e o campo para digitar o código do convite. |
+| 02-entrar | Login social (Google, Facebook, Microsoft) com o grupo do convite em destaque. Não pede senha nem CPF. |
+| 03-cadastro | Completar o cadastro (nome completo e apelido). Ao concluir, a pessoa entra no grupo automaticamente. |
+| 04-convite | Página pública do link `/g/CODIGO`. Mostra só o nome, a capa (como porta), a descrição e o número de participantes, em portinhas cheias ou vazias. Tem `noindex`. |
+| 05-meus-grupos | Mostra os vários grupos da pessoa, a porta aberta do dia, o campo de código e os natais passados usados como modelo. |
+| 06-criar-grupo | Formulário com:<br>- nome e descrição;<br>- capa: 5 artes de porta ou uma foto;<br>- limite de 3 a 200 pessoas;<br>- datas escolhidas no calendário de dezembro;<br>- valor e local;<br>- regras;<br>- prévia pública. |
+| 07-grupo | Página do grupo, só para quem participa:<br>- contagem até o sorteio;<br>- o código em portinhas e o link (só o organizador vê), com WhatsApp e geração de código novo;<br>- a lista de participantes;<br>- a lista de desejos da pessoa. |
+| 08-revelacao | A porta do dia aberta com o nome de quem a pessoa tirou, a lista de desejos e um recado anônimo. |
 
-- **Entrada pelo link:** abrir o link ou digitar o código leva à página pública (4). Ao clicar em "Entrar no grupo", a pessoa faz login (2), completa o cadastro se for a primeira vez (3) e **entra no grupo automaticamente** ao concluir. Não há aprovação manual.
-- **Vários grupos por pessoa:** a tela "Meus grupos" (5) lista todos e destaca a carta que chegou.
-- **Limite do grupo:** o organizador escolhe de 3 a 200 pessoas (6). Quando o grupo enche, o link para de aceitar gente nova.
-- **Grupos privados:** não existe busca nem lista pública de grupos. Só se entra com o link ou o código.
-- **Código do grupo:** 8 caracteres aleatórios sem os caracteres ambíguos (0/O, 1/I/L), mostrados como `K7QM-4XZP`. O link usa o mesmo código: `/g/K7QM4XZP`. O organizador pode gerar um código novo, e o antigo para de funcionar.
-- **Dados públicos (página 4):** apenas nome, capa, descrição e número de participantes. Participantes, datas, valor, local e listas de desejos só aparecem para quem está no grupo.
-- **Capas:** 5 ilustrações próprias e a opção de enviar uma foto.
-- **Sorteio automático** na data e hora escolhidas, com regras opcionais (casais não se tiram, evitar o par do ano passado, organizador participa ou não).
-- **Cartas anônimas:** mensagens para quem você tirou, sem se identificar.
-- **Cadastro mínimo:** nome completo, como quer aparecer no grupo e aceite dos termos. Sem CPF, telefone ou endereço.
-
-## Sistema visual
-
-- Cores em OKLCH: azul-correio (`--blue`), papel (`--paper`), lacre vermelho (`--wax`) e tinta (`--ink`). Ver `estilo.css`.
-- Tipografia: Bodoni Moda para os títulos, Libre Franklin para o texto e Homemade Apple só nos trechos manuscritos da carta.
-- Alvos de toque de no mínimo 44px, texto de no mínimo 16px no corpo e contraste AA.
+Privacidade:
+- O que é público: nome do grupo, capa, descrição e contagem de participantes.
+- Os grupos não podem ser pesquisados. Para entrar, é preciso ter o link ou o código.
+- O código tem 8 caracteres aleatórios de um alfabeto sem caracteres ambíguos (sem 0/O nem 1/I), e o organizador pode gerar um novo.

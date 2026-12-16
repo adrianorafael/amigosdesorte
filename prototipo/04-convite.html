@@ -2,60 +2,74 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Natal da família Andrade · Convite · Amigos de Sorte</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Turma da faculdade · Amigos de Sorte</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
-  body { background: var(--paper-2); }
-  .head { background: var(--paper); border-bottom: 1px solid var(--line); }
-  .card { background: var(--paper); margin: 0 auto; max-width: 640px; }
-  .card .cover { height: 200px; }
-  .letter { padding: 26px 20px 30px; position: relative; }
-  .letter .seal { position: absolute; right: 20px; top: -28px; width: 56px; height: 56px; border-radius: 50%; background: var(--wax); box-shadow: inset 0 -4px 0 var(--wax-deep), 0 6px 12px -4px oklch(20% 0.1 25 / .5); }
-  .letter small { color: var(--ink-2); font-size: 14px; font-weight: 600; }
-  .letter h1 { color: var(--blue); margin: 8px 0 14px; }
-  .letter p.desc { font-size: 17px; line-height: 1.6; color: var(--ink-2); }
-  .count { display: flex; align-items: center; gap: 12px; margin: 22px 0 26px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .faces { display: flex; }
-  .faces span { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--paper); margin-left: -8px; }
-  .faces span:first-child { margin-left: 0; }
-  .count b { font-size: 16px; }
-  .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; width: 160px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 60%; background: var(--blue); }
-  .after { display: grid; gap: 12px; margin-top: 26px; }
-  .after li { display: flex; gap: 12px; font-size: 15px; color: var(--ink-2); }
-  .after li b { color: var(--ink); }
-  .after .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--blue); }
-  .privacy { margin-top: 26px; padding: 16px; border-radius: var(--radius); background: var(--paper-2); }
+  .capa { height: 200px; border-radius: 14px; position: relative; margin-top: 6px; }
+  .capa .knob { position: absolute; right: 18px; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); }
+  .capa .num { position: absolute; left: 16px; top: 12px; font-family: var(--slab); font-size: 34px; color: var(--paper); }
+  h1 { margin: 24px 0 10px; }
+  .vagas { margin-top: 26px; }
+  .vagas .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  .vagas i { aspect-ratio: 1; border-radius: 4px; background: var(--gold); }
+  .vagas i.free { background: transparent; box-shadow: inset 0 0 0 1.5px var(--g-line); }
+  .vagas p { margin-top: 10px; font-size: 15px; color: var(--g-text); }
+  .vagas p b { font-family: var(--slab); font-weight: 400; color: var(--gold); font-size: 22px; margin-right: 4px; }
+  .cta { margin-top: 24px; }
+  .sheet { margin-top: 34px; }
+  .sheet h2 { margin-bottom: 14px; }
+  .sheet .rows > div { justify-content: flex-start; align-items: flex-start; }
+  .sheet .rows .n { font-family: var(--slab); color: var(--red); font-size: 20px; flex: 0 0 26px; line-height: 1.2; }
+  .remind { margin-top: 20px; }
+  .sheet .inner > div + div { margin-top: 34px; }
+  @media (min-width: 900px) { .sheet .inner > div + div { margin-top: 0; } }
   @media (min-width: 900px) {
-    .outer { padding: 56px 0 80px; }
-    .card { border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -30px oklch(20% 0.06 255 / .35); }
-    .card .cover { height: 260px; }
-    .letter { padding: 40px 48px 44px; }
-    .letter .seal { right: 48px; top: -34px; width: 68px; height: 68px; }
+    .split { display: grid; grid-template-columns: 460px 1fr; gap: 72px; align-items: start; padding-top: 40px; }
+    .capa { height: 520px; margin: 0; }
+    .capa .num { font-size: 56px; }
+    h1 { margin-top: 0; }
+    .cta .btn { display: inline-flex; }
+    .sheet .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
   }
 </style>
 </head>
 <body>
-<div class="head"><div class="wrap topbar"><a class="logo"><span class="seal"></span>Amigos de Sorte</a><a class="link small">Entrar</a></div></div>
-<div class="outer">
-<div class="card">
-  <div class="cover cover-pinheiros"></div>
-  <div class="letter"><div class="seal"></div>
-    <small>Você recebeu um convite para o amigo secreto</small>
-    <h1 class="display h2">Natal da família Andrade</h1>
-    <p class="desc">O amigo oculto de sempre, agora com a tia Ana participando lá de Recife. Depois do sorteio cada um vê o valor combinado e a lista de desejos de quem tirou.</p>
-    <div class="count">
-      <div class="faces"><span class="av-1"></span><span class="av-2"></span><span class="av-3"></span><span class="av-4"></span></div>
-      <div><b>18 de 30 participantes</b><div class="bar"><i></i></div></div>
+<header class="wrap topbar"><a class="logo" href="01-inicio.html">Amigos de Sorte</a><a href="02-entrar.html">Entrar</a></header>
+<main>
+  <section class="wrap split">
+    <div class="capa art-laco"><span class="num">23</span><span class="knob"></span></div>
+    <div>
+      <h1 class="slab h1">Turma da faculdade</h1>
+      <p class="lead">Amigo secreto da turma de Arquitetura 2016. Presente até R$ 100, sorteio no dia 20 e troca no bar do Zé no sábado, 23. Quem não for, manda pelo correio!</p>
+      <div class="vagas">
+        <div class="grid">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="free"></i><i class="free"></i>
+          <i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i>
+        </div>
+        <p><b>18</b>de 30 participantes</p>
+      </div>
+      <div class="cta"><a class="btn btn-gold" href="02-entrar.html">Entrar no grupo</a></div>
     </div>
-    <a class="btn btn-blue btn-block">Entrar no grupo</a>
-    <ol class="after">
-      <li><span class="n">1</span><span><b>Entre</b> com Google, Facebook ou Microsoft.</span></li>
-      <li><span class="n">2</span><span><b>Confirme seu nome</b> e pronto, você já está no grupo.</span></li>
-    </ol>
-    <div class="privacy lock"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="12" height="8" rx="2"/><path d="M6 8V6a3 3 0 016 0v2"/></svg><span>Este grupo é privado. Quem está participando, as datas e as listas de desejos só aparecem para quem entrar.</span></div>
-  </div>
-</div>
-</div>
+  </section>
+  <section class="sheet">
+    <div class="wrap inner">
+      <div>
+        <h2 class="slab h3">Como funciona</h2>
+        <div class="rows">
+          <div><span class="n">1</span><p>Entre com Google, Facebook ou Microsoft e confirme o seu nome.</p></div>
+          <div><span class="n">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></div>
+          <div><span class="n">3</span><p>No dia do sorteio, abra a sua porta e descubra quem você tirou.</p></div>
+        </div>
+      </div>
+      <div>
+        <h2 class="slab h3">O que fica à vista</h2>
+        <p>Quem tem este link vê só o nome do grupo, a capa, a descrição e quantas pessoas entraram. <b>Os nomes da turma e as listas de desejos aparecem só para quem está dentro.</b></p>
+        <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="14" height="9" rx="2"/><path d="M7 10V7a4 4 0 018 0v3"/></svg><p>Este grupo não aparece em buscas. Só entra quem recebeu o link ou o código.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
 </body>
 </html>

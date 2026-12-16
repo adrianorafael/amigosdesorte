@@ -2,59 +2,62 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sua carta · Amigo secreto da firma · Amigos de Sorte</title>
+<title>Quem você tirou · Amigos de Sorte</title>
 <link rel="stylesheet" href="estilo.css">
 <style>
-  body { background: var(--blue); color: var(--paper); }
-  .bar { display: flex; justify-content: space-between; align-items: center; height: 60px; font-size: 14px; color: var(--blue-text); }
-  .bar a { color: var(--paper); font-weight: 600; }
-  .stage { display: grid; gap: 26px; padding: 18px 0 32px; }
-  .letter { background: var(--paper); color: var(--ink); border-radius: 8px; padding: 32px 24px 26px; position: relative; box-shadow: 0 30px 50px -22px oklch(8% 0.08 255); }
-  .letter .seal { position: absolute; right: 22px; top: -26px; width: 56px; height: 56px; border-radius: 50%; background: var(--wax); box-shadow: inset 0 -4px 0 var(--wax-deep); }
-  .letter .seal::after { content: ''; position: absolute; left: 46%; top: 0; bottom: 0; width: 3px; background: var(--paper); transform: rotate(18deg); opacity: .8; }
-  .letter small { font-size: 13px; color: var(--blue-2); font-weight: 600; }
-  .letter .hand { font-family: var(--hand); font-size: 16px; line-height: 2; color: oklch(32% 0.08 255); margin-top: 12px; }
-  .letter .nm { font-family: var(--display); font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: -.02em; color: var(--wax); margin: 12px 0 6px; }
-  .letter .meta { font-size: 14px; color: var(--ink-2); }
-  .letter .hide { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--blue); font-weight: 600; display: flex; justify-content: space-between; }
-  .side h2 { font-size: 15px; font-weight: 600; color: var(--blue-text); margin-bottom: 4px; }
-  .w { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-top: 1px solid oklch(48% 0.09 255); }
-  .w span { font-weight: 700; white-space: nowrap; }
-  .w small { display: block; color: var(--blue-text); font-size: 13px; }
-  .anon { margin-top: 22px; background: var(--blue-deep); border-radius: 14px; padding: 18px; }
-  .anon b { display: block; font-size: 16px; }
-  .anon p { color: var(--blue-text); font-size: 14px; margin: 4px 0 14px; }
-  .anon .input { background: var(--paper); border: 0; }
-  .anon .row { display: flex; gap: 8px; }
+  .bar { display: flex; justify-content: space-between; height: 68px; align-items: center; font-size: 14px; color: var(--g-text); }
+  .count { font-size: 15px; color: var(--g-text); }
+  .count b { font-family: var(--slab); font-weight: 400; color: var(--gold); font-size: 56px; display: block; line-height: 1; }
+  .opened { margin-top: 22px; position: relative; height: 300px; }
+  .inside { position: absolute; inset: 0; background: var(--paper); border-radius: 14px; color: var(--ink); padding: 26px 20px 22px 124px; display: flex; flex-direction: column; justify-content: center; }
+  .inside small { font-size: 13px; color: var(--ink-2); }
+  .inside .nm { font-family: var(--slab); font-size: 32px; line-height: 1.05; color: var(--red); margin: 6px 0 10px; }
+  .inside p { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .leaf { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; background: var(--red); border-radius: 14px 4px 4px 14px; transform: perspective(600px) rotateY(-28deg); transform-origin: left; box-shadow: 10px 0 24px -10px oklch(10% 0.05 165 / .7); font-family: var(--slab); color: var(--paper); font-size: 34px; padding: 14px; }
+  .wl { margin-top: 26px; }
+  .wl h2 { font-size: 15px; font-weight: 700; color: var(--g-text); margin-bottom: 6px; }
+  .wl .rows > div { color: var(--g-text); }
+  .wl .v { color: var(--gold); }
+  .foot { display: grid; gap: 10px; padding: 24px 0 32px; }
+  .remind { margin-top: 18px; }
   @media (min-width: 900px) {
-    .stage { grid-template-columns: 1.1fr 1fr; gap: 64px; padding: 56px 0 80px; align-items: start; }
-    .letter { padding: 52px 48px 36px; transform: rotate(-1.2deg); }
-    .letter .seal { width: 72px; height: 72px; top: -34px; right: 40px; }
-    .letter .hand { font-size: 19px; }
-    .letter .nm { font-size: 92px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding-top: 28px; align-items: start; }
+    .count b { font-size: 96px; }
+    .opened { height: 380px; }
+    .inside { padding-left: 170px; }
+    .inside .nm { font-size: 44px; }
+    .leaf { width: 120px; font-size: 48px; }
+    .wl { margin-top: 0; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="bar"><a>← Meus grupos</a><span>Amigo secreto da firma · Troca em 19/12</span></div>
-  <div class="stage">
-    <div class="letter"><div class="seal"></div>
-      <small>Carta para Helena, lacre rompido agora</small>
-      <p class="hand">Querida Helena, neste Natal você vai presentear...</p>
-      <div class="nm">Marcelo</div>
-      <p class="meta">Valor combinado: até R$ 100 · Troca na sexta, 19/12, no escritório</p>
-      <div class="hide"><span>Esconder o nome</span><span>Lacrar de novo</span></div>
+<main class="wrap">
+  <div class="bar"><span>Família Prado</span><span>20 de dezembro</span></div>
+  <div class="split">
+    <div>
+      <p class="count"><b>4 dias</b>até a troca, na casa da vó Lurdes</p>
+      <div class="opened">
+        <div class="inside"><small>Atrás da porta 20 você tirou</small><div class="nm">Juliana Prado</div><p>Ela escreveu: "qualquer coisa de café ou um livro bom".</p></div>
+        <div class="leaf">20</div>
+      </div>
     </div>
-    <div class="side">
-      <h2>O Marcelo pediu</h2>
-      <div class="w"><div>Algo pra churrasqueira<small>"Pegador ou avental, tô precisando"</small></div><span>R$ 60 a 80</span></div>
-      <div class="w"><div>Vinho tinto chileno<small>Carménère, se possível</small></div><span>R$ 55</span></div>
-      <div class="w"><div>Camiseta do Galo<small>Tamanho G</small></div><span>R$ 99</span></div>
-      <div class="anon"><b>Mandar uma carta anônima pro Marcelo</b><p>Ele não vai saber que foi você. Bom pra tirar dúvida de tamanho ou de time.</p>
-        <div class="row"><input class="input" placeholder="Ex.: Prefere tinto ou branco?"><a class="btn btn-wax">Enviar</a></div></div>
+    <div>
+      <div class="wl">
+        <h2>A lista da Juliana</h2>
+        <div class="rows">
+          <div><span>Moedor de café manual<span class="sub">De preferência de cerâmica</span></span><span class="v">R$ 89</span></div>
+          <div><span>Livro "Torto Arado"</span><span class="v">R$ 52</span></div>
+          <div><span>Caneca grande, sem frase</span><span class="v">R$ 40</span></div>
+        </div>
+      </div>
+      <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="14" height="9" rx="2"/><path d="M7 10V7a4 4 0 018 0v3"/></svg><p>Só você sabe disso. Nem o organizador vê quem tirou quem.</p></div>
+      <div class="foot">
+        <a class="btn btn-gold">Mandar um recado anônimo</a>
+        <a class="btn btn-ghost" href="05-meus-grupos.html">Fechar a porta</a>
+      </div>
     </div>
   </div>
-</div>
+</main>
 </body>
 </html>
