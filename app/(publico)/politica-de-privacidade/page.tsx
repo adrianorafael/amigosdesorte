@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import { PaginaInstitucional } from '@/components/pagina-institucional';
+
+export const metadata: Metadata = {
+  title: 'Política de privacidade',
+  description: 'Quais dados o Amigos de Sorte guarda, para quê, quem vê e por quanto tempo.',
+  robots: { index: true, follow: true },
+  alternates: { canonical: '/politica-de-privacidade' },
+};
+
+const campos: [string, string, string][] = [
+  ['E-mail da conta', 'Identificar a sua conta no login e juntar Google, Facebook e Microsoft da mesma pessoa. Nunca aparece para outra pessoa e não mandamos e-mail.', 'Até você excluir a conta'],
+  ['Identificador do Google, Facebook ou Microsoft', 'Fazer o login', 'Até você excluir a conta'],
+  ['Nome completo', 'Quem te tirou saber quem você é; lista de participantes do grupo', 'Até você excluir a conta'],
+  ['Como te chamam (apelido)', 'Nome mostrado no grupo, na porta e no mural', 'Até você excluir a conta'],
+  ['Aceite dos termos (versão e data)', 'Provar o seu consentimento', 'Até você excluir a conta'],
+  ['Participação em grupos', 'Funcionamento do grupo', 'Até você sair, ser removido, o grupo ser excluído ou a conta ser excluída'],
+  ['Lista de desejos', 'Orientar o presente', 'Apagada quando você sai do grupo ou exclui a conta'],
+  ['Recados do mural', 'Combinar a troca', 'Ficam no grupo; sem o seu nome depois da exclusão da conta'],
+  ['Quem você tirou no sorteio', 'Você saber quem tirou; evitar repetir o par no ano seguinte', '24 meses depois do fim do grupo, ou quando o sorteio é desfeito'],
+  ['Mensagens anônimas (guardadas cifradas)', 'Tirar dúvidas sobre o presente', '90 dias depois do fim do grupo, ou quando o sorteio é desfeito'],
+  ['Foto de capa do grupo', 'Identificar o grupo no convite. Removemos a localização e os outros dados da foto no envio', 'Até a capa ser trocada ou o grupo excluído'],
+  ['Avisos', 'Informar você do que acontece no grupo', '90 dias'],
+  ['Denúncias', 'Tratar abuso', '12 meses'],
+  ['Registro de ações sensíveis', 'Segurança', '12 meses'],
+  ['Resumo cifrado do endereço de internet (IP)', 'Conter abuso, como quem tenta adivinhar códigos', '2 dias'],
+];
+
+export default function Privacidade() {
+  return (
+    <PaginaInstitucional titulo="Política de privacidade" chamada="O que guardamos, para quê, quem vê e por quanto tempo. Rascunho pendente de revisão jurídica.">
+      <h2>O que guardamos</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Dado</th><th scope="col">Para quê</th><th scope="col">Por quanto tempo</th></tr>
+        </thead>
+        <tbody>
+          {campos.map(([d, f, r]) => (
+            <tr key={d}><td>{d}</td><td>{f}</td><td>{r}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <h2>O que não pedimos</h2>
+      <p>CPF, telefone, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes.</p>
+      <h2>Quem vê o quê</h2>
+      <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas.</p>
+      <h2>Cookies</h2>
+      <p>Só os essenciais: o da sua sessão e o que guarda o convite por duas horas enquanto você faz o login. Não usamos cookie de publicidade nem de rastreio.</p>
+      <h2>Seus direitos</h2>
+      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. A exclusão apaga o seu cadastro, as suas participações, listas, pares e conversas em que você foi presenteado. Cópias de segurança do banco são guardadas por até 30 dias e depois descartadas.</p>
+      <h2>Onde ficam os dados</h2>
+      <p>Num banco de dados do Supabase e em servidores da Vercel, que hospedam o site.</p>
+    </PaginaInstitucional>
+  );
+}

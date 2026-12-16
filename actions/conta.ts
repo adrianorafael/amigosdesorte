@@ -1,0 +1,82 @@
+'use server';
+/** Login, cadastro, conta e saída. */
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { criarClienteServidor } from '@/lib/supabase/server';
+import { exigirSessao } from '@/lib/acesso';
+import { sql } from '@/lib/db';
+import { env } from '@/lib/env';
+import { rota } from '@/lib/rotas';
+import { VERSAO_DOS_TERMOS } from '@/lib/termos';
+import { lerCodigoPendente } from '@/lib/convite-pendente';
+import { executarEntrada } from '@/lib/fluxo-convite';
+import { errosPorCampo, type Resultado } from '@/lib/resultado';
+
+const PROVEDORES = { google: 'Google', facebook: 'Facebook', azure: 'Microsoft' } as const;
+type Provedor = keyof typeof PROVEDORES;
+
+/** Começa o login social. O destino depois do provedor é sempre o mesmo caminho fixo. */
+export async function entrarCom(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const provedor = String(dados.get('provedor') ?? '') as Provedor;
+  if (!(provedor in PROVEDORES)) return { erro: 'Escolha Google, Facebook ou Microsoft.' };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: provedor,
+    options: {
+      redirectTo: `${env.NEXT_PUBLIC_SITE_URL}${rota.retornoDoLogin()}`,
+      scopes: provedor === 'azure' ? 'email openid profile' : provedor === 'facebook' ? 'email public_profile' : undefined,
+    },
+  });
+  if (error || !data.url) {
+    return { erro: `Não conseguimos concluir a entrada com o ${PROVEDORES[provedor]}. Tente de novo ou use outra conta.` };
+  }
+  redirect(data.url);
+}
+
+const esquemaCadastro = z.object({
+  nomeCompleto: z.string().trim().min(3, 'Escreva o nome completo, com pelo menos 3 letras.').max(80, 'Use até 80 caracteres.'),
+  apelido: z.string().trim().min(2, 'Escreva como te chamam, com pelo menos 2 letras.').max(24, 'Use até 24 caracteres.'),
+  aceite: z.literal('sim', { error: 'Para continuar, aceite os Termos e a Política de privacidade.' }),
+});
+
+export async function concluirCadastro(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const sessao = await exigirSessao({ cadastro: false });
+  const v = esquemaCadastro.safeParse({
+    nomeCompleto: dados.get('nomeCompleto') ?? '',
+    apelido: dados.get('apelido') ?? '',
+    aceite: dados.get('aceite') ?? '',
+  });
+  if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
+  await sql`
+    update public.perfis
+       set nome_completo = ${v.data.nomeCompleto}, apelido = ${v.data.apelido},
+           termos_versao = ${VERSAO_DOS_TERMOS}, termos_aceitos_em = now(),
+           cadastro_completo_em = coalesce(cadastro_completo_em, now())
+     where id = ${sessao.usuarioId}
+  `;
+  if (await lerCodigoPendente()) {
+    const r = await executarEntrada(sessao.usuarioId);
+    if ('erro' in r) return { erro: `Seu cadastro está pronto, mas não deu para entrar no grupo. ${r.erro}` };
+    redirect(rota.grupo(r.dados));
+  }
+  redirect(rota.grupos());
+}
+
+const esquemaConta = esquemaCadastro.omit({ aceite: true });
+
+export async function salvarConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const sessao = await exigirSessao();
+  const v = esquemaConta.safeParse({ nomeCompleto: dados.get('nomeCompleto') ?? '', apelido: dados.get('apelido') ?? '' });
+  if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
+  await sql`
+    update public.perfis set nome_completo = ${v.data.nomeCompleto}, apelido = ${v.data.apelido}
+     where id = ${sessao.usuarioId}
+  `;
+  return { ok: true };
+}
+
+export async function sair(): Promise<void> {
+  const supabase = await criarClienteServidor();
+  await supabase.auth.signOut();
+  redirect(rota.inicio());
+}

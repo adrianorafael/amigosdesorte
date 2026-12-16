@@ -1,0 +1,55 @@
+import type { NextConfig } from 'next';
+
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+
+const cabecalhosDeSeguranca = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  {
+    // Começa em modo relatório (spec 2.10); vira obrigatória depois de observada no preview.
+    key: 'Content-Security-Policy-Report-Only',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      `connect-src 'self' ${supabase}`,
+      "frame-ancestors 'none'",
+    ].join('; '),
+  },
+  { key: 'X-Frame-Options', value: 'DENY' },
+];
+
+const naoIndexar = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
+  // O AGENTS.md do projeto é escrito à mão (R13).
+  agentRules: false,
+  experimental: {
+    // Capa de até 2 MB mais o envelope do formulário.
+    serverActions: { bodySizeLimit: '3mb' },
+    agentUpgrade: false,
+  },
+  async headers() {
+    return [
+      { source: '/:path*', headers: cabecalhosDeSeguranca },
+      {
+        source: '/convite/:path*',
+        headers: [...naoIndexar, { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'private, no-store' }],
+      },
+      ...['/grupos/:path*', '/grupos', '/criar-grupo', '/avisos', '/minha-conta/:path*', '/minha-conta', '/administracao/:path*',
+        '/entrar', '/concluir-cadastro', '/entrar-no-grupo', '/conta-excluida', '/entrar-de-teste'].map((source) => ({
+        source,
+        headers: naoIndexar,
+      })),
+    ];
+  },
+};
+
+export default nextConfig;

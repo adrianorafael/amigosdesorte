@@ -1,0 +1,21 @@
+/** Ícones em SVG embutido, decorativos (aria-hidden). */
+type P = { className?: string };
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+
+export const IconeSino = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M6 9a5 5 0 0110 0c0 5 2 6 2 6H4s2-1 2-6M9 18a2 2 0 004 0" />
+  </svg>
+);
+export const IconeCadeado = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <rect x="4" y="10" width="14" height="9" rx="2" />
+    <path d="M7 10V7a4 4 0 018 0v3" />
+  </svg>
+);
+export const IconeOlho = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M1 11s4-7 10-7 10 7 10 7-4 7-10 7S1 11 1 11z" />
+    <circle cx="11" cy="11" r="3" />
+  </svg>
+);

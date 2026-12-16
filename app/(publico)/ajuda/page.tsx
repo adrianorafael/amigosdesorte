@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { PaginaInstitucional } from '@/components/pagina-institucional';
+
+export const metadata: Metadata = {
+  title: 'Ajuda do amigo secreto',
+  description: 'Respostas para as dúvidas mais comuns sobre o amigo secreto e o amigo oculto no Amigos de Sorte.',
+  robots: { index: true, follow: true },
+  alternates: { canonical: '/ajuda' },
+};
+
+const perguntas: [string, string][] = [
+  ['Quanto custa?', 'Nada. Todas as funções são gratuitas e o site não tem anúncio.'],
+  ['Quem organiza vê quem tirou quem?', 'Não. Cada pessoa vê só o nome que ela tirou. Nem quem organiza nem quem cuida do site enxerga os pares.'],
+  ['O link do login abriu dentro do Instagram ou do Facebook e não funcionou.', 'Alguns aplicativos abrem o link num navegador próprio que bloqueia o login. Toque nos três pontinhos e escolha abrir no navegador do celular (Chrome ou Safari).'],
+  ['Entrei e não apareci no grupo.', 'O convite fica guardado por duas horas enquanto você faz o login. Se passou disso, abra o link do convite de novo e toque em "Entrar no grupo".'],
+  ['O grupo está cheio. E agora?', 'Quem organiza pode aumentar o limite do grupo, até 200 pessoas.'],
+  ['O sorteio já foi feito e alguém ficou de fora.', 'Quem organiza desfaz o sorteio, a pessoa entra pelo convite e o sorteio é feito de novo. Todo mundo é avisado de que o nome anterior não vale mais.'],
+  ['Posso trocar de nome?', 'Pode, em Minha conta. O nome novo aparece em todos os seus grupos.'],
+  ['A mensagem anônima é mesmo anônima?', 'É. O texto é guardado cifrado e ninguém, nem quem organiza nem quem cuida do site, vê quem mandou. Se alguém abusar, silencie a conversa ou denuncie a mensagem.'],
+  ['Como saio de um grupo?', 'Na página do grupo, em "Sair do grupo". Depois do sorteio, só quem organiza pode tirar alguém.'],
+  ['Como apago a minha conta?', 'Em Minha conta, "Excluir minha conta". Antes, você pode baixar os seus dados.'],
+];
+
+export default function Ajuda() {
+  return (
+    <PaginaInstitucional ativo="ajuda" titulo="Ajuda" chamada="As dúvidas que mais aparecem em dezembro.">
+      {perguntas.map(([p, r]) => (
+        <div key={p}>
+          <h2>{p}</h2>
+          <p>{r}</p>
+        </div>
+      ))}
+    </PaginaInstitucional>
+  );
+}
