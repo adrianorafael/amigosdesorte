@@ -1,0 +1,113 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
+import { grupoDoConvite } from '@/lib/dados/convite-pagina';
+import { estaBloqueado } from '@/lib/dados/convites';
+import { lerSessao, lerMembro } from '@/lib/acesso';
+import { consumir, hashDoIp, MINUTO } from '@/lib/limite';
+import { codigoErradoEstourou, registrarCodigoErrado } from '@/lib/fluxo-convite';
+import { Cabecalho } from '@/components/cabecalho';
+import { Lembrete } from '@/components/lembrete';
+import { IconeCadeado } from '@/components/icones';
+import { DenunciarGrupo } from '@/components/denunciar-grupo';
+import { FormEntrarNoGrupo } from '@/components/form-entrar-no-grupo';
+import { rota } from '@/lib/rotas';
+
+type Props = { params: Promise<{ codigo: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const codigo = normalizarCodigo((await params).codigo);
+  const grupo = codigo ? await grupoDoConvite(codigo) : null;
+  const base: Metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer' };
+  if (!grupo || !codigo) return { ...base, title: 'Convite' };
+  const titulo = `Você foi chamado para ${grupo.nome}`;
+  const descricao = 'Entre no amigo secreto pelo celular, escreva a sua lista de desejos e espere o sorteio.';
+  return {
+    ...base,
+    title: { absolute: titulo },
+    description: descricao,
+    openGraph: { title: titulo, description: descricao, images: grupo.temFoto ? [rota.capaDoConvite(codigo)] : undefined },
+  };
+}
+
+function MuitasTentativas() {
+  return (
+    <main id="conteudo" className="wrap" style={{ paddingTop: 60 }}>
+      <h1 className="slab h2">Muitas tentativas</h1>
+      <p className="lead" style={{ marginTop: 12 }}>Espere alguns minutos e tente de novo.</p>
+    </main>
+  );
+}
+
+export default async function Convite({ params }: Props) {
+  const bruto = (await params).codigo;
+  const codigo = normalizarCodigo(decodeURIComponent(bruto));
+  if (!codigo) notFound();
+  if (codigo !== bruto) redirect(rota.convite(codigo));
+  const ip = await hashDoIp();
+  const sessao = await lerSessao();
+  if (!(await consumir(`convite:ip:${ip}`, 20, MINUTO)) || (await codigoErradoEstourou(ip, sessao?.usuarioId ?? null))) return <MuitasTentativas />;
+  const grupo = await grupoDoConvite(codigo);
+  if (!grupo) {
+    await registrarCodigoErrado(ip, sessao?.usuarioId ?? null);
+    notFound();
+  }
+  if (sessao && (await lerMembro(grupo.grupoId, sessao.usuarioId))) redirect(rota.grupo(grupo.grupoId));
+  const bloqueado = sessao ? await estaBloqueado(grupo.grupoId, sessao.usuarioId) : false;
+  const cheio = bloqueado || grupo.totalMembros >= grupo.limite;
+
+  let aviso: string | null = null;
+  if (grupo.status === 'encerrado') aviso = 'Este amigo secreto já aconteceu.';
+  else if (grupo.status === 'sorteado') aviso = 'O sorteio deste grupo já foi feito. Não dá mais para entrar.';
+  else if (cheio) aviso = 'Este grupo está cheio. Fale com quem organiza.';
+
+  const quadrinhos = Math.min(grupo.limite, 60);
+  const ocupados = Math.round((Math.min(grupo.totalMembros, grupo.limite) / grupo.limite) * quadrinhos);
+  const fundoFoto = grupo.temFoto ? { backgroundImage: `url(${JSON.stringify(rota.capaDoConvite(codigo))})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined;
+
+  return (
+    <div className="tela-convite">
+      <Cabecalho />
+      <main id="conteudo">
+        <section className="wrap split">
+          <div className={`capa ${grupo.temFoto ? '' : `art-${grupo.capaArte}`}`} style={fundoFoto} aria-hidden="true">
+            <span className="knob" />
+          </div>
+          <div>
+            <h1 className="slab h1">{grupo.nome}</h1>
+            {grupo.descricao && <p className="lead">{grupo.descricao}</p>}
+            <div className="vagas">
+              <div className="grid" aria-hidden="true">
+                {Array.from({ length: quadrinhos }, (_, i) => <i key={i} className={i < ocupados ? '' : 'free'} />)}
+              </div>
+              <p><b>{grupo.totalMembros}</b>de {grupo.limite} participantes</p>
+            </div>
+            <div className="cta">
+              {aviso ? <p className="alerta" role="status">{aviso}</p> : <FormEntrarNoGrupo codigo={codigo} />}
+            </div>
+          </div>
+        </section>
+        <section className="sheet">
+          <div className="wrap inner">
+            <div>
+              <h2 className="slab h3">Como funciona</h2>
+              <div className="rows">
+                <div><span className="n">1</span><p>Entre com Google, Facebook ou Microsoft e confirme o seu nome.</p></div>
+                <div><span className="n">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></div>
+                <div><span className="n">3</span><p>Quando quem organiza sortear, abra a sua porta e descubra quem você tirou.</p></div>
+              </div>
+            </div>
+            <div>
+              <h2 className="slab h3">O que fica à vista</h2>
+              <p>Quem tem este link vê só o nome do grupo, a capa, a descrição e quantas pessoas entraram. <b>Os nomes da turma e as listas de desejos aparecem só para quem está dentro.</b></p>
+              <Lembrete icone={<IconeCadeado />}>Este grupo não aparece em buscas. Só entra quem recebeu o link ou o código.</Lembrete>
+              <div style={{ marginTop: 24 }}><DenunciarGrupo codigo={codigo} /></div>
+              <p style={{ marginTop: 24 }}><Link className="link" href={rota.inicio()}>Conhecer o Amigos de Sorte</Link></p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

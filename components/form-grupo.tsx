@@ -1,0 +1,207 @@
+'use client';
+import { useActionState, useState } from 'react';
+import Link from 'next/link';
+import { criarGrupo, editarGrupo } from '@/actions/grupo';
+import { ARTES, NOME_DA_ARTE, CapaPorta, type Arte } from './porta';
+import { Campo } from './campo';
+import { BotaoEnviar } from './botao-enviar';
+import { MensagemDoFormulario } from './mensagem-do-formulario';
+import { reduzirFoto } from './reduzir-foto';
+
+export type ValoresGrupo = {
+  nome: string;
+  descricao: string;
+  capaArte: Arte;
+  temFoto: boolean;
+  fotoUrl: string | null;
+  limite: number;
+  dataTroca: string;
+  valor: string;
+  local: string;
+  organizadorParticipa: boolean;
+  evitarParAnterior: boolean;
+};
+
+export function FormGrupo({
+  modo,
+  valores,
+  grupoId,
+  origemId,
+  origemNome,
+  minimo,
+  travadoPeloSorteio,
+  hoje,
+  maxData,
+  cancelar,
+}: {
+  modo: 'criar' | 'editar' | 'copiar';
+  valores: ValoresGrupo;
+  grupoId?: string;
+  origemId?: string;
+  origemNome?: string;
+  minimo: number;
+  travadoPeloSorteio?: boolean;
+  hoje: string;
+  maxData: string;
+  cancelar: string;
+}) {
+  const [estado, acao] = useActionState(modo === 'editar' ? editarGrupo : criarGrupo, null);
+  const erros = estado && 'campos' in estado ? (estado.campos ?? {}) : {};
+  const [nome, setNome] = useState(valores.nome);
+  const [descricao, setDescricao] = useState(valores.descricao);
+  const [arte, setArte] = useState<Arte>(valores.capaArte);
+  const [capaTipo, setCapaTipo] = useState<'arte' | 'foto'>(valores.temFoto ? 'foto' : 'arte');
+  const [previa, setPrevia] = useState<string | null>(valores.fotoUrl);
+  const [erroFoto, setErroFoto] = useState<string | null>(null);
+  const [limite, setLimite] = useState(valores.limite);
+
+  async function escolherFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    setErroFoto(null);
+    const entrada = e.currentTarget;
+    const arquivo = entrada.files?.[0];
+    if (!arquivo) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+      setErroFoto('Use uma foto em JPEG, PNG ou WebP.');
+      entrada.value = '';
+      return;
+    }
+    const reduzida = await reduzirFoto(arquivo);
+    if (reduzida.size > 2 * 1024 * 1024) {
+      setErroFoto('A foto passa de 2 MB mesmo reduzida. Escolha outra.');
+      entrada.value = '';
+      return;
+    }
+    const dt = new DataTransfer();
+    dt.items.add(reduzida);
+    entrada.files = dt.files;
+    setPrevia(URL.createObjectURL(reduzida));
+    setCapaTipo('foto');
+  }
+
+  const textoBotao = modo === 'editar' ? 'Salvar alterações' : 'Criar grupo e pegar o link';
+  return (
+    <div className="layout">
+      <form action={acao} className="sheet" noValidate encType="multipart/form-data">
+        {grupoId && <input type="hidden" name="grupoId" value={grupoId} />}
+        {origemId && <input type="hidden" name="origem" value={origemId} />}
+        <input type="hidden" name="capaTipo" value={capaTipo} />
+        <MensagemDoFormulario estado={estado} />
+        <div className="part">
+          <Campo id="nome" rotulo="Nome do grupo" dica="Aparece no convite. Qualquer pessoa com o link vê." erro={erros.nome}>
+            {(p) => <input {...p} name="nome" className="input" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} required />}
+          </Campo>
+          <Campo id="descricao" rotulo="Descrição" dica="Também aparece no convite. Não coloque endereço de casa nem telefone." erro={erros.descricao}>
+            {(p) => <textarea {...p} name="descricao" className="input" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={300} />}
+          </Campo>
+        </div>
+
+        <fieldset className="part">
+          <legend className="slab h3">Capa</legend>
+          <span className="hint">É a porta do grupo no convite e na lista de cada um.</span>
+          <div className="capas" role="radiogroup" aria-label="Capa do grupo">
+            {ARTES.map((a) => (
+              <label key={a} className={`door art-${a} ${capaTipo === 'arte' && arte === a ? 'sel' : ''}`} title={NOME_DA_ARTE[a]}>
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name="capaArte"
+                  value={a}
+                  checked={arte === a}
+                  onChange={() => {
+                    setArte(a);
+                    setCapaTipo('arte');
+                  }}
+                />
+                <span className="sr-only">{NOME_DA_ARTE[a]}</span>
+              </label>
+            ))}
+            <label
+              className={`door up ${capaTipo === 'foto' ? 'sel' : ''}`}
+              style={previa && capaTipo === 'foto' ? { backgroundImage: `url(${JSON.stringify(previa)})`, backgroundSize: 'cover' } : undefined}
+            >
+              <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={escolherFoto} aria-describedby="foto-dica" />
+              {!(previa && capaTipo === 'foto') && (
+                <span>
+                  <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M11 15V4M6.5 8.5L11 4l4.5 4.5M4 18h14" /></svg>
+                  Sua foto
+                </span>
+              )}
+              {previa && capaTipo === 'foto' && <span className="sr-only">Sua foto (escolhida)</span>}
+            </label>
+          </div>
+          <span className="hint" id="foto-dica">Foto em JPEG, PNG ou WebP, até 2 MB. A gente apaga a localização da foto antes de guardar.</span>
+          {erroFoto && <p className="erro" role="alert">{erroFoto}</p>}
+        </fieldset>
+
+        <div className="part">
+          <Campo id="limite" rotulo="Quantas pessoas, no máximo" erro={erros.limite}
+            dica={`De ${minimo} a 200. Quem abre o link e faz o cadastro já entra, sem esperar aprovação. Quando enche, o link para de aceitar gente nova.`}>
+            {(p) => (
+              <div className="step">
+                <button type="button" aria-label="Diminuir" onClick={() => setLimite((l) => Math.max(minimo, l - 1))}>−</button>
+                <input {...p} name="limite" type="number" inputMode="numeric" min={minimo} max={200} value={limite}
+                  onChange={(e) => setLimite(Number(e.target.value))} className="input numero" />
+                <button type="button" aria-label="Aumentar" onClick={() => setLimite((l) => Math.min(200, l + 1))}>+</button>
+              </div>
+            )}
+          </Campo>
+        </div>
+
+        <div className="part">
+          <Campo id="dataTroca" rotulo="Dia da troca" erro={erros.dataTroca}
+            dica="Opcional, dá pra marcar depois. O sorteio você faz na página do grupo, quando a turma toda tiver entrado.">
+            {(p) => <input {...p} name="dataTroca" type="date" className="input" defaultValue={valores.dataTroca} min={hoje} max={maxData} />}
+          </Campo>
+        </div>
+
+        <div className="part">
+          <div className="two">
+            <Campo id="valor" rotulo="Valor do presente, em reais" erro={erros.valor} dica="Opcional. Por exemplo: 100">
+              {(p) => <input {...p} name="valor" className="input" inputMode="decimal" defaultValue={valores.valor} maxLength={12} />}
+            </Campo>
+            <Campo id="local" rotulo="Onde vai ser a troca" erro={erros.local} dica="Opcional. Só quem está no grupo vê.">
+              {(p) => <input {...p} name="local" className="input" defaultValue={valores.local} maxLength={120} />}
+            </Campo>
+          </div>
+        </div>
+
+        <fieldset className="part">
+          <legend className="slab h3" style={{ marginBottom: 10 }}>Regras do sorteio</legend>
+          {travadoPeloSorteio && <p className="hint">O sorteio já foi feito, então estas regras ficam como estão. Para mudar, desfaça o sorteio.</p>}
+          <div className="rows">
+            <div className="rule"><p><b>Casais não se tiram.</b> Você marca os pares na página do grupo, antes de sortear.</p></div>
+            {(origemId || valores.evitarParAnterior || modo === 'editar') && (origemId || origemNome) ? (
+              <label className="rule caixa">
+                <input type="checkbox" name="evitarParAnterior" value="sim" defaultChecked={valores.evitarParAnterior} disabled={travadoPeloSorteio} />
+                <p><b>Ninguém repete o par do ano passado.</b> Vale para quem estava em {origemNome ?? 'o grupo de origem'}. Se não der, o sorteio sai sem essa regra e você fica sabendo.</p>
+              </label>
+            ) : null}
+            <label className="rule caixa">
+              <input type="checkbox" name="organizadorParticipa" value="sim" defaultChecked={valores.organizadorParticipa} disabled={travadoPeloSorteio} />
+              <p><b>Eu também participo.</b> Você entra no sorteio como todo mundo e não vê quem tirou quem.</p>
+            </label>
+            {travadoPeloSorteio && (
+              <>
+                {valores.organizadorParticipa && <input type="hidden" name="organizadorParticipa" value="sim" />}
+                {valores.evitarParAnterior && <input type="hidden" name="evitarParAnterior" value="sim" />}
+              </>
+            )}
+          </div>
+        </fieldset>
+
+        <div className="part actions">
+          <BotaoEnviar enviando="Salvando">{textoBotao}</BotaoEnviar>
+          {modo !== 'editar' && <span className="hint">O código do convite é gerado na hora, com 8 caracteres aleatórios.</span>}
+          <Link className="btn btn-outline" href={cancelar}>Cancelar</Link>
+        </div>
+      </form>
+      <aside className="preview" aria-label="Prévia do convite">
+        <p className="cap" style={{ marginBottom: 10 }}>Assim o convite aparece para quem recebe o link</p>
+        <CapaPorta className="capa" arte={arte} fotoUrl={capaTipo === 'foto' ? previa : null} />
+        <h3 className="slab h3">{nome || 'Nome do grupo'}</h3>
+        <p className="cap">{descricao}</p>
+        <div className="rows"><div><span>Participantes</span><span className="v gold">1 de {limite || '?'}</span></div></div>
+      </aside>
+    </div>
+  );
+}

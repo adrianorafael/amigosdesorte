@@ -5,7 +5,7 @@ export function Lembrete({ children, icone }: { children: React.ReactNode; icone
   return (
     <div className="remind">
       {icone ?? <IconeSino />}
-      <p>{children}</p>
+      <div className="remind-texto">{children}</div>
     </div>
   );
 }
