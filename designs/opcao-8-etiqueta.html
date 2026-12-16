@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte · Opção 8: Etiqueta de presente</title>
+<!-- Direção: o mundo é a etiqueta "De / Para" amarrada no presente. Cor: restrita, verde-pinheiro sobre papel neutro com um vermelho de fita. Recusa: grade de três cards iguais. -->
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: oklch(97.5% 0.006 150);
+    --pine: oklch(33% 0.07 158);
+    --pine-soft: oklch(48% 0.05 158);
+    --line: oklch(88% 0.015 150);
+    --ribbon: oklch(55% 0.2 25);
+    --tag: oklch(93% 0.03 85);
+    --pen: oklch(30% 0.08 255);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Hanken Grotesk',sans-serif; background:var(--ground); color:var(--pine); width:1440px; font-size:17px; }
+  nav { display:flex; align-items:baseline; justify-content:space-between; padding:30px 96px; border-bottom:1px solid var(--line); }
+  .logo { font-family:'Gloock'; font-size:26px; }
+  .logo span { color:var(--ribbon); }
+  nav .links { display:flex; gap:34px; color:var(--pine-soft); font-weight:500; }
+  nav .btn { font-weight:700; }
+  .hero { display:grid; grid-template-columns:1fr 520px; padding:72px 96px 96px; gap:40px; align-items:center; }
+  h1 { font-family:'Gloock'; font-weight:400; font-size:96px; line-height:.95; letter-spacing:-.025em; text-wrap:balance; }
+  .lead { font-size:21px; line-height:1.55; color:var(--pine-soft); margin:30px 0 40px; max-width:44ch; }
+  .actions { display:flex; align-items:center; gap:28px; }
+  .primary { background:var(--pine); color:var(--ground); padding:18px 30px; border-radius:12px; font-weight:700; font-size:18px; }
+  .secondary { font-weight:700; text-decoration:underline; text-underline-offset:5px; text-decoration-color:var(--ribbon); text-decoration-thickness:2px; }
+  .tagwrap { position:relative; height:560px; }
+  .string { position:absolute; inset:0; }
+  .tag { position:absolute; left:70px; top:120px; width:400px; height:300px; background:var(--tag); transform:rotate(-7deg); clip-path:polygon(18% 0,100% 0,100% 100%,18% 100%,0 50%); box-shadow:0 1px 0 var(--line); padding:44px 44px 40px 120px; }
+  .tag .hole { position:absolute; left:34px; top:50%; width:26px; height:26px; border-radius:50%; background:var(--ground); transform:translateY(-50%); box-shadow:inset 0 0 0 4px oklch(85% 0.04 85); }
+  .tag dl { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; align-items:baseline; }
+  .tag dt { font-family:'Gloock'; font-size:26px; color:var(--pine-soft); }
+  .tag dd { font-family:'Nanum Pen Script'; font-size:58px; color:var(--pen); line-height:1.05; border-bottom:1.5px solid oklch(80% 0.04 85); }
+  .tag .hint { margin-top:22px; font-size:15px; color:var(--pine-soft); line-height:1.45; }
+  .split { display:grid; grid-template-columns:420px 1fr; gap:88px; padding:96px; border-top:1px solid var(--line); }
+  h2 { font-family:'Gloock'; font-weight:400; font-size:54px; line-height:1; letter-spacing:-.02em; text-wrap:balance; }
+  .split .side p { margin-top:22px; line-height:1.6; color:var(--pine-soft); max-width:38ch; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th { text-align:left; font-weight:500; color:var(--pine-soft); font-size:14px; padding:0 0 12px; border-bottom:1px solid var(--pine); }
+  td { padding:18px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.n { font-weight:700; width:200px; }
+  td.w { color:var(--pine-soft); }
+  .status { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:500; }
+  .status i { width:9px; height:9px; border-radius:50%; background:var(--pine); }
+  .status.wait i { background:transparent; box-shadow:inset 0 0 0 2px var(--ribbon); }
+  .status.wait { color:var(--ribbon); }
+  .tablefoot { display:flex; justify-content:space-between; margin-top:22px; color:var(--pine-soft); font-size:15px; }
+  .band { background:var(--pine); color:var(--ground); padding:88px 96px; display:grid; grid-template-columns:1fr 1fr; gap:88px; }
+  .band h2 { color:var(--ground); }
+  .band ol { list-style:none; counter-reset:x; display:flex; flex-direction:column; gap:30px; }
+  .band li { line-height:1.55; color:oklch(88% 0.03 158); font-size:18px; }
+  .band li b { display:block; color:var(--ground); font-size:21px; margin-bottom:4px; }
+  footer { display:flex; justify-content:space-between; padding:36px 96px 44px; color:var(--pine-soft); font-size:15px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Amigos <span>de</span> Sorte</div>
+  <div class="links"><span>Como funciona</span><span>Lista de desejos</span><span>Para empresas</span></div>
+  <span class="btn">Entrar</span>
+</nav>
+<section class="hero">
+  <div>
+    <h1>Para quem é o seu presente este ano?</h1>
+    <p class="lead">Organize o amigo oculto da família, dos amigos ou do trabalho em poucos minutos. O sorteio é secreto, e cada pessoa deixa anotado o que gostaria de ganhar.</p>
+    <div class="actions"><a class="primary">Criar um grupo</a><a class="secondary">Entrar com um convite</a></div>
+  </div>
+  <div class="tagwrap">
+    <svg class="string" viewBox="0 0 520 560" fill="none"><path d="M90 268 C 40 200, 120 90, 240 40 S 470 10, 520 0" stroke="oklch(55% 0.2 25)" stroke-width="5" stroke-linecap="round"/><path d="M90 272 C 60 360, 160 470, 300 520 S 480 560, 520 560" stroke="oklch(55% 0.2 25)" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="tag">
+      <div class="hole"></div>
+      <dl><dt>Para</dt><dd>Marcelo</dd><dt>De</dt><dd>segredo</dd></dl>
+      <p class="hint">Marcelo pediu: algo pra churrasqueira ou um vinho tinto até R$ 80.</p>
+    </div>
+  </div>
+</section>
+
+<section class="split">
+  <div class="side">
+    <h2>O grupo inteiro numa folha só</h2>
+    <p>Você acompanha quem já entrou e quem ainda falta, sem nunca ver quem tirou quem. A lista de desejos fica ao lado de cada nome.</p>
+  </div>
+  <div>
+    <table>
+      <tr><th>Participante</th><th>Gostaria de ganhar</th><th>Situação</th></tr>
+      <tr><td class="n">Marcelo</td><td class="w">Algo pra churrasqueira, vinho tinto</td><td><span class="status"><i></i>Confirmado</span></td></tr>
+      <tr><td class="n">Helena</td><td class="w">Livro da Conceição Evaristo, plantas</td><td><span class="status"><i></i>Confirmado</span></td></tr>
+      <tr><td class="n">Vó Dirce</td><td class="w">Toalha de mesa, chocolate amargo</td><td><span class="status"><i></i>Confirmado</span></td></tr>
+      <tr><td class="n">Rafael</td><td class="w">Ainda não escreveu</td><td><span class="status wait"><i></i>Convite enviado</span></td></tr>
+    </table>
+    <div class="tablefoot"><span>Natal da família Andrade · até R$ 80 · troca em 24/12</span><span>3 de 4 confirmados</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Feito para o jeito que a gente já faz amigo oculto</h2>
+  <ol>
+    <li><b>Convite pelo WhatsApp</b>Um link só. Quem recebe entra com o nome, sem criar senha.</li>
+    <li><b>Regras da família</b>Casais não se tiram, e dá pra evitar repetir o par do ano passado.</li>
+    <li><b>Sorteio de novo, sem drama</b>Alguém desistiu? Refaça o sorteio e todo mundo recebe o nome novo em segredo.</li>
+  </ol>
+</section>
+<footer><span>Amigos de Sorte, 2026</span><span>Contato · Privacidade</span></footer>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte · Opção 7: Bilhetinho</title>
+<!-- Direção: o mundo é o bilhetinho dobrado tirado do pote. Cor: vermelho "drenched". Recusa: o hero genérico de SaaS com mockup de app. -->
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Gochi+Hand&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: oklch(52% 0.19 27);
+    --red-deep: oklch(42% 0.17 27);
+    --red-ink: oklch(92% 0.04 27);
+    --paper: oklch(98.5% 0.004 90);
+    --paper-shade: oklch(92% 0.01 85);
+    --ink: oklch(24% 0.03 30);
+    --pencil: oklch(34% 0.05 260);
+    --green: oklch(42% 0.09 155);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Onest',sans-serif; color:var(--ink); width:1440px; background:var(--paper); font-size:17px; }
+  .top { background:var(--red); color:var(--paper); overflow:hidden; padding-bottom:72px; }
+  nav { display:flex; align-items:center; justify-content:space-between; padding:28px 88px; }
+  .logo { font-family:'Caprasimo'; font-size:28px; letter-spacing:-.01em; }
+  nav .links { display:flex; gap:36px; font-weight:500; color:var(--red-ink); }
+  nav .enter { color:var(--paper); font-weight:700; border-bottom:2px solid var(--paper); padding-bottom:2px; }
+  .hero { display:grid; grid-template-columns:600px 1fr; gap:24px; padding:56px 88px 0; min-height:640px; }
+  h1 { font-family:'Caprasimo'; font-weight:400; font-size:88px; line-height:.98; letter-spacing:-.02em; text-wrap:balance; }
+  .lead { font-size:20px; line-height:1.55; color:var(--red-ink); margin:28px 0 36px; max-width:46ch; }
+  .cta { display:inline-flex; align-items:center; gap:12px; background:var(--paper); color:var(--red-deep); font-weight:700; font-size:18px; padding:18px 30px; border-radius:14px; box-shadow:0 10px 24px -8px oklch(25% 0.1 27 / .55); }
+  .cta svg { width:20px; height:20px; }
+  .note { margin-top:18px; font-size:15px; color:var(--red-ink); }
+  .pile { position:relative; height:620px; }
+  .slip { position:absolute; background:linear-gradient(180deg,var(--paper) 0 49%, var(--paper-shade) 50%, var(--paper) 58%); padding:20px 26px; border-radius:3px; box-shadow:0 14px 22px -10px oklch(20% 0.1 27 / .6); font-family:'Gochi Hand'; font-size:28px; color:var(--pencil); }
+  .slip.folded { width:170px; height:74px; display:grid; place-items:center; color:transparent; }
+  .slip.folded::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent 49.5%, var(--paper-shade) 50%, transparent 51%); }
+  .open { left:150px; top:110px; width:420px; padding:34px 40px 40px; transform:rotate(-3deg); background:var(--paper); z-index:3; box-shadow:0 30px 50px -18px oklch(18% 0.12 27 / .7); }
+  .open::before { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--paper-shade); }
+  .open small { font-family:'Onest'; font-size:14px; color:oklch(50% 0.02 30); letter-spacing:.02em; }
+  .open .name { font-size:76px; line-height:1; margin:8px 0 18px; color:var(--pencil); }
+  .open .wish { font-size:25px; line-height:1.3; color:oklch(40% 0.04 260); }
+  .open .tape { position:absolute; top:-14px; left:50%; width:110px; height:30px; transform:translateX(-50%) rotate(4deg); background:oklch(90% 0.05 95 / .85); }
+  .paper { padding:110px 88px 90px; display:grid; grid-template-columns:440px 1fr; gap:80px; }
+  h2 { font-family:'Caprasimo'; font-weight:400; font-size:52px; line-height:1.02; letter-spacing:-.015em; color:var(--red-deep); text-wrap:balance; }
+  .paper .intro { margin-top:22px; line-height:1.6; color:oklch(40% 0.02 30); max-width:40ch; }
+  .flow { display:flex; flex-direction:column; }
+  .flow .row { display:grid; grid-template-columns:150px 1fr; gap:28px; padding:26px 0; border-top:1px solid oklch(88% 0.01 30); }
+  .flow .row:last-child { border-bottom:1px solid oklch(88% 0.01 30); }
+  .flow .when { font-family:'Gochi Hand'; font-size:26px; color:var(--red); }
+  .flow h3 { font-size:22px; font-weight:700; margin-bottom:6px; }
+  .flow p { line-height:1.55; color:oklch(42% 0.02 30); max-width:58ch; }
+  .rules { margin:0 88px 90px; background:var(--red-deep); color:var(--paper); border-radius:16px; padding:56px 64px; display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+  .rules h2 { color:var(--paper); font-size:44px; }
+  .rules ul { list-style:none; display:flex; flex-direction:column; gap:16px; }
+  .rules li { display:flex; gap:14px; align-items:flex-start; font-size:19px; line-height:1.45; }
+  .rules li svg { flex:0 0 22px; margin-top:3px; }
+  footer { padding:0 88px 44px; display:flex; justify-content:space-between; font-size:15px; color:oklch(48% 0.02 30); }
+  footer b { font-family:'Caprasimo'; font-weight:400; color:var(--red); font-size:20px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <nav>
+    <div class="logo">Amigos de Sorte</div>
+    <div class="links"><span>Como funciona</span><span>Ideias de presente</span><span>Perguntas</span></div>
+    <span class="enter">Entrar</span>
+  </nav>
+  <section class="hero">
+    <div>
+      <h1>Cada um tira um nome. Ninguém conta pra ninguém.</h1>
+      <p class="lead">O amigo oculto de sempre, sem pote, sem papelzinho rasgado e sem o primo que tira o próprio nome. Você monta o grupo e cada pessoa recebe o seu bilhete no celular.</p>
+      <a class="cta">Montar o sorteio da turma
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <p class="note">Grátis. Leva uns três minutos.</p>
+    </div>
+    <div class="pile">
+      <div class="slip folded" style="left:20px; top:40px; transform:rotate(-14deg)">x</div>
+      <div class="slip folded" style="left:480px; top:10px; transform:rotate(11deg)">x</div>
+      <div class="slip folded" style="left:560px; top:350px; transform:rotate(-6deg)">x</div>
+      <div class="slip folded" style="left:40px; top:470px; transform:rotate(8deg)">x</div>
+      <div class="slip folded" style="left:330px; top:520px; transform:rotate(-18deg)">x</div>
+      <div class="slip open">
+        <div class="tape"></div>
+        <small>Natal da família Souza · você tirou</small>
+        <div class="name">Tia Rosa</div>
+        <div class="wish">ela pediu: meia de lã, livro de palavras cruzadas ou um vaso pra violeta</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="paper">
+  <div>
+    <h2>Do convite à troca de presentes</h2>
+    <p class="intro">O organizador só precisa criar o grupo. O resto acontece no celular de cada um, sem ninguém precisar baixar nada.</p>
+  </div>
+  <div class="flow">
+    <div class="row"><div class="when">1º de dez.</div><div><h3>Você cria o grupo</h3><p>Nome, valor do presente e o dia da troca. Dá pra combinar regras, tipo casal não tira casal.</p></div></div>
+    <div class="row"><div class="when">até o dia 10</div><div><h3>A turma entra pelo link</h3><p>Mande no grupo do WhatsApp. Cada pessoa confirma o nome e escreve o que gostaria de ganhar.</p></div></div>
+    <div class="row"><div class="when">dia 11</div><div><h3>O sorteio acontece</h3><p>Cada um abre o seu bilhete e vê só o nome que tirou. Nem o organizador sabe os pares.</p></div></div>
+    <div class="row"><div class="when">24 de dez.</div><div><h3>Hora da revelação</h3><p>Na festa, o site mostra a sequência de quem entrega pra quem, se a turma quiser fazer a roda.</p></div></div>
+  </div>
+</section>
+
+<section class="rules">
+  <h2>As brigas clássicas do amigo oculto, resolvidas</h2>
+  <ul>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="9"/><path d="M7 11.5l2.6 2.6L15 8.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Ninguém tira o próprio nome, nunca.</li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="9"/><path d="M7 11.5l2.6 2.6L15 8.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Quem saiu do grupo no meio do caminho? Dá pra sortear de novo sem expor ninguém.</li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="9"/><path d="M7 11.5l2.6 2.6L15 8.6" stroke-linecap="round" stroke-linejoin="round"/></svg>O valor combinado aparece pra todo mundo, sem constrangimento.</li>
+    <li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="9"/><path d="M7 11.5l2.6 2.6L15 8.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Esqueceu quem tirou? É só abrir o link de novo.</li>
+  </ul>
+</section>
+<footer><b>Amigos de Sorte</b><span>Feito no Brasil, para o fim de ano de 2026</span></footer>
+</body>
+</html>

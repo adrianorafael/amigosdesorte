@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Amigos de Sorte · Opção 9: Raspadinha</title>
+<!-- Direção: o mundo é a raspadinha de banca de jornal. Cor: paleta cheia de bilhete (azul, amarelo, prata). Recusa: o visual neutro e "limpo" de startup. -->
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: oklch(33% 0.13 262);
+    --blue-2: oklch(41% 0.15 262);
+    --blue-text: oklch(86% 0.04 262);
+    --yellow: oklch(87% 0.17 92);
+    --yellow-deep: oklch(76% 0.16 80);
+    --silver: oklch(80% 0.005 262);
+    --silver-2: oklch(70% 0.008 262);
+    --red: oklch(58% 0.21 28);
+    --white: oklch(98% 0.005 262);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Figtree',sans-serif; background:var(--blue); color:var(--white); width:1440px; font-size:17px; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:26px 88px; }
+  .logo { font-family:'Big Shoulders Display'; font-weight:900; font-size:32px; text-transform:uppercase; letter-spacing:.01em; }
+  .logo span { color:var(--yellow); }
+  nav .links { display:flex; gap:34px; color:var(--blue-text); font-weight:500; }
+  nav .btn { color:var(--blue); background:var(--yellow); padding:11px 20px; border-radius:10px; font-weight:700; }
+  .hero { display:grid; grid-template-columns:560px 1fr; gap:56px; padding:40px 88px 100px; align-items:center; }
+  h1 { font-family:'Big Shoulders Display'; font-weight:900; font-size:108px; line-height:.96; text-transform:uppercase; letter-spacing:-.01em; }
+  h1 em { font-style:normal; color:var(--yellow); }
+  .lead { font-size:20px; line-height:1.55; color:var(--blue-text); margin:28px 0 36px; max-width:42ch; }
+  .cta { display:inline-block; background:var(--yellow); color:var(--blue); font-weight:700; font-size:19px; padding:19px 32px; border-radius:12px; box-shadow:0 14px 30px -12px oklch(10% 0.1 262 / .8); }
+  .sub { margin-top:16px; color:var(--blue-text); font-size:15px; }
+  .ticket { position:relative; background:var(--yellow); color:var(--blue); border-radius:18px; padding:34px 38px 30px; transform:rotate(2.5deg); box-shadow:0 40px 60px -24px oklch(8% 0.1 262 / .9); }
+  .ticket::before, .ticket::after { content:''; position:absolute; top:50%; width:36px; height:36px; border-radius:50%; background:var(--blue); transform:translateY(-50%); }
+  .ticket::before { left:-18px; } .ticket::after { right:-18px; }
+  .ticket header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px dashed oklch(60% 0.12 80); padding-bottom:16px; }
+  .ticket h3 { font-family:'Big Shoulders Display'; font-weight:900; font-size:44px; text-transform:uppercase; line-height:.9; }
+  .ticket header small { font-weight:700; font-size:14px; text-align:right; line-height:1.3; }
+  .cells { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:24px 0 20px; }
+  .cell { height:110px; border-radius:12px; background:var(--silver); position:relative; overflow:hidden; display:grid; place-items:center; }
+  .cell::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%, var(--white) 0 1px, transparent 2px) 0 0/9px 9px, var(--silver-2); opacity:.35; }
+  .cell svg { width:46px; height:46px; position:relative; z-index:1; color:var(--silver-2); }
+  .cell.won { background:var(--white); }
+  .cell.won::after { display:none; }
+  .reveal { position:relative; height:130px; border-radius:12px; background:var(--white); overflow:hidden; display:flex; align-items:center; padding:0 28px; }
+  .reveal .label { font-weight:700; font-size:14px; color:var(--blue-2); }
+  .reveal .nm { font-family:'Big Shoulders Display'; font-weight:900; font-size:64px; text-transform:uppercase; line-height:1; color:var(--red); margin-top:4px; }
+  .reveal .coat { position:absolute; inset:0; background:var(--silver); clip-path:polygon(62% 0,100% 0,100% 100%,48% 100%,55% 78%,51% 60%,58% 42%,54% 22%); }
+  .reveal .coat::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%, var(--white) 0 1px, transparent 2px) 0 0/9px 9px; opacity:.5; }
+  .ticket footer { display:flex; justify-content:space-between; margin-top:18px; font-size:13px; font-weight:500; }
+  .prizes { background:var(--white); color:var(--blue); padding:96px 88px; display:grid; grid-template-columns:380px 1fr; gap:80px; }
+  h2 { font-family:'Big Shoulders Display'; font-weight:900; font-size:68px; line-height:.9; text-transform:uppercase; }
+  .prizes .side p { margin-top:22px; line-height:1.6; color:oklch(42% 0.06 262); max-width:36ch; }
+  .list { display:flex; flex-direction:column; }
+  .item { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:20px; padding:22px 0; border-bottom:2px dotted oklch(80% 0.03 262); }
+  .item b { font-size:22px; }
+  .item span { color:oklch(45% 0.06 262); display:block; margin-top:4px; font-size:16px; }
+  .item .val { font-family:'Big Shoulders Display'; font-weight:900; font-size:40px; color:var(--red); }
+  .how { padding:96px 88px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:0; }
+  .how > div { padding:0 40px; border-left:2px solid var(--blue-2); }
+  .how > div:first-child { padding-left:0; border-left:none; }
+  .how h4 { font-family:'Big Shoulders Display'; font-weight:900; font-size:38px; text-transform:uppercase; color:var(--yellow); line-height:1; margin-bottom:14px; }
+  .how p { color:var(--blue-text); line-height:1.6; font-size:18px; }
+  footer.page { display:flex; justify-content:space-between; padding:0 88px 40px; color:var(--blue-text); font-size:15px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Amigos de <span>Sorte</span></div>
+  <div class="links"><span>Como funciona</span><span>Ideias de presente</span><span>Dúvidas</span></div>
+  <span class="btn">Entrar</span>
+</nav>
+<section class="hero">
+  <div>
+    <h1>Raspe e veja <em>quem você tirou</em></h1>
+    <p class="lead">Amigo oculto de fim de ano com cara de bilhete premiado. Crie o grupo, mande o link, e cada pessoa raspa o próprio cartão no celular para descobrir o seu amigo.</p>
+    <a class="cta">Criar minha raspadinha</a>
+    <p class="sub">Grátis para grupos de até 40 pessoas.</p>
+  </div>
+  <div class="ticket">
+    <header><h3>Amigo oculto<br>da firma</h3><small>Troca em 19/12<br>Valor até R$ 100</small></header>
+    <div class="cells">
+      <div class="cell won"><svg viewBox="0 0 48 48" fill="none" stroke="oklch(58% 0.21 28)" stroke-width="3" stroke-linejoin="round"><rect x="8" y="20" width="32" height="20" rx="2"/><rect x="5" y="13" width="38" height="8" rx="2"/><path d="M24 13v27M24 13c-4-8-12-6-9 0M24 13c4-8 12-6 9 0"/></svg></div>
+      <div class="cell won"><svg viewBox="0 0 48 48" fill="none" stroke="oklch(58% 0.21 28)" stroke-width="3" stroke-linejoin="round"><rect x="8" y="20" width="32" height="20" rx="2"/><rect x="5" y="13" width="38" height="8" rx="2"/><path d="M24 13v27M24 13c-4-8-12-6-9 0M24 13c4-8 12-6 9 0"/></svg></div>
+      <div class="cell"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 6l4.5 12.5L41 23l-12.5 4.5L24 40l-4.5-12.5L7 23l12.5-4.5z"/></svg></div>
+    </div>
+    <div class="reveal"><div><div class="label">Você tirou</div><div class="nm">Juliana</div></div><div class="coat"></div></div>
+    <footer><span>Bilhete nº 0412 · só você vê</span><span>amigosdesorte.com.br</span></footer>
+  </div>
+</section>
+
+<section class="prizes">
+  <div class="side">
+    <h2>A lista de desejos vira o prêmio</h2>
+    <p>Depois de raspar, você vê o que a pessoa pediu. Os valores respeitam o limite que o grupo combinou.</p>
+  </div>
+  <div class="list">
+    <div class="item"><div><b>Caneca térmica de inox</b><span>Juliana marcou como "quero muito"</span></div><div class="val">R$ 79</div></div>
+    <div class="item"><div><b>Kit de chás da Serra da Mantiqueira</b><span>Segunda opção da lista</span></div><div class="val">R$ 64</div></div>
+    <div class="item"><div><b>Livro "Torto Arado"</b><span>Juliana comentou que ainda não leu</span></div><div class="val">R$ 52</div></div>
+  </div>
+</section>
+
+<section class="how">
+  <div><h4>Monte o grupo</h4><p>Nome do grupo, valor e data. Você também pode impedir que casais se tirem.</p></div>
+  <div><h4>Mande o link</h4><p>No WhatsApp, no e-mail ou no mural da empresa. Quem entra já escreve o que quer ganhar.</p></div>
+  <div><h4>Cada um raspa o seu</h4><p>No dia do sorteio, todo mundo recebe um bilhete. Só o dono do bilhete vê o nome por baixo da prata.</p></div>
+</section>
+<footer class="page"><span>Amigos de Sorte, 2026</span><span>Sorteio aleatório de verdade. Ninguém tira o próprio nome.</span></footer>
+</body>
+</html>
