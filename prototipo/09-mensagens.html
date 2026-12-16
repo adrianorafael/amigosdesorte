@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensagens anônimas · Amigos de Sorte</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .head { padding: 8px 0 24px; }
+  .head h1 { margin-bottom: 8px; }
+  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+  .doors .door { aspect-ratio: auto; height: 96px; font-family: var(--text); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; justify-content: space-between; }
+  .doors .door b { font-family: var(--slab); font-weight: 400; font-size: 20px; line-height: 1.1; }
+  .doors .door.on { background: var(--paper); color: var(--g); box-shadow: none; }
+  .doors .door.on b { color: var(--red); }
+  .doors .door.today::after { content: '1 nova'; }
+  .sheet { min-height: 60vh; }
+  .sheet h2 { margin-bottom: 4px; }
+  .sheet > .hint, .thread + .hint { display: block; margin-bottom: 16px; }
+  .msg { max-width: 86%; padding: 12px 14px; border-radius: 14px; font-size: 15px; line-height: 1.5; margin-bottom: 10px; }
+  .msg small { display: block; font-size: 12px; margin-top: 4px; opacity: .75; }
+  .msg.me { margin-left: auto; background: var(--g); color: var(--paper); border-bottom-right-radius: 4px; }
+  .msg.them { background: var(--mint); color: var(--ink); border-bottom-left-radius: 4px; }
+  .post { display: flex; gap: 8px; margin-top: 18px; }
+  .post .btn { flex: 0 0 auto; }
+  .remind { margin-top: 22px; }
+  @media (min-width: 900px) {
+    .split { display: grid; grid-template-columns: 1fr 560px; gap: 72px; padding-top: 32px; align-items: start; }
+    .sheet { border-radius: 24px; padding: 36px; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap topbar"><a class="logo" href="05-meus-grupos.html">Amigos de Sorte</a><span class="cap">Família Prado</span></header>
+<main class="wrap split">
+  <section class="head">
+    <h1 class="slab h2">Mensagens anônimas</h1>
+    <p class="lead">Pergunte o tamanho, a cor, o que ela já tem. Ninguém vê o seu nome, nem o organizador.</p>
+    <div class="doors">
+      <div class="door on"><span>Para quem você tirou</span><b>Juliana</b></div>
+      <div class="door today"><span>De quem te tirou</span><b>???</b></div>
+    </div>
+  </section>
+  <section class="sheet">
+    <h2 class="slab h3">Você e a Juliana</h2>
+    <span class="hint">Ela vê "Seu amigo secreto" no lugar do seu nome.</span>
+    <div class="thread">
+      <div class="msg me">Oi! Você usa moedor de café elétrico ou manual? Quero acertar.<small>Você · ontem, 21h</small></div>
+      <div class="msg them">Manual! E se for de cerâmica, melhor ainda.<small>Juliana · hoje, 8h</small></div>
+      <div class="msg me">Anotado. Algum livro que você já tem e eu não devo dar?<small>Você · hoje, 9h</small></div>
+    </div>
+    <div class="post"><input class="input" placeholder="Escrever para a Juliana"><a class="btn btn-gold">Enviar</a></div>
+    <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="14" height="9" rx="2"/><path d="M7 10V7a4 4 0 018 0v3"/></svg><p>Se o organizador refizer o sorteio, as conversas começam do zero e todo mundo é avisado.</p></div>
+  </section>
+</main>
+</body>
+</html>

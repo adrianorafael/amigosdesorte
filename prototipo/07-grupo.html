@@ -34,6 +34,16 @@
   .more { display: block; margin-top: 12px; font-weight: 700; color: var(--g); }
   .wl .v { color: var(--g); }
   .remind { margin-top: 16px; }
+  .sortear .btn { width: 100%; margin-top: 16px; }
+  .sortear .after { margin: 10px 0 0; }
+  .sortear .v.no, .remind .edit { color: var(--red); }
+  .edit { color: var(--g); text-decoration: underline; font-weight: 700; }
+  .mural { margin-top: 34px; }
+  .mural .rows > div p { margin: 0; color: var(--ink); }
+  .mural .rows b { margin-right: 6px; }
+  .mural small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+  .post { display: flex; gap: 8px; margin-top: 14px; }
+  .post .btn { flex: 0 0 auto; }
   @media (max-width: 899px) { .sheet .col + section { margin-top: 34px; } }
   @media (min-width: 900px) {
     .hero { display: grid; grid-template-columns: 1fr 420px; gap: 72px; align-items: end; padding-top: 28px; }
@@ -50,18 +60,19 @@
 <main>
   <section class="wrap hero">
     <div>
-      <p class="count"><b>2 dias</b>até o sorteio, na quinta, 20</p>
+      <p class="count"><b>5 dias</b>até a troca, no sábado, 23</p>
       <h1 class="slab h1">Turma da faculdade</h1>
-      <p class="lead">Amigo secreto da turma de Arquitetura 2016. Presente até R$ 100, sorteio no dia 20 e troca no bar do Zé no sábado, 23.</p>
+      <p class="lead">Amigo secreto da turma de Arquitetura 2016. Presente até R$ 100, troca no bar do Zé no sábado, 23.</p>
     </div>
     <div>
       <div class="strip">
-        <div class="door today">18</div><div class="door">19</div><div class="door mark">20<small>sorteio</small></div><div class="door big"><span>troca</span><b>23</b></div>
+        <div class="door today">18</div><div class="door">19</div><div class="door">20</div><div class="door big"><span>troca</span><b>23</b></div>
       </div>
       <div class="rows meta">
         <div><span>Participantes</span><span class="v">18 de 30</span></div>
         <div><span>Valor</span><span class="v">até R$ 100</span></div>
         <div><span>Organização</span><span class="v">você</span></div>
+        <div><span>Sorteio</span><span class="v">ainda não feito</span></div>
       </div>
     </div>
   </section>
@@ -69,9 +80,20 @@
   <div class="sheet">
     <div class="wrap inner">
       <div class="col">
+        <section class="sortear">
+          <h2 class="slab h3">Hora do sorteio</h2>
+          <span class="hint">Só você, que organiza, vê esta parte. Sorteie quando a turma toda tiver entrado.</span>
+          <div class="rows">
+            <div><span>Pessoas no grupo</span><span class="v">18</span></div>
+            <div><span>Casais que não se tiram</span><span class="v"><a class="edit">3 pares · editar</a></span></div>
+            <div><span>Sem lista de desejos</span><span class="v no">2 pessoas</span></div>
+          </div>
+          <a class="btn btn-green">Fazer o sorteio agora</a>
+          <span class="hint after">Cada um recebe um aviso e abre a própria porta. Depois do sorteio, o link fecha. Se precisar, dá pra desfazer e sortear de novo.</span>
+        </section>
         <section>
           <h2 class="slab h3">Chame a turma</h2>
-          <span class="hint">Só você, que organiza, vê esta parte.</span>
+          <span class="hint">Quem abre o link e faz o cadastro já entra no grupo.</span>
           <div class="cod"><span>K</span><span>7</span><span>Q</span><span>M</span><span class="dash">–</span><span>4</span><span>X</span><span>Z</span><span>P</span></div>
           <div class="url"><span>amigosdesorte.com.br/g/K7QM4XZP</span><a>Copiar</a></div>
           <div class="share">
@@ -102,8 +124,18 @@
           <div><span class="nm">Camila Ruas</span><span class="v ok">lista pronta</span></div>
           <div><span class="nm">Diego Fonseca</span><span class="v no">sem lista ainda</span></div>
         </div>
-        <a class="more">Ver as 18 pessoas</a>
-        <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a5 5 0 0110 0c0 5 2 6 2 6H4s2-1 2-6M9 18a2 2 0 004 0"/></svg><p>Dois ainda não escreveram a lista. A gente avisa no dia 19, um dia antes do sorteio.</p></div>
+        <a class="more">Ver as 18 pessoas e remover alguém</a>
+        <div class="remind"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a5 5 0 0110 0c0 5 2 6 2 6H4s2-1 2-6M9 18a2 2 0 004 0"/></svg><p>Dois ainda não escreveram a lista. <a class="edit">Mandar um lembrete</a></p></div>
+        <div class="mural">
+          <h2 class="slab h3">Mural do grupo</h2>
+          <span class="hint">Recado para todo mundo, com nome. Para falar sem se identificar, use as mensagens anônimas depois do sorteio.</span>
+          <div class="rows">
+            <div><p><b>Rafael</b> Alguém sabe se o bar do Zé abre sábado às 19h? <small>ontem</small></p></div>
+            <div><p><b>Juliana</b> Abre sim, já reservei a mesa do fundo. <small>ontem</small></p></div>
+            <div><p><b>Camila</b> Quem não for, deixa o presente comigo até sexta. <small>hoje, 9h</small></p></div>
+          </div>
+          <div class="post"><input class="input" placeholder="Escrever no mural"><a class="btn btn-gold">Enviar</a></div>
+        </div>
       </section>
     </div>
   </div>
