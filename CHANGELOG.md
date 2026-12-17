@@ -24,6 +24,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Campos opcionais dizem "(opcional)" ao lado do título, e a dica abaixo do campo fica só
+  com o exemplo ou a explicação. Vale para a lista de desejos, o grupo e a denúncia.
 - Minha lista de desejos: a lista vem primeiro, com o contador ("2 de 20") e um botão
   redondo "+" ao lado do título. Cada desejo tem à direita um lápis (editar) e uma lixeira
   (excluir, com confirmação); sai o link "Mudar este desejo" e o formulário fixo no topo.

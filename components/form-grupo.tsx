@@ -148,18 +148,18 @@ export function FormGrupo({
         </div>
 
         <div className="part">
-          <Campo id="dataTroca" rotulo="Dia da troca" erro={erros.dataTroca}
-            dica="Opcional, dá pra marcar depois. O sorteio você faz na página do grupo, quando a turma toda tiver entrado.">
+          <Campo id="dataTroca" rotulo="Dia da troca" opcional erro={erros.dataTroca}
+            dica="Dá pra marcar depois. O sorteio você faz na página do grupo, quando a turma toda tiver entrado.">
             {(p) => <input {...p} name="dataTroca" type="date" className="input" defaultValue={valores.dataTroca} min={hoje} max={maxData} />}
           </Campo>
         </div>
 
         <div className="part">
           <div className="two">
-            <Campo id="valor" rotulo="Valor do presente, em reais" erro={erros.valor} dica="Opcional. Por exemplo: 100">
+            <Campo id="valor" rotulo="Valor do presente, em reais" opcional erro={erros.valor} dica="Por exemplo: 100">
               {(p) => <input {...p} name="valor" className="input" inputMode="decimal" defaultValue={valores.valor} maxLength={12} />}
             </Campo>
-            <Campo id="local" rotulo="Onde vai ser a troca" erro={erros.local} dica="Opcional. Só quem está no grupo vê.">
+            <Campo id="local" rotulo="Onde vai ser a troca" opcional erro={erros.local} dica="Só quem está no grupo vê.">
               {(p) => <input {...p} name="local" className="input" defaultValue={valores.local} maxLength={120} />}
             </Campo>
           </div>

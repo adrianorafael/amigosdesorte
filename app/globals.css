@@ -157,6 +157,7 @@ html:has(.gaveta[open]) { overflow: hidden; }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field + .field { margin-top: 18px; }
 .label { font-size: 16px; font-weight: 700; color: var(--ink); }
+.label .opcional { font-weight: 500; color: var(--ink-2); }
 .input { height: 54px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink); width: 100%; }
 .input.focus { border-color: var(--g); box-shadow: 0 0 0 3px oklch(30% 0.075 165 / .15); }
 textarea.input { height: 104px; padding: 14px 16px; resize: none; }

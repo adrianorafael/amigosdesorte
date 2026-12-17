@@ -1,13 +1,18 @@
-/** Campo com rótulo acima, dica e erro ligados por aria-describedby (R21). */
+/**
+ * Campo com rótulo acima, dica e erro ligados por aria-describedby (R21).
+ * Campo opcional diz isso no próprio rótulo, "(opcional)", e não na dica.
+ */
 export function Campo({
   id,
   rotulo,
+  opcional,
   dica,
   erro,
   children,
 }: {
   id: string;
   rotulo: string;
+  opcional?: boolean;
   dica?: React.ReactNode;
   erro?: string;
   children: (props: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }) => React.ReactNode;
@@ -17,6 +22,7 @@ export function Campo({
     <div className="field">
       <label className="label" htmlFor={id}>
         {rotulo}
+        {opcional && <span className="opcional"> (opcional)</span>}
       </label>
       {children({ id, 'aria-describedby': ids, 'aria-invalid': erro ? true : undefined })}
       {dica && (

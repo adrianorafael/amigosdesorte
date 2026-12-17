@@ -80,7 +80,7 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
    **Confira:** a lista vazia diz "Sua lista está vazia. Quem tirar você vai usar ela como
    dica." e mostra "Adicionar o primeiro desejo". Toque nele. **Confira:** abre a folha
    "Novo desejo" (no celular, sobe do rodapé), com o cursor em "O que você quer ganhar" e os
-   campos "Detalhes", "Preço aproximado" e "Link da loja (https)" à vista, um embaixo do outro,
+   campos "Detalhes", "Preço aproximado" e "Link da loja", com "(opcional)" ao lado do título dos três últimos, à vista, um embaixo do outro,
    alinhados. Digite `Livro de receitas`, preço `80` e link `https://example.com/livro`.
    Toque em "Salvar".
 2. **Confira:** a folha fecha, aparece "Desejo adicionado.", o contador mostra "1 de 20" e o

@@ -40,13 +40,13 @@ export function FormDesejo({
       <Campo id={`${pre}-titulo`} rotulo="O que você quer ganhar" dica={novo ? 'Por exemplo: caneca térmica, meia de lã, um livro.' : undefined} erro={erros.titulo}>
         {(p) => <input {...p} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required autoFocus autoComplete="off" />}
       </Campo>
-      <Campo id={`${pre}-obs`} rotulo="Detalhes" dica="Opcional. Tamanho, cor, modelo." erro={erros.observacao}>
+      <Campo id={`${pre}-obs`} rotulo="Detalhes" opcional dica="Tamanho, cor, modelo." erro={erros.observacao}>
         {(p) => <input {...p} name="observacao" className="input" maxLength={200} defaultValue={desejo?.observacao} autoComplete="off" />}
       </Campo>
-      <Campo id={`${pre}-preco`} rotulo="Preço aproximado" dica="Opcional. Em reais, como 59,90." erro={erros.preco}>
+      <Campo id={`${pre}-preco`} rotulo="Preço aproximado" opcional dica="Em reais, como 59,90." erro={erros.preco}>
         {(p) => <input {...p} name="preco" className="input" inputMode="decimal" maxLength={12} defaultValue={desejo?.preco} autoComplete="off" />}
       </Campo>
-      <Campo id={`${pre}-link`} rotulo="Link da loja (https)" dica="Opcional. Começa com https://" erro={erros.link}>
+      <Campo id={`${pre}-link`} rotulo="Link da loja" opcional dica="Começa com https://" erro={erros.link}>
         {(p) => <input {...p} name="link" type="url" className="input" maxLength={500} defaultValue={desejo?.link} autoComplete="off" />}
       </Campo>
       <div className="ld-botoes">
