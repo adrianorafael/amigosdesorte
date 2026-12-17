@@ -1,7 +1,7 @@
 /**
- * Avisos no navegador (CT-090 a CT-093): o convite nunca aparece ao carregar o site, só
- * depois de uma ação com sentido (abrir os avisos ou as mensagens); "Agora não" fica
- * lembrado; a permissão do navegador não é pedida sozinha; Minha conta mostra o estado.
+ * Avisos no navegador (CT-090 a CT-093): o convite aparece ao abrir o site até a pessoa
+ * responder; "Agora não" fica lembrado e ele não volta; a permissão do navegador não é
+ * pedida sozinha; Minha conta mostra o estado.
  * Não testa a entrega de verdade (isso depende do serviço de push do navegador).
  */
 import { expect, test } from '@playwright/test';
@@ -13,14 +13,14 @@ const CONVITE = 'section.convite-avisos';
 // o Chromium completo, em modo headless, respeita a permissão do contexto.
 test.use({ channel: 'chromium' });
 
-test('CT-090: o convite aparece depois de abrir os avisos, não no carregamento', async ({ browser }) => {
+test('CT-090: o convite aparece ao abrir o site até a pessoa responder', async ({ browser }) => {
   const p = await entrar(browser, 'eva@example.com');
   await p.evaluate(() => localStorage.removeItem('amigos:avisos-no-navegador:dispensado'));
   await p.reload();
-  await p.waitForTimeout(1500);
-  await expect(p.locator(CONVITE)).toHaveCount(0);
-
-  await p.goto('/avisos');
+  await expect(p.getByRole('heading', { name: 'Avisos no navegador' })).toBeVisible({ timeout: 10_000 });
+  // Sem resposta, ele volta na próxima vez que o site abre.
+  await p.goto('/ajuda');
+  await p.goto('/grupos');
   await expect(p.getByRole('heading', { name: 'Avisos no navegador' })).toBeVisible({ timeout: 10_000 });
   await expect(p.getByRole('button', { name: 'Ligar avisos no navegador' })).toBeVisible();
   // Mostrar o convite não pede a permissão: ela continua sem resposta.
@@ -28,20 +28,20 @@ test('CT-090: o convite aparece depois de abrir os avisos, não no carregamento'
 
   await p.getByRole('button', { name: 'Agora não' }).click();
   await expect(p.locator(CONVITE)).toHaveCount(0);
+  await p.reload();
+  await p.waitForTimeout(1500);
+  await expect(p.locator(CONVITE)).toHaveCount(0);
   await p.goto('/mensagens');
   await p.waitForTimeout(1500);
   await expect(p.locator(CONVITE)).toHaveCount(0);
   await p.context().close();
 });
 
-test('CT-091: com a permissão já dada, o convite aparece ao abrir as mensagens', async ({ browser }) => {
+test('CT-091: com a permissão já dada e sem inscrição, o convite aparece ao abrir o site', async ({ browser }) => {
   const p = await entrar(browser, 'eva@example.com');
   await p.context().grantPermissions(['notifications']);
   await p.evaluate(() => localStorage.removeItem('amigos:avisos-no-navegador:dispensado'));
   await p.goto('/grupos');
-  await p.waitForTimeout(1500);
-  await expect(p.locator(CONVITE)).toHaveCount(0);
-  await p.goto('/mensagens');
   await expect(p.getByRole('button', { name: 'Ligar avisos no navegador' })).toBeVisible({ timeout: 10_000 });
   await p.context().close();
 });

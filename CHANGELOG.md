@@ -110,6 +110,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Avisos no navegador: o convite aparece no topo, abaixo do cabeçalho, toda vez que o site abre,
+  até a pessoa responder em "Ligar avisos no navegador" ou "Agora não".
 - Meus grupos: "(você organiza)" aparece ao lado do nome do grupo, sem negrito, em vez de
   ficar na linha de baixo.
 - Menu no computador: volta a ser a gaveta retrátil do celular, aberta pelo botão de menu. Sai a

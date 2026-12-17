@@ -228,17 +228,15 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 6. Como Eva (fora do grupo), abra `/grupos/{id}` e `/grupos/{id}/mural`. **Confira:** 404 nos
    dois, sem o nome do grupo.
 
-### CT-090 · Avisos no navegador: convite só depois da ação certa
+### CT-090 · Avisos no navegador: convite no topo até a pessoa responder
 Pré-requisito: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` no ambiente. Use o
 Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não anônima).
-1. Como Eva, entre e fique em Meus grupos por alguns segundos. **Confira:** nenhum convite e
-   nenhuma pergunta do navegador sobre notificações.
-2. Abra Avisos. **Confira:** aparece o cartão "Avisos no navegador" com "Ligar avisos no
-   navegador" e "Agora não", sem cobrir o botão do chat nem as abas do grupo; o navegador
-   ainda não perguntou nada.
-3. Toque em "Agora não" e abra Mensagens. **Confira:** o cartão não volta neste aparelho.
-4. Em outro navegador, como Carla, entre num grupo pelo código. **Confira:** o cartão aparece
-   na página do grupo, logo depois da entrada.
+1. Como Eva, entre no site. **Confira:** o cartão "Avisos no navegador" aparece no topo, logo
+   abaixo do cabeçalho, com "Ligar avisos no navegador" e "Agora não", sem cobrir o menu, o
+   sino nem a conta; o navegador ainda não perguntou nada.
+2. Sem responder, feche a aba e abra o site de novo. **Confira:** o cartão volta.
+3. Toque em "Agora não", recarregue e abra Mensagens. **Confira:** o cartão não volta neste
+   aparelho.
 
 ### CT-091 · Avisos no navegador: ligar, receber e desligar
 1. Como Carla, toque em "Ligar avisos no navegador" e aceite no navegador. **Confira:**

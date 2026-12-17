@@ -96,11 +96,10 @@ Opcional: liga quando `VAPID_PUBLIC_KEY` (ou `NEXT_PUBLIC_VAPID_PUBLIC_KEY`),
   notificação e, no clique, foca ou abre o caminho relativo que veio no conteúdo (qualquer
   outra coisa cai em `/avisos`). `app/manifest.ts` e os ícones em `public/` permitem
   instalar o site; no iPhone e no iPad, o push só funciona com o site na tela de início.
-- **Pedido de permissão**: nunca ao carregar. `components/avisos-no-navegador/convite.tsx`
-  (no layout logado) avalia o convite só ao abrir `/avisos`, `/mensagens` ou
-  `/grupos/[id]/mensagens`, ao abrir o painel de mensagens (evento
-  `amigos:momento-avisos-no-navegador`) ou logo depois de entrar num grupo (cookie
-  `convidar_avisos` de 10 minutos, gravado por `executarEntrada`). `Notification.requestPermission()`
+- **Pedido de permissão**: `components/avisos-no-navegador/convite.tsx` (no layout logado)
+  mostra o convite no topo, abaixo do cabeçalho, a cada abertura do site, até a pessoa
+  responder ("Ligar avisos no navegador" ou "Agora não"; a resposta fica em localStorage).
+  `Notification.requestPermission()`
   só roda no clique em "Ligar avisos no navegador". "Agora não" fica em `localStorage`.
   Minha conta tem o interruptor por aparelho (`secao-da-conta.tsx`).
 - **Inscrição**: `actions/avisos-no-navegador.ts` valida o endereço (só serviços de push

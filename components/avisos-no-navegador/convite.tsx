@@ -1,14 +1,11 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from '@/components/link';
 import { IconeSino } from '@/components/icones';
 import { rota } from '@/lib/rotas';
 import { COOKIE_MOMENTO_DO_CONVITE } from '@/lib/textos-do-push';
 import { conviteDispensado, dispensarConvite, EVENTO_MOMENTO_DO_CONVITE, lerEstado, ligar } from './aparelho';
-
-/** Telas que a pessoa abriu para ver novidade: avisos e mensagens (não as conversas). */
-const MOMENTO = /^\/(avisos|mensagens|grupos\/[^/]+\/mensagens)$/;
 
 type Fase = 'convite' | 'iphone' | 'ligando' | 'ligado' | 'bloqueado' | 'erro';
 
@@ -19,16 +16,15 @@ function consumirCookieDoMomento(): boolean {
 }
 
 /**
- * Convite discreto para ligar os avisos no navegador. Nunca aparece ao carregar o site:
- * só depois de uma ação com sentido (abrir os avisos ou as mensagens, abrir o painel de
- * mensagens, entrar num grupo). A permissão do navegador só é pedida no clique em
- * "Ligar avisos no navegador". "Agora não" fica lembrado neste aparelho; dá para ligar
- * depois em Minha conta.
+ * Convite para ligar os avisos no navegador. Aparece toda vez que a pessoa abre o site,
+ * até ela responder: "Ligar avisos no navegador" ou "Agora não" (ou "Entendi", no iPhone
+ * fora da tela de início). A resposta fica lembrada neste aparelho e o convite não volta;
+ * dá para ligar depois em Minha conta. A permissão do navegador só é pedida no clique em
+ * "Ligar avisos no navegador".
  */
 export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
   const caminho = usePathname();
   const [fase, setFase] = useState<Fase | null>(null);
-  const entrouNumGrupo = useRef(false);
 
   const avaliar = useCallback(async () => {
     if (!chave || conviteDispensado()) return;
@@ -39,14 +35,10 @@ export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
 
   useEffect(() => {
     if (!chave) return;
-    // O cookie vale uma vez; a marca fica guardada até o convite ser avaliado.
-    if (consumirCookieDoMomento()) entrouNumGrupo.current = true;
-    if (!entrouNumGrupo.current && !MOMENTO.test(caminho)) return;
-    // Um instante depois da tela nova, para não disputar a atenção com ela.
-    const espera = window.setTimeout(() => {
-      entrouNumGrupo.current = false;
-      void avaliar();
-    }, 600);
+    // O cookie antigo do momento de entrar num grupo não decide mais nada: só é limpo.
+    consumirCookieDoMomento();
+    // Um instante depois da tela, para não disputar a atenção com ela.
+    const espera = window.setTimeout(() => void avaliar(), 600);
     return () => window.clearTimeout(espera);
   }, [caminho, chave, avaliar]);
 
