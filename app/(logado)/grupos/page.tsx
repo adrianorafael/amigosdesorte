@@ -6,7 +6,7 @@ import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { listarMeusGrupos, type ItemMeusGrupos } from '@/lib/dados/grupos';
 import { CampoCodigo } from '@/components/campo-codigo';
 import { CapaPorta } from '@/components/porta';
-import { IconeSeta } from '@/components/icones';
+import { IconeCopiar, IconeMais, IconeSeta } from '@/components/icones';
 import { diasEntre, hojeEmSaoPaulo, textoDias, formatarData } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 
@@ -55,7 +55,7 @@ export default async function MeusGrupos() {
               <div>
                 <span className="cap">{portaFechada.nome}</span>
                 <div className="nm">O sorteio saiu</div>
-                <span className="cap">O sorteio saiu. Descubra quem você tirou.</span>
+                <span className="cap">Descubra quem você tirou.</span>
               </div>
               <Link className="btn btn-gold" href={rota.quemTirei(portaFechada.id)}>Ver quem eu tirei</Link>
             </div>
@@ -66,7 +66,14 @@ export default async function MeusGrupos() {
         <div className="wrap inner">
           <div>
             <section className="list">
-              <h2 className="slab h3">Deste ano</h2>
+              <div className="ld-topo">
+                <h2 className="slab h3">Deste ano</h2>
+                {ativos.length > 0 && (
+                  <Link className="ld-mais btn-mais-grupo" href={rota.criarGrupo()} aria-label="Criar grupo" title="Criar grupo">
+                    <IconeMais /><span className="btn-mais-texto" aria-hidden="true">Criar grupo</span>
+                  </Link>
+                )}
+              </div>
               {ativos.length ? (
                 <div className="rows">
                   {ativos.map((g) => {
@@ -82,7 +89,10 @@ export default async function MeusGrupos() {
                   })}
                 </div>
               ) : (
-                <p className="cap">Crie um grupo para a família ou a turma, ou digite o código que alguém te mandou.</p>
+                <div className="ld-vazia">
+                  <p>Crie um grupo para a família ou a turma, ou digite abaixo o código que alguém te mandou.</p>
+                  <Link className="btn btn-gold" href={rota.criarGrupo()}>Criar grupo</Link>
+                </div>
               )}
             </section>
           </div>
@@ -96,13 +106,17 @@ export default async function MeusGrupos() {
             {passados.length ? (
               <div className="rows old">
                 {passados.map((g) => (
-                  <div className="g" key={g.id}>
+                  <div className="g g-passado" key={g.id}>
                     <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
-                    <div>
+                    <div className="txt">
                       <Link className="nm" href={rota.grupo(g.id)}>{g.nome}</Link>
                       <span className="sub">{g.totalMembros === 1 ? '1 pessoa' : `${g.totalMembros} pessoas`}{g.tirei ? ` · você tirou ${g.tirei}` : ''}{g.dataTroca ? ` · ${formatarData(g.dataTroca)}` : ''}</span>
                     </div>
-                    {g.souOrganizador && <Link className="btn btn-outline" href={rota.copiarGrupo(g.id)}>Copiar grupo</Link>}
+                    {g.souOrganizador && (
+                      <Link className="botao-icone" href={rota.copiarGrupo(g.id)} aria-label={`Copiar o grupo ${g.nome}`} title="Copiar o grupo para o ano que vem">
+                        <IconeCopiar />
+                      </Link>
+                    )}
                   </div>
                 ))}
               </div>

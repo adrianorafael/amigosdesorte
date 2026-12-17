@@ -294,6 +294,78 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, menu da conta: "Sair da conta" ganha o ícone de saída.
+
+- Usabilidade, Minha conta: "Baixar os seus dados", "Sair" e "Excluir conta" deixam de ser três
+  seções e viram a seção "Sua conta", com três linhas de ícone: "Baixar meus dados", "Sair da
+  conta" e "Excluir minha conta", em vermelho. Excluir abre um diálogo com o que acontece, quem
+  assume cada grupo e a confirmação digitando EXCLUIR. O e-mail de acesso passa para dentro de
+  "Seu perfil", como linha de leitura com cadeado.
+
+- Usabilidade, Organizar: os atalhos de Dados do grupo ganham ícone à esquerda, e entra
+  "Convite" (link e código) enquanto o grupo está aberto. Sai "Ver participantes e remover
+  alguém", que é a aba Turma. Encerrar e Excluir viram uma seção só, "Encerrar ou excluir",
+  com "Excluir o grupo" em vermelho.
+
+- Usabilidade, Quem tirei: abaixo do presente fechado entra o botão dourado "Ver quem eu tirei",
+  além do toque no presente. Sai "Voltar para o grupo" (as abas já levam de volta) e sai a faixa
+  que repetia o nome do grupo. Depois de aberto, o atalho vira "Mandar mensagem anônima", com o
+  balão, em contorno.
+
+- Usabilidade, Convidar e Casais: com o convite fechado, Convidar mostra um quadro com cadeado,
+  o motivo e o botão "Ver a turma". Em Casais, depois do sorteio, cada par e o quadro vazio
+  ganham o cadeado com "Travado depois do sorteio", e a dica diz onde desfazer o sorteio. Com
+  menos de duas pessoas, o quadro vazio avisa que dá para marcar quando tiver mais gente.
+
+- Usabilidade, Minha lista: "Salvar" da folha e "Adicionar o primeiro desejo" passam a ser
+  dourados. Das quatro dicas da folha, fica só a do link ("Cole o endereço da página do
+  produto."); os exemplos viram texto de exemplo dentro do campo. O preço tem "R$" fixo e
+  formata ao sair do campo, e o link aceita endereço sem "https://", que entra sozinho (no
+  navegador e em `salvarDesejo`). A frase sobre quem vê a lista desce para uma linha com
+  cadeado no fim da folha.
+
+- Usabilidade, Turma: o selo de lista aparece só para quem organiza e só quando falta
+  ("sem lista", em dourado); quem participa não vê selo de lista de ninguém. A bandeirinha
+  solta ao lado do nome sai: "Denunciar o apelido ..." vira o último item do ⋮ de cada
+  pessoa, depois de um fio (para quem organiza, depois de "Passar a organização" e "Remover do
+  grupo"); quem participa também ganha o ⋮. As pessoas removidas ficam numa seção recolhida
+  "Fora do grupo (N)", e o aviso de quem vê a lista vira uma linha com cadeado no fim da folha.
+  `MenuDeOpcoes` aceita `separar` no item.
+
+- Usabilidade, início do grupo: o topo fica curto. A contagem vira uma linha ("7 dias até a
+  troca · quinta-feira, 24"), as portinhas encolhem para 56 px numa fileira, valor e local
+  numa linha só ("até R$ 100 · Casa da vó Cida") e "Organização: você" vira o selo "você
+  organiza" (quem participa vê "organiza: Ana"). Assim o próximo passo aparece na primeira
+  tela do celular. "Denunciar o grupo" e "Denunciar a capa" saem do pé da página e vão para
+  o ⋮ ao lado do nome do grupo, junto de "Sair do grupo", que agora fica por último. O
+  diálogo do ⋮ aceita uma frase de sucesso (`sucesso` em `Confirmacao`) e a denúncia agradece
+  no próprio diálogo (`components/denuncia-no-menu.tsx`). A Ajuda diz onde fica.
+
+- Usabilidade, criar, editar e copiar grupo: o formulário vira três seções sem fios, "O
+  grupo" (nome, descrição e capa), "A troca" (dia, valor e local) e "O sorteio" (quantas
+  pessoas e as regras). Dicas de uma frase ("Aparece no convite.", "Não coloque endereço nem
+  telefone.", "De 3 a 200."), descrição marcada como opcional, valor com "R$" fixo no campo e
+  formatado ao sair (`100` vira `100,00`). No celular, as capas ficam numa fileira rolável de
+  72 px, com "Sua foto" (ícone de câmera) primeiro. Sai a frase sobre o código de 8
+  caracteres. Com o sorteio feito, as regras travadas viram linhas de leitura com cadeado.
+
+- Usabilidade, Meus grupos: "+" redondo ao lado de "Deste ano" leva a Criar grupo (pílula com
+  o rótulo no computador); sem grupo, uma caixa com a frase e o botão dourado "Criar grupo".
+  Em Natais passados, a capa tem o mesmo tamanho dos grupos ativos e "Copiar grupo" vira o
+  ícone de copiar à direita da linha. O cartão do sorteio não repete mais "O sorteio saiu".
+
+- Usabilidade, páginas públicas: na página inicial, o campo vira "Código do convite", com
+  caixa alta e hífen automáticos (`lib/mascaras.ts`, também em Meus grupos, onde "Abrir
+  convite" passa a ser botão de contorno), e "Feito para o Natal" vira seis linhas com
+  ícone, título e uma frase (os textos são os mesmos). Como funciona ganha passos com número
+  em círculo dourado e o botão "Criar grupo" no fim. Texto institucional sem hifenização e
+  sem justificar em qualquer largura; rodapé sem sublinhado em todas as páginas. No convite,
+  "Entrar no grupo" ocupa a largura toda e fica preso ao pé da tela no celular, os passos
+  usam o mesmo número em círculo, "Denunciar este grupo" vira botão pequeno com contorno e
+  "Conhecer o Amigos de Sorte" vai para o rodapé. Entrar: "‹ Voltar" com seta. Concluir
+  cadastro: barra de dois segmentos no lugar de "Passo 2 de 2", o provedor junto da frase de
+  apoio, dicas de uma frase e sem a frase abaixo do botão.
+
 - O site para de falar em "porta" e "portinha": "Ver quem eu tirei", "O sorteio saiu", "Falta
   ver quem tirou", "Revelar quem você tirou" e "Página não encontrada", também nos avisos, nas
   conversas e nas dicas dos formulários. O endereço `/grupos/{id}/minha-porta` vira

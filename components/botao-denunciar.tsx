@@ -2,15 +2,10 @@
 import { useActionState, useId, useRef } from 'react';
 import { denunciarItem } from '@/actions/denuncias';
 import { BotaoEnviar } from './botao-enviar';
+import { MOTIVOS_DA_DENUNCIA, type TipoDeDenuncia } from './denuncia-no-menu';
 
-type Tipo = 'grupo' | 'capa' | 'recado' | 'comentario' | 'apelido' | 'desejo' | 'mensagem_anonima' | 'mensagem_privada';
-
-const MOTIVOS = [
-  ['ofensivo', 'Ofensivo'],
-  ['golpe_ou_spam', 'Golpe ou spam'],
-  ['dado_pessoal', 'Dado pessoal exposto'],
-  ['outro', 'Outro'],
-] as const;
+type Tipo = TipoDeDenuncia;
+const MOTIVOS = MOTIVOS_DA_DENUNCIA;
 
 function IconeBandeira() {
   return (

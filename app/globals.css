@@ -1370,3 +1370,149 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .editor-arroba li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .editor-arroba li:hover, .editor-arroba li[aria-selected="true"] { background: oklch(94% 0.015 165); }
 .editor-arroba li[aria-selected="true"] { outline: 2px solid var(--g); outline-offset: -2px; }
+
+/* ---- Ajustes P2 e P3 do plano de usabilidade ---- */
+
+/* Rodapé igual em todas as páginas: sem sublinhado, que aparece só no foco e no mouse. */
+.rodape a, .institucional .rodape a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
+.rodape a:hover, .rodape a:focus-visible { color: var(--g); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Texto corrido sem hifenização nem justificado, em qualquer largura. */
+.institucional p, .institucional li { text-align: left; hyphens: manual; }
+
+/* Início público: "Feito para o Natal" em linhas com ícone, título e uma frase. */
+.lista-recursos { list-style: none; margin: 0; padding: 0; }
+.tela-inicio .lista-recursos { gap: 0 40px; }
+.lista-recursos li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); line-height: 1.5; color: var(--ink-2); }
+.lista-recursos li b { display: block; font-size: 17px; color: var(--ink); }
+.recurso-icone { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--g); }
+.recurso-icone svg { width: 22px; height: 22px; }
+.on-green label.cap { font-weight: 700; color: var(--paper); }
+
+/* Passo numerado (Como funciona e convite): número em círculo dourado, título de 17 px e uma frase. */
+.passos { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.institucional .passos { padding-left: 0; }
+.passos > li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line); }
+.institucional .passos > li + li { margin-top: 0; }
+.passos > li:first-child { border-top: 0; padding-top: 0; }
+.passo-n { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font-weight: 800; font-size: 16px; line-height: 1; }
+.passos h2, .institucional .passos h2 { margin: 3px 0 4px; font-family: var(--text); font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--ink); }
+.passos p { margin: 0; }
+.institucional .passos-acao { margin-top: 24px; }
+@media (min-width: 600px) { .institucional .passos-acao { display: inline-flex; min-width: 240px; } }
+
+/* Convite: "Entrar no grupo" de largura total; no celular fica preso no rodapé enquanto o topo aparece. */
+.tela-convite .cta form .btn { display: flex; width: 100%; }
+@media (max-width: 899px) {
+  .tela-convite .cta form { position: sticky; bottom: 0; z-index: 5; margin: 0 -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: var(--g); }
+}
+.tela-convite .sheet .passos { margin-top: 4px; }
+.tela-convite .sheet .passos p { color: var(--ink-2); }
+.denunciar-convite { margin-top: 24px; }
+.denunciar-convite .btn-denunciar.com-texto { min-height: 44px; padding: 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); opacity: 1; color: var(--ink-2); font-weight: 600; }
+.denunciar-convite .btn-denunciar.com-texto:hover, .denunciar-convite .btn-denunciar.com-texto:focus-visible { color: var(--red); box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* Concluir cadastro: passo 2 de 2 em barra de dois segmentos. */
+.progresso-passos { display: inline-flex; gap: 6px; align-items: center; }
+.progresso-passos > span { width: 36px; height: 6px; border-radius: 999px; background: var(--g-line); }
+.progresso-passos > .feito { background: var(--g-text); }
+.progresso-passos > .atual { background: var(--gold); }
+
+/* Meus grupos: "+" de criar grupo ao lado de "Deste ano" (pílula com rótulo no computador). */
+.tela-grupos .sheet .list .ld-topo { margin-bottom: 8px; }
+.tela-grupos .sheet .list .ld-topo h2 { margin-bottom: 0; }
+.btn-mais-texto { display: none; }
+@media (min-width: 900px) {
+  .btn-mais-grupo { flex-basis: auto; width: auto; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px 0 14px; border-radius: 999px; font-weight: 700; }
+  .btn-mais-grupo .btn-mais-texto { display: inline; }
+}
+.tela-grupos .ld-vazia { margin-top: 8px; }
+/* Natais passados: mesma capa de 56 px dos grupos ativos; copiar é ícone à direita. */
+.tela-grupos .old .g.g-passado { grid-template-columns: 56px minmax(0, 1fr) auto; min-height: 60px; }
+.tela-grupos .old .g-passado .door { width: 56px; }
+.tela-grupos .old .g-passado .botao-icone { color: var(--g); margin-right: -10px; }
+
+/* Formulário do grupo: três seções (O grupo, A troca, O sorteio) separadas por espaço, sem fios. */
+.tela-criar .part { border-top: 0; padding: 0; }
+.tela-criar .part + .part { margin-top: 48px; }
+.tela-criar .part .secao { margin: 0 0 12px; }
+.tela-criar .part > .field + .field, .tela-criar .part > .field + .two, .tela-criar .part > .two + .field { margin-top: 24px; }
+.tela-criar .campo-capa { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }
+.tela-criar .campo-capa legend { padding: 0; margin-bottom: 8px; }
+.tela-criar .campo-capa .hint { display: block; margin-top: 8px; }
+.tela-criar .two { align-items: start; }
+.tela-criar .actions { margin-top: 32px; }
+.tela-criar .regras { margin-top: 24px; }
+.regra-travada { align-items: center !important; color: var(--ink-2); }
+.regra-travada svg { flex: 0 0 auto; color: var(--ink-2); }
+/* Capa: fileira rolável de 72 px no celular, com "Sua foto" primeiro. */
+@media (max-width: 899px) {
+  .tela-criar .capas { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -4px; scroll-snap-type: x proximity; }
+  .tela-criar .capas .door { flex: 0 0 72px; width: 72px; height: 72px; aspect-ratio: auto; scroll-snap-align: start; }
+  .tela-criar .capas .up { font-size: 13px; line-height: 1.2; }
+}
+/* Valor com "R$" fixo dentro do campo. */
+.campo-reais { position: relative; display: block; }
+.campo-reais .prefixo { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-2); pointer-events: none; }
+.campo-reais .input { padding-left: 48px; }
+
+/* Início do grupo: topo compacto. Contagem numa linha, portinhas de 56 px e valor e local numa linha. */
+.tela-grupo .hero-compacto { display: grid; gap: 16px; padding-bottom: 8px; }
+.tela-grupo .hero-compacto .contagem { font-size: 17px; color: var(--g-text); }
+.tela-grupo .hero-compacto .contagem b, .grupo-topo + .tela-grupo .hero-compacto .contagem b { display: inline; font-family: var(--slab); font-weight: 400; font-size: 26px; color: var(--gold); white-space: nowrap; }
+.tela-grupo .hero-compacto .lead { margin: 6px 0 0; }
+.tela-grupo .meta-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--paper); }
+.tela-grupo .meta-linha:empty { display: none; }
+.tela-grupo .selo-org, .tela-grupo .quem-organiza { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--g-line); color: var(--g-text); }
+.tela-grupo .hero-compacto .strip { display: flex; gap: 8px; margin-top: 0; }
+.tela-grupo .hero-compacto .strip .door { flex: 0 0 56px; width: 56px; height: 56px; aspect-ratio: auto; padding: 6px 7px; font-size: 18px; border-radius: 10px; }
+.tela-grupo .hero-compacto .strip .door.today small, .tela-grupo .hero-compacto .strip .door.big span { font-size: 10px; }
+.tela-grupo .hero-compacto .strip .door.big b { font-size: 20px; }
+.tela-grupo .hero-compacto .strip-capa .door { flex-basis: 56px; }
+@media (min-width: 900px) {
+  .grupo-topo + .tela-grupo .hero-compacto { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding-top: 28px; }
+  .tela-grupo .hero-compacto .contagem b, .grupo-topo + .tela-grupo .hero-compacto .contagem b { font-size: 30px; }
+}
+
+/* Turma: "sem lista" só para quem organiza, em tom de alerta; fio antes de Denunciar no ⋮. */
+.pilula.alerta { background: var(--gold); color: var(--gold-ink); }
+.opcoes-menu .opcoes-fio { height: 0; margin: 4px 0; border-top: 1px solid var(--line); }
+.lista-pessoas .estado-largo:empty { display: none; }
+/* Fora do grupo, recolhido. */
+.fora-do-grupo { margin-top: 34px; }
+.fora-do-grupo > summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.fora-do-grupo > .hint { display: block; margin-bottom: 8px; }
+/* Linha de privacidade com cadeado, no fim da folha. */
+.linha-privada { display: flex; gap: 10px; align-items: flex-start; margin-top: 32px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.sheet .linha-privada { color: var(--ink-2); }
+.linha-privada svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }
+
+/* Estado vazio com ícone (convite fechado, casais). */
+.vazio-com-icone .vazio-icone { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: var(--mint); color: var(--g); }
+.tela-grupo .travado { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.tela-grupo .travado svg { width: 16px; height: 16px; }
+@media (max-width: 480px) { .tela-grupo .travado > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* Quem tirei: botão dourado abaixo da porta, além do toque nela */
+.tela-porta .abrir-revelacao { width: 100%; margin-top: 16px; }
+@media (min-width: 900px) { .tela-porta .abrir-revelacao { width: auto; } }
+/* Sobre o verde, o outline de Mandar mensagem anônima usa contorno dourado e texto claro */
+.tela-porta .foot .btn-outline { box-shadow: inset 0 0 0 2px var(--gold); color: var(--paper); }
+/* Organizar: ícone à esquerda dos atalhos e Excluir em vermelho */
+.atalhos.com-icones > li > a .ico { display: inline-flex; width: 24px; color: var(--g); flex: 0 0 auto; }
+.btn-perigo { color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+/* Minha conta: "Sua conta" em linhas com ícone, e-mail como linha de leitura */
+.tela-conta .linhas-conta { list-style: none; margin: 8px 0 0; padding: 0; }
+.tela-conta .linhas-conta > li { border-bottom: 1px solid var(--line); }
+.tela-conta .linhas-conta > li > .hint { margin: -6px 0 12px 36px; }
+.tela-conta .secoes .linha-conta, .linha-conta { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-width: 0; min-height: 56px; padding: 8px 4px; border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-weight: 700; font-size: 17px; text-align: left; cursor: pointer; border-radius: 0; }
+.linha-conta svg { flex: 0 0 auto; color: var(--g); }
+.linha-conta .nm { flex: 1; }
+.linha-conta:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.linha-conta.perigo, .linha-conta.perigo svg { color: var(--red); }
+.tela-conta .linha-leitura { display: grid; gap: 4px; margin-bottom: 18px; }
+.tela-conta .linha-leitura .valor { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: color-mix(in oklab, var(--line) 40%, transparent); color: var(--ink-2); overflow-wrap: anywhere; }
+.tela-conta .linha-leitura .valor svg { flex: 0 0 auto; width: 18px; height: 18px; }
+.dialogo-excluir-conta { max-height: calc(100dvh - 32px); overflow: auto; }
+.dialogo-excluir-conta p + p { margin-top: 8px; }
+.menu-conta .item-sair { gap: 10px; }

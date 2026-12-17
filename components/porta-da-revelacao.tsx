@@ -5,7 +5,7 @@ import { abrirPorta, type Revelacao } from '@/actions/porta';
 import { formatarReais } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 import { BotaoDenunciar } from './botao-denunciar';
-import { IconeLinkExterno } from './icones';
+import { IconeLinkExterno, IconeMensagem } from './icones';
 
 /** A porta: chega fechada, abre no toque e fecha de novo (RN-32). */
 export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { grupoId: string; numero: number; mensagensNovas: number; topo?: React.ReactNode }) {
@@ -41,7 +41,11 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
             {numero}
           </button>
         </div>
-        {!aberta && <p className="cap" style={{ marginTop: 12 }}>{abrindo ? 'Revelando' : 'Toque para descobrir quem você tirou.'}</p>}
+        {!aberta && (
+          <button type="button" className="btn btn-gold abrir-revelacao" onClick={abrir} disabled={abrindo} aria-busy={abrindo}>
+            {abrindo ? 'Revelando' : 'Ver quem eu tirei'}
+          </button>
+        )}
         {erro && <p className="alerta" role="alert" style={{ marginTop: 12 }}>{erro}</p>}
       </div>
       <div>
@@ -74,14 +78,12 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
             {mensagensNovas > 0 && <> E quem te tirou já te mandou <b>{mensagensNovas === 1 ? '1 mensagem anônima' : `${mensagensNovas} mensagens anônimas`}</b>.</>}
           </div>
         </div>
-        <div className="foot">
-          {aberta && <Link className="btn btn-gold" href={rota.paraQuemTirei(grupoId)}>Perguntar algo para {aberta.apelido}, sem se entregar</Link>}
-          {aberta ? (
+        {aberta && (
+          <div className="foot">
+            <Link className="btn btn-outline btn-com-icone" href={rota.paraQuemTirei(grupoId)}><IconeMensagem />Mandar mensagem anônima</Link>
             <button type="button" className="btn btn-ghost" onClick={() => setAberta(null)}>Esconder de novo</button>
-          ) : (
-            <Link className="btn btn-ghost" href={rota.grupo(grupoId)}>Voltar para o grupo</Link>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </>
   );

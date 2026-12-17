@@ -164,7 +164,7 @@ export function ListaDeDesejos({
       {vazia ? (
         <div className="ld-vazia">
           <p>{textos.vazia}</p>
-          {edita && botao(NOVO, 'btn btn-green', textos.primeiro, undefined, true)}
+          {edita && botao(NOVO, 'btn btn-gold', textos.primeiro, undefined, true)}
         </div>
       ) : (
         <ul className="ld-lista">

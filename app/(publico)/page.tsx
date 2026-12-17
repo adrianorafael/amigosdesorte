@@ -7,6 +7,18 @@ import { CampoCodigo } from '@/components/campo-codigo';
 import { lerSessao } from '@/lib/acesso';
 import { rota } from '@/lib/rotas';
 import { hojeEmSaoPaulo } from '@/lib/servicos/datas';
+import { IconeCadeado, IconeMensagem } from '@/components/icones';
+import { IconeEnvelope, IconeLista, IconeMural, IconePresente } from '@/components/icones-de-navegacao';
+
+/** "Feito para o Natal": uma linha por recurso, com ícone, título e uma frase. */
+const RECURSOS = [
+  { icone: <IconeEnvelope />, titulo: 'Convite pelo WhatsApp.', frase: 'Um link só. A pessoa entra com Google, Facebook ou Microsoft e já cai no grupo.' },
+  { icone: <IconeLista />, titulo: 'Lista de desejos.', frase: 'Cada um escreve o que quer ganhar, com tamanho e cor.' },
+  { icone: <IconePresente />, titulo: 'Sorteio justo.', frase: 'Ninguém tira o próprio nome, e casais podem ficar de fora um do outro.' },
+  { icone: <IconeMensagem />, titulo: 'Mensagens anônimas.', frase: 'Pergunte o tamanho do sapato para quem você tirou sem se entregar.' },
+  { icone: <IconeMural />, titulo: 'Mural do grupo.', frase: 'Combinar o lugar, a hora e quem leva a sobremesa.' },
+  { icone: <IconeCadeado />, titulo: 'Grupo fechado.', frase: 'Ninguém acha o seu grupo procurando. Só entra quem tem o link ou o código.' },
+];
 
 export const metadata: Metadata = {
   title: { absolute: 'Amigos de Sorte · Amigo secreto e amigo oculto de fim de ano' },
@@ -54,7 +66,7 @@ export default async function PaginaInicial() {
             <Link className="btn btn-gold" href={logado ? rota.criarGrupo() : rota.entrar()}>
               Criar um grupo
             </Link>
-            <CampoCodigo rotulo="Recebeu um código de convite?" />
+            <CampoCodigo rotulo="Código do convite" />
           </div>
           <Calendario />
         </section>
@@ -65,14 +77,14 @@ export default async function PaginaInicial() {
               <h2 className="slab h2">Feito para o Natal</h2>
               <p className="texto">Grupos de 3 a 200 pessoas: a família, o escritório, a turma do futebol. Tudo de graça, sem anúncio.</p>
             </div>
-            <div className="feats">
-              <p><b>Convite pelo WhatsApp.</b> Um link só. A pessoa entra com Google, Facebook ou Microsoft e já cai no grupo.</p>
-              <p><b>Lista de desejos.</b> Cada um escreve o que quer ganhar, com tamanho e cor.</p>
-              <p><b>Sorteio justo.</b> Ninguém tira o próprio nome, e casais podem ficar de fora um do outro.</p>
-              <p><b>Mensagens anônimas.</b> Pergunte o tamanho do sapato para quem você tirou sem se entregar.</p>
-              <p><b>Mural do grupo.</b> Combinar o lugar, a hora e quem leva a sobremesa.</p>
-              <p><b>Grupo fechado.</b> Ninguém acha o seu grupo procurando. Só entra quem tem o link ou o código.</p>
-            </div>
+            <ul className="feats lista-recursos">
+              {RECURSOS.map(({ icone, titulo, frase }) => (
+                <li key={titulo}>
+                  <span className="recurso-icone" aria-hidden="true">{icone}</span>
+                  <span><b>{titulo}</b> {frase}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="wrap">
             <Rodape />
