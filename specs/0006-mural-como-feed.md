@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Rascunho, aguardando aprovação do dono |
+| **Status** | Aprovada em 18/12/2026 |
 | **Data** | 18/12/2026 |
 | **Versão alvo** | 0.7.0, em fatias (seção 10) |
 | **Depende de** | `specs/0001-amigos-de-sorte.md` (mural, RF-032 e RF-033; avisos, 2.8), `specs/0005-perfil-e-avatar.md` (avatar) |
@@ -180,4 +180,4 @@ mural.
 
 ## Aprovação
 
-Aguardando o dono.
+Aprovada pelo dono em 18/12/2026, com as decisões da seção 1 e das perguntas registradas no topo.

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Rascunho, aguardando aprovação do dono |
+| **Status** | Aprovada em 18/12/2026 |
 | **Data** | 18/12/2026 |
 | **Versão alvo** | 0.6.0, em fatias (seção 9) |
 | **Depende de** | `specs/0001-amigos-de-sorte.md`, `specs/0002-amigos-kids.md`, `specs/0004-entrar-pelo-celular.md` |
@@ -134,4 +134,4 @@ A grade: botões de 64 px em grade que se ajusta à largura, cada um com o nome 
 
 ## Aprovação
 
-Aguardando o dono.
+Aprovada pelo dono em 18/12/2026, com as decisões da seção 1 e das perguntas registradas no topo.
