@@ -76,6 +76,10 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   atendimento_respondido: 'fale-conosco',
   kids_ligado: rota.amigosKids,
   kids_desligado: rota.grupo,
+  // O convite se responde nos avisos (Aceitar e Recusar); a resposta leva ao Amigos Kids.
+  kids_convite_responsavel: 'avisos',
+  kids_convite_aceito: rota.amigosKids,
+  kids_convite_recusado: rota.amigosKids,
   todos_entraram: rota.grupo,
   mural_post: rota.mural,
   mural_mencao: rota.mural,

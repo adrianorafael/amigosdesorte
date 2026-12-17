@@ -65,6 +65,23 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${g} agora tem Amigos Kids. Cadastre as crianças da sua casa.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'kids_desligado':
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
+    case 'kids_convite_responsavel':
+      return {
+        texto: a.convitePendente
+          ? `${a.dados.apelido ?? 'Alguém do grupo'} quer dividir com você o cuidado de ${a.crianca ?? 'uma criança'} no Amigos Kids de ${g}.`
+          : `${a.dados.apelido ?? 'Alguém do grupo'} convidou você para dividir o cuidado de ${a.crianca ?? 'uma criança'} em ${g}. Esse convite já foi respondido ou cancelado.`,
+        link: a.grupoId ? rota.amigosKids(a.grupoId) : null,
+      };
+    case 'kids_convite_aceito':
+      return {
+        texto: `${a.dados.apelido ?? 'A pessoa convidada'} aceitou dividir com você o cuidado de ${a.crianca ?? 'uma criança sua'} em ${g}.`,
+        link: linkDaCrianca(a),
+      };
+    case 'kids_convite_recusado':
+      return {
+        texto: `${a.dados.apelido ?? 'A pessoa convidada'} recusou o convite para cuidar de ${a.crianca ?? 'uma criança sua'} em ${g}.`,
+        link: linkDaCrianca(a),
+      };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
     // Spec 0006, RN-261: no sino pode ir o apelido de quem fez; o texto do post nunca vai.
@@ -78,5 +95,15 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${a.dados.apelido ?? 'Alguém'} curtiu o seu post no mural de ${g}.`, link: mural };
     case 'mural_fixado':
       return { texto: `Quem organiza ${g} fixou um post no topo do mural.`, link: mural };
+    default:
+      // Tipo gravado por uma versão mais nova do site (por exemplo, depois de voltar uma
+      // publicação): a tela de avisos não quebra.
+      return { texto: `Tem novidade em ${g}.`, link };
   }
+}
+
+/** A ficha da criança do aviso, se ela ainda existe; senão, o início do Amigos Kids. */
+function linkDaCrianca(a: AvisoLido): string | null {
+  if (!a.grupoId) return null;
+  return a.crianca && typeof a.dados.crianca_id === 'string' ? rota.crianca(a.grupoId, a.dados.crianca_id) : rota.amigosKids(a.grupoId);
 }

@@ -14,7 +14,8 @@ export type TipoAviso =
   | 'conta_restrita' | 'alerta_administracao' | 'atendimento_respondido'
   | 'kids_ligado' | 'kids_desligado'
   | 'todos_entraram'
-  | 'mural_post' | 'mural_mencao' | 'mural_comentario' | 'mural_curtida' | 'mural_fixado';
+  | 'mural_post' | 'mural_mencao' | 'mural_comentario' | 'mural_curtida' | 'mural_fixado'
+  | 'kids_convite_responsavel' | 'kids_convite_aceito' | 'kids_convite_recusado';
 
 export type Aviso = {
   usuarioId: string;
@@ -76,6 +77,13 @@ export type AvisoLido = {
   dados: Record<string, string | number | null>;
   lido: boolean;
   criadoEm: Date;
+  /**
+   * Amigos Kids (RN-69): o aviso guarda só o `crianca_id`; o nome é lido na hora de mostrar,
+   * se a criança ainda existe e a pessoa ainda é do grupo dela. Senão, null.
+   */
+  crianca?: string | null;
+  /** Convite para dividir o cuidado ainda sem resposta (RN-54): o aviso mostra Aceitar e Recusar. */
+  convitePendente?: boolean;
 };
 
 /**
@@ -83,12 +91,29 @@ export type AvisoLido = {
  * novo fica guardado e volta a aparecer quando o código que o conhece voltar.
  */
 export async function listarAvisos(usuarioId: string): Promise<AvisoLido[]> {
-  const linhas = await sql<{ id: number; grupo_id: string | null; tipo: TipoAviso; dados: Record<string, string | number | null>; lida_em: Date | null; criado_em: Date }[]>`
-    select id, grupo_id, tipo, dados, lida_em, criado_em from public.notificacoes
-     where usuario_id = ${usuarioId} and tipo in ${sql(TIPOS_DE_AVISO)}
-     order by criado_em desc limit 100
+  const linhas = await sql<{
+    id: number; grupo_id: string | null; tipo: TipoAviso; dados: Record<string, string | number | null>;
+    lida_em: Date | null; criado_em: Date; crianca: string | null; convite_pendente: boolean | null;
+  }[]>`
+    select n.id, n.grupo_id, n.tipo, n.dados, n.lida_em, n.criado_em, k.nome as crianca, k.pendente as convite_pendente
+      from public.notificacoes n
+      left join lateral (
+        select c.nome,
+               exists (select 1 from public.kids_responsaveis r
+                        where r.crianca_id = c.id and r.usuario_id = n.usuario_id and r.aceito_em is null) as pendente
+          from public.kids_criancas c
+          join public.membros m on m.grupo_id = c.grupo_id and m.usuario_id = n.usuario_id
+         where n.tipo like 'kids\\_%'
+           and c.id = case when n.dados->>'crianca_id' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                           then (n.dados->>'crianca_id')::uuid end
+      ) k on true
+     where n.usuario_id = ${usuarioId} and n.tipo in ${sql(TIPOS_DE_AVISO)}
+     order by n.criado_em desc limit 100
   `;
-  return linhas.map((l) => ({ id: Number(l.id), grupoId: l.grupo_id, tipo: l.tipo, dados: l.dados, lido: Boolean(l.lida_em), criadoEm: l.criado_em }));
+  return linhas.map((l) => ({
+    id: Number(l.id), grupoId: l.grupo_id, tipo: l.tipo, dados: l.dados, lido: Boolean(l.lida_em), criadoEm: l.criado_em,
+    crianca: l.crianca, convitePendente: Boolean(l.convite_pendente),
+  }));
 }
 
 export async function contarNaoLidos(usuarioId: string): Promise<number> {

@@ -44,6 +44,7 @@ export const rota = {
   cadastrarCrianca: (id: string) => `/grupos/${id}/amigos-kids/cadastrar-crianca`,
   crianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}`,
   editarCrianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}/editar`,
+  listaDaCrianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}/lista-de-desejos`,
   avisos: () => '/avisos',
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',

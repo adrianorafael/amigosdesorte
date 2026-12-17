@@ -18,6 +18,38 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   as linhas de cima trocam o + pelo X
   de tirar. O botão do fim se chama "Salvar" e responde "Lista salva: N números entraram". Colar vários
   números num campo espalha cada um na sua linha; os que têm problema voltam, cada um na sua.
+- Amigos Kids, fatia 4, lista de desejos da criança (spec 0002, RF-091, RN-64): na página da
+  criança, o responsável abre "Escrever a lista de Alice" (`/grupos/[id]/amigos-kids/[criancaId]/lista-de-desejos`)
+  e mantém até 20 desejos, com os mesmos campos e a mesma folha da lista dos adultos
+  (`ListaDeDesejos` e `FormDesejo` recebem as ações e os textos; o esquema do desejo foi para
+  `lib/esquemas/desejo.ts`). A ajuda diz "Vale tamanho de roupa, personagem preferido, o que
+  Alice já tem. Não escreva endereço nem dado de saúde." Só os responsáveis aceitos veem a
+  lista e, depois do sorteio das crianças, os responsáveis de quem a tirou; nem quem organiza,
+  nem o resto do grupo, nem convite pendente. A leitura para quem tirou fica pronta em
+  `listaDaCriancaSorteada` (`lib/dados/kids-desejos.ts`, pela RLS) para a página da criança
+  sorteada. Ações em `actions/kids-desejos.ts` (`salvarDesejoKids`, até 120 por hora;
+  `apagarDesejoKids`; `reordenarDesejosKids`). A exportação de dados inclui a lista das
+  crianças de que a pessoa cuida; a tarefa diária apaga a lista 90 dias depois do fim do grupo.
+  Migração `20261218000121_cria_kids_desejos` (expandir): `kids_desejos` com RLS (política
+  `kids_desejos_select`), sem grant de escrita, gatilhos de limite e de grupo encerrado,
+  `kids_criancas.total_desejos` mantido por gatilho, e as funções `privado.cuido_de` e
+  `privado.kids_tirei_no_grupo` (esta consulta o sorteio kids só se as tabelas dele existirem).
+- Amigos Kids, fatia 2, dividir o cuidado (spec 0002, RF-084, RN-54): em "Dados de Alice", o
+  responsável vê quem cuida e convida outra pessoa do grupo ("Dividir o cuidado de Alice"). A
+  pessoa recebe o aviso "Marina quer dividir com você o cuidado de Alice no Amigos Kids de
+  <grupo>." e responde no próprio aviso (ou em "Convites para você", no início do Amigos
+  Kids): "Aceitar o convite", marcando "Também sou responsável por Alice." com o mesmo texto
+  de aceite do cadastro, ou "Recusar o convite". Quem já cuida é avisado da resposta. Até 2
+  responsáveis por criança, convite pendente incluído; o convite pendente pode ser cancelado
+  por quem convidou. "Deixar de cuidar de Alice" vale para qualquer responsável antes do
+  sorteio das crianças; se era o último, a criança sai do Amigos Kids, e a confirmação diz
+  isso. Convite pendente não dá acesso à ficha. Ações em `actions/kids-cuidado.ts`
+  (`convidarResponsavel`, até 20 por hora; `cancelarConviteKids`; `responderConviteKids`;
+  `deixarDeCuidar`), dados em `lib/dados/kids-cuidado.ts`. Migração
+  `20261218000120_kids_dividir_o_cuidado` (expandir): avisos `kids_convite_responsavel`,
+  `kids_convite_aceito` e `kids_convite_recusado`, e `kids_responsaveis.consentimento_versao`
+  (versão do aceite de quem aceitou dividir o cuidado, fora do grant). Os avisos guardam só o
+  `crianca_id`; o nome é lido na hora de mostrar.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
@@ -373,6 +405,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 - Avisos: a lista e o contador ignoram tipos de aviso que esta versão não conhece. Antes, um
   aviso de tipo mais novo (num rollback, por exemplo) derrubava a página de avisos.
 
+- Avisos: um tipo de aviso que o código não conhece (gravado por uma versão mais nova, por
+  exemplo depois de voltar uma publicação) não derruba mais a tela de avisos; aparece como
+  "Tem novidade em <grupo>.".
+- Amigos Kids, dividir o cuidado: o aviso de convite já respondido ou cancelado diz isso e
+  perde os botões; em "Dados de Alice", "Convite enviado para Carla." fica na tela até a
+  resposta.
 - `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
   conta (spec 0004).
 

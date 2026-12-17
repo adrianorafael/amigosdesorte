@@ -814,6 +814,8 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .aviso-texto { flex: 1; min-width: 0; }
 .aviso-frase { display: block; color: var(--ink); }
 .aviso-frase.novo { font-weight: 700; }
+.aviso-convite .convite-cuidar { margin-top: 12px; }
+.convite-cuidar .check-row { font-size: 15px; color: var(--ink-2); }
 
 /* ---- Administração ---- */
 /* Spec 0003: faixa da restrição, área de administração, Fale conosco e botão de denunciar. */
