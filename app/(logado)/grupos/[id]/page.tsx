@@ -117,7 +117,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
           <section aria-labelledby="t-resumo" className="resumo">
             <h2 className="slab h3" id="t-resumo">Resumo</h2>
             <ul className="rows atalhos">
-              <li className="dado"><span className="nm">Turma</span><span className="v">{grupo.totalMembros} de {grupo.limite} pessoas</span></li>
+              <Atalho href={rota.participantes(id)} nome="Turma" estado={`${grupo.totalMembros} de ${grupo.limite} pessoas`} />
               {noSorteio.length > 0 && (
                 <li className="dado"><span className="nm">Listas prontas</span><span className="v">{noSorteio.length - semLista.length} de {noSorteio.length}</span></li>
               )}

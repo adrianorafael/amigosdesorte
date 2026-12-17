@@ -323,6 +323,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Início do grupo: no Resumo, a linha "Turma" virou atalho para a aba Turma, com a seta.
+
 - Chat sem tela própria: tudo acontece na janela do balão (painel do canto no computador, tela
   cheia pelo botão flutuante no celular). A lista de conversas, a Nova mensagem (de todos os
   grupos ou só de um, com "Convidar" quando o grupo só tem a pessoa e o aviso de que as
