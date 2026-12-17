@@ -64,7 +64,28 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${g} agora tem Amigos Kids. Cadastre as crianças da sua casa.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'kids_desligado':
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
+    case 'kids_convite_responsavel':
+      return {
+        texto: `${a.dados.apelido ?? 'Alguém do grupo'} quer dividir com você o cuidado de ${a.crianca ?? 'uma criança'} no Amigos Kids de ${g}.`,
+        link: a.grupoId ? rota.amigosKids(a.grupoId) : null,
+      };
+    case 'kids_convite_aceito':
+      return {
+        texto: `${a.dados.apelido ?? 'A pessoa convidada'} aceitou dividir com você o cuidado de ${a.crianca ?? 'uma criança sua'} em ${g}.`,
+        link: linkDaCrianca(a),
+      };
+    case 'kids_convite_recusado':
+      return {
+        texto: `${a.dados.apelido ?? 'A pessoa convidada'} recusou o convite para cuidar de ${a.crianca ?? 'uma criança sua'} em ${g}.`,
+        link: linkDaCrianca(a),
+      };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
   }
+}
+
+/** A ficha da criança do aviso, se ela ainda existe; senão, o início do Amigos Kids. */
+function linkDaCrianca(a: AvisoLido): string | null {
+  if (!a.grupoId) return null;
+  return a.crianca && typeof a.dados.crianca_id === 'string' ? rota.crianca(a.grupoId, a.dados.crianca_id) : rota.amigosKids(a.grupoId);
 }

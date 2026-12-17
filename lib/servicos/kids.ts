@@ -14,6 +14,7 @@ export const TEXTO_ACEITE_KIDS =
 /** Limites da seção 3. */
 export const MAX_CRIANCAS_POR_RESPONSAVEL = 6;
 export const MAX_CRIANCAS_POR_GRUPO = 100;
+export const MAX_RESPONSAVEIS_POR_CRIANCA = 2;
 export const IDADE_MAXIMA_ANOS = 12;
 export const MESES_MAXIMO = 23;
 

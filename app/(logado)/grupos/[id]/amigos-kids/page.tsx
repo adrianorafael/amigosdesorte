@@ -10,6 +10,8 @@ import { IconeLixeira } from '@/components/icones';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
 import { Avatar } from '@/components/avatar';
 import { tirarCrianca } from '@/actions/kids';
+import { ConviteParaCuidar } from '@/components/convite-para-cuidar';
+import { convitesParaCuidar } from '@/lib/dados/kids-cuidado';
 import { criancas, formatarIdade } from '@/lib/servicos/kids';
 import { rota } from '@/lib/rotas';
 
@@ -29,6 +31,8 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const lista = await listarCriancas(id, sessao.usuarioId);
+  // RN-54: convites para dividir o cuidado que a pessoa ainda não respondeu.
+  const convites = !(grupo.status === 'encerrado') && roda.status === 'aberto' ? await convitesParaCuidar(sessao.usuarioId, id) : [];
   const minhas = lista.filter((c) => c.minha);
   const outras = lista.filter((c) => !c.minha);
   const encerrado = grupo.status === 'encerrado';
@@ -54,6 +58,20 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
               </div>
             )}
           </section>
+
+          {convites.length > 0 && (
+            <section aria-labelledby="t-convites">
+              <h2 className="slab h3" id="t-convites">Convites para você</h2>
+              <ul className="rows">
+                {convites.map((c) => (
+                  <li key={c.criancaId} className="aviso aviso-convite">
+                    <p>{c.convidadoPor ?? 'Alguém do grupo'} quer dividir com você o cuidado de <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}.</p>
+                    <ConviteParaCuidar grupoId={id} criancaId={c.criancaId} nome={c.nome} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {lista.length === 0 ? (
             <p>Nenhuma criança por aqui ainda. Cadastre a primeira e chame as outras famílias.</p>

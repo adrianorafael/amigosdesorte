@@ -119,8 +119,11 @@ describe('leitura pela API (CT-SEC-132)', () => {
       const { error } = await cliente.b.from('kids_criancas').select(col).eq('grupo_id', grupo);
       expect(error, col).not.toBeNull();
     }
-    const { error } = await cliente.b.from('kids_responsaveis').select('convidado_por').eq('grupo_id', grupo);
-    expect(error).not.toBeNull();
+    // convidado_por (fatia 1) e a versão do aceite de quem aceitou dividir o cuidado (fatia 2).
+    for (const col of ['convidado_por', 'consentimento_versao']) {
+      const { error } = await cliente.b.from('kids_responsaveis').select(col).eq('grupo_id', grupo);
+      expect(error, col).not.toBeNull();
+    }
   });
 
   it('o grupo vê os responsáveis aceitos; o convite pendente só quem foi convidado vê', async () => {
@@ -173,7 +176,9 @@ describe('escrita', () => {
              has_table_privilege('authenticated', c.oid, 'insert,update,delete') as escrita
         from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'kids\\_%' order by 1`;
-    expect(r).toEqual(TABELAS.slice().sort().map((t) => ({ relname: t, relrowsecurity: true, anon: false, escrita: false })));
+    // Toda tabela kids_* (as desta fatia e as das fatias seguintes): RLS ligada, sem anon, sem escrita.
+    expect(r.map((t) => t.relname)).toEqual(expect.arrayContaining([...TABELAS]));
+    for (const t of r) expect(t, t.relname).toEqual({ relname: t.relname, relrowsecurity: true, anon: false, escrita: false });
   });
 });
 
@@ -254,6 +259,10 @@ describe('gatilhos e limites (via 2)', () => {
   it('os avisos novos cabem no check de notificacoes', async () => {
     await sql`insert into public.notificacoes (usuario_id, grupo_id, tipo, dados) values (${id.e}, ${grupo}, 'kids_ligado', ${sql.json({ grupo: 'x' })})`;
     await sql`insert into public.notificacoes (usuario_id, grupo_id, tipo, dados) values (${id.e}, ${grupo}, 'kids_desligado', ${sql.json({ grupo: 'x' })})`;
-    await sql`delete from public.notificacoes where usuario_id = ${id.e} and tipo in ('kids_ligado', 'kids_desligado')`;
+    // Fatia 2: os avisos do convite para dividir o cuidado.
+    for (const tipo of ['kids_convite_responsavel', 'kids_convite_aceito', 'kids_convite_recusado']) {
+      await sql`insert into public.notificacoes (usuario_id, grupo_id, tipo, dados) values (${id.e}, ${grupo}, ${tipo}, ${sql.json({ grupo: 'x' })})`;
+    }
+    await sql`delete from public.notificacoes where usuario_id = ${id.e} and tipo like 'kids\\_%'`;
   });
 });

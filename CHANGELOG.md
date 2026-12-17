@@ -7,6 +7,22 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Amigos Kids, fatia 2, dividir o cuidado (spec 0002, RF-084, RN-54): em "Dados de Alice", o
+  responsável vê quem cuida e convida outra pessoa do grupo ("Dividir o cuidado de Alice"). A
+  pessoa recebe o aviso "Marina quer dividir com você o cuidado de Alice no Amigos Kids de
+  <grupo>." e responde no próprio aviso (ou em "Convites para você", no início do Amigos
+  Kids): "Aceitar o convite", marcando "Também sou responsável por Alice." com o mesmo texto
+  de aceite do cadastro, ou "Recusar o convite". Quem já cuida é avisado da resposta. Até 2
+  responsáveis por criança, convite pendente incluído; o convite pendente pode ser cancelado
+  por quem convidou. "Deixar de cuidar de Alice" vale para qualquer responsável antes do
+  sorteio das crianças; se era o último, a criança sai do Amigos Kids, e a confirmação diz
+  isso. Convite pendente não dá acesso à ficha. Ações em `actions/kids-cuidado.ts`
+  (`convidarResponsavel`, até 20 por hora; `cancelarConviteKids`; `responderConviteKids`;
+  `deixarDeCuidar`), dados em `lib/dados/kids-cuidado.ts`. Migração
+  `20261218000120_kids_dividir_o_cuidado` (expandir): avisos `kids_convite_responsavel`,
+  `kids_convite_aceito` e `kids_convite_recusado`, e `kids_responsaveis.consentimento_versao`
+  (versão do aceite de quem aceitou dividir o cuidado, fora do grant). Os avisos guardam só o
+  `crianca_id`; o nome é lido na hora de mostrar.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,

@@ -42,6 +42,10 @@ grupo; quem escreve vem sempre da sessão.
 | `cadastrarCrianca` | `kids.ts` | Membro, com o Amigos Kids ligado e aberto, com o aceite marcado. Até 6 crianças por pessoa e 100 por grupo | 10/hora por pessoa |
 | `editarCrianca` | `kids.ts` | Responsável aceito pela criança, grupo não encerrado | |
 | `escolherAvatarDaCrianca` | `kids.ts` | Responsável aceito pela criança, grupo não encerrado. Grava só a coluna `avatar`: uma das 32 chaves ou vazio para a inicial | 60/hora por pessoa, junto com `escolherAvatar` |
+| `convidarResponsavel` | `kids-cuidado.ts` | Responsável aceito pela criança, com o Amigos Kids aberto. O convidado é um membro do grupo que ainda não cuida da criança; até 2 linhas por criança (pendente incluída) e 6 crianças por pessoa | 20/hora por pessoa |
+| `cancelarConviteKids` | `kids-cuidado.ts` | Responsável aceito pela criança; só apaga o convite pendente | |
+| `responderConviteKids` | `kids-cuidado.ts` | A pessoa convidada (o convite é procurado pela sessão). Aceitar exige a caixa do aceite e o Amigos Kids aberto; recusar vale sempre | |
+| `deixarDeCuidar` | `kids-cuidado.ts` | Responsável aceito, com o Amigos Kids aberto. O último responsável leva a criança junto (gatilho da fatia 1) | |
 | `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |

@@ -6,6 +6,7 @@ import { listarAvisos } from '@/lib/dados/avisos';
 import { textoDoAviso } from '@/lib/textos-dos-avisos';
 import { BotaoDeAcao } from '@/components/botao-de-acao';
 import { marcarAvisosComoLidos } from '@/actions/avisos';
+import { ConviteParaCuidar } from '@/components/convite-para-cuidar';
 
 export const metadata: Metadata = { title: 'Avisos' };
 
@@ -41,6 +42,18 @@ export default async function Avisos() {
                       <span className="sub">{quando(a.criadoEm)}</span>
                     </span>
                   );
+                  // RN-54: o convite para dividir o cuidado se responde no próprio aviso.
+                  const convite = a.tipo === 'kids_convite_responsavel' && a.convitePendente && a.crianca && a.grupoId
+                    && typeof a.dados.crianca_id === 'string'
+                    ? { grupoId: a.grupoId, criancaId: a.dados.crianca_id, nome: a.crianca } : null;
+                  if (convite) {
+                    return (
+                      <li key={a.id} className="aviso aviso-convite">
+                        {conteudo}
+                        <ConviteParaCuidar {...convite} />
+                      </li>
+                    );
+                  }
                   return (
                     <li key={a.id} className="aviso">
                       {t.link ? (
