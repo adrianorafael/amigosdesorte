@@ -194,6 +194,15 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, início do grupo: o topo fica curto. A contagem vira uma linha ("7 dias até a
+  troca · quinta-feira, 24"), as portinhas encolhem para 56 px numa fileira, valor e local
+  numa linha só ("até R$ 100 · Casa da vó Cida") e "Organização: você" vira o selo "você
+  organiza" (quem participa vê "organiza: Ana"). Assim o próximo passo aparece na primeira
+  tela do celular. "Denunciar o grupo" e "Denunciar a capa" saem do pé da página e vão para
+  o ⋮ ao lado do nome do grupo, junto de "Sair do grupo", que agora fica por último. O
+  diálogo do ⋮ aceita uma frase de sucesso (`sucesso` em `Confirmacao`) e a denúncia agradece
+  no próprio diálogo (`components/denuncia-no-menu.tsx`). A Ajuda diz onde fica.
+
 - Usabilidade, criar, editar e copiar grupo: o formulário vira três seções sem fios, "O
   grupo" (nome, descrição e capa), "A troca" (dia, valor e local) e "O sorteio" (quantas
   pessoas e as regras). Dicas de uma frase ("Aparece no convite.", "Não coloque endereço nem

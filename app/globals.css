@@ -1348,3 +1348,21 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .campo-reais { position: relative; display: block; }
 .campo-reais .prefixo { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-2); pointer-events: none; }
 .campo-reais .input { padding-left: 48px; }
+
+/* Início do grupo: topo compacto. Contagem numa linha, portinhas de 56 px e valor e local numa linha. */
+.tela-grupo .hero-compacto { display: grid; gap: 16px; padding-bottom: 8px; }
+.tela-grupo .hero-compacto .contagem { font-size: 17px; color: var(--g-text); }
+.tela-grupo .hero-compacto .contagem b, .grupo-topo + .tela-grupo .hero-compacto .contagem b { display: inline; font-family: var(--slab); font-weight: 400; font-size: 26px; color: var(--gold); white-space: nowrap; }
+.tela-grupo .hero-compacto .lead { margin: 6px 0 0; }
+.tela-grupo .meta-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--paper); }
+.tela-grupo .meta-linha:empty { display: none; }
+.tela-grupo .selo-org, .tela-grupo .quem-organiza { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--g-line); color: var(--g-text); }
+.tela-grupo .hero-compacto .strip { display: flex; gap: 8px; margin-top: 0; }
+.tela-grupo .hero-compacto .strip .door { flex: 0 0 56px; width: 56px; height: 56px; aspect-ratio: auto; padding: 6px 7px; font-size: 18px; border-radius: 10px; }
+.tela-grupo .hero-compacto .strip .door.today small, .tela-grupo .hero-compacto .strip .door.big span { font-size: 10px; }
+.tela-grupo .hero-compacto .strip .door.big b { font-size: 20px; }
+.tela-grupo .hero-compacto .strip-capa .door { flex-basis: 56px; }
+@media (min-width: 900px) {
+  .grupo-topo + .tela-grupo .hero-compacto { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding-top: 28px; }
+  .tela-grupo .hero-compacto .contagem b, .grupo-topo + .tela-grupo .hero-compacto .contagem b { font-size: 30px; }
+}

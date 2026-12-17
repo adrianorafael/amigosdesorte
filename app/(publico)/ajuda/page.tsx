@@ -37,7 +37,7 @@ export default function Ajuda() {
       </div>
       <div className="ajuda-mais">
         <h2>Não achou a sua dúvida?</h2>
-        <p>Escreva pelo <Link className="link" href={rota.faleConosco()}>Fale conosco</Link>: problema na conta, pedidos sobre os seus dados (LGPD), denúncias e sugestões. Para denunciar um recado, uma mensagem ou um grupo, use também a bandeirinha ao lado dele.</p>
+        <p>Escreva pelo <Link className="link" href={rota.faleConosco()}>Fale conosco</Link>: problema na conta, pedidos sobre os seus dados (LGPD), denúncias e sugestões. Para denunciar um recado ou uma mensagem, use também a bandeirinha ao lado dele; para denunciar um grupo, o ⋮ ao lado do nome do grupo.</p>
       </div>
     </PaginaInstitucional>
   );

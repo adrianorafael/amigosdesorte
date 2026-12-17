@@ -464,6 +464,17 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 3. Abra Editar de um grupo já sorteado. **Confira:** "Eu também participo: sim. Travado depois
    do sorteio." com cadeado, sem caixa de seleção apagada, e Salvar continua funcionando.
 
+### CT-096 · Ajustes de usabilidade no início do grupo
+1. Como Ana, no celular, abra o grupo sorteado. **Confira:** a contagem numa linha, as
+   portinhas pequenas numa fileira, "até R$ 100 · Casa da vó Cida" e o selo "você organiza";
+   o cartão "Seu próximo passo" aparece sem rolar muito.
+2. Como Carla, no mesmo grupo, toque no ⋮ ao lado do nome. **Confira:** "Denunciar o grupo"
+   (e "Denunciar a capa", se a capa for foto). Denuncie com "Outro". **Confira:** o diálogo
+   mostra "Recebemos. Obrigado por avisar." e "Fechar" devolve o foco ao ⋮. No pé da página
+   não há mais "Denunciar este grupo".
+3. Num grupo ainda aberto, como participante, **confira** que "Sair do grupo" é o último item
+   do ⋮, em vermelho.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

@@ -3,7 +3,8 @@ import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { contarRecadosNovos, jaAbriuAPorta, sorteioAtivo } from '@/lib/dados/membros';
 import { CabecalhoDoGrupo } from '@/components/abas-do-grupo';
-import { MenuDeOpcoes } from '@/components/menu-de-opcoes';
+import { MenuDeOpcoes, type ItemDoMenu } from '@/components/menu-de-opcoes';
+import { itemDeDenuncia } from '@/components/denuncia-no-menu';
 import { sairDoGrupo } from '@/actions/membros';
 
 /**
@@ -24,15 +25,22 @@ export default async function LayoutDoGrupo({ children, params }: { children: Re
   // Só a própria porta (regra 2): diz se a pessoa já abriu, nada sobre o par.
   const abri = sorteio && participo ? await jaAbriuAPorta(sorteio.sorteioId, sessao.usuarioId) : null;
 
-  const acoes = !organizo && grupo.status !== 'sorteado' ? (
-    <MenuDeOpcoes rotulo="Opções do grupo" itens={[{
-      rotulo: 'Sair do grupo', perigo: true,
-      confirmar: {
-        acao: sairDoGrupo, campos: { grupoId: id }, titulo: 'Sair do grupo?', botao: 'Sair do grupo', enviando: 'Saindo',
-        texto: <p>Sua lista de desejos neste grupo é apagada. Seus recados ficam no mural.</p>,
-      },
-    }]} />
-  ) : null;
+  // Ações do grupo no ⋮ do cabeçalho: denunciar (quem não organiza) e sair (antes do sorteio).
+  const itens: ItemDoMenu[] = [];
+  if (!organizo) {
+    itens.push(itemDeDenuncia({ tipo: 'grupo', oQue: 'o grupo', campos: { grupoId: id } }));
+    if (grupo.capaTipo === 'foto') itens.push(itemDeDenuncia({ tipo: 'capa', oQue: 'a capa', campos: { grupoId: id } }));
+    if (grupo.status !== 'sorteado') {
+      itens.push({
+        rotulo: 'Sair do grupo', perigo: true,
+        confirmar: {
+          acao: sairDoGrupo, campos: { grupoId: id }, titulo: 'Sair do grupo?', botao: 'Sair do grupo', enviando: 'Saindo',
+          texto: <p>Sua lista de desejos neste grupo é apagada. Seus recados ficam no mural.</p>,
+        },
+      });
+    }
+  }
+  const acoes = itens.length ? <MenuDeOpcoes rotulo="Opções do grupo" itens={itens} /> : null;
 
   return (
     <>

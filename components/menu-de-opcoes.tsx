@@ -19,6 +19,8 @@ export type Confirmacao = {
   enviando: string;
   /** Padrão: btn btn-red. */
   classeBotao?: string;
+  /** Com ele, o diálogo não fecha sozinho ao dar certo: mostra a frase e o botão Fechar. */
+  sucesso?: string;
 };
 
 export type ItemDoMenu = { rotulo: string; perigo?: boolean; confirmar: Confirmacao };
@@ -124,8 +126,21 @@ export function DialogoDeConfirmacao({ confirmar, aoFechar }: { confirmar: Confi
   }, []);
 
   useEffect(() => {
-    if (estado?.ok) ref.current?.close();
-  }, [estado]);
+    if (estado?.ok && !confirmar.sucesso) ref.current?.close();
+  }, [estado, confirmar.sucesso]);
+
+  if (estado?.ok && confirmar.sucesso) {
+    return (
+      <dialog ref={ref} className="dialogo-confirmar" aria-labelledby={idTitulo} onClose={aoFechar}>
+        <div className="pilha">
+          <p id={idTitulo} className="sucesso" role="status">{confirmar.sucesso}</p>
+          <div className="acoes">
+            <button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Fechar</button>
+          </div>
+        </div>
+      </dialog>
+    );
+  }
 
   return (
     <dialog ref={ref} className="dialogo-confirmar" aria-labelledby={idTitulo} onClose={aoFechar}>
