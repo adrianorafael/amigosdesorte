@@ -6,14 +6,15 @@ import { sair } from '@/actions/conta';
 import { rota } from '@/lib/rotas';
 import { BotaoEnviar } from './botao-enviar';
 import { IconeSeta } from './icones';
+import { Avatar, type PessoaDoAvatar } from './avatar';
 
 /**
- * Menu da conta, sempre à direita, com o apelido à vista em todas as larguras: Minha conta,
+ * Menu da conta, sempre à direita, com o avatar e o apelido à vista em todas as larguras: Minha conta,
  * Painel e Atendimentos (admin) e Sair. A navegação do site fica na gaveta (GavetaDeNavegacao).
  * Base sem JS: <details>/<summary> abre e fecha antes da hidratação. O JS só fecha o menu ao navegar, com Escape (devolvendo o foco), ao tocar
  * fora e ao escolher um item. Navegação por divulgação: links comuns, sem role="menu".
  */
-export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin: boolean }) {
+export function MenuDaConta({ apelido, admin, eu }: { apelido: string | null; admin: boolean; eu: PessoaDoAvatar }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const caminho = usePathname();
 
@@ -59,6 +60,7 @@ export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin:
   return (
     <details className="menu-conta" ref={ref}>
       <summary>
+        <Avatar {...eu} tamanho="p" />
         <span className="apelido">{apelido ?? 'Conta'}</span>
         <IconeSeta className="seta" />
         <span className="sr-only">, sua conta e seu perfil</span>

@@ -8,6 +8,7 @@ import { listarCriancas, type Crianca } from '@/lib/dados/kids';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { IconeLixeira } from '@/components/icones';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { Avatar } from '@/components/avatar';
 import { tirarCrianca } from '@/actions/kids';
 import { criancas, formatarIdade } from '@/lib/servicos/kids';
 import { rota } from '@/lib/rotas';
@@ -65,6 +66,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                     {minhas.map((c) => (
                       <li key={c.id}>
                         <Link href={rota.crianca(id, c.id)}>
+                          <Avatar id={c.id} nome={c.nome} apelido={null} />
                           <span className="nm">{c.nome}</span>
                           <span className="v"><span className="sr-only">, </span>{formatarIdade(c.idadeValor, c.idadeUnidade)}</span>
                           <span className="seta" aria-hidden="true">›</span>
@@ -80,7 +82,8 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                   <ul className="rows lista-criancas">
                     {outras.map((c) => (
                       <li key={c.id}>
-                        <span>
+                        <Avatar id={c.id} nome={c.nome} apelido={null} />
+                        <span className="crianca-quem">
                           <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
                           <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
                         </span>

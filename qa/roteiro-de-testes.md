@@ -709,6 +709,19 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 2. De um mesmo IP, passe de 30 tentativas em uma hora (número e PIN somados). **Confira:**
    "Muitas tentativas. Espere alguns minutos e tente de novo."
 
+## Perfil na turma e avatar (spec 0005)
+
+A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nomes ou mais.
+
+### 0005 CT-INT-019 · Iniciais no lugar da foto
+1. Como Ana, abra Turma. **Confira:** cada pessoa com as iniciais do primeiro e do segundo
+   nome ("Maria da Silva" aparece como MS), sempre com a mesma cor de fundo ao recarregar.
+2. Em Minha conta, troque o nome para um nome só, sem sobrenome. **Confira:** uma letra só no
+   menu da conta, ao lado do apelido. Volte o nome.
+3. Abra o mural, a caixa de mensagens e Nova mensagem. **Confira:** as iniciais de quem
+   escreveu e das pessoas; as conversas anônimas continuam com o "?" ou a letra no selo verde,
+   nunca com as iniciais coloridas de alguém.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

@@ -5,12 +5,15 @@ import { LinkDoCabecalho } from './link-do-cabecalho';
 import { MenuDaConta } from './menu-da-conta';
 import { MenuDeAvisos } from './menu-de-avisos';
 import { BotaoDoChat } from './chat/botao-do-chat';
+import type { PessoaDoAvatar } from './avatar';
 
 /** `conversasNovas`: conversas (com nome e anônimas) com mensagem nova, para o balão do chat. */
 export type Logado = {
   apelido: string | null; naoLidos: number; admin: boolean; grupos: GrupoDoMenu[]; conversasNovas: number;
   /** Conta de convidado (spec 0004): o menu não oferece Criar grupo. */
   convidado?: boolean;
+  /** O avatar de quem está logado, ao lado do apelido (spec 0005, RF-256). */
+  eu: PessoaDoAvatar;
 };
 
 /**
@@ -33,7 +36,7 @@ export function Cabecalho({ logado }: { logado?: Logado | null }) {
         <div className="right">
           <BotaoDoChat novas={logado.conversasNovas} />
           <MenuDeAvisos naoLidos={n} />
-          <MenuDaConta apelido={logado.apelido} admin={logado.admin} />
+          <MenuDaConta apelido={logado.apelido} admin={logado.admin} eu={logado.eu} />
         </div>
       ) : (
         <nav className="right" aria-label="Principal">

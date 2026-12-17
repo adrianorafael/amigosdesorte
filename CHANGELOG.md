@@ -7,6 +7,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Perfil na turma e avatar (spec 0005, aprovada em 18/12/2026), fatia 1: o avatar padrão são
+  as iniciais (`lib/iniciais.ts`), uma letra para quem tem um nome só e duas para quem tem dois
+  ou mais, sem contar "da", "de", "do", "das", "dos" e "e", com o acento mantido e "?" sem
+  letra nenhuma (RN-249). O fundo é uma de 6 cores do tema, sempre a mesma para a pessoa, com
+  contraste acima de 5:1 em cada par (RN-250). O componente `Avatar` aparece em Turma, no menu
+  da conta, nas conversas com nome (caixa, nova mensagem e topo da conversa), no mural e na
+  lista de crianças do Amigos Kids. A conversa anônima continua com o selo anônimo, nunca com
+  o avatar de alguém.
 - Entrar pelo celular: quando todo número da lista já entrou, quem organiza recebe o aviso
   "Todo mundo da sua lista de celulares já entrou em {grupo}. Está na hora de fazer o
   sorteio." (RN-248), uma vez por tamanho da lista, também na notificação do navegador.

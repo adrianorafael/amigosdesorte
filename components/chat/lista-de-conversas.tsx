@@ -4,14 +4,7 @@ import Link from '@/components/link';
 import { carregarCaixa } from '@/actions/chat';
 import { conversasComNovas, horaCurta, rotaDoAlvo, type Alvo, type GrupoDaNovaMensagem, type ItemDaCaixa } from '@/lib/chat';
 import { avisarNovas, useAtualizacao } from './sinais';
-
-function Avatar({ titulo, anonima }: { titulo: string; anonima: boolean }) {
-  return (
-    <span className={`chat-avatar${anonima ? ' anonimo' : ''}`} aria-hidden="true">
-      {anonima && (titulo === 'Seu amigo secreto' || titulo === 'Quem você tirou') ? '?' : titulo.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+import { SeloDaConversa } from './selo-da-conversa';
 
 /**
  * As conversas, da mais recente para a mais antiga: nome (ou "Seu amigo secreto"), grupo,
@@ -27,7 +20,7 @@ export function ListaDeConversas({ itens, aoAbrir }: { itens: ItemDaCaixa[]; aoA
       {itens.map((c) => {
         const miolo = (
           <>
-            <Avatar titulo={c.titulo} anonima={c.anonima} />
+            <SeloDaConversa titulo={c.titulo} anonima={c.anonima} pessoa={c.pessoa} />
             <span className="chat-linha-meio">
               <span className="chat-linha-topo">
                 <span className="chat-linha-nome">{c.titulo}</span>
@@ -100,7 +93,7 @@ export function EscolherConversa({ grupos, aoEscolher, nivel = 2 }: { grupos: Gr
                 const anonima = o.alvo.tipo === 'anonima';
                 const miolo = (
                   <>
-                    <Avatar titulo={o.titulo} anonima={anonima} />
+                    <SeloDaConversa titulo={o.titulo} anonima={anonima} pessoa={o.pessoa} />
                     <span className="chat-linha-meio">
                       <span className="chat-linha-topo">
                         <span className="chat-linha-nome">{o.titulo}</span>

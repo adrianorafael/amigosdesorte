@@ -11,6 +11,7 @@ import { denunciarMensagem, denunciarMensagemPrivada } from '@/actions/denuncias
 import { horaDaMensagem, rotaDoAlvo, type Alvo, type ConversaDoChat, type MensagemDoChat } from '@/lib/chat';
 import { IconeEnviar, IconeVoltar } from './icones-do-chat';
 import { useAtualizacao } from './sinais';
+import { SeloDaConversa } from './selo-da-conversa';
 
 const ERRO = 'Não deu para concluir agora. Tente de novo em instantes.';
 
@@ -221,9 +222,7 @@ export function Conversa({
             <IconeVoltar />
           </button>
         )}
-        <span className={`chat-avatar${conversa.anonima ? ' anonimo' : ''}`} aria-hidden="true">
-          {conversa.anonima && (nome === 'Seu amigo secreto' || nome === 'Quem você tirou') ? '?' : nome.slice(0, 1).toUpperCase()}
-        </span>
+        <SeloDaConversa titulo={nome} anonima={conversa.anonima} pessoa={conversa.pessoa} />
         <div className="chat-quem">
           <Titulo className="chat-titulo" id={idTitulo}>{nome}</Titulo>
           <span className="chat-sub">{conversa.anonima ? 'Anônimo · ' : ''}{conversa.grupoNome}</span>

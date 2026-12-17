@@ -5,6 +5,7 @@
  * outra pessoa, que o servidor confere como membro do mesmo grupo.
  */
 import { rota } from '@/lib/rotas';
+import type { PessoaDoAvatar } from '@/lib/iniciais';
 
 export type Lado = 'para-quem-tirei' | 'de-quem-me-tirou';
 
@@ -23,6 +24,8 @@ export type ItemDaCaixa = {
   minha: boolean;
   quando: string | null;
   novas: number;
+  /** O avatar da outra pessoa, só na conversa com nome. Na anônima, sempre null (RF-256). */
+  pessoa: PessoaDoAvatar | null;
 };
 
 export type MensagemDoChat = { id: number; texto: string; quando: string; minha: boolean };
@@ -49,10 +52,12 @@ export type ConversaDoChat = {
   aviso: string | null;
   placeholder: string;
   acoes: AcoesDaConversa;
+  /** O avatar da outra pessoa, só na conversa com nome. Na anônima, sempre null (RF-256). */
+  pessoa: PessoaDoAvatar | null;
 };
 
 /** Uma opção da tela de nova mensagem. */
-export type OpcaoDeConversa = { alvo: Alvo; titulo: string; detalhe: string | null };
+export type OpcaoDeConversa = { alvo: Alvo; titulo: string; detalhe: string | null; pessoa: PessoaDoAvatar | null };
 export type GrupoDaNovaMensagem = { grupoId: string; nome: string; opcoes: OpcaoDeConversa[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
