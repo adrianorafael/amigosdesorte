@@ -1113,8 +1113,8 @@ no aparelho em Minha conta, "Avisos no navegador".
 
 ### 0006 CT-245 · Comentar
 1. Como Carla, num post do Bruno, escreva `Eu **levo** o refri` em "Escreva um comentário" e
-   toque em "Comentar". **Confira:** o comentário embaixo do post com "levo" em negrito, e o
-   campo vazio. O Bruno recebe "Carla comentou o seu post no mural de {grupo}.".
+   toque em "Comentar". **Confira:** o comentário embaixo do post na forma "**Carla** comentou:
+   Eu levo o refri", com o apelido e "levo" em negrito, e o campo vazio. O Bruno recebe "Carla comentou o seu post no mural de {grupo}.".
 2. Com mais de 2 comentários no post, recarregue. **Confira:** só os 2 mais recentes e "Ver os
    N comentários"; ao tocar, todos aparecem, do mais antigo para o mais novo.
 
