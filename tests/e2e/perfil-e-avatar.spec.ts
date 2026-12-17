@@ -84,9 +84,10 @@ test('RF-256: as iniciais aparecem em Turma, no menu da conta, no mural e no cha
   await ana.goto(`/grupos/${grupoId}/mural`);
   await expect(ana.locator('.post-mural').filter({ hasText: 'Eu levo o panetone' }).locator('.avatar-pessoa')).toHaveText(daCarla);
 
+  // A nova mensagem fica na janela do chat: o endereço antigo abre a janela nela.
   await ana.goto('/mensagens/nova');
-  const secao = ana.locator('section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
-  await expect(secao.getByRole('link', { name: /Carla/ }).locator('.avatar-pessoa')).toHaveText(daCarla);
+  const secao = ana.locator('.chat-painel.aberto section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
+  await expect(secao.getByRole('button', { name: /Carla/ }).locator('.avatar-pessoa')).toHaveText(daCarla);
   await ana.context().close();
 });
 
@@ -208,16 +209,17 @@ test('CT-239: escolher o avatar em Minha conta aparece em Turma, no perfil, no m
 
   // A Ana tirou a Carla e já abriu a porta: a conversa anônima leva o nome, nunca o avatar.
   await ana.goto('/mensagens/nova');
-  const secao = ana.locator('section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
-  const anonima = secao.getByRole('link').filter({ hasText: 'Anônimo' }).filter({ hasText: 'Carla' });
+  const secao = ana.locator('.chat-painel.aberto section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
+  const anonima = secao.getByRole('button').filter({ hasText: 'Anônimo' }).filter({ hasText: 'Carla' });
   await expect(anonima).toHaveCount(1);
   await expect(anonima.locator('.chat-avatar.anonimo')).toHaveCount(1);
   await expect(anonima.locator('.avatar-pessoa, svg.av-desenho')).toHaveCount(0);
-  await expect(secao.getByRole('link').filter({ hasText: 'Com o seu nome' }).filter({ hasText: 'Carla' }).locator('svg.av-desenho')).toHaveCount(1);
+  await expect(secao.getByRole('button').filter({ hasText: 'Com o seu nome' }).filter({ hasText: 'Carla' }).locator('svg.av-desenho')).toHaveCount(1);
+  await ana.getByRole('button', { name: 'Fechar as mensagens' }).click();
 
   const carla = await entrar(browser, 'carla@example.com');
   await carla.goto(`/grupos/${grupoId}/mensagens/com/${ids.ana}`);
-  await expect(carla.locator('.chat-topo .avatar-pessoa svg')).toHaveCount(1);
+  await expect(carla.locator('.chat-painel.aberto .chat-topo .avatar-pessoa svg')).toHaveCount(1);
   await carla.context().close();
 
   await ana.goto('/minha-conta');

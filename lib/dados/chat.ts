@@ -222,8 +222,10 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
 }
 
 /**
- * Para o botão de nova mensagem: os grupos não encerrados, cada um com as conversas
- * anônimas (se há sorteio) e as outras pessoas, na mesma ordem para todo mundo.
+ * Para a nova mensagem da janela do chat: os grupos não encerrados, cada um com as conversas
+ * anônimas (se há sorteio) e as outras pessoas, na mesma ordem para todo mundo, com quantas
+ * mensagens novas cada conversa com nome tem. A linha de quem a pessoa tirou não muda: só a
+ * opção anônima, que só quem tirou vê, leva o nome depois de abrir a porta.
  */
 export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNovaMensagem[]> {
   const meus = (await listarMeusGrupos(usuarioId)).filter((g) => g.status !== 'encerrado');
@@ -242,11 +244,13 @@ export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNo
       }
       for (const c of contatos) {
         opcoes.push({
-          alvo: { tipo: 'privada', grupoId: g.id, membroId: c.usuarioId }, titulo: c.apelido, detalhe: null,
+          alvo: { tipo: 'privada', grupoId: g.id, membroId: c.usuarioId },
+          titulo: c.apelido,
+          detalhe: c.novas > 0 ? `Com o seu nome, ${c.novas === 1 ? '1 mensagem nova' : `${c.novas} mensagens novas`}` : null,
           pessoa: { id: c.usuarioId, nome: c.nomeCompleto, apelido: c.apelido, avatar: c.avatar },
         });
       }
-      return { grupoId: g.id, nome: g.nome, opcoes };
+      return { grupoId: g.id, nome: g.nome, opcoes, anonimasDepois: g.participo && g.revelei === null && g.status === 'aberto' };
     }),
   );
 }

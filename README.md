@@ -27,6 +27,9 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
   bloqueio e denúncia. Para quem a pessoa tirou, a conversa abre anônima por padrão.
+- Chat sem tela própria: tudo fica na janela do balão (painel no canto do computador, tela
+  cheia pelo botão flutuante no celular). Os endereços antigos de mensagens redirecionam e
+  abrem a janela na conversa certa.
 - Amigos Kids: quem organiza liga um amigo secreto só das crianças dentro do grupo, e cada
   responsável cadastra as crianças da casa (primeiro nome e idade, com aceite), divide o
   cuidado com mais uma pessoa do grupo e escreve a lista de desejos de cada criança. As

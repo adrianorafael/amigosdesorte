@@ -146,17 +146,22 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   const tirado = (await bruno.locator('.inside .nm').textContent())!.trim();
   expect(['Ana', 'Carla', 'Davi']).toContain(tirado);
 
-  // Mensagem anônima: chega como "Seu amigo secreto", sem o nome de quem escreveu.
+  // Mensagem anônima: chega como "Seu amigo secreto", sem o nome de quem escreveu. O endereço
+  // antigo da conversa abre a janela do chat nela, no início do grupo.
   await bruno.goto(`/grupos/${grupoId}/mensagens/para-quem-tirei`);
-  await bruno.fill('#mensagem', 'Qual o seu tamanho de camiseta?');
+  await expect(bruno).toHaveURL(`/grupos/${grupoId}`);
+  await expect(bruno.locator('.chat-painel.aberto .chat-titulo')).toHaveText(tirado);
+  await bruno.fill('#chat-painel-texto', 'Qual o seu tamanho de camiseta?');
   await bruno.getByRole('button', { name: 'Enviar mensagem' }).click();
   await expect(bruno.locator('.msg')).toContainText('camiseta');
   await expect(bruno.locator('.msg.pendente')).toHaveCount(0);
   const email = tirado === 'Ana' ? 'ana' : tirado.toLowerCase();
   const destino = tirado === 'Ana' ? ana : await entrar(browser, `${email}@example.com`);
   await destino.goto(`/grupos/${grupoId}/mensagens/de-quem-me-tirou`);
-  await expect(destino.locator('.msg')).toContainText('camiseta');
-  expect(await destino.locator('main').innerText()).not.toContain('Bruno');
+  const janela = destino.locator('.chat-painel.aberto');
+  await expect(janela.locator('.chat-titulo')).toHaveText('Seu amigo secreto');
+  await expect(janela.locator('.msg')).toContainText('camiseta');
+  expect(await janela.innerText()).not.toContain('Bruno');
 
   // A organizadora não vê quem tirou quem.
   await ana.goto(`/grupos/${grupoId}/participantes`);

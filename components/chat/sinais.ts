@@ -1,8 +1,36 @@
 'use client';
 import { useEffect, useEffectEvent } from 'react';
+import { COOKIE_ABRIR_CHAT, intencaoValida, type Intencao } from '@/lib/chat';
 
-/** O balão do topo pede para o painel abrir. O painel cancela o evento quando atende. */
+/**
+ * Pedido para a janela do chat abrir, com a intenção (lista, nova mensagem ou conversa) ou
+ * sem nada (abre onde estava). A janela cancela o evento quando atende.
+ */
 export const EVENTO_ABRIR = 'amigos:chat-abrir';
+
+/** Pede à janela do chat para abrir. Devolve true quando ela atendeu (e a página não precisa navegar). */
+export function pedirJanelaDoChat(intencao: Intencao | null = null): boolean {
+  return !window.dispatchEvent(new CustomEvent<Intencao | null>(EVENTO_ABRIR, { cancelable: true, detail: intencao }));
+}
+
+/**
+ * A intenção que um endereço antigo do chat deixou no cookie de um minuto (lib/abrir-chat.ts).
+ * Só a página para onde o endereço redirecionou toma o cookie: lê e apaga na mesma hora,
+ * para não abrir de novo na próxima página.
+ */
+export function tomarIntencaoDoCookie(): Intencao | null {
+  const par = document.cookie.split('; ').find((c) => c.startsWith(`${COOKIE_ABRIR_CHAT}=`));
+  if (!par) return null;
+  let valor: { intencao?: unknown; em?: unknown };
+  try {
+    valor = JSON.parse(decodeURIComponent(par.slice(COOKIE_ABRIR_CHAT.length + 1))) as typeof valor;
+  } catch {
+    valor = {};
+  }
+  if (typeof valor.em === 'string' && valor.em !== window.location.pathname) return null;
+  document.cookie = `${COOKIE_ABRIR_CHAT}=; Max-Age=0; Path=/; SameSite=Lax`;
+  return intencaoValida(valor.intencao);
+}
 /** Quem carregou a caixa avisa o novo número de conversas com mensagem nova. */
 export const EVENTO_NOVAS = 'amigos:chat-novas';
 

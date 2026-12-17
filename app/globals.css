@@ -497,35 +497,6 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-porta .leaf { width: 120px; font-size: 48px; }
 .tela-porta .wl { margin-top: 0; }
 }
-/* 09-mensagens */
-.tela-mensagens .head { padding: 8px 0 24px; }
-.tela-mensagens .head h1 { margin-bottom: 8px; }
-.tela-mensagens .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
-.tela-mensagens .doors .door { aspect-ratio: auto; height: 96px; font-family: var(--text); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; justify-content: space-between; }
-.tela-mensagens .doors .door b { font-family: var(--slab); font-weight: 400; font-size: 20px; line-height: 1.1; }
-.tela-mensagens .doors .door.on { background: var(--paper); color: var(--g); box-shadow: none; }
-.tela-mensagens .doors .door.on b { color: var(--red); }
-.tela-mensagens .doors .door.today::after { content: '1 nova'; }
-.tela-mensagens .sheet { min-height: 60vh; }
-.tela-mensagens .sheet h2 { margin-bottom: 4px; }
-.tela-mensagens .sheet > .hint, .tela-mensagens .thread + .hint { display: block; margin-bottom: 16px; }
-.tela-mensagens .msg { max-width: 86%; padding: 12px 14px; border-radius: 14px; font-size: 16px; line-height: 1.5; margin-bottom: 10px; }
-.tela-mensagens .msg small { display: block; font-size: 16px; margin-top: 4px; opacity: .75; }
-.tela-mensagens .msg.me { margin-left: auto; background: var(--g); color: var(--paper); border-bottom-right-radius: 4px; }
-.tela-mensagens .msg.them { background: var(--mint); color: var(--ink); border-bottom-left-radius: 4px; }
-.tela-mensagens .post { display: flex; gap: 8px; margin-top: 18px; }
-.tela-mensagens .post .btn { flex: 0 0 auto; }
-.tela-mensagens .remind { margin-top: 22px; }
-.tela-mensagens .sheet > .alerta { margin-bottom: 16px; }
-.tela-mensagens .contatos .nm .sub { font-weight: 400; }
-.sheet .atalhos > li.duplo { flex-direction: column; align-items: stretch; gap: 0; }
-.atalhos .com-nome { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: -4px 0 6px 4px; color: var(--g); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.atalhos .com-nome .v.no { color: var(--red); font-weight: 600; }
-@media (min-width: 900px) {
-.tela-mensagens .split { display: grid; grid-template-columns: 1fr 560px; gap: 72px; padding-top: 32px; align-items: start; }
-.tela-mensagens .sheet { border-radius: 24px; padding: 36px; min-height: 0; }
-}
-
 /* Páginas institucionais */
 .institucional h2 { font-family: var(--slab); font-weight: 400; color: var(--g); font-size: 24px; line-height: 1.15; margin: 32px 0 10px; }
 .institucional h2:first-child { margin-top: 0; }
@@ -557,12 +528,10 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   .tela-porta button.leaf { transition: opacity .2s; }
   .tela-porta .esta-aberta .leaf { transform: none; opacity: .25; }
 }
-.tela-mensagens .doors a.door small { position: static; font-size: 16px; }
-.tela-mensagens .msg .btn-link { min-height: 44px; font-size: 16px; }
 @media (max-width: 520px) {
-  .tela-mensagens .post, .tela-grupo .post { flex-wrap: wrap; }
-  .tela-mensagens .post .input, .tela-grupo .post .input { flex: 1 1 100%; }
-  .tela-mensagens .post .btn, .tela-grupo .post .btn { flex: 1 1 100%; }
+  .tela-grupo .post { flex-wrap: wrap; }
+  .tela-grupo .post .input { flex: 1 1 100%; }
+  .tela-grupo .post .btn { flex: 1 1 100%; }
 }
 
 /* Telas de conta: blocos separados com respiro, título junto do seu texto. */
@@ -850,12 +819,6 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 /* Balão do topo: mesmo desenho do sino (classe .sino) */
 .chat-conversa { display: flex; flex-direction: column; min-height: 0; background: var(--paper); color: var(--ink); }
 .chat-conversa :focus-visible, .chat-painel :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
-/* Celular: a conversa ocupa a tela, por cima do cabeçalho, como o direct dos apps */
-.chat-modo-tela { position: fixed; inset: 0; z-index: 40; height: 100dvh; }
-@media (max-width: 899px) { html:has(.chat-modo-tela) { overflow: hidden; } }
-@media (min-width: 900px) {
-  .chat-modo-tela { position: relative; inset: auto; z-index: auto; height: calc(100dvh - 120px); min-height: 440px; max-width: 760px; margin: 4px auto 0; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 48px rgb(0 0 0 / .22); }
-}
 .chat-topo { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) 6px 6px 4px; background: #fff; border-bottom: 1px solid var(--line); }
 .chat-icone { flex: 0 0 44px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--g); cursor: pointer; transition: background-color .15s ease, transform .12s ease; }
 .chat-icone:hover, .chat-icone[aria-expanded='true'] { background: var(--mint); }
@@ -922,12 +885,10 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .chat-linha-lado .n, .chat-painel-alternar .n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--red); color: var(--paper); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .chat-escolher-grupo { margin: 20px 6px 4px; font-family: var(--text); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .chat-escolher section:first-child .chat-escolher-grupo { margin-top: 4px; }
-/* Caixa de mensagens (tela própria) */
-.tela-caixa-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; padding-bottom: 20px; }
-.chat-mais { flex: 0 0 48px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); }
-.tela-caixa .sheet { min-height: calc(100dvh - 160px); padding-top: 10px; }
 .chat-escolher .chat-vazio { padding: 6px; text-align: left; }
-@media (min-width: 900px) { .tela-caixa .sheet { border-radius: 24px; padding: 24px 0 40px; max-width: 760px; margin: 0 auto; } .tela-caixa .tela-caixa-topo, .tela-caixa > .wrap { max-width: 760px; } }
+.chat-convidar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.chat-convidar p { flex: 1 1 14ch; margin: 0; }
+.chat-nova .chat-trocar { display: flex; margin: 16px auto 4px; }
 /* Painel do computador, no canto inferior direito */
 .chat-painel { position: fixed; right: 24px; bottom: 0; z-index: 25; width: 360px; display: flex; flex-direction: column; background: #fff; color: var(--ink); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 28px rgb(0 0 0 / .3); }
 /* Celular: o painel recolhido é um botão redondo flutuante no canto; aberto, ocupa a tela toda

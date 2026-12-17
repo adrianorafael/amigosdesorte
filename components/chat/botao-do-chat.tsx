@@ -1,19 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { textoDeNovas } from '@/lib/chat';
 import { IconeBalao } from './icones-do-chat';
-import { EVENTO_ABRIR, EVENTO_NOVAS } from './sinais';
+import { EVENTO_NOVAS, pedirJanelaDoChat } from './sinais';
 
 /**
  * Balão de mensagens no topo, ao lado do sino, com a bolinha de conversas com mensagem
- * nova. É um link para a caixa de mensagens (a tela do celular, e o caminho sem JS). No
- * computador, se o painel do canto está na página, o toque só abre o painel.
+ * nova. O toque abre a janela do chat onde ela estava, sem trocar de página. O endereço do
+ * link (o antigo da caixa de mensagens) fica para o clique com Ctrl ou Cmd e para quem
+ * navega sem JS: ele redireciona e abre a janela na lista.
  */
 export function BotaoDoChat({ novas }: { novas: number }) {
-  const caminho = usePathname();
   const [doServidor, setDoServidor] = useState(novas);
   const [vivo, setVivo] = useState<number | null>(null);
   // Página nova do servidor traz o número atualizado: ele volta a valer.
@@ -29,22 +28,14 @@ export function BotaoDoChat({ novas }: { novas: number }) {
   }, []);
 
   const n = vivo ?? novas;
-  const on = caminho === rota.caixaDeMensagens() || caminho.startsWith(rota.caixaDeMensagens() + '/');
 
   function tocar(e: React.MouseEvent<HTMLAnchorElement>) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    const atendido = !window.dispatchEvent(new CustomEvent(EVENTO_ABRIR, { cancelable: true }));
-    if (atendido) e.preventDefault();
+    if (pedirJanelaDoChat()) e.preventDefault();
   }
 
   return (
-    <Link
-      className={`sino balao-chat${on ? ' on' : ''}`}
-      href={rota.caixaDeMensagens()}
-      transitionTypes={['nav-fade']}
-      aria-current={on ? 'page' : undefined}
-      onClick={tocar}
-    >
+    <Link className="sino balao-chat" href={rota.caixaDeMensagens()} onClick={tocar}>
       <IconeBalao />
       <span className="rotulo">Mensagens</span>
       {n > 0 && (

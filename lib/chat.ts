@@ -58,7 +58,11 @@ export type ConversaDoChat = {
 
 /** Uma opção da tela de nova mensagem. */
 export type OpcaoDeConversa = { alvo: Alvo; titulo: string; detalhe: string | null; pessoa: PessoaDoAvatar | null };
-export type GrupoDaNovaMensagem = { grupoId: string; nome: string; opcoes: OpcaoDeConversa[] };
+/**
+ * Um grupo da nova mensagem. `anonimasDepois`: a pessoa participa do sorteio, que ainda não
+ * aconteceu (as conversas anônimas abrem depois dele).
+ */
+export type GrupoDaNovaMensagem = { grupoId: string; nome: string; opcoes: OpcaoDeConversa[]; anonimasDepois: boolean };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LADOS: readonly Lado[] = ['para-quem-tirei', 'de-quem-me-tirou'];
@@ -67,10 +71,70 @@ export function chaveDoAlvo(alvo: Alvo): string {
   return alvo.tipo === 'privada' ? `p:${alvo.grupoId}:${alvo.membroId}` : `a:${alvo.grupoId}:${alvo.lado}`;
 }
 
-/** A tela própria da conversa (celular, ou link sem JS). */
+/**
+ * O que abrir na janela do chat: a lista de conversas, a nova mensagem (de todos os grupos ou
+ * de um só) ou uma conversa. O chat não tem tela própria: tudo acontece na janela do balão.
+ */
+export type Intencao = { tipo: 'lista' } | { tipo: 'nova'; grupoId: string | null } | Alvo;
+
+/** Nome do cookie de curta duração que leva a intenção de um endereço antigo até a janela. */
+export const COOKIE_ABRIR_CHAT = 'abrir-chat';
+/** Um minuto basta para o redirecionamento chegar à página e a janela ler o cookie. */
+export const DURACAO_DO_COOKIE_S = 60;
+
+/**
+ * O endereço de cada intenção. São os endereços antigos das telas de mensagens: hoje só
+ * redirecionam para uma página que existe e abrem a janela do chat (links salvos, avisos,
+ * notificações do navegador e navegação sem JS).
+ */
+export function rotaDaIntencao(i: Intencao): string {
+  if (i.tipo === 'lista') return rota.caixaDeMensagens();
+  if (i.tipo === 'nova') return i.grupoId ? rota.mensagens(i.grupoId) : rota.novaMensagem();
+  if (i.tipo === 'privada') return rota.conversaPrivada(i.grupoId, i.membroId);
+  return i.lado === 'para-quem-tirei' ? rota.paraQuemTirei(i.grupoId) : rota.deQuemMeTirou(i.grupoId);
+}
+
+/** O endereço que abre esta conversa na janela do chat. */
 export function rotaDoAlvo(alvo: Alvo): string {
-  if (alvo.tipo === 'privada') return rota.conversaPrivada(alvo.grupoId, alvo.membroId);
-  return alvo.lado === 'para-quem-tirei' ? rota.paraQuemTirei(alvo.grupoId) : rota.deQuemMeTirou(alvo.grupoId);
+  return rotaDaIntencao(alvo);
+}
+
+const CAMINHOS_DO_CHAT: [RegExp, (m: RegExpMatchArray) => Intencao][] = [
+  [/^\/mensagens\/?$/, () => ({ tipo: 'lista' })],
+  [/^\/mensagens\/nova\/?$/, () => ({ tipo: 'nova', grupoId: null })],
+  [/^\/grupos\/([^/]+)\/mensagens\/?$/, (m) => ({ tipo: 'nova', grupoId: m[1]! })],
+  [/^\/grupos\/([^/]+)\/mensagens\/com\/([^/]+)\/?$/, (m) => ({ tipo: 'privada', grupoId: m[1]!, membroId: m[2]! })],
+  [/^\/grupos\/([^/]+)\/mensagens\/(para-quem-tirei|de-quem-me-tirou)\/?$/, (m) => ({ tipo: 'anonima', grupoId: m[1]!, lado: m[2] as Lado })],
+];
+
+/**
+ * A intenção de um endereço do chat (o inverso de `rotaDaIntencao`). Null para qualquer
+ * outro caminho, ou quando os ids não têm o formato certo.
+ */
+export function intencaoDoCaminho(caminho: string): Intencao | null {
+  const semAncora = caminho.split('#')[0]!.toLowerCase();
+  for (const [re, montar] of CAMINHOS_DO_CHAT) {
+    const m = semAncora.match(re);
+    if (m) return intencaoValida(montar(m));
+  }
+  return null;
+}
+
+/** Confere uma intenção vinda do navegador ou do cookie. Fora do formato, null. */
+export function intencaoValida(x: unknown): Intencao | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  if (o.tipo === 'lista') return { tipo: 'lista' };
+  if (o.tipo === 'nova') {
+    if (o.grupoId === null || o.grupoId === undefined) return { tipo: 'nova', grupoId: null };
+    return grupoValido(o.grupoId) ? { tipo: 'nova', grupoId: o.grupoId } : null;
+  }
+  return alvoValido(x);
+}
+
+/** Um id de grupo no formato certo. */
+export function grupoValido(x: unknown): x is string {
+  return typeof x === 'string' && UUID.test(x);
 }
 
 /** Confere um alvo vindo do navegador. Qualquer coisa fora do formato vira null. */

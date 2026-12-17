@@ -1,17 +1,14 @@
 'use client';
-import { useEffect, useState } from 'react';
 import Link from '@/components/link';
-import { carregarCaixa } from '@/actions/chat';
-import { conversasComNovas, horaCurta, rotaDoAlvo, type Alvo, type GrupoDaNovaMensagem, type ItemDaCaixa } from '@/lib/chat';
-import { avisarNovas, useAtualizacao } from './sinais';
+import { horaCurta, type Alvo, type GrupoDaNovaMensagem, type ItemDaCaixa } from '@/lib/chat';
+import { rota } from '@/lib/rotas';
 import { SeloDaConversa } from './selo-da-conversa';
 
 /**
  * As conversas, da mais recente para a mais antiga: nome (ou "Seu amigo secreto"), grupo,
- * prévia, hora e quantas mensagens novas. Com `aoAbrir` (painel), cada linha é um botão;
- * sem, é um link para a tela da conversa.
+ * prévia, hora e quantas mensagens novas. Cada linha abre a conversa na janela do chat.
  */
-export function ListaDeConversas({ itens, aoAbrir }: { itens: ItemDaCaixa[]; aoAbrir?: (alvo: Alvo, chave: string) => void }) {
+export function ListaDeConversas({ itens, aoAbrir }: { itens: ItemDaCaixa[]; aoAbrir: (alvo: Alvo, chave: string) => void }) {
   if (itens.length === 0) {
     return <p className="chat-vazio">Nenhuma conversa ainda. Use o lápis para escrever para alguém dos seus grupos.</p>;
   }
@@ -44,11 +41,7 @@ export function ListaDeConversas({ itens, aoAbrir }: { itens: ItemDaCaixa[]; aoA
         );
         return (
           <li key={c.chave}>
-            {aoAbrir ? (
-              <button type="button" className="chat-linha" data-chave={c.chave} onClick={() => aoAbrir(c.alvo, c.chave)}>{miolo}</button>
-            ) : (
-              <Link className="chat-linha" href={rotaDoAlvo(c.alvo)}>{miolo}</Link>
-            )}
+            <button type="button" className="chat-linha" data-chave={c.chave} onClick={() => aoAbrir(c.alvo, c.chave)}>{miolo}</button>
           </li>
         );
       })}
@@ -56,37 +49,24 @@ export function ListaDeConversas({ itens, aoAbrir }: { itens: ItemDaCaixa[]; aoA
   );
 }
 
-/** A caixa de mensagens da tela do celular, com a busca leve enquanto está aberta. */
-export function CaixaDeMensagens({ inicial }: { inicial: ItemDaCaixa[] }) {
-  const [itens, setItens] = useState(inicial);
-  useEffect(() => {
-    avisarNovas(conversasComNovas(itens));
-  }, [itens]);
-  useAtualizacao(async () => {
-    try {
-      const r = await carregarCaixa();
-      if (r.ok) setItens(r.dados);
-    } catch {
-      // Sem rede: a próxima busca tenta de novo.
-    }
-  }, true);
-  return <ListaDeConversas itens={itens} />;
-}
-
 /**
  * Nova mensagem: os grupos da pessoa, cada um com as conversas anônimas (se há sorteio) e
- * as outras pessoas. Com `aoEscolher` (painel), cada opção é um botão; sem, um link.
+ * as outras pessoas. Cada opção abre a conversa na janela do chat. Grupo só com a pessoa
+ * mostra o atalho para convidar a turma.
  */
-export function EscolherConversa({ grupos, aoEscolher, nivel = 2 }: { grupos: GrupoDaNovaMensagem[]; aoEscolher?: (alvo: Alvo) => void; nivel?: 2 | 3 }) {
+export function EscolherConversa({ grupos, aoEscolher }: { grupos: GrupoDaNovaMensagem[]; aoEscolher: (alvo: Alvo) => void }) {
   if (grupos.length === 0) return <p className="chat-vazio">Você ainda não está em nenhum grupo aberto.</p>;
-  const H = nivel === 2 ? 'h2' : 'h3';
   return (
     <div className="chat-escolher">
       {grupos.map((g) => (
         <section key={g.grupoId} aria-labelledby={`nova-${g.grupoId}`}>
-          <H className="chat-escolher-grupo" id={`nova-${g.grupoId}`}>{g.nome}</H>
+          <h3 className="chat-escolher-grupo" id={`nova-${g.grupoId}`}>{g.nome}</h3>
+          {g.anonimasDepois && <p className="chat-vazio">As conversas anônimas com o seu amigo secreto abrem depois do sorteio.</p>}
           {g.opcoes.length === 0 ? (
-            <p className="chat-vazio">Só você por enquanto.</p>
+            <div className="chat-vazio chat-convidar">
+              <p>Só você por enquanto. Mande o link ou o código do grupo.</p>
+              <Link className="btn btn-gold btn-small" href={rota.chamarATurma(g.grupoId)}>Convidar</Link>
+            </div>
           ) : (
             <ul className="chat-lista">
               {g.opcoes.map((o) => {
@@ -106,11 +86,7 @@ export function EscolherConversa({ grupos, aoEscolher, nivel = 2 }: { grupos: Gr
                 const chave = o.alvo.tipo === 'privada' ? o.alvo.membroId : o.alvo.lado;
                 return (
                   <li key={chave}>
-                    {aoEscolher ? (
-                      <button type="button" className="chat-linha" onClick={() => aoEscolher(o.alvo)}>{miolo}</button>
-                    ) : (
-                      <Link className="chat-linha" href={rotaDoAlvo(o.alvo)}>{miolo}</Link>
-                    )}
+                    <button type="button" className="chat-linha" onClick={() => aoEscolher(o.alvo)}>{miolo}</button>
                   </li>
                 );
               })}

@@ -1,11 +1,9 @@
 'use server';
 /** Mensagens anônimas e silêncio (RN-33, RN-35). Nunca registra o texto em log. */
-import { revalidatePath } from 'next/cache';
 import { exigirMembro } from '@/lib/acesso';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { enviarMensagem, silenciar, type Lado } from '@/lib/dados/mensagens-anonimas';
 import { texto, uuidDe } from '@/lib/form';
-import { rota } from '@/lib/rotas';
 import { ERRO_INESPERADO, ERRO_LIMITE, type Resultado } from '@/lib/resultado';
 
 const LADOS: Lado[] = ['para-quem-tirei', 'de-quem-me-tirou'];
@@ -26,7 +24,6 @@ export async function enviarMensagemAnonima(_: Resultado | null, dados: FormData
   if (r === 'limite') return { erro: 'Você já mandou 30 mensagens hoje nesta conversa. Continue amanhã.' };
   if (r === 'encerrado') return { erro: 'Este grupo já foi encerrado. As conversas ficam só para leitura.' };
   if (r === 'sem_sorteio') return { erro: 'O sorteio mudou. Atualize a página.' };
-  revalidatePath(lado === 'para-quem-tirei' ? rota.paraQuemTirei(grupoId) : rota.deQuemMeTirou(grupoId));
   return { ok: true };
 }
 
@@ -35,6 +32,5 @@ export async function silenciarConversa(_: Resultado | null, dados: FormData): P
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
   if (!(await silenciar(grupoId, sessao.usuarioId))) return { erro: ERRO_LIMITE };
-  revalidatePath(rota.deQuemMeTirou(grupoId));
   return { ok: true };
 }

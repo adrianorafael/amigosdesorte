@@ -148,8 +148,9 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
    essas regras, e nada é gravado (a página continua com "Fazer o sorteio agora").
 
 ### CT-044 · Mensagens anônimas
-1. Como Davi, abra "Mensagens", "Para quem eu tirei", e envie `Qual o seu tamanho?`.
-2. Entre como a pessoa que Davi tirou e abra "De quem me tirou".
+1. Como Davi, abra o balão de mensagens (a janela do chat), toque no lápis, escolha no grupo a
+   conversa anônima com quem tirou e envie `Qual o seu tamanho?`.
+2. Entre como a pessoa que Davi tirou, abra a janela do chat e a conversa "Seu amigo secreto".
 3. **Confira:** a mensagem aparece como de "Seu amigo secreto"; a palavra "Davi" não
    aparece em lugar nenhum da tela nem do aviso no sino.
 4. Responda `M`. Como Davi, **confira** que a resposta aparece com o apelido da pessoa.
@@ -244,7 +245,7 @@ Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não
    ligado.
 2. Feche a aba. Como Bruno, mande uma mensagem com nome para Carla. **Confira:** a
    notificação diz "Mensagem nova de Bruno no grupo {grupo}." e não mostra o texto. Toque
-   nela: abre as Mensagens do grupo.
+   nela: abre o início do grupo com a janela do chat aberta na conversa com Bruno.
 3. Depois do sorteio, como quem tirou Carla, mande uma mensagem anônima. **Confira:** a
    notificação diz "Mensagem nova do seu amigo secreto no grupo {grupo}.", sem nome nem
    texto. Carla responde: a notificação de quem a tirou diz "Resposta nova de quem você tirou
@@ -350,8 +351,9 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 2. Toque em Bruno e envie `Vai ter chocolate na troca?`, e depois `Outra pergunta`.
 3. Como Bruno, abra o sino. **Confira:** um aviso só, "Carla te mandou mensagem em <grupo>.";
    no balão do topo, a bolinha com 1 (uma conversa com mensagem nova).
-4. Toque no aviso. **Confira:** as duas mensagens com "Carla" embaixo de cada uma; voltando
-   para Mensagens, a linha da Carla não tem mais mensagens novas.
+4. Toque no aviso. **Confira:** a página de avisos continua atrás e a janela do chat abre na
+   conversa, com as duas mensagens e "Carla" embaixo de cada uma; voltando para a lista pela
+   seta, a linha da Carla não tem mais mensagens novas.
 5. Como Ana, abra a conversa com Bruno. **Confira:** a conversa da Carla com o Bruno não
    aparece.
 
@@ -370,23 +372,27 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
    dados do grupo; nem "Carla" nem "Bruno" aparecem.
 
 ### CT-085 · Conversa com quem não é do grupo
-1. Como Carla, troque o final do endereço da conversa pelo id de alguém de fora do grupo, por
-   um texto qualquer e pelo próprio id dela. **Confira:** 404 nos três.
+1. Como Carla, abra `/grupos/<id do grupo>/mensagens/com/<id>` com o id de alguém de fora do
+   grupo, com um texto qualquer e com o próprio id dela. **Confira:** nos três, o início do
+   grupo; com o id de outra pessoa, a janela do chat abre com "Esta conversa não está
+   disponível."; com o texto qualquer, a janela não abre. Nenhuma conversa aparece.
 
-### CT-089 · Chat: balão do topo, caixa de mensagens e painel
+### CT-089 · Chat: a janela do balão (o chat não tem tela própria)
 Use o grupo sorteado do CT-044 e o grupo do CT-081.
-1. No celular, como Bruno, **confira** o balão ao lado do sino com a bolinha de conversas com
-   mensagem nova. Toque nele. **Confira:** a tela Mensagens com todas as conversas de todos os
+1. No celular, como Bruno, **confira** o botão redondo do chat no canto, com a bolinha de
+   conversas com mensagem nova. Toque nele. **Confira:** a janela na tela toda, com X para
+   fechar, e todas as conversas de todos os
    grupos, da mais recente para a mais antiga: nome (ou "Seu amigo secreto" / "Quem você
    tirou" com a etiqueta Anônimo), nome do grupo, prévia, hora e o número de novas.
-2. Toque numa conversa. **Confira:** tela cheia, sem o cabeçalho do site: seta de voltar,
+2. Toque numa conversa. **Confira:** na mesma janela, sem trocar de página: seta de voltar,
    nome, ⋮ no topo; seus balões à direita, os da outra pessoa à esquerda com a bandeira; o
    campo de escrever preso no rodapé, com o botão de enviar em ícone. Envie e **confira** que
    o balão aparece sem recarregar a página.
 3. Como a outra pessoa, responda. Volte ao Bruno e espere até 20 s com a conversa aberta.
    **Confira:** a resposta aparece sozinha (com leitor de tela, ela é anunciada).
-4. Na tela Mensagens, toque no lápis (Nova mensagem). **Confira:** os grupos abertos, cada um
-   com as conversas anônimas (se há sorteio) e as pessoas do grupo; escolher abre a conversa.
+4. Na lista, toque no lápis (Nova mensagem). **Confira:** os grupos abertos, cada um com as
+   conversas anônimas (se há sorteio) e as pessoas do grupo, e "1 mensagem nova" na pessoa
+   que escreveu; escolher abre a conversa. Grupo só com você mostra "Convidar".
 5. Antes de ver quem tirou, **confira** que a conversa anônima com quem a pessoa tirou se chama
    "Quem você tirou", sem nome. Depois de abrir, ela mostra o nome. Como a pessoa tirada,
    **confira** que a conversa aparece só como "Seu amigo secreto", sem nome nem apelido de quem
@@ -401,6 +407,23 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    rede das ferramentas do navegador) que não houve busca enquanto a aba estava escondida, e
    que com o painel recolhido nenhuma busca acontece.
 9. Saia da conta e abra a página de um convite. **Confira:** nem o balão nem o painel aparecem.
+10. No celular, abra a janela, abra uma conversa e troque de página pelo menu. **Confira:** a
+    página nova aparece com a janela recolhida; o botão do canto volta na mesma conversa.
+
+### CT-089a · Endereços antigos das mensagens abrem a janela
+1. Logado, abra cada endereço, no celular e no computador. **Confira:** a página indicada, com
+   a janela do chat aberta, e o endereço da barra já é o da página:
+   - `/mensagens`: Meus grupos, na lista de conversas.
+   - `/mensagens/nova`: Meus grupos, na Nova mensagem de todos os grupos.
+   - `/grupos/<id>/mensagens`: o início do grupo, na Nova mensagem só desse grupo, com "Ver
+     todos os grupos" quando há outros.
+   - `/grupos/<id>/mensagens/com/<id da pessoa>`: o início do grupo, na conversa com nome.
+   - `/grupos/<id>/mensagens/para-quem-tirei` e `.../de-quem-me-tirou`: o início do grupo, na
+     conversa anônima certa.
+2. Depois de cada um, abra outra página. **Confira:** a janela não abre de novo sozinha.
+3. Em Quem tirei (depois de abrir a porta), no perfil de uma pessoa ("Mandar mensagem"), em
+   Turma (ícone de mensagem) e no início do grupo ("Mandar mensagem anônima"), toque no link.
+   **Confira:** a janela abre na conversa certa e a página não muda.
 
 ### CT-086 · Ações por ícone
 1. Como Ana, abra Casais, Mural, Convidar, Turma e a folha "Editar desejo".
@@ -429,15 +452,16 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    quebrada com hífen.
 
 ### CT-082 · Quem eu tirei, depois do sorteio
-1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
-   **Confira:** todas as linhas iguais, na mesma ordem de antes.
-2. Veja quem tirou e volte a "Mensagens". **Confira:** só a linha de quem a Carla tirou mudou:
-   leva à conversa anônima ("Anônimo: você aparece como Seu amigo secreto") e tem "Mandar
-   com meu nome" ao lado.
-3. Toque em "Mandar com meu nome". **Confira:** o alerta "Isso não revela que você tirou essa
-   pessoa, mas o que você escrever pode."
-4. Entre como a pessoa que a Carla tirou e abra "Mensagens". **Confira:** a linha da Carla é
-   igual às outras, sem "Anônimo" nem link extra, e a ordem é a mesma de antes.
+1. Como Ana, faça o sorteio. Como Carla, abra a janela do chat e a Nova mensagem antes de ver
+   quem tirou. **Confira:** a conversa anônima "Quem você tirou", sem nome, e as pessoas na
+   mesma ordem de antes.
+2. Veja quem tirou e toque em "Perguntar algo para <nome>, sem se entregar". **Confira:** a
+   janela abre na conversa anônima com o nome, sem sair de Quem tirei. Na Nova mensagem, só a
+   opção anônima mudou (nome e "Você aparece como Seu amigo secreto").
+3. Na conversa anônima, toque em "Mandar com meu nome". **Confira:** a conversa com nome e o
+   alerta "Isso não revela que você tirou essa pessoa, mas o que você escrever pode."
+4. Entre como a pessoa que a Carla tirou e abra a Nova mensagem do grupo. **Confira:** a linha
+   da Carla é igual às outras, sem "Anônimo", e a ordem é a mesma de antes.
 
 ### CT-SEC-127 a 130 · Mensagens com nome no banco
 Rodam em `npm run test:rls` (`tests/rls/mensagens-privadas.test.ts`) e no
@@ -835,7 +859,7 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
    nome ("Maria da Silva" aparece como MS), sempre com a mesma cor de fundo ao recarregar.
 2. Em Minha conta, troque o nome para um nome só, sem sobrenome. **Confira:** uma letra só no
    menu da conta, ao lado do apelido. Volte o nome.
-3. Abra o mural, a caixa de mensagens e Nova mensagem. **Confira:** as iniciais de quem
+3. Abra o mural e, na janela do chat, a lista e a Nova mensagem. **Confira:** as iniciais de quem
    escreveu e das pessoas; as conversas anônimas continuam com o "?" ou a letra no selo verde,
    nunca com as iniciais coloridas de alguém.
 
