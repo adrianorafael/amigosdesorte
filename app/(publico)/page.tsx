@@ -3,7 +3,6 @@ import Link from '@/components/link';
 import { Cabecalho } from '@/components/cabecalho';
 import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Rodape } from '@/components/rodape';
-import { Lembrete } from '@/components/lembrete';
 import { CampoCodigo } from '@/components/campo-codigo';
 import { lerSessao } from '@/lib/acesso';
 import { rota } from '@/lib/rotas';
@@ -76,7 +75,6 @@ export default async function PaginaInicial() {
             </div>
           </div>
           <div className="wrap">
-            <Lembrete>Três dias antes da troca, o site avisa a turma e te entrega o lembrete pronto para o WhatsApp.</Lembrete>
             <Rodape />
           </div>
         </section>

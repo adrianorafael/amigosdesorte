@@ -198,6 +198,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   Desligado, quem organiza vê o mesmo cartão com "Ativar Amigos Kids", que liga ali mesmo.
 - Amigos Kids: o endereço da criança, que dava 404 para quem não é responsável, agora mostra o
   perfil dela a todo o grupo, com os mesmos dados da lista (spec 0005, RF-252).
+- Página inicial: sai o lembrete "Três dias antes da troca, o site avisa a turma...".
 - Página inicial: o título vira "Amigo secreto sem papelzinho e sem confusão", o texto de
   apoio vira "Monte o amigo secreto, convide sua turma pelo link e divirtam-se!" e "Feito
   para dezembro" vira "Feito para o Natal".
