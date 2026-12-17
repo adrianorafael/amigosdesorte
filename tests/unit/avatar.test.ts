@@ -64,7 +64,7 @@ describe('corDoAvatar (RN-250)', () => {
 
 describe('a lista de avatares (RN-251, seção 4)', () => {
   const chaves = AVATARES.map((a) => a.chave);
-  const migracao = readFileSync('supabase/migrations/20261218000050_perfil_e_avatar.sql', 'utf8');
+  const migracao = readFileSync('supabase/migrations/20261218000055_mais_avatares.sql', 'utf8');
   /** As chaves de um `check (avatar is null or avatar in (...))` da migração. */
   function chavesDoCheck(nome: string): string[] {
     const inicio = migracao.indexOf(`add constraint ${nome} check`);
@@ -73,10 +73,10 @@ describe('a lista de avatares (RN-251, seção 4)', () => {
     return [...trecho.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]!);
   }
 
-  it('tem 24 desenhos, com chave e nome sem repetir', () => {
-    expect(chaves).toHaveLength(24);
-    expect(new Set(chaves).size).toBe(24);
-    expect(new Set(AVATARES.map((a) => a.nome)).size).toBe(24);
+  it('tem 32 desenhos, com chave e nome sem repetir', () => {
+    expect(chaves).toHaveLength(32);
+    expect(new Set(chaves).size).toBe(32);
+    expect(new Set(AVATARES.map((a) => a.nome)).size).toBe(32);
     for (const c of chaves) expect(c).toMatch(/^[a-z]+(-[a-z]+)*$/);
   });
 

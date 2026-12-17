@@ -42,7 +42,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
   encerrar sessões, e a fila de atendimentos. Ninguém da administração vê quem tirou quem
   nem quem escreveu uma mensagem anônima.
 - Perfil de cada pessoa na turma, com a lista só para quem a tirou e já abriu a porta, e
-  avatar com as iniciais ou um de 24 desenhos de objetos, nunca foto.
+  avatar com as iniciais ou um de 32 desenhos de objetos, nunca foto.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
 - Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para
   chamar a turma e, para a organizadora, para organizar o grupo.

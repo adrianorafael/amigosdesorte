@@ -142,7 +142,7 @@ com ou sem sorteio (RN-253, `tests/e2e/perfil-e-avatar.spec.ts`). Sem `loading.t
 mesmo motivo do layout do grupo: o 404 precisa sair como 404.
 
 O avatar (`components/avatar.tsx`) mostra as iniciais de `lib/iniciais.ts` sobre uma de 6
-cores do tema escolhida pelo id, ou o desenho escolhido. Os 24 desenhos são SVG do próprio
+cores do tema escolhida pelo id, ou o desenho escolhido. Os 32 desenhos são SVG do próprio
 site (`components/avatares/desenhos.tsx`), com a lista de chaves em `lib/avatares.ts`; o banco
 guarda só a chave, com a mesma lista no `check` (nada de URL nem imagem enviada). A grade de
 escolha é `components/grade-de-avatares.tsx`, um formulário de botões que funciona sem

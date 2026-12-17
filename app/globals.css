@@ -95,6 +95,7 @@ ul, ol { list-style: none; }
 .av-desenho .av-papel { fill: var(--paper); }
 .av-desenho .av-verde { fill: var(--g); }
 .av-desenho .av-verde2 { fill: var(--g2); }
+.av-desenho .av-rosa { fill: oklch(75% 0.13 350); }
 .av-desenho .av-linha-vermelha { stroke: var(--red); }
 .av-desenho .av-linha-papel { stroke: var(--paper); }
 .av-desenho .av-fino { stroke-width: 1.6; }

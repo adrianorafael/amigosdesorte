@@ -1,7 +1,7 @@
 import type { ChaveAvatar } from '@/lib/avatares';
 
 /**
- * Os 24 desenhos (spec 0005, seção 4), em viewBox 64 por 64, de um traço só: a linha verde
+ * Os 32 desenhos (spec 0005, seção 4), em viewBox 64 por 64, de um traço só: a linha verde
  * do tema e o preenchimento em dourado, vermelho, papel e verde (classes em globals.css,
  * `.av-desenho`). Só objetos, sem rosto, bicho, marca nem texto.
  */
@@ -30,6 +30,14 @@ const DESENHOS: Record<ChaveAvatar, React.ReactNode> = {
   'foguete': <><path className="av-ouro" d="M27 43 C27 50 32 56 32 56 C32 56 37 50 37 43 Z"/><path className="av-vermelho" d="M24 31 L16 45 L24 42 Z M40 31 L48 45 L40 42 Z"/><path className="av-papel" d="M32 7 C40 13 42 26 40 43 H24 C22 26 24 13 32 7 Z"/><circle className="av-verde" cx="32" cy="25" r="4.5"/></>,
   'pizza': <><path className="av-ouro" d="M12 18 C24 12 40 12 52 18 L32 55 Z"/><path d="M14.5 23 C25 18 39 18 49.5 23"/><circle className="av-vermelho" cx="26" cy="28" r="3.5"/><circle className="av-vermelho" cx="38" cy="29" r="3.5"/><circle className="av-vermelho" cx="31" cy="40" r="3"/></>,
   'oculos-sol': <><path d="M10 26 L5 23 M54 26 L59 23 M28 30 C30 28 34 28 36 30"/><path className="av-verde" d="M10 26 H28 V32 C28 38 24 41 19 41 C14 41 10 38 10 32 Z"/><path className="av-verde" d="M36 26 H54 V32 C54 38 50 41 45 41 C40 41 36 38 36 32 Z"/><path className="av-linha-papel" d="M14 31 L18 29 M40 31 L44 29"/></>,
+  'batom': <><rect className="av-ouro" x="23" y="36" width="18" height="18" rx="2"/><rect className="av-papel" x="25" y="30" width="14" height="7"/><path className="av-vermelho" d="M26 30 V18 C26 14 30 11 38 8 V30 Z"/></>,
+  'bolsa': <><path d="M23 26 C23 13 41 13 41 26"/><path className="av-rosa" d="M11 26 H53 L48 53 H16 Z"/><path className="av-fino" d="M13 33 H51"/><circle className="av-ouro" cx="32" cy="33" r="3.5"/></>,
+  'salto': <><path className="av-verde" d="M47 37 L55 33 L54 56 L51 56 Z"/><path className="av-vermelho" d="M6 51 C2 51 2 42 10 40 L22 37 C30 41 40 36 49 22 C52 19 57 21 56 26 L55 34 C47 39 37 51 24 52 Z"/><path className="av-papel" d="M22 37 C30 41 40 36 49 22 C47 33 39 44 29 46 C25 46 23 42 22 37 Z"/></>,
+  'laco': <><path className="av-rosa" d="M32 32 C24 18 9 17 9 32 C9 47 24 46 32 32 Z"/><path className="av-rosa" d="M32 32 C40 18 55 17 55 32 C55 47 40 46 32 32 Z"/><path className="av-rosa" d="M29 35 L22 54 L28 51 L32 56 L36 51 L42 54 L35 35 Z"/><circle className="av-vermelho" cx="32" cy="32" r="5.5"/></>,
+  'coroa': <><path className="av-ouro" d="M12 46 L10 20 L23 32 L32 13 L41 32 L54 20 L52 46 Z"/><rect className="av-ouro" x="12" y="46" width="40" height="7" rx="2"/><circle className="av-vermelho" cx="32" cy="38" r="3.5"/><circle className="av-rosa" cx="21" cy="40" r="2.8"/><circle className="av-rosa" cx="43" cy="40" r="2.8"/></>,
+  'flor': <><path className="av-verde" d="M32 38 V58 M32 50 C37 43 46 44 47 45 C44 52 37 53 32 50 Z"/><circle className="av-rosa" cx="32" cy="14" r="8"/><circle className="av-rosa" cx="43" cy="22" r="8"/><circle className="av-rosa" cx="39" cy="35" r="8"/><circle className="av-rosa" cx="25" cy="35" r="8"/><circle className="av-rosa" cx="21" cy="22" r="8"/><circle className="av-ouro" cx="32" cy="26" r="6.5"/></>,
+  'esmalte': <><rect className="av-verde" x="26" y="7" width="12" height="18" rx="2"/><rect className="av-papel" x="24" y="24" width="16" height="6" rx="1"/><rect className="av-rosa" x="17" y="30" width="30" height="25" rx="7"/><path className="av-linha-papel" d="M23 37 V47"/></>,
+  'espelho': <><rect className="av-rosa" x="28.5" y="39" width="7" height="19" rx="3.5"/><circle className="av-rosa" cx="32" cy="25" r="17"/><circle className="av-papel" cx="32" cy="25" r="11.5"/><path className="av-fino" d="M25 22 L30 17 M26 28 L35 19"/></>,
 };
 
 /** Um desenho da lista, sem rótulo: quem usa põe o nome ao lado ou no botão. */

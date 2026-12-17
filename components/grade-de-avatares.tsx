@@ -8,7 +8,7 @@ import { DesenhoDoAvatar } from './avatares/desenhos';
 type Acao = (estado: Resultado | null, dados: FormData) => Promise<Resultado>;
 
 /**
- * A grade de avatares (spec 0005, RF-254 e RF-255): as iniciais e os 24 desenhos do site, em
+ * A grade de avatares (spec 0005, RF-254 e RF-255): as iniciais e os 32 desenhos do site, em
  * botões de 64 px. Um toque escolhe e salva; "Usar as iniciais" volta ao padrão. Cada botão
  * tem o nome do desenho e `aria-pressed` no escolhido. Sem JS, cada botão envia o formulário.
  *

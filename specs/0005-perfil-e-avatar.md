@@ -60,7 +60,7 @@ Numeração: RF-247, RN-249, CT-235, CT-SEC-213, CT-INT-019 e CT-MIG-014 em dian
 
 ## 4. Os avatares do site
 
-24 desenhos em SVG em linha, um traço só, nas cores do tema (verde, dourado, vermelho, menta), sem
+32 desenhos em SVG em linha, um traço só, nas cores do tema (verde, dourado, vermelho, menta, rosa), sem
 texto, sem rosto e sem marca. Chaves e nomes acessíveis:
 
 | Chave | Nome | Chave | Nome |
@@ -77,6 +77,13 @@ texto, sem rosto e sem marca. Chaves e nomes acessíveis:
 | `bengala` | Bengala doce | `meia` | Meia de Natal |
 | `pinheiro` | Pinheirinho | `foguete` | Foguete |
 | `pizza` | Fatia de pizza | `oculos-sol` | Óculos de sol |
+| `batom` | Batom | `bolsa` | Bolsa |
+| `salto` | Sapato de salto | `laco` | Laço de fita |
+| `coroa` | Coroa | `flor` | Flor |
+| `esmalte` | Vidro de esmalte | `espelho` | Espelho de mão |
+
+Os 8 da última parte entraram em 18/12/2026, a pedido do dono ("faltaram coisas femininas"),
+com um tom rosa a mais (migração `20261218000055_mais_avatares`).
 
 A lista vive em `lib/avatares.ts` (chave, nome, componente) e no `check` do banco. Desenho novo é
 migração de expandir mais o SVG.
@@ -94,7 +101,7 @@ A grade: botões de 64 px em grade que se ajusta à largura, cada um com o nome 
 
 ## 6. Modelo de dados (migração de expandir)
 
-- `perfis.avatar text null check (avatar in (...24 chaves...))`. Nulo é "iniciais". A política de
+- `perfis.avatar text null check (avatar in (...32 chaves...))`. Nulo é "iniciais". A política de
   update do dono ganha a coluna; a conta de convidado pode mudar só esta coluna (RN-252), por um
   gatilho que recusa mudança em `apelido`, `nome_completo` e nos termos.
 - `kids_criancas.avatar`, mesma regra, só o responsável aceito muda (via 2, como a ficha).

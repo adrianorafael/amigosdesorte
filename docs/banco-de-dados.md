@@ -8,7 +8,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 
 | Tabela | O que guarda | Quem lê pela API | Quem escreve |
 | --- | --- | --- | --- |
-| `perfis` | Nome completo, apelido, `avatar` (uma das 24 chaves de `lib/avatares.ts` ou nulo para as iniciais, conferido por `perfis_avatar_check`), aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome, apelido e avatar, e nunca na conta de convidado); o resto pela via 2. O gatilho `privado.perfis_convidado_trava` recusa a troca de nome, apelido ou termos de conta de convidado em qualquer via; o avatar da conta de convidado sai pela ação `escolherAvatar` |
+| `perfis` | Nome completo, apelido, `avatar` (uma das 32 chaves de `lib/avatares.ts` ou nulo para as iniciais, conferido por `perfis_avatar_check`), aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome, apelido e avatar, e nunca na conta de convidado); o resto pela via 2. O gatilho `privado.perfis_convidado_trava` recusa a troca de nome, apelido ou termos de conta de convidado em qualquer via; o avatar da conta de convidado sai pela ação `escolherAvatar` |
 | `grupos` | Dados do grupo, limite, total, status | Membros | Via 2 |
 | `membros` | Quem está em qual grupo e com que papel | Membros do grupo | Via 2 (a pessoa só marca `mural_visto_em`) |
 | `convites` | Código ativo e revogados | Membros (sem `revogado_em`) | Via 2 |
@@ -89,6 +89,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261218000030_aviso_todos_entraram` | Aviso `todos_entraram` (spec 0004, RN-248, expandir): o `check` de `notificacoes.tipo` ganha o valor, ampliado a partir do que está no banco. Rollback no cabeçalho do arquivo |
 | `20261218000010_celulares` | Entrar pelo celular (spec 0004, expandir): `celulares` e `grupo_celulares` (RLS ligada, nenhum grant), `privado.ddd_valido`, `grupos.entrar_pelo_celular`, `perfis.conta_de_convidado`, a política `perfis_update_dono` que recusa a troca de nome na conta de convidado. Rollback no cabeçalho do arquivo |
 | `20261218000050_perfil_e_avatar` | Perfil e avatar (spec 0005, expandir): `perfis.avatar` e `kids_criancas.avatar` (nulos, com `check` da lista de 24 chaves), grant de `select (avatar)` nas duas e de `update (avatar)` em `perfis` para authenticated, e `privado.perfis_convidado_trava` com o gatilho `perfis_convidado_trava`. O código anterior não lê a coluna nova e segue funcionando. Rollback no cabeçalho do arquivo |
+| `20261218000055_mais_avatares` | Mais 8 avatares (spec 0005, seção 4, expandir): os checks de `perfis.avatar` e `kids_criancas.avatar` ganham `batom`, `bolsa`, `salto`, `laco`, `coroa`, `flor`, `esmalte` e `espelho`. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).

@@ -7,6 +7,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
+  coroa, flor, vidro de esmalte e espelho de mão (32 no total). Migração
+  `20261218000055_mais_avatares` (expandir).
 - Perfil e avatar, fatia 4: a criança do Amigos Kids tem perfil em
   `/grupos/[id]/amigos-kids/[criancaId]` para todo o grupo, com avatar, primeiro nome, idade e
   "Filho(a) de" com os responsáveis aceitos (RF-252); na lista, cada nome leva ao perfil. Os
