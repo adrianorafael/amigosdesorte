@@ -99,12 +99,20 @@ export async function exigirOrganizador(grupoId: string): Promise<{ sessao: Sess
  */
 export async function exigirPapel(papel: 'admin'): Promise<Sessao> {
   const sessao = await exigirSessao();
-  if (sessao.papel !== papel) notFound();
+  if (!(await papelConfirmado(sessao, papel))) notFound();
+  return sessao;
+}
+
+/**
+ * Confere o papel no Supabase Auth (ida ao servidor), não só no token: quem perdeu o papel
+ * perde o acesso na hora. Sem `notFound()`, para servir também aos route handlers.
+ */
+export async function papelConfirmado(sessao: Sessao | null, papel: 'admin'): Promise<boolean> {
+  if (!sessao || sessao.papel !== papel) return false;
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.getUser();
   const usuario = data?.user;
-  if (error || !usuario || usuario.id !== sessao.usuarioId) notFound();
+  if (error || !usuario || usuario.id !== sessao.usuarioId) return false;
   const meta = (usuario.app_metadata ?? {}) as Record<string, unknown>;
-  if (meta.papel !== papel) notFound();
-  return sessao;
+  return meta.papel === papel;
 }

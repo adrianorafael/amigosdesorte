@@ -6,7 +6,7 @@ portinha e descobre só o nome que tirou: nem quem organiza vê os pares.
 
 Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 
-**Versão:** 0.1.0 · **Spec:** [`specs/0001-amigos-de-sorte.md`](specs/0001-amigos-de-sorte.md)
+**Versão:** 0.2.0 · **Spec:** [`specs/0001-amigos-de-sorte.md`](specs/0001-amigos-de-sorte.md)
 
 ## O que o site faz
 
@@ -21,6 +21,22 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
+- Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para
+  chamar a turma e, para a organizadora, para organizar o grupo.
+- Navegação com jeito de aplicativo: avançar desliza da direita, voltar desliza da
+  esquerda, o cabeçalho fica parado e uma barra fina no topo mostra que a página está
+  chegando. Com "reduzir movimento" ligado, nada se mexe.
+
+### Páginas do grupo
+
+| Rota | O que mostra | Quem abre |
+| --- | --- | --- |
+| `/grupos/{id}` | Seu próximo passo e a lista "Neste grupo" | Membro |
+| `/grupos/{id}/mural` | Recados do grupo | Membro |
+| `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
+| `/grupos/{id}/organizacao` | Sorteio, dados do grupo, encerrar e excluir | Organizadora (os demais recebem 404) |
+
+Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 
 ## Stack
 

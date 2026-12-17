@@ -29,15 +29,15 @@ de mensagem anônima.
 | `publicarRecado` | `conteudo.ts` | Membro | 10/min |
 | `apagarRecado` | `conteudo.ts` | Autora ou organizadora | |
 | `salvarCasal`, `apagarCasal` | `conteudo.ts` | Organizadora, antes do sorteio | 100 pares |
-| `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | 5 a cada 24 h |
+| `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | Sortear: 5 a cada 24 h; desfazer: 10 a cada 24 h. A resposta traz só o número do sorteio, nunca se a regra do ano passado valeu |
 | `abrirPorta` | `porta.ts` | Quem tirou (via 1) | |
 | `enviarMensagemAnonima` | `mensagens.ts` | Os dois lados da conversa | 30/dia por lado |
 | `silenciarConversa` | `mensagens.ts` | Quem foi tirado | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
-| `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP |
+| `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP; código que não existe soma nos códigos errados e recebe o mesmo sucesso, sem gravar nada |
 | `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
-| `resolverDenuncia` | `denuncias.ts` | Administrador | |
+| `resolverDenuncia` | `denuncias.ts` | Administrador, conferido no Supabase Auth a cada chamada | |
 | `entrarDeTeste` | `teste.ts` | Só fora de produção, com `LOGIN_DE_TESTE=ligado` | 5 a cada 15 min por e-mail |
 
 ## Route Handlers
@@ -48,7 +48,7 @@ Todos `GET`. Nenhum muda estado, menos os dois indicados.
 | --- | --- | --- |
 | `/autenticacao/retorno` | Troca o código do provedor pela sessão e decide o destino | PKCE do Supabase; destino sempre interno |
 | `/api/tarefas/diaria` | Lembretes, encerramento, retenção | `Authorization: Bearer <CRON_SECRET>`, comparado em tempo constante. Sem `CRON_SECRET`, responde 503 |
-| `/convite/[codigo]/capa` | Capa pública do convite | Limite por IP; código válido |
+| `/convite/[codigo]/capa` | Capa pública do convite | 20/min por IP e a mesma conta de códigos errados de `abrirCodigo`: código que não existe soma na conta e responde 404; com a conta estourada, responde 429 para qualquer código, certo ou errado |
 | `/grupos/[id]/capa` | Capa para os membros | Sessão e membro |
 | `/administracao/denuncias/[id]/capa` | Capa do grupo denunciado | Administrador |
 | `/minha-conta/exportar-dados` | JSON com os dados da pessoa | Sessão; 5 por dia |

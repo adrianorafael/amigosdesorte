@@ -1,4 +1,4 @@
-# Roteiro de testes: Amigos de Sorte 0.1.0
+# Roteiro de testes: Amigos de Sorte 0.2.0
 
 Procedimento para outro agente (Claude Cowork) executar navegando pelo site, sem perguntar
 nada. Cada caso vem da spec (`specs/0001-amigos-de-sorte.md`, seção de casos de teste).
@@ -201,6 +201,71 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
    Vercel, 401 se estiver. Nunca 200.
 2. Com `CRON_SECRET` cadastrada, abra Schedules no painel da Vercel e use "Run Schedule".
    **Confira:** a execução termina com 200.
+
+## Regressão e segurança (0.2.0)
+
+Os casos de convite gastam o limite de códigos errados do IP (10 em 10 minutos). Rode cada
+um numa janela anônima nova e, entre um e outro, espere 10 minutos ou peça a quem executa o
+banco para limpar `public.eventos_limite`. Para inventar um código que não existe, troque
+o último caractere de um código válido.
+
+### CT-074 · Título do convite depois do limite
+1. Numa janela anônima, abra `/convite/<código do CT-002>`. **Confira:** a aba mostra
+   "Você foi chamado para Natal da Família".
+2. Abra 10 vezes `/convite/<código que não existe>`. **Confira:** cada uma dá 404 e a aba
+   mostra só "Convite".
+3. Abra de novo `/convite/<código do CT-002>`. **Confira:** aparece "Muitas tentativas" e a
+   aba mostra só "Convite", sem o nome do grupo. A página não diz se o código existe.
+
+### CT-075 · Limite na capa do convite
+1. Numa janela anônima, abra `/convite/<código do CT-002>/capa`. **Confira:** a foto abre.
+2. Abra `/convite/<código que não existe>/capa`. **Confira:** 404.
+3. Repita o passo 2 até somar 10 códigos errados. Abra a capa do código válido.
+   **Confira:** 429 com "Muitas tentativas"; a capa do código que não existe também dá 429.
+   Depois do primeiro 429, a resposta é a mesma para código certo e errado.
+
+### CT-076 · Denúncia de código que não existe
+1. Numa janela anônima, abra `/convite/<código do CT-002>`, denuncie o grupo e anote a
+   mensagem: "Denúncia recebida. Obrigado por avisar."
+2. Copie o formulário de denúncia para um código que não existe (pelas ferramentas do
+   navegador, troque o campo `codigo` antes de enviar). **Confira:** a mesma mensagem.
+3. Como `admin@example.com`, abra `/administracao/denuncias`. **Confira:** só a denúncia do
+   passo 1 aparece.
+
+### CT-077 · Cookies de sessão protegidos
+1. Na URL de preview (https), entre como Ana.
+2. Nas ferramentas do navegador, abra os cookies do site. **Confira:** os cookies que
+   começam com `sb-` têm `HttpOnly` e `Secure` marcados.
+3. No console, rode `document.cookie`. **Confira:** nenhum cookie `sb-` aparece.
+
+### CT-078 · Admin rebaixado perde o acesso na hora
+1. Entre como `admin@example.com` e abra `/administracao/denuncias`. **Confira:** a lista
+   abre.
+2. Sem sair, peça a quem executa o banco para tirar o `papel` do `app_metadata` desse
+   usuário no Supabase Auth.
+3. Recarregue a página. **Confira:** 404 na hora, sem esperar o login vencer; o menu da
+   conta pode ainda mostrar "Denúncias" até o login renovar, mas o link dá 404.
+
+### CT-079 · Par do ano passado sem sinal em grupo pequeno
+1. Num grupo encerrado com sorteio feito, como Ana toque em "Copiar grupo", deixe ligada a
+   regra de não repetir o par do ano passado e salve.
+2. Faça entrar no grupo novo só mais duas pessoas do grupo antigo (3 no total).
+3. Como Ana, em "Organizar o grupo", faça o sorteio. **Confira:** aparece só "Sorteio
+   número 1 feito. Avise a turma para abrir a porta.", sem nenhuma frase dizendo que não deu
+   para evitar os pares do ano passado. A dica fixa "Quando dá, o sorteio evita repetir os
+   pares do ano passado." pode aparecer: ela é igual em todo grupo copiado.
+4. Desfaça e sorteie de novo algumas vezes. **Confira:** a mensagem é sempre a mesma.
+
+### CT-080 · Transições e barra de progresso
+1. No celular, em Meus grupos, toque num grupo. **Confira:** a página nova entra deslizando
+   da direita e o cabeçalho fica parado, sem piscar nem deslizar.
+2. Abra o Mural e toque em "Voltar para {nome do grupo}". **Confira:** a página do grupo
+   entra deslizando da esquerda.
+3. No navegador, limite a rede a "3G lento" e toque num link. **Confira:** uma barra fina
+   dourada cresce no topo até a página chegar.
+4. Ligue "reduzir movimento" no sistema (ou emule `prefers-reduced-motion: reduce` nas
+   ferramentas do navegador) e repita os passos 1 e 2. **Confira:** a página troca sem
+   deslizar; a barra do passo 3 aparece parada, sem animar.
 
 ## Acessibilidade e desempenho (a cada release)
 
