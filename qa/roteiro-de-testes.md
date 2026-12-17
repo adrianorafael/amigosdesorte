@@ -428,6 +428,24 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 4. Na Ajuda, no celular, **confira:** perguntas separadas por um fio e nenhuma palavra
    quebrada com hífen.
 
+### CT-093 · Ajustes de usabilidade nas páginas públicas
+1. Deslogado, abra a página inicial. **Confira:** o campo tem o rótulo "Código do convite";
+   ao digitar `k7qm4xzp` aparece `K7QM-4XZP` (caixa alta e hífen sozinhos), e colar com
+   espaços ou sem hífen dá no mesmo. "Feito para o Natal" mostra seis linhas, cada uma com
+   ícone, título e uma frase.
+2. Em Como funciona, **confira:** os cinco passos com número em círculo dourado e título
+   curto, o botão dourado "Criar grupo" no fim e nenhuma palavra quebrada com hífen nem texto
+   justificado, no celular e no computador.
+3. No rodapé de qualquer página pública, **confira:** os links sem sublinhado, que só
+   aparece com o mouse em cima ou no foco do teclado.
+4. Abra o convite de um grupo aberto no celular. **Confira:** "Entrar no grupo" dourado, de
+   largura total, preso ao pé da tela enquanto o topo verde aparece; os passos com número
+   em círculo; "Denunciar este grupo" como botão pequeno com bandeira; e "Conhecer o Amigos
+   de Sorte" no rodapé, sem sublinhado.
+5. Em Entrar, **confira:** "‹ Voltar" com seta. Em Concluir cadastro, **confira:** a barra
+   de dois segmentos no lugar de "Passo 2 de 2", "Você entrou pelo ..." junto da frase de
+   apoio, a dica do nome em uma frase e nada escrito abaixo do botão.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

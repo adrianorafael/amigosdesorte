@@ -194,6 +194,18 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, páginas públicas: na página inicial, o campo vira "Código do convite", com
+  caixa alta e hífen automáticos (`lib/mascaras.ts`, também em Meus grupos, onde "Abrir
+  convite" passa a ser botão de contorno), e "Feito para o Natal" vira seis linhas com
+  ícone, título e uma frase (os textos são os mesmos). Como funciona ganha passos com número
+  em círculo dourado e o botão "Criar grupo" no fim. Texto institucional sem hifenização e
+  sem justificar em qualquer largura; rodapé sem sublinhado em todas as páginas. No convite,
+  "Entrar no grupo" ocupa a largura toda e fica preso ao pé da tela no celular, os passos
+  usam o mesmo número em círculo, "Denunciar este grupo" vira botão pequeno com contorno e
+  "Conhecer o Amigos de Sorte" vai para o rodapé. Entrar: "‹ Voltar" com seta. Concluir
+  cadastro: barra de dois segmentos no lugar de "Passo 2 de 2", o provedor junto da frase de
+  apoio, dicas de uma frase e sem a frase abaixo do botão.
+
 - O site para de falar em "porta" e "portinha": "Ver quem eu tirei", "O sorteio saiu", "Falta
   ver quem tirou", "Revelar quem você tirou" e "Página não encontrada", também nos avisos, nas
   conversas e nas dicas dos formulários. O endereço `/grupos/{id}/minha-porta` vira

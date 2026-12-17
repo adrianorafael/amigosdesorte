@@ -99,19 +99,25 @@ export default async function Convite({ params }: Props) {
           <div className="wrap inner">
             <div>
               <h2 className="slab h3">Como funciona</h2>
-              <div className="rows">
-                <div><span className="n">1</span><p>{grupo.entrarPeloCelular ? 'Entre com Google, Facebook ou Microsoft, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com Google, Facebook ou Microsoft e confirme o seu nome.'}</p></div>
-                <div><span className="n">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></div>
-                <div><span className="n">3</span><p>Quando quem organiza sortear, você descobre aqui quem tirou.</p></div>
-              </div>
+              <ol className="passos">
+                <li><span className="passo-n" aria-hidden="true">1</span><p>{grupo.entrarPeloCelular ? 'Entre com Google, Facebook ou Microsoft, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com Google, Facebook ou Microsoft e confirme o seu nome.'}</p></li>
+                <li><span className="passo-n" aria-hidden="true">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></li>
+                <li><span className="passo-n" aria-hidden="true">3</span><p>Quando quem organiza sortear, você descobre aqui quem tirou.</p></li>
+              </ol>
             </div>
             <div>
               <h2 className="slab h3">O que fica à vista</h2>
               <p>Quem tem este link vê só o nome do grupo, a capa, a descrição e quantas pessoas entraram. <b>Os nomes da turma e as listas de desejos aparecem só para quem está dentro.</b></p>
               <Lembrete icone={<IconeCadeado />}>Este grupo não aparece em buscas. Só entra quem recebeu o link ou o código.</Lembrete>
-              <div style={{ marginTop: 24 }}><DenunciarGrupo codigo={codigo} /></div>
-              <p style={{ marginTop: 24 }}><Link className="link" href={rota.inicio()}>Conhecer o Amigos de Sorte</Link></p>
+              <div className="denunciar-convite"><DenunciarGrupo codigo={codigo} /></div>
             </div>
+          </div>
+          <div className="wrap">
+            <footer className="rodape">
+              <Link href={rota.inicio()}>Conhecer o Amigos de Sorte</Link>
+              <Link href={rota.comoFunciona()}>Como funciona</Link>
+              <Link href={rota.ajuda()}>Ajuda</Link>
+            </footer>
           </div>
         </section>
       </main>

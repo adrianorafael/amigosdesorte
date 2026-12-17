@@ -1263,3 +1263,50 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .cartao-kids-botao { margin-top: 14px; width: 100%; background: var(--red); color: #fff; border-radius: 999px; }
 @keyframes balao-kids { 50% { transform: translateY(-6px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .cartao-kids-balao { animation: none; } }
+
+/* ---- Ajustes P2 e P3 do plano de usabilidade ---- */
+
+/* Rodapé igual em todas as páginas: sem sublinhado, que aparece só no foco e no mouse. */
+.rodape a, .institucional .rodape a { color: var(--ink-2); font-weight: 500; text-decoration: none; }
+.rodape a:hover, .rodape a:focus-visible { color: var(--g); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Texto corrido sem hifenização nem justificado, em qualquer largura. */
+.institucional p, .institucional li { text-align: left; hyphens: manual; }
+
+/* Início público: "Feito para o Natal" em linhas com ícone, título e uma frase. */
+.lista-recursos { list-style: none; margin: 0; padding: 0; }
+.tela-inicio .lista-recursos { gap: 0 40px; }
+.lista-recursos li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); line-height: 1.5; color: var(--ink-2); }
+.lista-recursos li b { display: block; font-size: 17px; color: var(--ink); }
+.recurso-icone { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--g); }
+.recurso-icone svg { width: 22px; height: 22px; }
+.on-green label.cap { font-weight: 700; color: var(--paper); }
+
+/* Passo numerado (Como funciona e convite): número em círculo dourado, título de 17 px e uma frase. */
+.passos { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.institucional .passos { padding-left: 0; }
+.passos > li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line); }
+.institucional .passos > li + li { margin-top: 0; }
+.passos > li:first-child { border-top: 0; padding-top: 0; }
+.passo-n { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font-weight: 800; font-size: 16px; line-height: 1; }
+.passos h2, .institucional .passos h2 { margin: 3px 0 4px; font-family: var(--text); font-weight: 700; font-size: 17px; line-height: 1.35; color: var(--ink); }
+.passos p { margin: 0; }
+.institucional .passos-acao { margin-top: 24px; }
+@media (min-width: 600px) { .institucional .passos-acao { display: inline-flex; min-width: 240px; } }
+
+/* Convite: "Entrar no grupo" de largura total; no celular fica preso no rodapé enquanto o topo aparece. */
+.tela-convite .cta form .btn { display: flex; width: 100%; }
+@media (max-width: 899px) {
+  .tela-convite .cta form { position: sticky; bottom: 0; z-index: 5; margin: 0 -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: var(--g); }
+}
+.tela-convite .sheet .passos { margin-top: 4px; }
+.tela-convite .sheet .passos p { color: var(--ink-2); }
+.denunciar-convite { margin-top: 24px; }
+.denunciar-convite .btn-denunciar.com-texto { min-height: 44px; padding: 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line); opacity: 1; color: var(--ink-2); font-weight: 600; }
+.denunciar-convite .btn-denunciar.com-texto:hover, .denunciar-convite .btn-denunciar.com-texto:focus-visible { color: var(--red); box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* Concluir cadastro: passo 2 de 2 em barra de dois segmentos. */
+.progresso-passos { display: inline-flex; gap: 6px; align-items: center; }
+.progresso-passos > span { width: 36px; height: 6px; border-radius: 999px; background: var(--g-line); }
+.progresso-passos > .feito { background: var(--g-text); }
+.progresso-passos > .atual { background: var(--gold); }
