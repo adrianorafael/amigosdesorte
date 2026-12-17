@@ -94,6 +94,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Avisos: o sino do topo abre um balão com os oito avisos mais recentes, no mesmo desenho do
+  menu da conta, e um link para ver todos. Abrir o balão marca os avisos como vistos.
 - Meus grupos: os grupos deste ano ficam na folha branca. Sai o título "Tem um código?" e o botão
   "Criar um grupo novo" (criar fica no menu); a explicação do código foi para um ícone de ajuda
   (?) ao lado de "Código do convite", que abre um balão ao tocar, passar o mouse ou focar.

@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { exigirOrganizador, exigirSessao } from '@/lib/acesso';
 import { sql } from '@/lib/db';
-import { criarAvisos, marcarTodosComoLidos } from '@/lib/dados/avisos';
+import { criarAvisos, listarAvisos, marcarTodosComoLidos } from '@/lib/dados/avisos';
+import { textoDoAviso } from '@/lib/textos-dos-avisos';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { consumir, DIA } from '@/lib/limite';
 import { hojeEmSaoPaulo } from '@/lib/servicos/datas';
@@ -39,4 +40,27 @@ export async function marcarAvisosComoLidos(): Promise<Resultado> {
   await marcarTodosComoLidos(sessao.usuarioId);
   revalidatePath(rota.avisos());
   return { ok: true };
+}
+
+/** O que o balão de avisos do cabeçalho mostra de cada aviso. */
+export type AvisoDoBalao = { id: number; texto: string; link: string | null; quando: string; novo: boolean };
+
+/**
+ * Os avisos mais recentes da pessoa da sessão, já em texto, para o balão do sino. Ao abrir o
+ * balão os avisos contam como vistos: a lista volta com `novo` marcado e a leitura é gravada.
+ */
+export async function abrirAvisosDoBalao(): Promise<AvisoDoBalao[]> {
+  const sessao = await exigirSessao();
+  if (!(await consumir(`balao-avisos:${sessao.usuarioId}`, 120, 3600))) return [];
+  const avisos = (await listarAvisos(sessao.usuarioId)).slice(0, 8);
+  const fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const lista = avisos.map((a) => {
+    const t = textoDoAviso(a);
+    return { id: a.id, texto: t.texto, link: t.link, quando: fmt.format(a.criadoEm), novo: !a.lido };
+  });
+  if (lista.some((a) => a.novo)) {
+    await marcarTodosComoLidos(sessao.usuarioId);
+    revalidatePath('/', 'layout');
+  }
+  return lista;
 }

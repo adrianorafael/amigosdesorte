@@ -1,9 +1,9 @@
 import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { GavetaDeNavegacao, type GrupoDoMenu } from './gaveta-de-navegacao';
-import { IconeSino } from './icones';
 import { LinkDoCabecalho } from './link-do-cabecalho';
 import { MenuDaConta } from './menu-da-conta';
+import { MenuDeAvisos } from './menu-de-avisos';
 import { BotaoDoChat } from './chat/botao-do-chat';
 
 /** `conversasNovas`: conversas (com nome e anônimas) com mensagem nova, para o balão do chat. */
@@ -29,16 +29,7 @@ export function Cabecalho({ logado }: { logado?: Logado | null }) {
       {logado ? (
         <div className="right">
           <BotaoDoChat novas={logado.conversasNovas} />
-          <LinkDoCabecalho className="sino" href={rota.avisos()}>
-            <IconeSino />
-            <span className="rotulo">Avisos</span>
-            {n > 0 && (
-              <>
-                <span className="n" aria-hidden="true">{n > 9 ? '9+' : n}</span>
-                <span className="sr-only">, {n} sem ler</span>
-              </>
-            )}
-          </LinkDoCabecalho>
+          <MenuDeAvisos naoLidos={n} />
           <MenuDaConta apelido={logado.apelido} admin={logado.admin} />
         </div>
       ) : (

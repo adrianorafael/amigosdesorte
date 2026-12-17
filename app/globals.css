@@ -1103,3 +1103,26 @@ main.pagina > .faixa-restricao { width: 100%; }
 .dica-ajuda[data-aberta] .dica-ajuda-balao, .dica-ajuda:has(.dica-ajuda-botao:focus-visible) .dica-ajuda-balao { opacity: 1; visibility: visible; }
 @media (hover: hover) { .dica-ajuda:hover .dica-ajuda-balao { opacity: 1; visibility: visible; } }
 @media (max-width: 480px) { .dica-ajuda-balao { left: -60px; transform: none; } .dica-ajuda-balao::before { left: 82px; } }
+
+/* ---- Balão de avisos (sino), no mesmo desenho do menu da conta ---- */
+.menu-avisos { position: static; }
+.menu-avisos > summary { list-style: none; cursor: pointer; }
+.menu-avisos > summary::-webkit-details-marker { display: none; }
+.menu-avisos[open] > summary { background: var(--g2); }
+.menu-avisos .painel { position: absolute; top: calc(100% - 6px); right: 22px; z-index: 1; width: min(380px, calc(100vw - 44px)); max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; padding: 4px 0 0; box-shadow: 0 12px 32px rgb(0 0 0 / .25); font-weight: 500; }
+@media (min-width: 900px) { .menu-avisos .painel { right: 40px; } }
+.menu-avisos .painel-topo { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 16px; border-bottom: 1px solid var(--line); }
+.menu-avisos .titulo { font-family: var(--slab); font-size: 20px; color: var(--g); }
+.menu-avisos ul { margin: 0; padding: 4px 0; list-style: none; }
+.menu-avisos li + li { border-top: 1px solid oklch(94% 0.01 165); }
+.menu-avisos li > a, .menu-avisos li > .sem-link { position: relative; display: flex; gap: 10px; padding: 12px 16px 12px 28px; color: var(--ink); }
+.menu-avisos li > a:hover { background: oklch(96% 0.01 165); }
+.menu-avisos .ponto { position: absolute; left: 12px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.menu-avisos .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.menu-avisos .frase { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.menu-avisos .frase.novo { font-weight: 700; }
+.menu-avisos small { font-size: 13px; color: var(--ink-2); }
+.menu-avisos .vazio { margin: 0; padding: 20px 16px; color: var(--ink-2); font-size: 15px; }
+.menu-avisos .ver-todos { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: center; min-height: 48px; border-top: 1px solid var(--line); background: #fff; color: var(--g); font-weight: 700; }
+.menu-avisos .ver-todos:hover { background: oklch(96% 0.01 165); }
+.menu-avisos .painel :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
