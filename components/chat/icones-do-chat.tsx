@@ -35,3 +35,8 @@ export const IconeRecolher = ({ className }: P) => (
     <path d="M6 9l5 5 5-5" />
   </svg>
 );
+export const IconeFechar = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M5.5 5.5l11 11M16.5 5.5l-11 11" />
+  </svg>
+);

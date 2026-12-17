@@ -5,7 +5,7 @@ import { abrirConversa, carregarCaixa, carregarNovaMensagem } from '@/actions/ch
 import { alvoValido, chaveDoAlvo, conversasComNovas, textoDeNovas, type Alvo, type ConversaDoChat, type GrupoDaNovaMensagem, type ItemDaCaixa } from '@/lib/chat';
 import { Conversa } from './conversa';
 import { EscolherConversa, ListaDeConversas } from './lista-de-conversas';
-import { IconeBalao, IconeNovaMensagem, IconeRecolher, IconeVoltar } from './icones-do-chat';
+import { IconeBalao, IconeFechar, IconeNovaMensagem, IconeRecolher, IconeVoltar } from './icones-do-chat';
 import { avisarNovas, EVENTO_ABRIR, useAtualizacao } from './sinais';
 
 const LARGO = '(min-width: 900px)';
@@ -57,18 +57,20 @@ function telaDoChat(caminho: string): boolean {
 }
 
 /**
- * Painel de mensagens no canto inferior direito, só no computador (a partir de 900 px) e só
- * para quem está logado (fica no layout da área logada). Recolhido, é uma barra com o
- * contador; aberto, mostra a lista, a conversa ou a nova mensagem, sem sair da página.
+ * Painel de mensagens no canto inferior direito, só para quem está logado (fica no layout da
+ * área logada). No computador (a partir de 900 px), recolhido é uma barra com o contador; no
+ * celular, um botão redondo flutuante, que abre o chat na tela toda com um X para fechar.
+ * Aberto, mostra a lista, a conversa ou a nova mensagem, sem sair da página.
  * Lembra se estava aberto e qual conversa (localStorage). Busca de novo a cada 15 s só
  * aberto e com a aba visível. Esc recolhe e devolve o foco à barra.
  */
 export function PainelDeMensagens({ novas }: { novas: number }) {
   const largo = useSyncExternalStore(assinarLargura, () => window.matchMedia(LARGO).matches, () => false);
+  const montado = useSyncExternalStore(assinarLargura, () => true, () => false);
   const bruto = useSyncExternalStore(assinarGuardado, lerGuardado, () => '');
   const { aberto, alvo } = useMemo(() => interpretar(bruto), [bruto]);
   const caminho = usePathname();
-  const visivel = largo && !telaDoChat(caminho);
+  const visivel = montado && !telaDoChat(caminho);
 
   const [itens, setItens] = useState<ItemDaCaixa[] | null>(null);
   const [conversa, setConversa] = useState<ConversaDoChat | null>(null);
@@ -204,7 +206,7 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
 
   return (
     <section
-      className={`chat-painel${aberto ? ' aberto' : ''}`}
+      className={`chat-painel${aberto ? ' aberto' : ''}${largo ? '' : ' no-celular'}`}
       aria-labelledby="chat-painel-titulo"
       style={{ viewTransitionName: 'chat-painel' }}
       onKeyDown={(e) => {
@@ -227,6 +229,11 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
         {aberto && vista === 'lista' && (
           <button type="button" className="chat-icone" aria-label="Nova mensagem" onClick={() => setNova(true)}>
             <IconeNovaMensagem />
+          </button>
+        )}
+        {aberto && !largo && (
+          <button type="button" className="chat-icone chat-fechar" aria-label="Fechar as mensagens" onClick={recolher}>
+            <IconeFechar />
           </button>
         )}
       </div>

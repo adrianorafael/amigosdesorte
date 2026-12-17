@@ -61,9 +61,14 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   // Antes do sorteio já dá para escrever com nome.
   await carla.goto(`/grupos/${grupoId}/mensagens`);
   await expect(carla.locator('main')).toContainText('As conversas anônimas com o seu amigo secreto abrem depois do sorteio.');
-  // CT-089: pelo balão do topo, Nova mensagem, o grupo e a pessoa.
-  await carla.locator('.balao-chat').click();
-  await carla.waitForURL('/mensagens');
+  // CT-089: no celular o chat é um botão flutuante no canto, que abre na tela toda e fecha no X.
+  await expect(carla.locator('.topbar .balao-chat')).toBeHidden();
+  await carla.locator('.chat-painel-alternar').click();
+  await expect(carla.locator('.chat-painel.aberto')).toBeVisible();
+  await carla.getByRole('button', { name: 'Fechar as mensagens' }).click();
+  await expect(carla.locator('.chat-painel-alternar')).toHaveAttribute('aria-expanded', 'false');
+  // Pela caixa de mensagens: Nova mensagem, o grupo e a pessoa.
+  await carla.goto('/mensagens');
   await carla.getByRole('link', { name: 'Nova mensagem' }).click();
   await carla.waitForURL('/mensagens/nova');
   await carla.locator('main section', { has: carla.getByRole('heading', { name: nomeDoGrupo }) }).getByRole('link', { name: /^Bruno/ }).click();
@@ -73,7 +78,7 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   await expect(carla.locator('.msg')).toContainText('chocolate');
   await expect(carla.locator('.msg.pendente')).toHaveCount(0);
   await expect(carla.locator('.chat-rodape .erro')).toBeEmpty();
-  // No celular não existe o painel do canto: a conversa é uma tela própria.
+  // Na tela da conversa o botão flutuante some, para não haver duas conversas iguais.
   await expect(carla.locator('.chat-painel')).toHaveCount(0);
 
   // CT-SEC-130: o texto fica cifrado no banco.
@@ -85,10 +90,12 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   await bruno.goto('/avisos');
   await expect(bruno.locator('main')).toContainText('Carla te mandou mensagem em');
 
-  // CT-089: o balão do topo abre a caixa de mensagens, com a conversa nova em cima.
-  await expect(bruno.locator('.balao-chat .n')).toBeVisible();
-  await bruno.locator('.balao-chat').click();
-  await bruno.waitForURL('/mensagens');
+  // CT-089: o botão flutuante mostra a conversa nova e abre a lista na tela toda.
+  await expect(bruno.locator('.chat-painel-alternar .n')).toBeVisible();
+  await bruno.locator('.chat-painel-alternar').click();
+  await expect(bruno.locator('.chat-painel .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Carla' })).toContainText('Vai ter chocolate na troca?');
+  await bruno.getByRole('button', { name: 'Fechar as mensagens' }).click();
+  await bruno.goto('/mensagens');
   const daCarlaNaCaixa = bruno.locator('main .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Carla' });
   await expect(daCarlaNaCaixa).toContainText('Vai ter chocolate na troca?');
   await expect(daCarlaNaCaixa).toContainText('1 mensagem nova');

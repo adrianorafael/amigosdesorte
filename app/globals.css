@@ -882,7 +882,28 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 @media (min-width: 900px) { .tela-caixa .sheet { border-radius: 24px; padding: 24px 0 40px; max-width: 760px; margin: 0 auto; } .tela-caixa .tela-caixa-topo, .tela-caixa > .wrap { max-width: 760px; } }
 /* Painel do computador, no canto inferior direito */
 .chat-painel { position: fixed; right: 24px; bottom: 0; z-index: 25; width: 360px; display: flex; flex-direction: column; background: #fff; color: var(--ink); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 28px rgb(0 0 0 / .3); }
-@media (max-width: 899px) { .chat-painel { display: none; } }
+/* Celular: o painel recolhido é um botão redondo flutuante no canto; aberto, ocupa a tela toda
+   como uma tela do app, com um X para fechar. O balão do topo fica só no computador. */
+@media (max-width: 899px) {
+  .topbar .balao-chat { display: none; }
+  .chat-painel { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: auto; border-radius: 50%; background: var(--g); color: var(--paper); box-shadow: 0 8px 24px rgb(0 0 0 / .3); }
+  body:has(.abas-do-grupo) .chat-painel:not(.aberto) { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .chat-painel:not(.aberto) .chat-painel-h { flex: 0 0 auto; }
+  .chat-painel:not(.aberto) .chat-painel-alternar { position: relative; justify-content: center; width: 58px; height: 58px; min-height: 0; padding: 0; border-radius: 50%; color: var(--paper); }
+  .chat-painel:not(.aberto) .chat-painel-alternar:hover { background: var(--g2); }
+  .chat-painel:not(.aberto) .chat-painel-alternar svg:first-child { width: 26px; height: 26px; }
+  .chat-painel:not(.aberto) #chat-painel-titulo, .chat-painel .chat-painel-alternar .seta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .chat-painel:not(.aberto) .chat-painel-alternar .n { position: absolute; top: -2px; right: -2px; box-shadow: 0 0 0 2px var(--paper); }
+  .chat-painel:not(.aberto) .chat-painel-barra { padding: 0; }
+  .chat-painel:not(.aberto) .chat-painel-corpo { display: none; }
+  .chat-painel:not(.aberto) :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .chat-painel.aberto { inset: 0; z-index: 45; width: auto; height: 100dvh; border-radius: 0; background: #fff; color: var(--ink); box-shadow: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .chat-painel.aberto .chat-painel-barra { min-height: 60px; padding-right: 8px; }
+  .chat-painel.aberto .chat-painel-alternar { border-radius: 0; font-family: var(--slab); font-size: 22px; pointer-events: none; }
+  .chat-painel.aberto .chat-painel-corpo { flex: 1 1 auto; height: auto; min-height: 0; transition: none; }
+  html:has(.chat-painel.aberto) { overflow: hidden; }
+  body:has(.chat-painel) .convite-avisos { right: 88px; }
+}
 .chat-painel-barra { display: flex; align-items: center; gap: 4px; padding-right: 6px; border-bottom: 1px solid transparent; }
 .chat-painel.aberto .chat-painel-barra { border-bottom-color: var(--line); }
 .chat-painel-h { flex: 1 1 auto; min-width: 0; font: inherit; }
