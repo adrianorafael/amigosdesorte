@@ -2,6 +2,16 @@
 import type { AvisoLido } from '@/lib/dados/avisos';
 import { rota } from '@/lib/rotas';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
+import { USUARIO_DESCONHECIDO } from '@/lib/texto-do-mural';
+
+/**
+ * Quem fez a ação do aviso não é mais do grupo (spec 0001, RN-17a): o aviso mostra "Usuário
+ * desconhecido" e perde o id, então o link da conversa vira o link do chat do grupo.
+ */
+export function semAutor(dados: AvisoLido['dados']): AvisoLido['dados'] {
+  const resto = Object.fromEntries(Object.entries(dados).filter(([chave]) => chave !== 'de'));
+  return { ...resto, apelido: USUARIO_DESCONHECIDO };
+}
 
 /**
  * Monta a frase e o link de um aviso.

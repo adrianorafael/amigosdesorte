@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { textoDoAviso } from '@/lib/textos-dos-avisos';
+import { semAutor, textoDoAviso } from '@/lib/textos-dos-avisos';
 import type { AvisoLido } from '@/lib/dados/avisos';
 import { rota } from '@/lib/rotas';
 
@@ -33,5 +33,22 @@ describe('aviso de tipo desconhecido', () => {
   it('gravado por uma versão mais nova, vira um texto neutro em vez de quebrar a página', () => {
     const t = textoDoAviso(aviso('tipo_de_outra_versao' as AvisoLido['tipo'], { grupo: 'Natal' }));
     expect(t).toEqual({ texto: 'Tem novidade em Natal.', link: rota.grupo(G) });
+  });
+});
+
+describe('aviso de quem não é mais do grupo (spec 0001, RN-17a)', () => {
+  it('mensagem com nome: vira Usuário desconhecido e leva à central, sem o id de quem escreveu', () => {
+    const dados = semAutor({ grupo: 'Natal', apelido: 'Carla', de: CARLA });
+    expect(dados).not.toHaveProperty('de');
+    const t = textoDoAviso(aviso('mensagem_privada', dados));
+    expect(t.texto).toBe('Usuário desconhecido te mandou mensagem em Natal.');
+    expect(t.texto).not.toContain('Carla');
+    expect(t.link).toBe(rota.mensagens(G));
+  });
+
+  it.each(['mural_post', 'mural_mencao', 'mural_comentario', 'mural_curtida', 'membro_entrou'] as const)('%s não mostra o apelido', (tipo) => {
+    const t = textoDoAviso(aviso(tipo, semAutor({ grupo: 'Natal', apelido: 'Carla', de: CARLA })));
+    expect(t.texto).toMatch(/^Usuário desconhecido /);
+    expect(t.texto).not.toContain('Carla');
   });
 });

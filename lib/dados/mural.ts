@@ -10,6 +10,14 @@ import { linhaDoTipo } from '@/lib/preferencias-de-avisos';
 import { ehUuid } from '@/lib/acesso';
 import { idsMarcados, marcarNoTexto, MAXIMO_DE_MARCACOES, normalizarTexto, totalDeMarcacoes, type Marcacao } from '@/lib/texto-do-mural';
 
+/*
+ * Quem não é mais do grupo (saiu, foi removido, excluiu a conta) vira "Usuário desconhecido"
+ * no mural, resolvido na leitura, sem apagar nem reescrever nada (spec 0001, RN-17a). O
+ * autor só aparece se a participação ATUAL dele no grupo começou antes do que ele fez: quem
+ * foi removido e voltou entra como pessoa nova, e o que fez antes continua sem nome. Nesses
+ * casos a consulta não devolve nem o id, nem o apelido, nem o avatar.
+ */
+
 /** Posts por vez no feed (RF-257). */
 export const POSTS_POR_VEZ = 20;
 
@@ -18,7 +26,7 @@ export type PessoaDoMural = { id: string; apelido: string; nome: string | null; 
 
 export type ComentarioDoMural = {
   id: number;
-  /** null quando a conta de quem escreveu foi excluída. */
+  /** null quando quem escreveu não é mais do grupo (ou excluiu a conta): "Usuário desconhecido". */
   autor: PessoaDoMural | null;
   texto: string;
   criadoEm: Date;
@@ -26,7 +34,7 @@ export type ComentarioDoMural = {
 
 export type PostDoMural = {
   id: number;
-  /** null quando a conta de quem escreveu foi excluída. */
+  /** null quando quem escreveu não é mais do grupo (ou excluiu a conta): "Usuário desconhecido". */
   autor: PessoaDoMural | null;
   texto: string;
   criadoEm: Date;
@@ -71,15 +79,27 @@ function paraPost(l: LinhaDoPost): PostDoMural {
   };
 }
 
+/** Junta o perfil do autor do post `r` só se ele ainda é do grupo desde antes do post. */
+function autorAindaNoGrupo() {
+  return sql`
+    left join public.perfis p on p.id = r.autor_id
+     and exists (select 1 from public.membros pm
+                  where pm.grupo_id = r.grupo_id and pm.usuario_id = r.autor_id and pm.entrou_em <= r.criado_em)
+  `;
+}
+
 /** O que cada post traz: autor, totais, se eu curti e os 2 últimos comentários. */
 function colunasDoPost(eu: string) {
   return sql`
-    r.id, r.autor_id, p.apelido, p.nome_completo, p.avatar, r.texto, r.criado_em, r.fixado_em,
+    r.id, p.id as autor_id, p.apelido, p.nome_completo, p.avatar, r.texto, r.criado_em, r.fixado_em,
     r.total_curtidas, r.total_comentarios,
     exists (select 1 from public.mural_curtidas k where k.recado_id = r.id and k.usuario_id = ${eu}) as eu_curti,
     (select coalesce(json_agg(u order by u.id), '[]'::json) from (
-       select c.id, c.autor_id, cp.apelido, cp.nome_completo, cp.avatar, c.texto, c.criado_em
-         from public.mural_comentarios c left join public.perfis cp on cp.id = c.autor_id
+       select c.id, cp.id as autor_id, cp.apelido, cp.nome_completo, cp.avatar, c.texto, c.criado_em
+         from public.mural_comentarios c
+         left join public.perfis cp on cp.id = c.autor_id
+          and exists (select 1 from public.membros cm
+                       where cm.grupo_id = c.grupo_id and cm.usuario_id = c.autor_id and cm.entrou_em <= c.criado_em)
         where c.recado_id = r.id order by c.id desc limit 2) u) as ultimos
   `;
 }
@@ -94,7 +114,7 @@ function colunasDoPost(eu: string) {
 export async function listarPosts(grupoId: string, eu: string, antesDe: number | null = null): Promise<{ posts: PostDoMural[]; proximo: number | null }> {
   const linhas = await sql<LinhaDoPost[]>`
     select ${colunasDoPost(eu)}
-      from public.mural_recados r left join public.perfis p on p.id = r.autor_id
+      from public.mural_recados r ${autorAindaNoGrupo()}
      where r.grupo_id = ${grupoId} and r.fixado_em is null
        and (${antesDe}::bigint is null or r.id < ${antesDe}::bigint)
      order by r.id desc
@@ -108,7 +128,7 @@ export async function listarPosts(grupoId: string, eu: string, antesDe: number |
 export async function lerPostFixado(grupoId: string, eu: string): Promise<PostDoMural | null> {
   const [l] = await sql<LinhaDoPost[]>`
     select ${colunasDoPost(eu)}
-      from public.mural_recados r left join public.perfis p on p.id = r.autor_id
+      from public.mural_recados r ${autorAindaNoGrupo()}
      where r.grupo_id = ${grupoId} and r.fixado_em is not null
   `;
   return l ? paraPost(l) : null;
@@ -117,8 +137,11 @@ export async function lerPostFixado(grupoId: string, eu: string): Promise<PostDo
 /** Todos os comentários de um post, do mais antigo para o mais novo (até 500). */
 export async function listarComentarios(grupoId: string, recadoId: number): Promise<{ comentarios: ComentarioDoMural[]; total: number }> {
   const linhas = await sql<LinhaDoComentario[]>`
-    select c.id, c.autor_id, p.apelido, p.nome_completo, p.avatar, c.texto, c.criado_em
-      from public.mural_comentarios c left join public.perfis p on p.id = c.autor_id
+    select c.id, p.id as autor_id, p.apelido, p.nome_completo, p.avatar, c.texto, c.criado_em
+      from public.mural_comentarios c
+      left join public.perfis p on p.id = c.autor_id
+       and exists (select 1 from public.membros m
+                    where m.grupo_id = c.grupo_id and m.usuario_id = c.autor_id and m.entrou_em <= c.criado_em)
      where c.recado_id = ${recadoId} and c.grupo_id = ${grupoId}
      order by c.id
      limit 500
@@ -127,16 +150,22 @@ export async function listarComentarios(grupoId: string, recadoId: number): Prom
   return { comentarios: linhas.map(paraComentario), total: t?.total ?? 0 };
 }
 
-/** Quem curtiu um post (RF-262), na ordem das curtidas (até 500). */
-export async function quemCurtiu(grupoId: string, recadoId: number): Promise<PessoaDoMural[]> {
-  const linhas = await sql<{ id: string; apelido: string | null; nome_completo: string | null; avatar: string | null }[]>`
+/**
+ * Quem curtiu um post (RF-262), na ordem das curtidas (até 500). Quem não é mais do grupo
+ * vem como null ("Usuário desconhecido"), sem id nem apelido.
+ */
+export async function quemCurtiu(grupoId: string, recadoId: number): Promise<(PessoaDoMural | null)[]> {
+  const linhas = await sql<{ id: string | null; apelido: string | null; nome_completo: string | null; avatar: string | null }[]>`
     select p.id, p.apelido, p.nome_completo, p.avatar
-      from public.mural_curtidas k join public.perfis p on p.id = k.usuario_id
+      from public.mural_curtidas k
+      left join public.perfis p on p.id = k.usuario_id
+       and exists (select 1 from public.membros m
+                    where m.grupo_id = k.grupo_id and m.usuario_id = k.usuario_id and m.entrou_em <= k.criado_em)
      where k.recado_id = ${recadoId} and k.grupo_id = ${grupoId}
      order by k.criado_em
      limit 500
   `;
-  return linhas.map((l) => pessoa(l.id, l.apelido, l.nome_completo, l.avatar)!);
+  return linhas.map((l) => pessoa(l.id, l.apelido, l.nome_completo, l.avatar));
 }
 
 /** A pessoa já curtiu este post? */
@@ -165,7 +194,7 @@ export async function alternarCurtida(grupoId: string, recadoId: number, eu: str
       if (post.autor_id && post.autor_id !== eu) {
         const [p] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${eu}`;
         await criarAvisos(tx, [{
-          usuarioId: post.autor_id, grupoId, tipo: 'mural_curtida', dados: { grupo: post.nome, apelido: p?.apelido ?? null },
+          usuarioId: post.autor_id, grupoId, tipo: 'mural_curtida', dados: { grupo: post.nome, apelido: p?.apelido ?? null, de: eu },
           chaveUnica: `mural-curtida:${recadoId}:${eu}`,
         }]);
       }
@@ -197,7 +226,7 @@ export async function gravarComentario(p: { grupoId: string; recadoId: number; a
     const comentarioId = Number(c!.id);
     await gravarMencoes(tx, { grupoId: p.grupoId, recadoId: p.recadoId, comentarioId, marcados: p.marcados });
     const [autor] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${p.autorId}`;
-    const dados = { grupo: g.nome, apelido: autor?.apelido ?? null };
+    const dados = { grupo: g.nome, apelido: autor?.apelido ?? null, de: p.autorId };
     const marcados = p.marcados.filter((id) => id !== p.autorId);
     const avisos: Aviso[] = marcados.map((id) => ({
       usuarioId: id, grupoId: p.grupoId, tipo: 'mural_mencao' as const, dados, chaveUnica: `mural-mencao-comentario:${comentarioId}:${id}`,
@@ -225,7 +254,7 @@ async function gravarMencoes(tx: Transacao, p: { grupoId: string; recadoId: numb
   `;
 }
 
-/** Quem está no grupo agora, por apelido: para os links, o @ e "@alguém que saiu". */
+/** Quem está no grupo agora, por apelido: para os links, o @ e "@Usuário desconhecido". */
 export async function pessoasDoGrupo(grupoId: string): Promise<PessoaDoMural[]> {
   const linhas = await sql<{ id: string; apelido: string | null; nome_completo: string | null; avatar: string | null }[]>`
     select p.id, p.apelido, p.nome_completo, p.avatar
@@ -328,7 +357,7 @@ export async function gravarPost(p: { grupoId: string; autorId: string; texto: s
     const recadoId = Number(r!.id);
     await gravarMencoes(tx, { grupoId: p.grupoId, recadoId, comentarioId: null, marcados: p.marcados });
     const [autor] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${p.autorId}`;
-    await avisarDoPost(tx, { grupoId: p.grupoId, recadoId, autorId: p.autorId, marcados: p.marcados, dados: { grupo: g.nome, apelido: autor?.apelido ?? null } });
+    await avisarDoPost(tx, { grupoId: p.grupoId, recadoId, autorId: p.autorId, marcados: p.marcados, dados: { grupo: g.nome, apelido: autor?.apelido ?? null, de: p.autorId } });
     return recadoId;
   });
 }

@@ -3,6 +3,11 @@
  * RN-45). Quem escreve vem sempre da sessão; a outra pessoa é conferida aqui como membro do
  * mesmo grupo. Nada deste canal toca em sorteio ou atribuição (regra 2): a tabela não tem
  * coluna disso e nenhuma consulta daqui lê `atribuicoes`. Nunca registre o texto em log.
+ *
+ * Quem sai ou é removido do grupo some das conversas daquele grupo, para os dois lados: só
+ * aparecem conversas em que os dois são membros, e só as mensagens trocadas depois que os
+ * dois entraram pela última vez (spec 0001, RN-17a). Nada é apagado: quem é removido e volta
+ * começa a conversa do zero, e o que foi dito antes fica guardado, sem aparecer.
  */
 import 'server-only';
 import { sql } from '@/lib/db';
@@ -13,6 +18,7 @@ import { agendarPushDeMensagem } from '@/lib/push';
 import { escolhaDaPessoa } from '@/lib/dados/preferencias-avisos';
 import { notificacaoDeMensagemPrivada } from '@/lib/textos-do-push';
 import { consumir, HORA } from '@/lib/limite';
+import { USUARIO_DESCONHECIDO } from '@/lib/texto-do-mural';
 
 /** Mensagens com nome por hora por pessoa, somando todas as conversas (RN-45). */
 export const LIMITE_POR_HORA = 30;
@@ -55,7 +61,9 @@ export async function listarContatos(grupoId: string, usuarioId: string): Promis
     select m.usuario_id, p.apelido, p.nome_completo, p.avatar,
            (select count(*)::int from public.mensagens_privadas x
              where x.grupo_id = m.grupo_id and x.remetente_id = m.usuario_id
-               and x.destinatario_id = ${usuarioId} and x.lida_em is null) as novas
+               and x.destinatario_id = ${usuarioId} and x.lida_em is null
+               and x.criado_em >= greatest(m.entrou_em, (select eu.entrou_em from public.membros eu
+                                                          where eu.grupo_id = m.grupo_id and eu.usuario_id = ${usuarioId}))) as novas
       from public.membros m join public.perfis p on p.id = m.usuario_id
      where m.grupo_id = ${grupoId} and m.usuario_id <> ${usuarioId}
      order by lower(p.apelido), m.entrou_em, m.usuario_id
@@ -73,6 +81,8 @@ export async function lerConversaPrivada(grupoId: string, usuarioId: string, out
      where grupo_id = ${grupoId}
        and ((remetente_id = ${usuarioId} and destinatario_id = ${outroId})
          or (remetente_id = ${outroId} and destinatario_id = ${usuarioId}))
+       and criado_em >= (select max(m.entrou_em) from public.membros m
+                          where m.grupo_id = ${grupoId} and m.usuario_id in (${usuarioId}, ${outroId}))
      order by criado_em, id limit 500
   `;
   await sql`
@@ -176,16 +186,26 @@ export async function contarPrivadasNaoLidasPorGrupo(usuarioId: string): Promise
   const linhas = await sql<{ grupo_id: string; n: number }[]>`
     select x.grupo_id, count(*)::int as n from public.mensagens_privadas x
      where x.destinatario_id = ${usuarioId} and x.lida_em is null
-       and exists (select 1 from public.membros m where m.grupo_id = x.grupo_id and m.usuario_id = ${usuarioId})
+       and exists (select 1 from public.membros m
+                    join public.membros o on o.grupo_id = m.grupo_id and o.usuario_id = x.remetente_id
+                   where m.grupo_id = x.grupo_id and m.usuario_id = ${usuarioId}
+                     and x.criado_em >= greatest(m.entrou_em, o.entrou_em))
      group by x.grupo_id
   `;
   return new Map(linhas.map((l) => [l.grupo_id, l.n]));
 }
 
-/** Para a exportação (RN-39): as mensagens com nome que a pessoa escreveu, decifradas. */
+/**
+ * Para a exportação (RN-39): as mensagens com nome que a pessoa escreveu, decifradas. Quem
+ * recebeu e não é mais do grupo (ou voltou depois da mensagem) sai como "Usuário desconhecido".
+ */
 export async function mensagensPrivadasQueEscrevi(usuarioId: string): Promise<{ grupo: string; para: string | null; texto: string; criadoEm: Date }[]> {
   const linhas = await sql<{ nome: string; apelido: string | null; texto_cifrado: string; criado_em: Date }[]>`
-    select g.nome, p.apelido, x.texto_cifrado, x.criado_em
+    select g.nome,
+           case when exists (select 1 from public.membros m
+                              where m.grupo_id = x.grupo_id and m.usuario_id = x.destinatario_id and m.entrou_em <= x.criado_em)
+                then p.apelido else ${USUARIO_DESCONHECIDO}::text end as apelido,
+           x.texto_cifrado, x.criado_em
       from public.mensagens_privadas x
       join public.grupos g on g.id = x.grupo_id
       join public.perfis p on p.id = x.destinatario_id
@@ -218,25 +238,28 @@ export async function ultimasConversasPrivadas(usuarioId: string): Promise<Ultim
     grupo_id: string; grupo_nome: string; outro: string; apelido: string | null; nome_completo: string | null; avatar: string | null;
     texto_cifrado: string; criado_em: Date; minha: boolean; novas: number;
   }[]>`
-    with minhas as (
-      select x.id, x.grupo_id, x.texto_cifrado, x.criado_em, (x.remetente_id = ${usuarioId}) as minha,
+    with todas as (
+      select x.id, x.grupo_id, x.texto_cifrado, x.criado_em, x.destinatario_id, x.lida_em, (x.remetente_id = ${usuarioId}) as minha,
              case when x.remetente_id = ${usuarioId} then x.destinatario_id else x.remetente_id end as outro
         from public.mensagens_privadas x
        where x.remetente_id = ${usuarioId} or x.destinatario_id = ${usuarioId}
+    ), minhas as (
+      -- Os dois no grupo, e só o que foi trocado depois que os dois entraram pela última vez.
+      select t.* from todas t
+        join public.membros eu on eu.grupo_id = t.grupo_id and eu.usuario_id = ${usuarioId}
+        join public.membros o on o.grupo_id = t.grupo_id and o.usuario_id = t.outro
+       where t.criado_em >= greatest(eu.entrou_em, o.entrou_em)
     ), ultimas as (
       select distinct on (grupo_id, outro) grupo_id, outro, texto_cifrado, criado_em, minha
         from minhas
        order by grupo_id, outro, criado_em desc, id desc
     )
     select u.grupo_id, g.nome as grupo_nome, u.outro, p.apelido, p.nome_completo, p.avatar, u.texto_cifrado, u.criado_em, u.minha,
-           (select count(*)::int from public.mensagens_privadas n
-             where n.grupo_id = u.grupo_id and n.remetente_id = u.outro
-               and n.destinatario_id = ${usuarioId} and n.lida_em is null) as novas
+           (select count(*)::int from minhas n
+             where n.grupo_id = u.grupo_id and n.outro = u.outro and not n.minha and n.lida_em is null) as novas
       from ultimas u
       join public.grupos g on g.id = u.grupo_id
       join public.perfis p on p.id = u.outro
-     where exists (select 1 from public.membros eu where eu.grupo_id = u.grupo_id and eu.usuario_id = ${usuarioId})
-       and exists (select 1 from public.membros o where o.grupo_id = u.grupo_id and o.usuario_id = u.outro)
   `;
   return linhas.map((l) => ({
     grupoId: l.grupo_id,
@@ -257,9 +280,10 @@ export async function contarConversasPrivadasComNovas(usuarioId: string): Promis
   const [l] = await sql<{ n: number }[]>`
     select count(*)::int as n from (
       select distinct x.grupo_id, x.remetente_id from public.mensagens_privadas x
+        join public.membros eu on eu.grupo_id = x.grupo_id and eu.usuario_id = ${usuarioId}
+        join public.membros o on o.grupo_id = x.grupo_id and o.usuario_id = x.remetente_id
        where x.destinatario_id = ${usuarioId} and x.lida_em is null
-         and exists (select 1 from public.membros eu where eu.grupo_id = x.grupo_id and eu.usuario_id = ${usuarioId})
-         and exists (select 1 from public.membros o where o.grupo_id = x.grupo_id and o.usuario_id = x.remetente_id)
+         and x.criado_em >= greatest(eu.entrou_em, o.entrou_em)
     ) t
   `;
   return l?.n ?? 0;

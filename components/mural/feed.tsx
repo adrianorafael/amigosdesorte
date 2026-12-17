@@ -7,7 +7,7 @@ import { BotaoDenunciar } from '@/components/botao-denunciar';
 import { MenuDeOpcoes, type ItemDoMenu, type Resultado as ResultadoDoMenu } from '@/components/menu-de-opcoes';
 import { apagarPost, carregarPostsAnteriores, desafixar, fixarNoTopo, publicarPost } from '@/actions/mural';
 import type { PessoaDoMural, PostDoMural } from '@/lib/dados/mural';
-import { MAXIMO_DO_POST } from '@/lib/texto-do-mural';
+import { MAXIMO_DO_POST, USUARIO_DESCONHECIDO } from '@/lib/texto-do-mural';
 import { haQuantoTempo } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 import type { Resultado } from '@/lib/resultado';
@@ -20,7 +20,7 @@ export type ContextoDoMural = {
   eu: string;
   souOrganizador: boolean;
   encerrado: boolean;
-  /** Quem está no grupo agora: links do autor, o @ e "@alguém que saiu". */
+  /** Quem está no grupo agora: links do autor, o @ e "@Usuário desconhecido". */
   pessoas: PessoaDoMural[];
 };
 
@@ -137,7 +137,7 @@ function CartaoDoPost({ post, contexto, apelidos, aoApagar }: {
 }) {
   const { grupoId, eu, souOrganizador, encerrado } = contexto;
   const autor = post.autor;
-  const nome = autor?.apelido ?? 'Alguém que saiu';
+  const nome = autor?.apelido ?? USUARIO_DESCONHECIDO;
   const autorNoGrupo = autor !== null && apelidos.has(autor.id);
   const campos = { grupoId, id: String(post.id) };
   const meu = autor?.id === eu;

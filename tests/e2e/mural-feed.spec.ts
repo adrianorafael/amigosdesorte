@@ -122,7 +122,8 @@ test('CT-241 e CT-243: post com negrito, itálico, emoji e quebra de linha; HTML
   expect(await avisos('ana', 'mural_post')).toBe(0);
   const [d] = await sql<{ dados: Record<string, string> }[]>`
     select dados from public.notificacoes where usuario_id = ${ids.bruno} and grupo_id = ${grupoId} and tipo = 'mural_post'`;
-  expect(d!.dados).toEqual({ grupo: NOME_DO_GRUPO, apelido: expect.any(String) });
+  // O texto do post nunca vai no aviso; só o grupo, o apelido e o id de quem postou (RN-17a).
+  expect(d!.dados).toEqual({ grupo: NOME_DO_GRUPO, apelido: expect.any(String), de: ids.ana });
 });
 
 test('CT-248: "No site" desligado de posts novos tira o próximo post do sino', async ({ browser }) => {
@@ -429,7 +430,7 @@ test('CT-242: o @ abre a lista, filtra e escolhe; o post mostra @Apelido com lin
   expect(await mencoes('ana')).toBe(1);
 });
 
-test('CT-SEC-216: @[id] de quem não é do grupo vira texto e não avisa ninguém; quem saiu aparece como "@alguém que saiu"', async ({ browser }) => {
+test('CT-SEC-216: @[id] de quem não é do grupo vira texto e não avisa ninguém; quem saiu aparece como "@Usuário desconhecido"', async ({ browser }) => {
   const [fora] = await sql<{ id: string }[]>`
     select p.id from public.perfis p where not exists (select 1 from public.membros m where m.grupo_id = ${grupoId} and m.usuario_id = p.id) limit 1`;
   const carla = await entrar(browser, 'carla@example.com');
@@ -456,6 +457,6 @@ test('CT-SEC-216: @[id] de quem não é do grupo vira texto e não avisa ningué
   await sql`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupoId}, ${ids.bruno}, ${'Saudade de @[' + fora!.id + ']'})`;
   await carla.reload();
   const saiu = carla.locator('.post-mural').filter({ hasText: 'Saudade de' });
-  await expect(saiu.locator('.mencao.saiu')).toHaveText('@alguém que saiu');
-  await expect(saiu.getByRole('link', { name: '@alguém que saiu' })).toHaveCount(0);
+  await expect(saiu.locator('.mencao.saiu')).toHaveText('@Usuário desconhecido');
+  await expect(saiu.getByRole('link', { name: '@Usuário desconhecido' })).toHaveCount(0);
 });

@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import Link from '@/components/link';
-import { analisarTexto, type NoDoTexto } from '@/lib/texto-do-mural';
+import { analisarTexto, USUARIO_DESCONHECIDO, type NoDoTexto } from '@/lib/texto-do-mural';
 import { rota } from '@/lib/rotas';
 
 /**
  * Mostra o texto de um post ou comentário (spec 0006, RN-255 e RN-257). Monta elementos React
  * a partir da árvore do analisador: negrito, itálico, quebra de linha e o @ com o apelido
- * atual, que leva ao perfil. Quem saiu do grupo aparece como "@alguém que saiu", sem link.
+ * atual, que leva ao perfil. Quem não é mais do grupo aparece como "@Usuário desconhecido", sem link.
  * Nunca HTML, nunca link clicável no texto.
  *
  * @param pessoas apelido atual de quem está no grupo, pelo id
@@ -30,7 +30,7 @@ function montar(nos: NoDoTexto[], pessoas: ReadonlyMap<string, string>, grupoId:
         const apelido = pessoas.get(n.id);
         return apelido
           ? <Link key={i} className="mencao" href={rota.perfilNoGrupo(grupoId, n.id)}>@{apelido}</Link>
-          : <span key={i} className="mencao saiu">@alguém que saiu</span>;
+          : <span key={i} className="mencao saiu">@{USUARIO_DESCONHECIDO}</span>;
       }
     }
   });

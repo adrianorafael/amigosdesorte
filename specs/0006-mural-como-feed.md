@@ -64,7 +64,7 @@ Na tela, **post** é o que se publica no mural (antes "recado"); **comentário**
   Nunca `dangerouslySetInnerHTML`.
 - **RN-256.** No servidor, cada `@[id]` é conferido: id que não é membro do grupo vira texto comum e
   não avisa ninguém. Máximo de 10 marcações por post ou comentário.
-- **RN-257.** Quem saiu do grupo aparece como "@alguém que saiu", sem link.
+- **RN-257.** Quem não é mais do grupo aparece como "@Usuário desconhecido", sem link. *Acréscimo de 18/12/2026: autor de post e comentário e "Quem curtiu" seguem a mesma regra (spec 0001, RN-17a).*
 - **RN-258.** Limites por pessoa e por grupo: 20 posts por hora, 60 comentários por hora, 300
   curtidas por hora. Passou, a mesma mensagem de limite que o site já usa.
 - **RN-259.** Grupo encerrado: o mural fica só de leitura, como hoje.

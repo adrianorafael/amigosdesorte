@@ -14,6 +14,12 @@ export type NoDoTexto =
   | { tipo: 'quebra' }
   | { tipo: 'mencao'; id: string };
 
+/**
+ * Como aparece quem não é mais do grupo: autor de post e comentário, quem curtiu, o @ no
+ * texto e os avisos do que essa pessoa fez no grupo (spec 0001, RN-17a).
+ */
+export const USUARIO_DESCONHECIDO = 'Usuário desconhecido';
+
 /** Tamanho máximo do que a pessoa vê no campo (RF-258 e RF-263). */
 export const MAXIMO_DO_POST = 1000;
 export const MAXIMO_DO_COMENTARIO = 500;
