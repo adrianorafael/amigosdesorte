@@ -85,6 +85,7 @@ O roteiro manual para o Claude Cowork está em [`qa/roteiro-de-testes.md`](qa/ro
 - [`docs/api.md`](docs/api.md): Server Actions e Route Handlers
 - [`docs/seguranca.md`](docs/seguranca.md): nível N3, sigilo do sorteio, backup, como reportar falha
 - [`docs/manutencao.md`](docs/manutencao.md): onde mudar cada limite, tarefa diária, deploy e volta
+- [`docs/configuracao-inicial-cowork.md`](docs/configuracao-inicial-cowork.md): primeira configuração da Vercel, do Supabase e dos logins
 - [`docs/squad.md`](docs/squad.md): como o trabalho foi feito e revisado
 - [`docs/decisoes/`](docs/decisoes/): as decisões de arquitetura
 
