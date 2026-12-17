@@ -14,6 +14,7 @@ import { liberarParticipante, removerParticipante, transferirOrganizacao } from 
 import { itemDeDenuncia } from '@/components/denuncia-no-menu';
 import { IconeCadeado } from '@/components/icones';
 import { Avatar } from '@/components/avatar';
+import { SecaoListaDeNumeros } from '@/components/celulares/secao-lista';
 
 export const metadata: Metadata = { title: 'Turma' };
 
@@ -116,6 +117,11 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                 ))}
               </div>
             </details>
+          )}
+          {souOrg && grupo.entrarPeloCelular && (
+            // Spec 0004, RN-233 e CT-SEC-209: os números só aparecem para quem organiza.
+            <SecaoListaDeNumeros grupoId={id} status={grupo.status} titulo="Lista de celulares"
+              aviso={<p className="hint">Só você, que organiza, vê estes números.</p>} />
           )}
           <p className="linha-privada"><IconeCadeado />Só quem entrou no grupo vê esta lista. Ninguém vê o e-mail de ninguém.</p>
         </div>
