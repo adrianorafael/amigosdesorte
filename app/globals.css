@@ -1408,3 +1408,4 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-conta .linha-leitura .valor svg { flex: 0 0 auto; width: 18px; height: 18px; }
 .dialogo-excluir-conta { max-height: calc(100dvh - 32px); overflow: auto; }
 .dialogo-excluir-conta p + p { margin-top: 8px; }
+.menu-conta .item-sair { gap: 10px; }

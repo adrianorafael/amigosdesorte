@@ -194,6 +194,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, menu da conta: "Sair da conta" ganha o ícone de saída.
+
 - Usabilidade, Minha conta: "Baixar os seus dados", "Sair" e "Excluir conta" deixam de ser três
   seções e viram a seção "Sua conta", com três linhas de ícone: "Baixar meus dados", "Sair da
   conta" e "Excluir minha conta", em vermelho. Excluir abre um diálogo com o que acontece, quem
