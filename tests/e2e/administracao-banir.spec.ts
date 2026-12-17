@@ -96,7 +96,7 @@ test('Banir pede BANIR, tira dos grupos e não tem volta pela ficha', async ({ b
   expect(await sql`select 1 from public.membros where usuario_id = ${alvoId}`).toHaveLength(0);
   const [ids] = await sql<{ n: number }[]>`
     select count(*)::int as n from public.identidades_banidas b join public.sancoes s on s.id = b.sancao_id
-     where s.usuario_id = ${alvoId} and b.expira_em = 'infinity'`;
+     where s.usuario_id = ${alvoId} and b.expira_em = b.criado_em + interval '24 months'`;
   expect(ids!.n).toBeGreaterThanOrEqual(2); // e-mail, provedor e celular
   hmacs = (await sql<{ h: string }[]>`
     select b.identificador_hmac as h from public.identidades_banidas b join public.sancoes s on s.id = b.sancao_id

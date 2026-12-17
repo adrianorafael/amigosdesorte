@@ -12,7 +12,7 @@ import { sairDeTodosOsGrupos } from '@/lib/dados/conta';
 import { apagarArquivos } from '@/lib/dados/capas';
 import { criarAvisos } from '@/lib/dados/avisos';
 import { hmacsDaConta } from '@/lib/dados/medidas';
-import { TETO_DA_EQUIPE, type Categoria } from '@/lib/servicos/administracao';
+import { MESES_DA_IDENTIDADE_BANIDA, TETO_DA_EQUIPE, type Categoria } from '@/lib/servicos/administracao';
 import { papelDoAlvo } from '@/lib/dados/admin/usuarios';
 
 /** Cem anos: o `ban_duration` do Supabase Auth não tem "para sempre". */
@@ -65,7 +65,7 @@ export async function aplicarMedida(m: NovaMedida): Promise<void> {
 /**
  * RN-209 e seção 15. Em transação: sai dos grupos como na exclusão de conta (transfere ou
  * exclui os que organiza, desfaz o sorteio dos grupos sorteados com o aviso de sempre), grava
- * a medida e os HMAC do e-mail, dos provedores e do celular, sem prazo. Depois: banimento
+ * a medida e os HMAC do e-mail, dos provedores e do celular, por 24 meses a partir de agora. Depois: banimento
  * no Supabase Auth e fim das sessões. Não se desfaz pela administração.
  */
 export async function banir(adminId: string, usuarioId: string, categoria: Categoria, motivo: string): Promise<void> {
@@ -78,8 +78,10 @@ export async function banir(adminId: string, usuarioId: string, categoria: Categ
     `;
     for (const h of hmacs) {
       await tx`
-        insert into public.identidades_banidas (identificador_hmac, sancao_id, expira_em) values (${h}, ${s!.id}, 'infinity')
-        on conflict (identificador_hmac) do update set sancao_id = excluded.sancao_id, expira_em = 'infinity'
+        insert into public.identidades_banidas (identificador_hmac, sancao_id, expira_em, criado_em)
+        values (${h}, ${s!.id}, now() + make_interval(months => ${MESES_DA_IDENTIDADE_BANIDA}::int), now())
+        on conflict (identificador_hmac) do update
+          set sancao_id = excluded.sancao_id, expira_em = excluded.expira_em, criado_em = excluded.criado_em
       `;
     }
     await auditarAdmin(tx, { adminId, acao: 'admin.usuario.banir', alvoTipo: 'usuario', alvoId: usuarioId, motivo, detalhes: { categoria } });
@@ -123,7 +125,7 @@ export async function encerrarSessoes(adminId: string | null, usuarioId: string,
 
 /**
  * Desfaz uma suspensão (`restricao`) ou um bloqueio (`suspensao`). O banimento não se desfaz
- * pela administração (seção 15): a identidade banida fica sem prazo.
+ * pela administração (seção 15): a identidade banida vale 24 meses.
  */
 export async function desfazerMedida(adminId: string, usuarioId: string, sancaoId: number, motivo: string): Promise<void> {
   await sql.begin(async (tx) => {

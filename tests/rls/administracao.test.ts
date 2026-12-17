@@ -181,9 +181,11 @@ describe('Seção 15: conta suspensa (restricao) não grava pela API', () => {
     expect(x).toEqual({ b: false, c: true });
   });
 
-  it('identidade banida pode ficar sem prazo', async () => {
-    await sql`insert into public.identidades_banidas (identificador_hmac, expira_em) values (${'teste-rls-sem-prazo-' + 'y'.repeat(30)}, 'infinity')`;
-    const [x] = await sql<{ n: number }[]>`select count(*)::int as n from public.identidades_banidas where identificador_hmac like 'teste-rls-sem-prazo-%' and expira_em > now() + interval '100 years'`;
+  it('identidade banida vale 24 meses por padrão', async () => {
+    await sql`insert into public.identidades_banidas (identificador_hmac) values (${'teste-rls-prazo-' + 'y'.repeat(30)})`;
+    const [x] = await sql<{ n: number }[]>`
+      select count(*)::int as n from public.identidades_banidas
+       where identificador_hmac like 'teste-rls-prazo-%' and expira_em = criado_em + interval '24 months'`;
     expect(x!.n).toBe(1);
   });
 });

@@ -8,7 +8,9 @@ import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
 import { lerPerfil, lerSessao } from '@/lib/acesso';
 import { derivar } from '@/lib/servicos/segredos';
-import { hmacDaIdentidade, identidadeDoCelular, identidadesDaConta } from '@/lib/servicos/administracao';
+import {
+  hmacDaIdentidade, identidadeDoCelular, identidadesDaConta, MESES_DA_IDENTIDADE_BANIDA,
+} from '@/lib/servicos/administracao';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 
 /** "24 de dezembro", no fuso de São Paulo. */
@@ -39,6 +41,12 @@ export async function recusaDeEscrita(usuarioId: string): Promise<string | null>
   return 'Sua conta está bloqueada.';
 }
 
+/**
+ * A identidade banida ainda vale: nem `expira_em` passou nem os 24 meses desde `criado_em`
+ * (as linhas gravadas sem prazo também vencem). Não depende só da limpeza diária.
+ */
+const valendo = () => sql`least(expira_em, criado_em + make_interval(months => ${MESES_DA_IDENTIDADE_BANIDA}::int)) > now()`;
+
 /** Segredo do HMAC da identidade banida, derivado do SAL_DO_IP (ADR 0005). */
 function segredoDaIdentidade(): Buffer {
   return derivar(env.SAL_DO_IP, 'identidade-banida/v1');
@@ -62,13 +70,13 @@ export async function hmacsDaConta(usuarioId: string): Promise<string[]> {
 }
 
 /**
- * Seção 15: o número de quem foi banido não abre conta nova nem entra numa conta que já
+ * Seção 15: o número de quem foi banido, nos 24 meses, não abre conta nova nem entra numa conta que já
  * existe. Usado na entrada pelo celular e no cadastro do celular da conta.
  */
 export async function celularBanido(numero: string): Promise<boolean> {
   const h = hmacDaIdentidade(segredoDaIdentidade(), identidadeDoCelular(numero));
   const [x] = await sql<{ banido: boolean }[]>`
-    select exists (select 1 from public.identidades_banidas where identificador_hmac = ${h} and expira_em > now()) as banido
+    select exists (select 1 from public.identidades_banidas where identificador_hmac = ${h} and ${valendo()}) as banido
   `;
   return Boolean(x?.banido);
 }
@@ -83,7 +91,7 @@ export async function contaNovaDeIdentidadeBanida(usuarioId: string): Promise<bo
   if (!hmacs.length) return false;
   const [x] = await sql<{ banida: boolean; propria: boolean }[]>`
     select exists (select 1 from public.identidades_banidas
-                    where identificador_hmac in ${sql(hmacs)} and expira_em > now()) as banida,
+                    where identificador_hmac in ${sql(hmacs)} and ${valendo()}) as banida,
            exists (select 1 from public.sancoes where usuario_id = ${usuarioId} and tipo = 'banimento' and desfeita_em is null) as propria
   `;
   return Boolean(x?.banida && !x.propria);

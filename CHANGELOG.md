@@ -37,7 +37,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   e excluir a conta, com uma faixa fixa em todas as telas. Bloquear: a pessoa só vê
   `/conta-bloqueada` (explicação, Fale conosco e Sair); `/conta-suspensa` redireciona para lá.
   Os dois se desfazem pela ficha (Reativar e Desbloquear), com motivo opcional. Banir pede
-  BANIR digitado, não se desfaz pela interface e guarda sem prazo o HMAC do e-mail, dos
+  BANIR digitado, não se desfaz pela interface e guarda por 24 meses o HMAC do e-mail, dos
   provedores e do celular: o login e o cadastro novo com o mesmo e-mail são recusados, e o
   celular banido não entra pelo convite nem é cadastrado. A pessoa sempre recebe aviso ao ser
   suspensa, bloqueada, reativada ou desbloqueada (avisos novos `conta_bloqueada`,
@@ -386,6 +386,13 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   código anterior; aplicar antes de publicar este código.
 
 ### Alterado
+
+- Identidade banida (spec 0003, seção 15, decisão do dono): o HMAC do e-mail, dos provedores
+  e do celular de quem foi banido vale 24 meses a partir do banimento, não mais sem prazo. A
+  checagem do cadastro, do login e do celular ignora a identidade vencida (vale o que vencer
+  antes, `expira_em` ou `criado_em` mais 24 meses, o que cobre as linhas gravadas sem prazo)
+  e a tarefa diária apaga as vencidas. Política de privacidade e Termos voltam a dizer 24
+  meses. Sem migração.
 
 - Convite sem login (`/convite/{codigo}`): o topo perde o "Entrar" (fica "Como funciona" e
   "Ajuda"). O botão dourado passa a ser "Entrar com email", com envelope, e a entrada pelo

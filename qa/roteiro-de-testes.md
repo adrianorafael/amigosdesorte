@@ -801,6 +801,10 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
 4. Depois que a conta sair do Auth (tarefa diária, 30 dias; no local, apague o usuário),
    crie conta nova com o mesmo e-mail. **Confira:** ao concluir o cadastro, cai em
    `/entrar/nao-deu-certo`.
+5. No banco local, **confira** que as linhas de `identidades_banidas` dessa conta vencem 24
+   meses depois do banimento (`expira_em` igual a `criado_em` mais 24 meses). Mude o
+   `criado_em` de uma delas para 25 meses atrás e tente de novo o passo 3 ou 4. **Confira:**
+   a identidade vencida não bloqueia mais.
 
 ### 0003 CT-215 · Encerrar sessões
 1. Com a Carla logada em duas janelas, escolha "Encerrar as sessões" no ⋮ da ficha.

@@ -162,6 +162,29 @@ export function identidadesDaConta(
   return [...new Set(l)];
 }
 
+/**
+ * Seção 15 da spec 0003 (decisão do dono): o HMAC da identidade de quem foi banido vale 24
+ * meses a partir do banimento. Depois disso não bloqueia mais e a tarefa diária apaga.
+ */
+export const MESES_DA_IDENTIDADE_BANIDA = 24;
+
+/** Até quando vale a identidade banida em `banidaEm`. */
+export function fimDaIdentidadeBanida(banidaEm: Date): Date {
+  const d = new Date(banidaEm);
+  d.setUTCMonth(d.getUTCMonth() + MESES_DA_IDENTIDADE_BANIDA);
+  return d;
+}
+
+/**
+ * A identidade banida ainda bloqueia? Vale o que vencer antes: `expira_em` ou 24 meses depois
+ * de `criado_em` (as linhas gravadas sem prazo também vencem). Mesma regra do SQL das
+ * checagens e da limpeza.
+ */
+export function identidadeBanidaVale(b: { criadoEm: Date; expiraEm: Date }, agora = new Date()): boolean {
+  const fim = Math.min(b.expiraEm.getTime(), fimDaIdentidadeBanida(b.criadoEm).getTime());
+  return fim > agora.getTime();
+}
+
 /** Quantos administradores além do dono a equipe aceita (RN-224, decisão do dono). */
 export const TETO_DA_EQUIPE = 3;
 

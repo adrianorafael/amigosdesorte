@@ -1,7 +1,8 @@
 /** Spec 0003: regras puras da administração e do Fale conosco (CT-201 a CT-203). */
 import { describe, expect, it } from 'vitest';
 import {
-  confirmouBanimento, detalhesValidos, efeitosDaMedida, estadoDaMedida, hmacDaIdentidade, identidadeDoCelular,
+  confirmouBanimento, detalhesValidos, efeitosDaMedida, estadoDaMedida, fimDaIdentidadeBanida, hmacDaIdentidade,
+  identidadeBanidaVale, identidadeDoCelular, MESES_DA_IDENTIDADE_BANIDA,
   identidadesDaConta, mascararEmail, medidaVale, MOTIVO_PADRAO, motivoOuPadrao, motivoValido, NOME_DA_MEDIDA,
   normalizarEmail, padraoDeBusca, prazoApertado, prazoValido, TIPO_DO_ESTADO,
 } from '@/lib/servicos/administracao';
@@ -41,6 +42,37 @@ describe('CT-202: identidade banida', () => {
       'provedor:google:123',
     ]);
     expect(identidadesDaConta(null, [])).toEqual([]);
+  });
+});
+
+describe('CT-202: prazo da identidade banida (24 meses)', () => {
+  const banida = new Date('2026-12-18T12:00:00Z');
+  const expiraEm = fimDaIdentidadeBanida(banida);
+
+  it('vale 24 meses a partir do banimento', () => {
+    expect(MESES_DA_IDENTIDADE_BANIDA).toBe(24);
+    expect(expiraEm.toISOString()).toBe('2028-12-18T12:00:00.000Z');
+  });
+
+  it('dentro do prazo bloqueia', () => {
+    expect(identidadeBanidaVale({ criadoEm: banida, expiraEm }, banida)).toBe(true);
+    expect(identidadeBanidaVale({ criadoEm: banida, expiraEm }, new Date('2028-12-18T11:59:59Z'))).toBe(true);
+  });
+
+  it('vencida não bloqueia', () => {
+    expect(identidadeBanidaVale({ criadoEm: banida, expiraEm }, new Date('2028-12-18T12:00:00Z'))).toBe(false);
+    expect(identidadeBanidaVale({ criadoEm: banida, expiraEm }, new Date('2029-06-01T00:00:00Z'))).toBe(false);
+  });
+
+  it('gravada sem prazo também vence 24 meses depois do banimento', () => {
+    const semPrazo = { criadoEm: banida, expiraEm: new Date(8.64e15) };
+    expect(identidadeBanidaVale(semPrazo, new Date('2028-12-17T12:00:00Z'))).toBe(true);
+    expect(identidadeBanidaVale(semPrazo, new Date('2028-12-19T12:00:00Z'))).toBe(false);
+  });
+
+  it('expira_em mais curto (regra antiga) vale o que vencer antes', () => {
+    const curto = { criadoEm: banida, expiraEm: new Date('2027-01-01T00:00:00Z') };
+    expect(identidadeBanidaVale(curto, new Date('2027-02-01T00:00:00Z'))).toBe(false);
   });
 });
 

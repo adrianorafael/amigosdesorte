@@ -37,7 +37,7 @@ const campos: [string, string, string][] = [
   ['Atendimentos do Fale conosco (assunto, texto e resposta)', 'Responder ao seu pedido', 'Pedidos da LGPD: 5 anos, para provar que você foi atendido. Os outros: 24 meses'],
   ['E-mail de contato, só quando você escreve sem login', 'Responder ao seu pedido sobre conta ou LGPD. Fica visível para a administração só quando ela vai responder, e esse acesso fica registrado', 'Até 24 meses depois do atendimento resolvido'],
   ['Medidas da administração (suspensão, bloqueio, banimento), com o motivo', 'Proteger as pessoas do site e permitir o pedido de revisão', '24 meses depois do fim da medida'],
-  ['Resumo cifrado do e-mail, da conta de login e do celular de quem foi banido', 'Impedir que a mesma pessoa volte com uma conta nova. Não dá para recuperar o e-mail nem o número a partir dele', 'Sem prazo, enquanto valer o banimento (banimentos anteriores a 18/12/2026: 24 meses)'],
+  ['Resumo cifrado do e-mail, da conta de login e do celular de quem foi banido', 'Impedir que a mesma pessoa volte com uma conta nova. Não dá para recuperar o e-mail nem o número a partir dele', '24 meses a partir do banimento'],
   ['Registro de ações sensíveis', 'Segurança', '12 meses; o das ações da administração, 24 meses'],
   ['Resumo cifrado do endereço de internet (IP)', 'Conter abuso, como quem tenta adivinhar códigos', '2 dias'],
 ];

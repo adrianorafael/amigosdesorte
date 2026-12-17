@@ -4,6 +4,7 @@
  */
 import 'server-only';
 import { sql } from '@/lib/db';
+import { MESES_DA_IDENTIDADE_BANIDA } from '@/lib/servicos/administracao';
 import { agendarPushDosAvisos } from '@/lib/push';
 import { apagarArquivos } from '@/lib/dados/capas';
 import { criarClienteAdmin } from '@/lib/supabase/server';
@@ -111,13 +112,16 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
      where (acao not like 'admin.%' and criado_em < now() - interval '12 months')
         or (acao like 'admin.%' and criado_em < now() - interval '24 months') returning id
   `).length;
-  // Medidas: 24 meses depois do fim. Identidade banida: até expirar (as de hoje não expiram,
-  // spec 0003, seção 15; as gravadas antes ficam com os 24 meses de então).
+  // Medidas: 24 meses depois do fim. Identidade banida: 24 meses depois do banimento (spec
+  // 0003, seção 15), também as gravadas sem prazo antes desta regra.
   r.medidasApagadas = (await sql`
     delete from public.sancoes
      where coalesce(desfeita_em, ate) is not null and coalesce(desfeita_em, ate) < now() - interval '24 months' returning id
   `).length;
-  r.identidadesBanidasApagadas = (await sql`delete from public.identidades_banidas where expira_em < now() returning id`).length;
+  r.identidadesBanidasApagadas = (await sql`
+    delete from public.identidades_banidas
+     where least(expira_em, criado_em + make_interval(months => ${MESES_DA_IDENTIDADE_BANIDA}::int)) <= now() returning id
+  `).length;
   // Atendimentos: o e-mail de contato sai 24 meses depois de tratado; os pedidos LGPD ficam
   // 5 anos (prova de que o titular foi atendido); os outros, 24 meses.
   r.emailsDeAtendimentoApagados = (await sql`
