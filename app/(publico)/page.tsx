@@ -50,11 +50,8 @@ export default async function PaginaInicial() {
       <main id="conteudo">
         <section className="wrap hero">
           <div>
-            <h1 className="slab h1">Uma portinha por dia até a troca de presentes</h1>
-            <p className="lead">
-              Monte o amigo secreto (ou amigo oculto, como chamam aí), convide a turma pelo link e acompanhe a contagem.
-              Quando quem organiza sortear, cada um abre a sua porta e descobre quem tirou.
-            </p>
+            <h1 className="slab h1">Amigo secreto sem papelzinho e sem confusão</h1>
+            <p className="lead">Monte o amigo secreto, convide sua turma pelo link e divirtam-se!</p>
             <Link className="btn btn-gold" href={logado ? rota.criarGrupo() : rota.entrar()}>
               Criar o calendário do grupo
             </Link>
@@ -66,7 +63,7 @@ export default async function PaginaInicial() {
         <section className="sheet">
           <div className="wrap inner">
             <div>
-              <h2 className="slab h2">Feito para dezembro</h2>
+              <h2 className="slab h2">Feito para o Natal</h2>
               <p className="texto">Grupos de 3 a 200 pessoas: a família, o escritório, a turma do futebol. Tudo de graça, sem anúncio.</p>
             </div>
             <div className="feats">

@@ -5,8 +5,10 @@
  * (RN-233).
  */
 import 'server-only';
-import { sql } from '@/lib/db';
+import { sql, type Transacao } from '@/lib/db';
+import { criarAvisos } from '@/lib/dados/avisos';
 import { removerNaTransacao } from '@/lib/dados/membresia';
+import { MINIMO_PARTICIPANTES } from '@/lib/servicos/sorteio';
 
 export type NumeroDaLista = {
   numero: string;
@@ -66,7 +68,34 @@ export async function adicionarNumeros(grupoId: string, numeros: string[]): Prom
 
 /** RN-235. Tira o número da lista; quem já entrou com ele continua no grupo. */
 export async function removerNumero(grupoId: string, numero: string): Promise<void> {
-  await sql`delete from public.grupo_celulares where grupo_id = ${grupoId} and numero = ${numero}`;
+  await sql.begin(async (tx) => {
+    await tx`delete from public.grupo_celulares where grupo_id = ${grupoId} and numero = ${numero}`;
+    // Tirar o último número que faltava também completa a lista.
+    await avisarSeTodosEntraram(tx, grupoId);
+  });
+}
+
+/**
+ * RN-248. Quando todo número da lista já entrou e está no grupo, avisa quem organiza que é
+ * hora do sorteio. Só com o grupo aberto e gente bastante para sortear. A chave única leva o
+ * tamanho da lista: o aviso sai uma vez, e de novo só se a lista crescer e se completar outra vez.
+ */
+export async function avisarSeTodosEntraram(tx: Transacao, grupoId: string): Promise<void> {
+  const [l] = await tx<{ nome: string; organizador: string | null; numeros: number; faltam: number; participantes: number }[]>`
+    select g.nome,
+           (select m.usuario_id from public.membros m where m.grupo_id = g.id and m.papel = 'organizador') as organizador,
+           (select count(*)::int from public.grupo_celulares gc where gc.grupo_id = g.id) as numeros,
+           (select count(*)::int from public.grupo_celulares gc
+             where gc.grupo_id = g.id
+               and not exists (select 1 from public.membros m where m.grupo_id = g.id and m.usuario_id = gc.usuario_id)) as faltam,
+           (select count(*)::int from public.membros m where m.grupo_id = g.id and m.participa_sorteio) as participantes
+      from public.grupos g
+     where g.id = ${grupoId} and g.status = 'aberto'
+  `;
+  if (!l?.organizador || l.numeros === 0 || l.faltam > 0 || l.participantes < MINIMO_PARTICIPANTES) return;
+  await criarAvisos(tx, [
+    { usuarioId: l.organizador, grupoId, tipo: 'todos_entraram', dados: { grupo: l.nome }, chaveUnica: `todos:${grupoId}:${l.numeros}` },
+  ]);
 }
 
 /**

@@ -536,6 +536,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .cartao-passo .nm { font-weight: 700; font-size: 19px; color: var(--ink); }
 .cartao-passo .hint { display: block; margin: 4px 0 14px; }
 .cartao-passo .pilha { gap: 12px; }
+/* Os botões do passo ocupam a largura toda, um embaixo do outro, mesmo dentro do formulário. */
+.cartao-passo .pilha .btn { width: 100%; }
 .atalhos { margin-top: 12px; }
 .sheet .atalhos > li { padding: 0; }
 .atalhos > li > a { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 4px; color: var(--ink); }

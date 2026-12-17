@@ -9,7 +9,8 @@ export type TipoAviso =
   | 'grupo_reaberto' | 'lembrete_lista' | 'lembrete_sortear' | 'lembrete_porta' | 'lembrete_troca'
   | 'mensagem_privada'
   | 'conta_restrita' | 'alerta_administracao' | 'atendimento_respondido'
-  | 'kids_ligado' | 'kids_desligado';
+  | 'kids_ligado' | 'kids_desligado'
+  | 'todos_entraram';
 
 export type Aviso = {
   usuarioId: string;

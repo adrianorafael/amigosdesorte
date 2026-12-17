@@ -64,5 +64,7 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${g} agora tem Amigos Kids. Cadastre as crianças da sua casa.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'kids_desligado':
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
+    case 'todos_entraram':
+      return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
   }
 }

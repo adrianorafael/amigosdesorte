@@ -7,6 +7,10 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Entrar pelo celular: quando todo número da lista já entrou, quem organiza recebe o aviso
+  "Todo mundo da sua lista de celulares já entrou em {grupo}. Está na hora de fazer o
+  sorteio." (RN-248), uma vez por tamanho da lista, também na notificação do navegador.
+  Migração `20261218000030_aviso_todos_entraram` (expandir).
 - Entrar pelo celular (spec 0004, aprovada em 17/12/2026), fatia 1: `lib/celular.ts` com
   a validação do celular do Brasil (11 dígitos, os 67 DDDs da Anatel, nono dígito, `+55`
   tirado do começo), a máscara `(DD) 9XXXX-XXXX` e a regra do PIN de 6 números, com testes
@@ -154,6 +158,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Página inicial: o título vira "Amigo secreto sem papelzinho e sem confusão", o texto de
+  apoio vira "Monte o amigo secreto, convide sua turma pelo link e divirtam-se!" e "Feito
+  para dezembro" vira "Feito para o Natal".
+- Página do grupo, "Seu próximo passo": os botões ocupam a largura toda, alinhados um
+  embaixo do outro (antes, os que ficam dentro de formulário encolhiam ao texto).
 - Avisos no navegador: o convite aparece no topo, abaixo do cabeçalho, toda vez que o site abre,
   até a pessoa responder em "Ligar avisos no navegador" ou "Agora não". Enquanto ele está aberto,
   o resto da tela fica escurecido, como num modal, e o fundo sai junto com o convite. O cartão não

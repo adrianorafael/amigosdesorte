@@ -5,6 +5,7 @@
  */
 import 'server-only';
 import { sql } from '@/lib/db';
+import { avisarSeTodosEntraram } from '@/lib/dados/celulares';
 
 /** Erros de PIN seguidos que bloqueiam o número, e por quanto tempo (RN-239). */
 export const ERROS_ATE_BLOQUEAR = 5;
@@ -129,12 +130,19 @@ export async function conferirPin(numero: string, pin: string): Promise<string |
   });
 }
 
-/** Marca na lista do grupo quem entrou com o número, se ainda está livre. */
+/**
+ * Marca na lista do grupo quem entrou com o número, se ainda está livre. Se era o último
+ * que faltava, avisa quem organiza que já dá para sortear (RN-248).
+ */
 export async function marcarQuemEntrou(grupoId: string, numero: string, usuarioId: string): Promise<void> {
-  await sql`
-    update public.grupo_celulares set usuario_id = ${usuarioId}
-     where grupo_id = ${grupoId} and numero = ${numero} and usuario_id is null
-  `;
+  await sql.begin(async (tx) => {
+    const marcados = await tx`
+      update public.grupo_celulares set usuario_id = ${usuarioId}
+       where grupo_id = ${grupoId} and numero = ${numero} and usuario_id is null
+      returning numero
+    `;
+    if (marcados.length) await avisarSeTodosEntraram(tx, grupoId);
+  });
 }
 
 /**

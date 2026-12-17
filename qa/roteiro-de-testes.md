@@ -694,6 +694,15 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 2. Em outro navegador, entre com esse número. **Confira:** "Crie um PIN novo", sem o campo
    do nome; depois do PIN novo, a mesma conta, nos mesmos grupos.
 
+### 0004 CT-234 · Todo mundo da lista entrou
+1. Como Ana, num grupo aberto com a opção ligada, deixe na lista só números que ainda não
+   entraram e garanta 3 pessoas no sorteio contando quem vai entrar.
+2. Entre com cada número. **Confira:** enquanto falta alguém, nenhum aviso; quando o último
+   entra, a Ana recebe um aviso só: "Todo mundo da sua lista de celulares já entrou em
+   {grupo}. Está na hora de fazer o sorteio.", com notificação no navegador se ligada.
+3. Tire da lista o último número que faltava (Remover da lista). **Confira:** o aviso sai do
+   mesmo jeito, uma vez só.
+
 ### 0004 CT-SEC-208 · Tentativas de PIN
 1. Erre o PIN 5 vezes seguidas. **Confira:** a mesma frase a cada vez; na sexta, nem o PIN
    certo entra por 15 minutos.

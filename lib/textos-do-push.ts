@@ -76,6 +76,7 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   atendimento_respondido: 'fale-conosco',
   kids_ligado: rota.amigosKids,
   kids_desligado: rota.grupo,
+  todos_entraram: rota.grupo,
 };
 
 /** Todos os tipos de aviso, para os testes conferirem um a um. */

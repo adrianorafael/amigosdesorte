@@ -143,6 +143,11 @@ CT-MIG-013 em diante. As 12 regras do `AGENTS.md` valem sem exceção.
   vezes no grupo {nome}. Peça para quem organiza liberar o seu número nesse grupo e tente de novo."
 - **RN-247.** "Este número ainda é seu?" com "Não": a conta de convidado fica como está (pode ser de
   quem tem o número agora) e a pessoa informa outro número.
+- **RN-248.** Quando todo número da lista já entrou e a pessoa está no grupo, com o grupo aberto
+  e pelo menos 3 pessoas no sorteio, quem organiza recebe o aviso `todos_entraram`: "Todo mundo
+  da sua lista de celulares já entrou em {grupo}. Está na hora de fazer o sorteio." Sai uma vez
+  por tamanho da lista (chave única `todos:{grupo}:{números}`), tanto quando o último entra
+  quanto quando o último que faltava é tirado da lista. Pedido do dono em 18/12/2026.
 
 ## 5. Telas e rotas
 
@@ -248,6 +253,7 @@ ponta a ponta: P1 na seção 10.
 | CT-231 | Mesmo cenário com as duas contas no mesmo grupo: a junção para com a mensagem de RN-246 |
 | CT-232 | Liberar o número de novo tira a pessoa do grupo e o número volta para "Ainda não entrou" |
 | CT-233 | Zerar o PIN: o próximo acesso pede PIN novo e a conta é a mesma |
+| CT-234 | O último número da lista entra: quem organiza recebe um aviso só de que é hora do sorteio (RN-248) |
 | CT-INT-018 | `lib/celular.ts`: 11 dígitos, DDD da lista, 0 inicial, nono dígito, máscara e normalização de `+55` |
 
 ### 9.2 Segurança

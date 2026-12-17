@@ -144,7 +144,16 @@ async function digitarNumero(p: Page, n: string) {
   await p.getByRole('button', { name: 'Continuar' }).click();
 }
 
+const avisosDeTodosEntraram = async () => {
+  const [n] = await sql<{ n: number }[]>`
+    select count(*)::int as n from public.notificacoes where grupo_id = ${grupoId} and tipo = 'todos_entraram'
+       and usuario_id = (select usuario_id from public.membros where grupo_id = ${grupoId} and papel = 'organizador')`;
+  return n!.n;
+};
+
 test('CT-224: primeiro acesso com número da lista entra no grupo e quem organiza vê o nome', async ({ browser }) => {
+  // Lista com um número ainda fora: nada de aviso de sorteio (RN-248).
+  expect(await avisosDeTodosEntraram()).toBe(0);
   const p = await semLogin(browser);
   await digitarNumero(p, NUMERO_A);
   await p.waitForURL(`/convite/${codigo}/celular/primeiro-acesso`);
@@ -178,6 +187,10 @@ test('CT-224: primeiro acesso com número da lista entra no grupo e quem organiz
   const ana = await entrar(browser, 'ana@example.com');
   await ana.goto(`/grupos/${grupoId}/organizacao/celulares`);
   await expect(ana.locator('.lista-celulares')).toContainText('Entrou como Bia');
+  // CT-234: era o último número da lista e o grupo tem 3 pessoas: quem organiza recebe um aviso só.
+  expect(await avisosDeTodosEntraram()).toBe(1);
+  await ana.goto('/avisos');
+  await expect(ana.getByText('Está na hora de fazer o sorteio.', { exact: false }).first()).toBeVisible();
   await ana.context().close();
   await p.context().close();
 });
