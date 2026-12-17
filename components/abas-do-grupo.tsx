@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import type { StatusGrupo } from '@/lib/dados/grupos';
 import { rota } from '@/lib/rotas';
+import { useRotaNaLeitura, useSomenteLeitura } from './somente-leitura';
 import { IconeCadeadoPequeno, IconeCasa, IconeEngrenagem, IconeLista, IconeMural, IconePessoas, IconePresente } from './icones-de-navegacao';
 
 /**
@@ -34,8 +35,9 @@ export function paginasComAbas(id: string): string[] {
  */
 export function AbasDoGrupo({ grupoId, status, participo, recadosNovos, portaFechada }: DadosDasAbas) {
   const caminho = usePathname();
+  const naLeitura = useRotaNaLeitura();
   const [viuOMural, setViuOMural] = useState(false);
-  const noMural = caminho === rota.mural(grupoId);
+  const noMural = caminho === naLeitura(rota.mural(grupoId));
   if (noMural && !viuOMural) setViuOMural(true);
   const recados = viuOMural || noMural ? 0 : recadosNovos;
   const trancada = status === 'aberto';
@@ -72,7 +74,7 @@ export function AbasDoGrupo({ grupoId, status, participo, recadosNovos, portaFec
     <nav className="abas-do-grupo" aria-label="Páginas do grupo">
       <ul>
         {abas.map((a) => {
-          const on = caminho === a.href;
+          const on = caminho === naLeitura(a.href);
           return (
             <li key={a.href}>
               <Link href={a.href} transitionTypes={['nav-fade']} aria-current={on ? 'page' : undefined} className={on ? 'on' : undefined}>
@@ -94,13 +96,17 @@ export function AbasDoGrupo({ grupoId, status, participo, recadosNovos, portaFec
  */
 export function CabecalhoDoGrupo({ nome, organizo, acoes, ...abas }: DadosDasAbas & { nome: string; organizo: boolean; acoes?: React.ReactNode }) {
   const caminho = usePathname();
+  const leitura = useSomenteLeitura();
+  const naLeitura = useRotaNaLeitura();
   const id = abas.grupoId;
-  if (!paginasComAbas(id).includes(caminho)) return null;
-  const inicio = caminho === rota.grupo(id);
+  if (!paginasComAbas(id).map(naLeitura).includes(caminho)) return null;
+  const inicio = caminho === naLeitura(rota.grupo(id));
+  // Na leitura do administrador, o Voltar leva à ficha do grupo, não a Meus grupos.
+  const voltar = leitura ? { href: rota.adminGrupo(id), rotulo: 'Ficha do grupo' } : { href: rota.grupos(), rotulo: 'Meus grupos' };
   return (
     <div className="grupo-topo wrap">
-      <Link className="cap voltar grupo-voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos">
-        <span aria-hidden="true">‹</span>&nbsp;Meus grupos
+      <Link className="cap voltar grupo-voltar" transitionTypes={['nav-back']} href={voltar.href} aria-label={`Voltar para ${voltar.rotulo}`}>
+        <span aria-hidden="true">‹</span>&nbsp;{voltar.rotulo}
       </Link>
       <div className="grupo-titulo">
         {inicio ? (

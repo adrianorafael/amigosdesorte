@@ -78,6 +78,20 @@ export const rota = {
   adminGrupos: () => '/administracao/grupos',
   adminGrupo: (id: string) => `/administracao/grupos/${id}`,
   adminAuditoriaDoGrupo: (id: string) => `/administracao/grupos/${id}/auditoria`,
+  /**
+   * Ver como organizador: o grupo como quem organiza vê, só para leitura do administrador.
+   * Espelha Início, Turma, Mural, Organizar (casais, convite, celulares) e o Amigos Kids.
+   */
+  adminVerComo: (id: string) => `/administracao/grupos/${id}/ver-como-organizador`,
+  adminVerComoTurma: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/turma`,
+  adminVerComoMural: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/mural`,
+  /** Os posts anteriores ao post `antesDe`, 20 por vez (sem query string). */
+  adminVerComoMuralAntesDe: (id: string, antesDe: number) => `/administracao/grupos/${id}/ver-como-organizador/mural/antes-de/${antesDe}`,
+  adminVerComoOrganizar: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/organizar`,
+  adminVerComoCasais: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/organizar/casais`,
+  adminVerComoConvite: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/organizar/convite`,
+  adminVerComoCelulares: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/organizar/celulares`,
+  adminVerComoKids: (id: string) => `/administracao/grupos/${id}/ver-como-organizador/amigos-kids`,
   adminAuditoria: () => '/administracao/auditoria',
   adminAuditoriaPagina: (n: number) => `/administracao/auditoria/pagina/${n}`,
   adminEquipe: () => '/administracao/equipe',
@@ -92,3 +106,34 @@ export const rota = {
   faleConosco: () => '/fale-conosco',
   entrarDeTeste: () => '/entrar-de-teste',
 } as const;
+
+/** O caminho é de uma página de "Ver como organizador" (a janela do chat some nelas). */
+export function ehCaminhoDeLeitura(caminho: string | null | undefined): boolean {
+  if (!caminho) return false;
+  return /^\/administracao\/grupos\/[^/]+\/ver-como-organizador(\/|$)/.test(caminho);
+}
+
+/**
+ * Na leitura do administrador, cada link das telas do grupo vai para a página espelhada; o
+ * que não tem espelho (lista de desejos, Quem tirei, chat, perfil, editar, copiar, criança)
+ * volta null e vira texto sem link. Links da administração passam como estão; qualquer
+ * outro endereço do site também vira texto, para a leitura nunca sair do grupo pela metade.
+ */
+export function rotaDeLeitura(href: string, grupoId: string): string | null {
+  if (href.startsWith('/administracao/')) return href;
+  const espelhos: [string, string][] = [
+    [rota.grupo(grupoId), rota.adminVerComo(grupoId)],
+    [rota.participantes(grupoId), rota.adminVerComoTurma(grupoId)],
+    [rota.mural(grupoId), rota.adminVerComoMural(grupoId)],
+    [rota.organizacao(grupoId), rota.adminVerComoOrganizar(grupoId)],
+    [rota.casais(grupoId), rota.adminVerComoCasais(grupoId)],
+    [rota.chamarATurma(grupoId), rota.adminVerComoConvite(grupoId)],
+    [rota.celularesDoGrupo(grupoId), rota.adminVerComoCelulares(grupoId)],
+    [rota.organizacaoKids(grupoId), rota.adminVerComoKids(grupoId)],
+    [rota.amigosKids(grupoId), rota.adminVerComoKids(grupoId)],
+  ];
+  const [caminho = '', ancora] = href.split('#');
+  const achado = espelhos.find(([de]) => de === caminho);
+  if (!achado) return null;
+  return ancora ? `${achado[1]}#${ancora}` : achado[1];
+}

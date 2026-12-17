@@ -1,25 +1,22 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { BotaoEnviar } from './botao-enviar';
+import { BotaoInativo, useSomenteLeitura } from './somente-leitura';
 
 type Estado = { ok?: boolean; erro?: string; dados?: unknown } | null;
 
 /**
  * Um botão que dispara uma Server Action, com confirmação opcional que nomeia
- * o que se perde, e o erro anunciado logo abaixo.
+ * o que se perde, e o erro anunciado logo abaixo. Na leitura do administrador, só o botão
+ * desabilitado, sem formulário.
  */
-export function BotaoDeAcao<E extends Estado>({
-  acao,
-  campos,
-  rotulo,
-  enviando,
-  className = 'btn btn-green',
-  confirmar,
-  sucesso,
-  digitarParaConfirmar,
-  icone,
-  extra,
-}: {
+export function BotaoDeAcao<E extends Estado>(props: Parametros<E>) {
+  const leitura = useSomenteLeitura();
+  if (leitura) return <div><BotaoInativo className={props.className ?? 'btn btn-green'}>{props.icone}{props.rotulo}</BotaoInativo></div>;
+  return <BotaoQueAge {...props} />;
+}
+
+type Parametros<E extends Estado> = {
   acao: (estado: E | null, dados: FormData) => Promise<E>;
   campos: Record<string, string>;
   rotulo: string;
@@ -32,7 +29,20 @@ export function BotaoDeAcao<E extends Estado>({
   icone?: React.ReactNode;
   /** Campos a mais dentro da confirmação, enviados com o formulário (por exemplo, uma caixa de marcar). */
   extra?: React.ReactNode;
-}) {
+};
+
+function BotaoQueAge<E extends Estado>({
+  acao,
+  campos,
+  rotulo,
+  enviando,
+  className = 'btn btn-green',
+  confirmar,
+  sucesso,
+  digitarParaConfirmar,
+  icone,
+  extra,
+}: Parametros<E>) {
   const [estado, executar] = useActionState<E | null, FormData>(acao, null);
   const [aberto, setAberto] = useState(false);
   const [digitado, setDigitado] = useState('');

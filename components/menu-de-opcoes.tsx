@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 import { BotaoEnviar } from './botao-enviar';
 import { IconeMaisOpcoes } from './icones';
+import { BotaoInativo, useSomenteLeitura } from './somente-leitura';
 
 export type Resultado = { ok?: boolean; erro?: string } | null;
 
@@ -32,8 +33,15 @@ export type ItemDoMenu = { rotulo: string; perigo?: boolean; separar?: boolean; 
  * em <dialog> modal. Serve para juntar ações secundárias de uma linha num lugar só.
  *
  * @param rotulo nome acessível do botão e do menu, por exemplo "Opções para Caetano".
+ * Na leitura do administrador, o ⋮ aparece desabilitado e não abre.
  */
 export function MenuDeOpcoes({ rotulo, itens }: { rotulo: string; itens: ItemDoMenu[] }) {
+  const leitura = useSomenteLeitura();
+  if (leitura) return <div className="opcoes"><BotaoInativo className="opcoes-botao" rotulo={rotulo}><IconeMaisOpcoes /></BotaoInativo></div>;
+  return <MenuQueAbre rotulo={rotulo} itens={itens} />;
+}
+
+function MenuQueAbre({ rotulo, itens }: { rotulo: string; itens: ItemDoMenu[] }) {
   const [aberto, setAberto] = useState(false);
   const [escolha, setEscolha] = useState<number | null>(null);
   const botao = useRef<HTMLButtonElement>(null);

@@ -893,6 +893,28 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
    `tests/rls/grupos-bloqueados.test.ts` passa (leitura sim, escrita não, auditoria só pelo
    servidor).
 
+### 0003 CT-276 · Ver como organizador (seção 17)
+1. Como admin, abra a ficha do grupo da Ana e toque em "Ver como organizador". **Confira:** a
+   faixa presa no topo "Você está vendo este grupo como o organizador vê, só para leitura." com
+   "Voltar para a administração"; o menu da administração some; as abas Início, Mural e Turma e a
+   engrenagem de Organizar; nenhuma aba "Minha lista" ou "Quem tirei".
+2. Passe por Início, Turma, Mural, Organizar, Casais, Convidar, Entrar pelo celular (se ligado)
+   e Amigos Kids. **Confira:** a URL de cada uma começa com
+   `/administracao/grupos/{id}/ver-como-organizador`, sem `?`; F5 em cada uma abre a mesma tela.
+3. **Confira:** todo botão (sortear, lembrete, convidar, liberar, ⋮, curtir, WhatsApp, excluir)
+   aparece apagado e não faz nada; não há campo de postar nem de comentar, nem bandeira de
+   denunciar; o código do convite aparece como pontinhos e não há link para copiar.
+4. **Confira:** o balão de mensagens do topo e a janela do chat não aparecem; na Turma não há
+   o ícone de mensagem; nada mostra lista de desejos, quem tirou quem ou mensagem anônima.
+5. Como Bruno (não admin), abra a mesma URL. **Confira:** "Página não encontrada".
+
+### 0003 CT-277 · Ver como organizador na auditoria
+1. Depois do CT-276, abra a auditoria do grupo e a Auditoria da administração. **Confira:**
+   uma linha "viu o grupo como quem organiza vê, só para leitura" e uma
+   `admin.ver_como_organizador`, sem página vista nem nomes.
+2. Abra "Ver como organizador" de novo em menos de 30 minutos. **Confira:** nenhuma linha nova.
+3. No banco local, confira que o admin não ganhou curtida, post nem comentário no grupo.
+
 ## Entrar pelo celular (spec 0004)
 
 Números de celular fictícios no formato `DD9XXXXXXXX` (escolha os 8 últimos dígitos à

@@ -29,6 +29,7 @@ Navegador ──> Vercel (Next.js 16, região gru1)
 | `app/api/tarefas/diaria` | Tarefa diária chamada pelo agendamento da Vercel |
 | `actions/` | Server Actions. Cada arquivo exporta **só** ações |
 | `components/` | Componentes React; `'use client'` só nas folhas com estado |
+| `components/telas-do-grupo/` | As telas do grupo (Início, Turma, Mural, Organizar, Casais, Convidar, celulares, organização do Amigos Kids), que recebem a `VisaoDoGrupo` (`lib/visao-do-grupo.ts`): as páginas do grupo passam a do membro; "Ver como organizador" (`/administracao/grupos/[id]/ver-como-organizador`) passa a do administrador, só para leitura, dentro de `SomenteLeitura` (`components/somente-leitura.tsx`), que desabilita botões e troca os links pelos espelhados (`rotaDeLeitura` em `lib/rotas.ts`) |
 | `lib/acesso.ts` | `lerSessao`, `exigirSessao` (com medida ativa e saída forçada), `exigirMembro`, `exigirOrganizador`, `exigirAdmin`, `exigirDono`, `exigirPapel` |
 | `lib/admin/` | Auditoria com motivo (`auditarAdmin`) e limites da administração |
 | `lib/dados/admin/` | Leituras e medidas da administração. Nunca leem par, desejo nem mensagem anônima (scanner `scan-admin-sigilo.sh`) |

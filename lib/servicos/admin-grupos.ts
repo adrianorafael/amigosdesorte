@@ -170,7 +170,20 @@ const ROTULOS: Record<string, string> = {
   'admin.grupo_desbloqueado': 'desbloqueou o grupo',
   'admin.grupo_suspenso': 'suspendeu o grupo',
   'admin.grupo_reativado': 'reativou o grupo',
+  'admin.ver_como_organizador': 'viu o grupo como quem organiza vê, só para leitura',
 };
+
+/**
+ * "Ver como organizador" (spec 0003, seção 17): cada abertura fica na auditoria do grupo e na da
+ * administração, no máximo uma a cada 30 minutos por grupo e administrador.
+ */
+export const JANELA_DO_VER_COMO_MINUTOS = 30;
+
+/** Registra de novo só sem registro ou com o último há 30 minutos ou mais (relógio do banco). */
+export function precisaRegistrarVerComo(ultimo: Date | null, agora: Date): boolean {
+  if (!ultimo) return true;
+  return agora.getTime() - ultimo.getTime() >= JANELA_DO_VER_COMO_MINUTOS * 60_000;
+}
 
 /** Tipos que já têm texto, para o teste conferir. */
 export const TIPOS_COM_ROTULO = Object.keys(ROTULOS);

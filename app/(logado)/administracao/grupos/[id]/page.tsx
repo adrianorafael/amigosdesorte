@@ -103,6 +103,11 @@ export default async function FichaDoGrupo({ params }: { params: Promise<{ id: s
               </ul>
             )}
           </section>
+          <section aria-labelledby="t-ver-como">
+            <h2 className="slab h3" id="t-ver-como">Ver como organizador</h2>
+            <p>O grupo como quem organiza vê, só para leitura: Início, Turma, Mural, Organizar e o Amigos Kids. Nada de chat, Quem tirei, mensagens anônimas, listas de desejos ou pares. Nenhum botão funciona, nem curtir. A abertura fica na auditoria.</p>
+            <Link className="btn btn-outline" href={rota.adminVerComo(id)}>Ver como organizador</Link>
+          </section>
           <section aria-labelledby="t-auditoria">
             <h2 className="slab h3" id="t-auditoria">Auditoria do grupo</h2>
             <p>Tudo o que aconteceu no grupo: entradas e saídas, sorteios, mural, Amigos Kids e as medidas da administração, com quem fez e quando.</p>

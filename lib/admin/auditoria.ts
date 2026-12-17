@@ -14,6 +14,7 @@ export type AcaoAdmin =
   | 'admin.atendimento.responder' | 'admin.atendimento.arquivar' | 'admin.atendimento.ver_email'
   | 'admin.denuncia.arquivar' | 'admin.denuncia.remover_capa' | 'admin.denuncia.excluir_grupo'
   | 'admin.grupo.consultar' | 'admin.grupo.bloquear' | 'admin.grupo.desbloquear' | 'admin.grupo.suspender' | 'admin.grupo.reativar'
+  | 'admin.ver_como_organizador'
   | 'admin.limite_estourado';
 
 export type AlvoTipo = 'usuario' | 'grupo' | 'denuncia' | 'atendimento' | 'sancao' | 'nao_encontrado';

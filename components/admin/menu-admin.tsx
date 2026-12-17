@@ -1,11 +1,12 @@
 'use client';
 import Link from '@/components/link';
 import { usePathname } from 'next/navigation';
-import { rota } from '@/lib/rotas';
+import { ehCaminhoDeLeitura, rota } from '@/lib/rotas';
 
-/** Menu fixo da área de administração. Equipe só aparece para o dono. */
+/** Menu fixo da área de administração. Equipe só aparece para o dono. Some em "Ver como organizador", que tem a própria faixa. */
 export function MenuAdmin({ ehDono }: { ehDono: boolean }) {
   const caminho = usePathname();
+  if (ehCaminhoDeLeitura(caminho)) return null;
   const itens: [string, string][] = [
     [rota.painelAdmin(), 'Painel'],
     [rota.atendimentos(), 'Atendimentos'],

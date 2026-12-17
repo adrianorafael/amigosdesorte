@@ -5,6 +5,7 @@ import { Avatar } from '@/components/avatar';
 import { BotaoEnviar } from '@/components/botao-enviar';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { BotaoDenunciar } from '@/components/botao-denunciar';
+import { useSomenteLeitura } from '@/components/somente-leitura';
 import { IconeLixeira } from '@/components/icones';
 import type { Resultado as ResultadoDoMenu } from '@/components/menu-de-opcoes';
 import { apagarComentario, comentar, curtir, verComentarios, verQuemCurtiu } from '@/actions/mural';
@@ -41,6 +42,8 @@ export function CurtirDoPost({ contexto, postId, autor, curtidoNoInicio, totalNo
   const [erro, setErro] = useState('');
   const [ocupado, iniciar] = useTransition();
   const idLista = useId();
+  // Leitura do administrador: o coração aparece desabilitado e o total é só texto.
+  const leitura = useSomenteLeitura();
 
   function alternar() {
     const antes = { curtido, total };
@@ -85,10 +88,13 @@ export function CurtirDoPost({ contexto, postId, autor, curtidoNoInicio, totalNo
   return (
     <div className="curtidas">
       <button type="button" className={curtido ? 'botao-curtir curtido' : 'botao-curtir'} aria-pressed={curtido}
-        aria-label={`Curtir o post de ${autor}`} title="Curtir" onClick={alternar} disabled={contexto.encerrado || ocupado}>
+        aria-label={`Curtir o post de ${autor}`} title="Curtir" onClick={leitura ? undefined : alternar}
+        disabled={contexto.encerrado || ocupado || !!leitura} aria-disabled={leitura ? 'true' : undefined}>
         <IconeCoracao cheio={curtido} />
       </button>
-      {total > 0 ? (
+      {total > 0 && leitura ? (
+        <span className="total-curtidas">{total === 1 ? '1 curtida' : `${total} curtidas`}</span>
+      ) : total > 0 ? (
         <button type="button" className="total-curtidas" aria-expanded={aberto} aria-controls={aberto ? idLista : undefined} onClick={verQuem}>
           {total === 1 ? '1 curtida' : `${total} curtidas`}
         </button>
@@ -123,6 +129,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
   const [erro, setErro] = useState('');
   const [carregando, iniciar] = useTransition();
   const [envios, setEnvios] = useState(0);
+  const leitura = useSomenteLeitura();
   const [estado, acao] = useActionState(async (anterior: Resultado<Comentarios> | null, dados: FormData) => {
     const r = await comentar(anterior, dados);
     if (r.ok) {
@@ -157,7 +164,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
 
   return (
     <div className="comentarios">
-      {faltam > 0 && (
+      {faltam > 0 && !leitura && (
         <button type="button" className="btn-link ver-comentarios" onClick={verTodos} disabled={carregando}>
           {carregando ? 'Carregando' : `Ver os ${lista.total} comentários`}
         </button>
@@ -196,7 +203,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
         </ul>
       )}
       {erro && <p className="erro" role="alert">{erro}</p>}
-      {!contexto.encerrado && (
+      {!contexto.encerrado && !leitura && (
         <form action={acao} className="form-comentario">
           <input type="hidden" name="grupoId" value={contexto.grupoId} />
           <input type="hidden" name="id" value={postId} />

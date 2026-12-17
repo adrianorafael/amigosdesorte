@@ -5,6 +5,7 @@ import { LinkDoCabecalho } from './link-do-cabecalho';
 import { MenuDaConta } from './menu-da-conta';
 import { MenuDeAvisos } from './menu-de-avisos';
 import { BotaoDoChat } from './chat/botao-do-chat';
+import { ForaDaLeitura } from './somente-leitura';
 import type { PessoaDoAvatar } from './avatar';
 
 /** `conversasNovas`: conversas (com nome e anônimas) com mensagem nova, para o balão do chat. */
@@ -35,7 +36,7 @@ export function Cabecalho({ logado, semEntrar = false }: { logado?: Logado | nul
       </div>
       {logado ? (
         <div className="right">
-          <BotaoDoChat novas={logado.conversasNovas} />
+          <ForaDaLeitura><BotaoDoChat novas={logado.conversasNovas} /></ForaDaLeitura>
           <MenuDeAvisos naoLidos={n} />
           <MenuDaConta apelido={logado.apelido} admin={logado.admin} eu={logado.eu} />
         </div>

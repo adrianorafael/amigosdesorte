@@ -7,6 +7,20 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Administração > Grupos > Ver como organizador (spec 0003, seção 17, RF-283, RN-274 a
+  RN-276). Na ficha do grupo, o botão abre o grupo como quem organiza vê, só para leitura,
+  em `/administracao/grupos/[id]/ver-como-organizador` (Início, Turma, Mural, Organizar,
+  Casais, Convidar, celulares e a organização do Amigos Kids), sem entrar na conta de
+  ninguém. Faixa presa no topo com "Voltar para a administração". Todo botão, ⋮, curtir e
+  WhatsApp aparece desabilitado, sem formulário; não há postar, comentar, denunciar nem
+  copiar convite, e o código do convite não sai do servidor. Chat, Quem tirei, mensagens
+  anônimas, listas de desejos e pares ficam de fora (a janela e o balão do chat somem nessas
+  páginas). As ações do grupo continuam exigindo membro, então recusam o administrador. Cada
+  abertura grava `admin.ver_como_organizador` na auditoria do grupo e na da administração, no
+  máximo uma a cada 30 minutos por grupo e administrador. Sem migração.
+- As telas de Início, Turma, Mural, Organizar, Casais, Convidar, celulares e organização do
+  Amigos Kids passaram para `components/telas-do-grupo/`, usadas pelas páginas do grupo e
+  pela leitura do administrador. Nada muda para quem usa o site.
 - Administração > Grupos (spec 0003, seção 16, RF-280 a RF-282). Lista de todos os grupos em
   `/administracao/grupos`, de 30 em 30, sem busca por nome, com quem organiza (link para a
   ficha da pessoa), pessoas, crianças do Amigos Kids, estado, situação e data, e filtros por

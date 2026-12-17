@@ -5,8 +5,9 @@ import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { PainelDeMensagens } from '@/components/chat/painel-de-mensagens';
 import { ConviteAvisosNoNavegador } from '@/components/avisos-no-navegador/convite';
 import { chavePublicaDoPush } from '@/lib/push';
+import { ForaDaLeitura } from '@/components/somente-leitura';
 
-/** Área logada: exige sessão e cadastro completo (RN-05). */
+/** Área logada: exige sessão e cadastro completo (RN-05). A janela do chat some em "Ver como organizador". */
 export default async function LayoutLogado({ children }: { children: React.ReactNode }) {
   const sessao = await exigirSessao();
   const [logado, perfil] = await Promise.all([dadosDoCabecalho(sessao), lerPerfil(sessao.usuarioId)]);
@@ -19,7 +20,7 @@ export default async function LayoutLogado({ children }: { children: React.React
         )}
         {children}
       </main>
-      {logado && <PainelDeMensagens novas={logado.conversasNovas} />}
+      {logado && <ForaDaLeitura><PainelDeMensagens novas={logado.conversasNovas} /></ForaDaLeitura>}
       <ConviteAvisosNoNavegador chave={chavePublicaDoPush()} />
     </>
   );

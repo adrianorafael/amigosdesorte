@@ -1518,4 +1518,8 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .filtros-auditoria { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; margin-bottom: 20px; }
 .filtros-auditoria .btn { min-height: 48px; }
 .faixa-grupo-suspenso { position: sticky; top: 0; z-index: 30; }
+/* Ver como organizador (spec 0003, seção 17): a faixa da leitura do administrador fica presa no topo. */
+.faixa-leitura-admin { position: sticky; top: 0; z-index: 30; background: oklch(94% 0.04 250); color: var(--ink); }
+.faixa-leitura-admin p { margin: 0; }
+button[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 .faixa-grupo-suspenso p { margin: 0; }

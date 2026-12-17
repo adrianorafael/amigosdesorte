@@ -2,6 +2,7 @@
 import { useActionState, useId, useRef } from 'react';
 import { denunciarItem } from '@/actions/denuncias';
 import { BotaoEnviar } from './botao-enviar';
+import { useSomenteLeitura } from './somente-leitura';
 import { MOTIVOS_DA_DENUNCIA, type TipoDeDenuncia } from './denuncia-no-menu';
 
 type Tipo = TipoDeDenuncia;
@@ -24,7 +25,14 @@ function IconeBandeira() {
  * @param oQue o alvo no rótulo: "Denunciar {oQue}", por exemplo "o post de Carla".
  * @param campos o que identifica o alvo: grupoId, id ou codigo, conforme o tipo.
  */
-export function BotaoDenunciar({ tipo, oQue, campos, comTexto = false }: { tipo: Tipo; oQue: string; campos: Record<string, string>; comTexto?: boolean }) {
+export function BotaoDenunciar(props: { tipo: Tipo; oQue: string; campos: Record<string, string>; comTexto?: boolean }) {
+  // Na leitura do administrador não há denúncia: quem cuida das denúncias é a própria administração.
+  const leitura = useSomenteLeitura();
+  if (leitura) return null;
+  return <BotaoDenunciarQueAge {...props} />;
+}
+
+function BotaoDenunciarQueAge({ tipo, oQue, campos, comTexto = false }: { tipo: Tipo; oQue: string; campos: Record<string, string>; comTexto?: boolean }) {
   const [estado, executar] = useActionState(denunciarItem, null);
   const dialogo = useRef<HTMLDialogElement>(null);
   const id = useId();

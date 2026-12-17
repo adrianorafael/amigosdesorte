@@ -104,6 +104,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/administracao/grupos` | Todos os grupos: quem organiza, pessoas, crianças, estado, situação e data, com filtro por estado e situação e sem busca por nome | Administrador (os outros recebem 404) |
 | `/administracao/grupos/{id}` | Ficha do grupo e as ações Bloquear, Desbloquear, Suspender e Reativar | Administrador |
 | `/administracao/grupos/{id}/auditoria` | Todas as ações do grupo, com filtro por tipo, pessoa e período | Administrador |
+| `/administracao/grupos/{id}/ver-como-organizador` | O grupo como quem organiza vê, só para leitura: Início, e as subpáginas `turma`, `mural`, `mural/antes-de/{post}`, `organizar`, `organizar/casais`, `organizar/convite`, `organizar/celulares` e `amigos-kids`. Sem chat, Quem tirei, listas ou pares; nenhum botão age | Administrador |
 | `/aviso-do-grupo/{id}` | Aviso de grupo bloqueado ou suspenso, com o Fale conosco | Membro do grupo |
 
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).

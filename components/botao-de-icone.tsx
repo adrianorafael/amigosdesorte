@@ -2,27 +2,39 @@
 import { useActionState, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { DialogoDeConfirmacao, type Confirmacao, type Resultado } from './menu-de-opcoes';
+import { BotaoInativo, useSomenteLeitura } from './somente-leitura';
 
 /**
  * Botão só com ícone (44px) que dispara uma Server Action. O nome acessível e a dica do
  * mouse vêm de `rotulo`. Com `confirmar`, abre antes um diálogo modal que nomeia o que se
- * perde; sem ele, envia direto. O erro, quando há, aparece logo abaixo.
+ * perde; sem ele, envia direto. O erro, quando há, aparece logo abaixo. Na leitura do
+ * administrador, o ícone fica desabilitado e sem formulário.
  */
-export function BotaoDeIcone({
-  rotulo,
-  icone,
-  acao,
-  campos,
-  confirmar,
-  perigo = false,
-}: {
+export function BotaoDeIcone(props: Parametros) {
+  const leitura = useSomenteLeitura();
+  if (leitura) {
+    return <span className="acao-icone"><BotaoInativo className={`botao-icone${props.perigo ? ' perigo' : ''}`} rotulo={props.rotulo}>{props.icone}</BotaoInativo></span>;
+  }
+  return <BotaoDeIconeQueAge {...props} />;
+}
+
+type Parametros = {
   rotulo: string;
   icone: React.ReactNode;
   acao: Confirmacao['acao'];
   campos: Record<string, string>;
   confirmar?: Omit<Confirmacao, 'acao' | 'campos'>;
   perigo?: boolean;
-}) {
+};
+
+function BotaoDeIconeQueAge({
+  rotulo,
+  icone,
+  acao,
+  campos,
+  confirmar,
+  perigo = false,
+}: Parametros) {
   const classe = `botao-icone${perigo ? ' perigo' : ''}`;
   const [aberto, setAberto] = useState(false);
   const botao = useRef<HTMLButtonElement>(null);
