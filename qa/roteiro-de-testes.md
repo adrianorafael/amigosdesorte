@@ -454,8 +454,12 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 2. Como Ana, em "Organizar", toque em "Ligar o Amigos Kids". **Confira:** a seção
    mostra "Crianças cadastradas" e "Desligar o Amigos Kids".
 3. Como Bruno, abra o sino. **Confira:** "<grupo> agora tem Amigos Kids. Cadastre as
-   crianças da sua casa."; no grupo, o atalho "Amigos Kids" com "0 crianças até agora"; no
-   menu, o item "Amigos Kids".
+   crianças da sua casa."; no Resumo do grupo, o cartão menta do Amigos Kids com o balão,
+   "Um amigo secreto só da criançada, com sorteio separado." e "Cadastrar as crianças da
+   casa"; no menu, o item "Amigos Kids". Depois de cadastrar, o cartão diz "1 criança: Pedro."
+   e o botão vira "Ver o Amigos Kids".
+   Antes de ligar, como Ana, o mesmo cartão aparece no Resumo com "Ativar Amigos Kids", que
+   liga o Amigos Kids ali mesmo; Bruno não vê o cartão.
 4. No fim do roteiro, como Ana, toque em "Desligar o Amigos Kids". **Confira:** o botão só
    habilita depois de digitar `desligar`; depois, o atalho e o item somem, quem tinha criança
    recebe o aviso de desligado e a rota volta a dar 404.

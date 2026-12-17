@@ -53,18 +53,22 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
   expect(await status(bruno, `/grupos/${grupoId}/amigos-kids`)).toBe(404);
   expect(await status(bruno, `/grupos/${grupoId}/amigos-kids/cadastrar-crianca`)).toBe(404);
 
-  // Só quem organiza vê a seção, e liga.
+  // Só quem organiza vê o cartão desligado, com "Ativar Amigos Kids" no Resumo do grupo, e liga por ali.
+  await ana.goto(`/grupos/${grupoId}`);
+  await ana.locator('.cartao-kids').getByRole('button', { name: 'Ativar Amigos Kids', exact: true }).click();
+  await expect(ana.locator('.cartao-kids').getByRole('link', { name: 'Cadastrar as crianças da casa' })).toBeVisible();
   await ana.goto(`/grupos/${grupoId}/organizacao`);
-  await ana.getByRole('button', { name: 'Ligar o Amigos Kids', exact: true }).click();
   await expect(ana.locator('main')).toContainText('Crianças cadastradas');
 
   // A turma recebe o aviso; a linha Amigos Kids aparece no Início do grupo.
   await bruno.goto('/avisos');
   await expect(bruno.locator('main')).toContainText('agora tem Amigos Kids. Cadastre as crianças da sua casa.');
   await bruno.goto(`/grupos/${grupoId}`);
-  await expect(bruno.locator('main').getByRole('link', { name: /Amigos Kids/ })).toContainText('0 crianças até agora');
-  await bruno.locator('main').getByRole('link', { name: /Amigos Kids/ }).click();
-  await bruno.waitForURL(`/grupos/${grupoId}/amigos-kids`);
+  // O cartão do Amigos Kids no Resumo: sem crianças, chama para cadastrar.
+  const cartao = bruno.locator('.cartao-kids');
+  await expect(cartao).toContainText('Um amigo secreto só da criançada, com sorteio separado.');
+  await expect(cartao.getByRole('link', { name: 'Cadastrar as crianças da casa' })).toHaveAttribute('href', `/grupos/${grupoId}/amigos-kids/cadastrar-crianca`);
+  await bruno.goto(`/grupos/${grupoId}/amigos-kids`);
   await expect(bruno.locator('main')).toContainText('Nenhuma criança por aqui ainda.');
 
   // CT-081: sem o aceite, nada é gravado e o erro aponta a caixa.
@@ -90,6 +94,9 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
   await expect(bruno.locator('main h1')).toHaveText('Pedro');
   await expect(bruno.locator('main')).toContainText('7 anos');
   const criancaUrl = new URL(bruno.url()).pathname;
+  await bruno.goto(`/grupos/${grupoId}`);
+  await expect(bruno.locator('.cartao-kids')).toContainText('1 criança: Pedro.');
+  await expect(bruno.locator('.cartao-kids').getByRole('link', { name: 'Ver o Amigos Kids' })).toBeVisible();
 
   // A auditoria guarda o id, nunca o nome da criança.
   const aud = await sql<{ alvo: string | null }[]>`select alvo from public.auditoria where acao like 'kids.%' and alvo is not null order by id desc limit 5`;

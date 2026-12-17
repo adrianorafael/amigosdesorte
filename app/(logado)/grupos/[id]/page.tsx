@@ -11,12 +11,13 @@ import { CapaPorta } from '@/components/porta';
 import { BotaoWhatsApp } from '@/components/botao-whatsapp';
 import { fazerSorteio } from '@/actions/sorteio';
 import { mandarLembrete } from '@/actions/avisos';
+import { ligarAmigosKids } from '@/actions/kids';
 import { diasEntre, formatarData, formatarReais, hojeEmSaoPaulo, somarDias, textoDias } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
 import { lerRodaKids } from '@/lib/acesso-kids';
 import { listarCriancas } from '@/lib/dados/kids';
-import { criancas, formatarIdade } from '@/lib/servicos/kids';
+import { CartaoKids } from '@/components/cartao-kids';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -50,7 +51,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   const abri = sorteio ? await jaAbriuAPorta(sorteio.sorteioId, sessao.usuarioId) : null;
   // Amigos Kids (spec 0002): o atalho só existe com ele ligado.
   const kids = await lerRodaKids(id);
-  const minhasCriancas = kids ? (await listarCriancas(id, sessao.usuarioId)).filter((c) => c.minha) : [];
+  const todasAsCriancas = kids ? await listarCriancas(id, sessao.usuarioId) : [];
 
   const hoje = hojeEmSaoPaulo();
   const dias = grupo.dataTroca ? diasEntre(hoje, grupo.dataTroca) : null;
@@ -121,13 +122,15 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
                 <li className="dado"><span className="nm">Listas prontas</span><span className="v">{noSorteio.length - semLista.length} de {noSorteio.length}</span></li>
               )}
               <li className="dado"><span className="nm">Sorteio</span><span className="v">{sorteio ? 'feito' : encerrado ? 'não houve' : 'ainda não'}</span></li>
-              {kids && (
-                <Atalho href={rota.amigosKids(id)} nome="Amigos Kids"
-                  estado={minhasCriancas.length === 1
-                    ? `${minhasCriancas[0]!.nome}, ${formatarIdade(minhasCriancas[0]!.idadeValor, minhasCriancas[0]!.idadeUnidade)}`
-                    : minhasCriancas.length > 1 ? `${criancas(minhasCriancas.length)} suas` : `${criancas(kids.totalCriancas)} até agora`} />
-              )}
             </ul>
+            {kids ? (
+              <CartaoKids nomes={todasAsCriancas.map((c) => c.nome)} hrefVer={rota.amigosKids(id)}
+                hrefCadastrar={encerrado ? null : rota.cadastrarCrianca(id)} />
+            ) : souOrg && !encerrado ? (
+              <CartaoKids nomes={[]} hrefVer={rota.amigosKids(id)} hrefCadastrar={null}
+                ativar={<BotaoDeAcao acao={ligarAmigosKids} campos={{ grupoId: id }} rotulo="Ativar Amigos Kids" enviando="Ativando"
+                  className="btn cartao-kids-botao" sucesso="Amigos Kids ativado. A turma já foi avisada." />} />
+            ) : null}
             {!souOrg && (
               <div className="denunciar-no-grupo">
                 <BotaoDenunciar tipo="grupo" oQue="este grupo" campos={{ grupoId: id }} comTexto />

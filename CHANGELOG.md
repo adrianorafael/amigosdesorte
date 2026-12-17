@@ -158,6 +158,10 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Página do grupo: o Amigos Kids sai da lista do Resumo e vira um cartão menta com confete,
+  um balão que flutua (parado para quem pede menos movimento), "Kids" e o botão em vermelho.
+  Sem crianças, chama para "Cadastrar as crianças da casa"; com crianças, diz quantas e quais.
+  Desligado, quem organiza vê o mesmo cartão com "Ativar Amigos Kids", que liga ali mesmo.
 - Página inicial: o título vira "Amigo secreto sem papelzinho e sem confusão", o texto de
   apoio vira "Monte o amigo secreto, convide sua turma pelo link e divirtam-se!" e "Feito
   para dezembro" vira "Feito para o Natal".

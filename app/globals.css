@@ -1172,3 +1172,24 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-cadastro .saidas-do-celular details { margin-top: 18px; }
 .tela-cadastro .saidas-do-celular summary { cursor: pointer; font-weight: 700; color: var(--ink-2); padding: 12px 0; }
 .tela-cadastro .saidas-do-celular details p { color: var(--ink-2); margin: 8px 0 0; }
+
+/* Destaque do Amigos Kids no Resumo do grupo: menta, confete, balão, "Kids" e botão em vermelho. */
+.cartao-kids {
+  --rosa: oklch(75% 0.13 350); --azul: oklch(70% 0.12 240); --laranja: oklch(75% 0.15 55);
+  margin-top: 18px; padding: 18px; border-radius: 18px; color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 18%, var(--rosa) 0 5px, transparent 6px),
+    radial-gradient(circle at 90% 14%, var(--azul) 0 6px, transparent 7px),
+    radial-gradient(circle at 82% 88%, var(--laranja) 0 5px, transparent 6px),
+    radial-gradient(circle at 6% 92%, var(--azul) 0 4px, transparent 5px),
+    radial-gradient(circle at 58% 8%, var(--gold) 0 4px, transparent 5px),
+    var(--mint);
+}
+.cartao-kids-topo { display: flex; gap: 14px; align-items: center; }
+.cartao-kids h3 { font-size: 26px; color: var(--g); margin: 0; }
+.cartao-kids h3 em { font-style: normal; color: var(--red); }
+.cartao-kids p { margin: 4px 0 0; font-size: 15px; color: var(--ink-2); }
+.cartao-kids-balao { flex: 0 0 auto; animation: balao-kids 2.4s ease-in-out infinite; }
+.cartao-kids-botao { margin-top: 14px; width: 100%; background: var(--red); color: #fff; border-radius: 999px; }
+@keyframes balao-kids { 50% { transform: translateY(-6px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .cartao-kids-balao { animation: none; } }
