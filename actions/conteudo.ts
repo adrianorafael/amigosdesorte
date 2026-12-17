@@ -16,7 +16,7 @@ import { ERRO_INESPERADO, errosPorCampo, type Resultado } from '@/lib/resultado'
 export async function salvarDesejo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { membro } = await exigirMembro(grupoId);
+  const { membro } = await exigirMembro(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!membro.participaSorteio) return { erro: 'Quem só organiza não tem lista de desejos neste grupo.' };
@@ -48,7 +48,7 @@ export async function apagarDesejo(_: Resultado | null, dados: FormData): Promis
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
-  await exigirMembro(grupoId);
+  await exigirMembro(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
@@ -67,7 +67,7 @@ export async function reordenarDesejos(_: Resultado | null, dados: FormData): Pr
   const id = Number(texto(dados, 'id'));
   const direcao = texto(dados, 'direcao') === 'cima' ? -1 : 1;
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(grupoId);
+  const { sessao } = await exigirMembro(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   await sql.begin(async (tx) => {
@@ -93,7 +93,7 @@ export async function salvarCasal(_: Resultado | null, dados: FormData): Promise
   const a = uuidDe(dados, 'pessoaA');
   const b = uuidDe(dados, 'pessoaB');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!a || !b) return { erro: 'Escolha as duas pessoas do casal.' };
@@ -118,7 +118,7 @@ export async function apagarCasal(_: Resultado | null, dados: FormData): Promise
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);

@@ -258,7 +258,7 @@ export async function ultimasConversasPrivadas(usuarioId: string): Promise<Ultim
            (select count(*)::int from minhas n
              where n.grupo_id = u.grupo_id and n.outro = u.outro and not n.minha and n.lida_em is null) as novas
       from ultimas u
-      join public.grupos g on g.id = u.grupo_id
+      join public.grupos g on g.id = u.grupo_id and g.bloqueado_em is null
       join public.perfis p on p.id = u.outro
   `;
   return linhas.map((l) => ({

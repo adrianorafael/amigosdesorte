@@ -45,7 +45,7 @@ export async function salvarDesejoKids(_: Resultado | null, dados: FormData): Pr
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerDesejo(dados);
@@ -63,7 +63,7 @@ export async function apagarDesejoKids(_: Resultado | null, dados: FormData): Pr
   const criancaId = uuidDe(dados, 'criancaId');
   const id = idDe(dados);
   if (!grupoId || !criancaId || !id) return { erro: ERRO_INESPERADO };
-  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const f = falha(await apagarDesejoDaCrianca(grupoId, criancaId, sessao.usuarioId, id), crianca.nome);
@@ -78,7 +78,7 @@ export async function reordenarDesejosKids(_: Resultado | null, dados: FormData)
   const criancaId = uuidDe(dados, 'criancaId');
   const id = idDe(dados);
   if (!grupoId || !criancaId || !id) return { erro: ERRO_INESPERADO };
-  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const direcao = texto(dados, 'direcao') === 'cima' ? -1 : 1;

@@ -9,6 +9,7 @@ import { sql, type Transacao } from '@/lib/db';
 import { gerarCodigo } from '@/lib/servicos/codigo-convite';
 import type { Arte } from '@/components/porta';
 import type { DadosGrupo } from '@/lib/esquemas/grupo';
+import type { SituacaoDoGrupo } from '@/lib/acesso';
 
 export type StatusGrupo = 'aberto' | 'sorteado' | 'encerrado';
 
@@ -31,13 +32,17 @@ export type Grupo = {
   encerradoEm: Date | null;
   /** Spec 0004, RF-232. */
   entrarPeloCelular: boolean;
+  /** Spec 0003, seção 16: bloqueado ou suspenso pela administração. */
+  situacao: SituacaoDoGrupo;
+  /** Ninguém grava nada: encerrado ou suspenso. A interface esconde os botões. */
+  soLeitura: boolean;
 };
 
 type LinhaGrupo = {
   id: string; nome: string; descricao: string; capa_tipo: 'arte' | 'foto'; capa_arte: Arte; capa_caminho: string | null;
   limite: number; total_membros: number; data_troca: string | null; valor_centavos: number | null; local_troca: string | null;
   organizador_participa: boolean; evitar_par_anterior: boolean; grupo_origem_id: string | null; status: StatusGrupo; encerrado_em: Date | null;
-  entrar_pelo_celular: boolean;
+  entrar_pelo_celular: boolean; bloqueado: boolean; suspenso: boolean;
 };
 
 const paraGrupo = (g: LinhaGrupo): Grupo => ({
@@ -46,6 +51,8 @@ const paraGrupo = (g: LinhaGrupo): Grupo => ({
   localTroca: g.local_troca, organizadorParticipa: g.organizador_participa, evitarParAnterior: g.evitar_par_anterior,
   grupoOrigemId: g.grupo_origem_id, status: g.status, encerradoEm: g.encerrado_em,
   entrarPeloCelular: g.entrar_pelo_celular,
+  situacao: g.bloqueado ? 'bloqueado' : g.suspenso ? 'suspenso' : 'normal',
+  soLeitura: g.status === 'encerrado' || g.bloqueado || g.suspenso,
 });
 
 /** Lê o grupo. Só chame depois de exigirMembro(id). */
@@ -53,10 +60,17 @@ export async function lerGrupo(id: string): Promise<Grupo | null> {
   const [g] = await sql<LinhaGrupo[]>`
     select id, nome, descricao, capa_tipo, capa_arte, capa_caminho, limite, total_membros,
            to_char(data_troca, 'YYYY-MM-DD') as data_troca, valor_centavos, local_troca,
-           organizador_participa, evitar_par_anterior, grupo_origem_id, status, encerrado_em, entrar_pelo_celular
+           organizador_participa, evitar_par_anterior, grupo_origem_id, status, encerrado_em, entrar_pelo_celular,
+           bloqueado_em is not null as bloqueado, suspenso_em is not null as suspenso
       from public.grupos where id = ${id}
   `;
   return g ? paraGrupo(g) : null;
+}
+
+/** Só o nome: a página de aviso do grupo bloqueado não lê mais nada dele. */
+export async function nomeDoGrupo(id: string): Promise<string | null> {
+  const [g] = await sql<{ nome: string }[]>`select nome from public.grupos where id = ${id}`;
+  return g?.nome ?? null;
 }
 
 export type ItemMeusGrupos = {
@@ -76,6 +90,8 @@ export type ItemMeusGrupos = {
   sorteadoEm: Date | null;
   /** Amigos Kids ligado no grupo (spec 0002). Nada mais do Amigos Kids sai daqui. */
   kids: boolean;
+  /** Spec 0003, seção 16: o grupo bloqueado continua na lista, com selo e sem nada dele. */
+  situacao: SituacaoDoGrupo;
 };
 
 /**
@@ -87,14 +103,15 @@ export const listarMeusGrupos = cache(async function listarMeusGrupos(usuarioId:
     id: string; nome: string; capa_arte: Arte; capa_tipo: string; capa_caminho: string | null; status: StatusGrupo;
     total_membros: number; limite: number; data_troca: string | null; papel: string; participa_sorteio: boolean;
     sem_lista: number; revelado_em: Date | null; tem_par: boolean; tirei: string | null; sorteado_em: Date | null;
-    kids: boolean;
+    kids: boolean; bloqueado: boolean; suspenso: boolean;
   }[]>`
     select g.id, g.nome, g.capa_arte, g.capa_tipo, g.capa_caminho, g.status, g.total_membros, g.limite,
            to_char(g.data_troca, 'YYYY-MM-DD') as data_troca, m.papel, m.participa_sorteio,
            (select count(*)::int from public.membros x where x.grupo_id = g.id and x.participa_sorteio and x.total_desejos = 0) as sem_lista,
            a.revelado_em, (a.id is not null) as tem_par, s.criado_em as sorteado_em,
            case when g.status = 'encerrado' or a.revelado_em is not null then p.apelido end as tirei,
-           exists (select 1 from public.kids_rodas k where k.grupo_id = g.id) as kids
+           exists (select 1 from public.kids_rodas k where k.grupo_id = g.id) as kids,
+           g.bloqueado_em is not null as bloqueado, g.suspenso_em is not null as suspenso
       from public.membros m
       join public.grupos g on g.id = m.grupo_id
       left join lateral (
@@ -122,6 +139,7 @@ export const listarMeusGrupos = cache(async function listarMeusGrupos(usuarioId:
     tirei: l.tirei,
     sorteadoEm: l.sorteado_em,
     kids: l.kids,
+    situacao: l.bloqueado ? 'bloqueado' : l.suspenso ? 'suspenso' : 'normal',
   }));
 });
 

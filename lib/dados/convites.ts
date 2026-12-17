@@ -29,6 +29,8 @@ export async function buscarGrupoPorCodigo(codigo: string): Promise<GrupoPublico
     select g.id, g.nome, g.descricao, g.capa_tipo, g.capa_arte, g.capa_caminho, g.total_membros, g.limite, g.status, g.entrar_pelo_celular
       from public.convites c join public.grupos g on g.id = c.grupo_id
      where c.codigo = ${codigo} and c.revogado_em is null
+       -- Grupo bloqueado ou suspenso pela administração: o convite responde como inexistente.
+       and g.bloqueado_em is null and g.suspenso_em is null
   `;
   if (!g) return null;
   return {
@@ -49,6 +51,7 @@ export async function caminhoDaCapaPorCodigo(codigo: string): Promise<string | n
   const [g] = await sql<{ capa_caminho: string | null }[]>`
     select g.capa_caminho from public.convites c join public.grupos g on g.id = c.grupo_id
      where c.codigo = ${codigo} and c.revogado_em is null and g.capa_tipo = 'foto'
+       and g.bloqueado_em is null and g.suspenso_em is null
   `;
   return g?.capa_caminho ?? null;
 }

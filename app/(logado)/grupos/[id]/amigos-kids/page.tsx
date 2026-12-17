@@ -38,10 +38,10 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
   if (!grupo) notFound();
   const lista = await listarCriancas(id, sessao.usuarioId);
   // RN-54: convites para dividir o cuidado que a pessoa ainda não respondeu.
-  const convites = !(grupo.status === 'encerrado') && roda.status === 'aberto' ? await convitesParaCuidar(sessao.usuarioId, id) : [];
+  const convites = !grupo.soLeitura && roda.status === 'aberto' ? await convitesParaCuidar(sessao.usuarioId, id) : [];
   const minhas = lista.filter((c) => c.minha);
   const outras = lista.filter((c) => !c.minha);
-  const encerrado = grupo.status === 'encerrado';
+  const encerrado = grupo.soLeitura;
   const podeCadastrar = !encerrado && roda.status === 'aberto';
   const souOrg = membro.papel === 'organizador';
   const { organizoOKids } = papelNoKids(sessao, membro, roda);

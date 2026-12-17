@@ -10,6 +10,7 @@ export function MenuAdmin({ ehDono }: { ehDono: boolean }) {
     [rota.painelAdmin(), 'Painel'],
     [rota.atendimentos(), 'Atendimentos'],
     [rota.adminUsuarios(), 'Usuários'],
+    [rota.adminGrupos(), 'Grupos'],
     [rota.adminAuditoria(), 'Auditoria'],
   ];
   if (ehDono) itens.push([rota.adminEquipe(), 'Equipe']);

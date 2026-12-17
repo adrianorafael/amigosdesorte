@@ -53,7 +53,7 @@ async function sortearCriancasJunto(grupoId: string, sessao: Sessao, membro: Mem
 async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number; kids?: KidsNoSorteio }>> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao, membro } = await exigirOrganizador(grupoId);
+  const { sessao, membro } = await exigirOrganizador(grupoId, { escrita: true });
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   if (!(await consumir(`sorteio:${grupoId}`, 5, DIA))) {
@@ -87,7 +87,7 @@ export async function sortearDeNovo(_: unknown, dados: FormData) {
 export async function desfazerSorteio(_: unknown, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };

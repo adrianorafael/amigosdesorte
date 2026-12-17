@@ -242,7 +242,9 @@ describe('storage', () => {
   it('o bucket não tem política de escrita para authenticated', async () => {
     const pol = await sql<{ policyname: string }[]>`
       select policyname from pg_policies
-       where schemaname = 'storage' and tablename = 'objects' and policyname like 'capas%' order by 1`;
+       where schemaname = 'storage' and tablename = 'objects' and policyname like 'capas%'
+         and permissive = 'PERMISSIVE' order by 1`;
+    // As restritivas de grupo bloqueado/suspenso só tiram acesso, nunca dão.
     expect(pol.map((p) => p.policyname)).toEqual(['capas_select_membro']);
   });
 });

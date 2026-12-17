@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Editar grupo' };
 
 export default async function EditarGrupo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await exigirOrganizador(id);
+  await exigirOrganizador(id, { escrita: true });
   const g = await lerGrupo(id);
   if (!g || g.status === 'encerrado') notFound();
   const hoje = hojeEmSaoPaulo();

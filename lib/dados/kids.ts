@@ -7,6 +7,7 @@
 import 'server-only';
 import { sql } from '@/lib/db';
 import { criarAvisos } from '@/lib/dados/avisos';
+import { marcarQuemFaz } from '@/lib/auditoria-do-grupo';
 import type { StatusGrupo } from '@/lib/dados/grupos';
 import { cancelarSorteioKidsAtivo } from '@/lib/dados/kids-sorteio';
 import { quemAsMinhasCriancasTiraram } from '@/lib/dados/kids-segredo';
@@ -108,6 +109,7 @@ export async function escolherAvatarDaCrianca(
   avatar: string | null,
 ): Promise<'ok' | 'encerrado' | 'nao_encontrada'> {
   return sql.begin(async (tx) => {
+    await marcarQuemFaz(tx, usuarioId);
     const [g] = await tx<{ status: StatusGrupo }[]>`select status from public.grupos where id = ${grupoId}`;
     if (!g || g.status === 'encerrado') return 'encerrado' as const;
     const r = await tx`
@@ -211,6 +213,7 @@ export async function cadastrarCrianca(grupoId: string, usuarioId: string, d: Da
 /** RN-53: qualquer responsável aceito edita nome e idade, enquanto o grupo não encerra. */
 export async function editarCrianca(grupoId: string, criancaId: string, usuarioId: string, d: DadosCrianca): Promise<'ok' | 'encerrado' | 'nao_encontrada'> {
   return sql.begin(async (tx) => {
+    await marcarQuemFaz(tx, usuarioId);
     const [g] = await tx<{ status: StatusGrupo }[]>`select status from public.grupos where id = ${grupoId}`;
     if (!g || g.status === 'encerrado') return 'encerrado' as const;
     const r = await tx`
@@ -239,6 +242,7 @@ export async function tirarCrianca(
   organizo: boolean,
 ): Promise<'ok' | 'sorteado' | 'nao_encontrada'> {
   return sql.begin(async (tx) => {
+    await marcarQuemFaz(tx, usuarioId);
     const [roda] = await tx<{ status: StatusKids; grupo_status: StatusGrupo; nome: string }[]>`
       select k.status, g.status as grupo_status, g.nome
         from public.kids_rodas k join public.grupos g on g.id = k.grupo_id

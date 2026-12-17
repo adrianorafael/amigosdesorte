@@ -22,7 +22,7 @@ export default async function PaginaListaDeDesejos({ params }: { params: Promise
       <TopoDoGrupo naAba grupoId={id} nome={grupo.nome} titulo="Minha lista de desejos" />
       <div className="sheet">
         <div className="wrap miolo">
-          <ListaDeDesejos grupoId={id} desejos={desejos} edita={grupo.status !== 'encerrado'} />
+          <ListaDeDesejos grupoId={id} desejos={desejos} edita={!grupo.soLeitura} />
           <p className="linha-privada"><IconeCadeado />Só você vê esta lista e, depois do sorteio, quem te tirar. Os outros veem apenas se a lista está pronta.</p>
         </div>
       </div>

@@ -19,7 +19,10 @@ export type ContextoDoMural = {
   grupoId: string;
   eu: string;
   souOrganizador: boolean;
+  /** Só leitura: grupo encerrado ou suspenso pela administração. */
   encerrado: boolean;
+  /** Suspenso pela administração (spec 0003, seção 16): muda só a frase. */
+  suspenso?: boolean;
   /** Quem está no grupo agora: links do autor, o @ e "@Usuário desconhecido". */
   pessoas: PessoaDoMural[];
 };
@@ -75,7 +78,7 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
   return (
     <div className="feed-mural">
       {contexto.encerrado
-        ? <p className="sucesso" role="note">Este grupo foi encerrado. O mural fica só para leitura.</p>
+        ? <p className="sucesso" role="note">{contexto.suspenso ? 'Este grupo está suspenso. O mural fica só para leitura.' : 'Este grupo foi encerrado. O mural fica só para leitura.'}</p>
         : <FormDoPost grupoId={contexto.grupoId} pessoas={paraMarcar} />}
       <p className="hint">Para falar sem se identificar, use as mensagens anônimas depois do sorteio.</p>
       {fixado && (

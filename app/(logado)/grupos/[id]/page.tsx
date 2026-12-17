@@ -60,7 +60,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     ativo: !!kids, organizoOKids, sorteado: kids?.status === 'sorteado',
     criancasProntas: todasAsCriancas.filter((c) => c.responsaveis.length > 0).length,
   });
-  const criancasPorSortear = !!kids && organizoOKids && kids.status === 'aberto' && grupo.status !== 'encerrado';
+  const criancasPorSortear = !!kids && organizoOKids && kids.status === 'aberto' && !grupo.soLeitura;
 
   const hoje = hojeEmSaoPaulo();
   const dias = grupo.dataTroca ? diasEntre(hoje, grupo.dataTroca) : null;
@@ -69,6 +69,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   const organizadora = participantes.find((p) => p.organizador);
   const sorteado = grupo.status === 'sorteado';
   const encerrado = grupo.status === 'encerrado';
+  const suspenso = grupo.situacao === 'suspenso';
   const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
   const tira = grupo.dataTroca ? Number(grupo.dataTroca.slice(8, 10)) : null;
   const diaHoje = Number(hoje.slice(8, 10));
@@ -135,8 +136,8 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
             </ul>
             {kids ? (
               <CartaoKids nomes={todasAsCriancas.map((c) => c.nome)} hrefVer={rota.amigosKids(id)}
-                hrefCadastrar={encerrado ? null : rota.cadastrarCrianca(id)} />
-            ) : souOrg && !encerrado ? (
+                hrefCadastrar={grupo.soLeitura ? null : rota.cadastrarCrianca(id)} />
+            ) : souOrg && !grupo.soLeitura ? (
               <CartaoKids nomes={[]} hrefVer={rota.amigosKids(id)} hrefCadastrar={null}
                 ativar={<BotaoDeAcao acao={ligarAmigosKids} campos={{ grupoId: id }} rotulo="Ativar Amigos Kids" enviando="Ativando"
                   className="btn cartao-kids-botao" sucesso="Amigos Kids ativado. A turma já foi avisada." />} />
@@ -150,6 +151,13 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   /** O passo de quem organiza: convidar, sortear, avisar ou copiar. Vem antes do pessoal. */
   function passoDaOrganizacao() {
     if (!souOrg) return null;
+    if (suspenso) {
+      return (
+        <Passo titulo="Grupo suspenso pela administração" frase="Enquanto durar, ninguém sorteia, convida ou organiza. Dá para ver tudo.">
+          <Link className="btn btn-outline" href={rota.faleConosco()}>Fale conosco</Link>
+        </Passo>
+      );
+    }
     if (encerrado) {
       return (
         <Passo titulo="Este amigo secreto já aconteceu" frase="Ano que vem é só copiar.">

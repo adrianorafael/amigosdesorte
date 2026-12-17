@@ -24,7 +24,7 @@ export default async function Mural({ params }: { params: Promise<{ id: string }
       <div className="sheet">
         <div className="wrap miolo">
           <FeedDoMural
-            contexto={{ grupoId: id, eu: sessao.usuarioId, souOrganizador: membro.papel === 'organizador', encerrado: grupo.status === 'encerrado', pessoas }}
+            contexto={{ grupoId: id, eu: sessao.usuarioId, souOrganizador: membro.papel === 'organizador', encerrado: grupo.soLeitura, suspenso: grupo.situacao === 'suspenso', pessoas }}
             fixado={fixado} posts={pagina.posts} proximo={pagina.proximo} />
         </div>
       </div>

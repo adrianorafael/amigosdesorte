@@ -6,7 +6,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { ehUuid, exigirMembro, type Membro, type Sessao } from '@/lib/acesso';
+import { ehUuid, exigirMembro, type Membro, type OpcoesDoGrupo, type Sessao } from '@/lib/acesso';
 import { sql } from '@/lib/db';
 import type { UnidadeIdade } from '@/lib/servicos/kids';
 
@@ -28,8 +28,8 @@ export const lerRodaKids = cache(async (grupoId: string): Promise<RodaKids | nul
 });
 
 /** RN-46: membro do grupo e Amigos Kids ligado, ou 404. */
-export async function exigirKidsAtivo(grupoId: string): Promise<{ sessao: Sessao; membro: Membro; roda: RodaKids }> {
-  const r = await exigirMembro(grupoId);
+export async function exigirKidsAtivo(grupoId: string, opcoes: OpcoesDoGrupo = {}): Promise<{ sessao: Sessao; membro: Membro; roda: RodaKids }> {
+  const r = await exigirMembro(grupoId, opcoes);
   const roda = await lerRodaKids(grupoId);
   if (!roda) notFound();
   return { ...r, roda };
@@ -44,9 +44,10 @@ export type CriancaDoResponsavel = { id: string; nome: string; idadeValor: numbe
 export async function exigirResponsavel(
   grupoId: string,
   criancaId: string,
+  opcoes: OpcoesDoGrupo = {},
 ): Promise<{ sessao: Sessao; membro: Membro; roda: RodaKids; crianca: CriancaDoResponsavel }> {
   if (!ehUuid(criancaId)) notFound();
-  const r = await exigirKidsAtivo(grupoId);
+  const r = await exigirKidsAtivo(grupoId, opcoes);
   const [c] = await sql<{ id: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade }[]>`
     select c.id, c.nome, c.idade_valor, c.idade_unidade
       from public.kids_criancas c
@@ -69,8 +70,8 @@ export function papelNoKids(sessao: Sessao, membro: Membro, roda: RodaKids): { o
  * Página de organização do Amigos Kids: quem organiza o Amigos Kids ou quem organiza o
  * grupo (moderação), senão 404.
  */
-export async function exigirOrganizacaoKids(grupoId: string) {
-  const r = await exigirKidsAtivo(grupoId);
+export async function exigirOrganizacaoKids(grupoId: string, opcoes: OpcoesDoGrupo = {}) {
+  const r = await exigirKidsAtivo(grupoId, opcoes);
   const papel = papelNoKids(r.sessao, r.membro, r.roda);
   if (!papel.organizoOKids && !papel.organizoOGrupo) notFound();
   return { ...r, ...papel };
@@ -80,8 +81,8 @@ export async function exigirOrganizacaoKids(grupoId: string) {
  * RN-48: quem organiza o Amigos Kids (a pessoa de `kids_rodas.organizador_id` ou, com a
  * coluna nula, quem organiza o grupo). Só ela sorteia e marca pares; senão 404.
  */
-export async function exigirOrganizadorKids(grupoId: string) {
-  const r = await exigirKidsAtivo(grupoId);
+export async function exigirOrganizadorKids(grupoId: string, opcoes: OpcoesDoGrupo = {}) {
+  const r = await exigirKidsAtivo(grupoId, opcoes);
   if (!papelNoKids(r.sessao, r.membro, r.roda).organizoOKids) notFound();
   return r;
 }

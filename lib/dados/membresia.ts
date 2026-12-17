@@ -4,6 +4,7 @@ import { sql, type Transacao } from '@/lib/db';
 import { criarAvisos } from '@/lib/dados/avisos';
 import { cancelarSorteioAtivo } from '@/lib/dados/sorteio';
 import { desfazerKidsSeACriancaSair, saidaTravadaPeloKids } from '@/lib/dados/kids-sorteio';
+import { marcarQuemFaz } from '@/lib/auditoria-do-grupo';
 
 /** Apaga a participação, os desejos e as exclusões da pessoa no grupo; desconta do total. */
 async function tirarDoGrupo(tx: Transacao, grupoId: string, usuarioId: string): Promise<void> {
@@ -38,6 +39,7 @@ export async function removerParticipante(grupoId: string, organizadoraId: strin
  * "Liberar o número de novo" (spec 0004, RF-234).
  */
 export async function removerNaTransacao(tx: Transacao, grupoId: string, organizadoraId: string, alvoId: string): Promise<'ok' | 'encerrado' | 'invalido'> {
+  await marcarQuemFaz(tx, organizadoraId);
   const [g] = await tx<{ status: string; nome: string }[]>`select status, nome from public.grupos where id = ${grupoId} for update`;
   if (!g) return 'invalido';
   if (g.status === 'encerrado') return 'encerrado';
@@ -77,6 +79,7 @@ export async function transferirOrganizacao(tx: Transacao, grupoId: string, deId
      where m.grupo_id = ${grupoId} and m.usuario_id = ${paraId} and m.papel = 'participante' and not p.conta_de_convidado
   `;
   if (!alvo) return false;
+  await marcarQuemFaz(tx, deId);
   await tx`update public.membros set papel = 'participante' where grupo_id = ${grupoId} and usuario_id = ${deId}`;
   await tx`update public.membros set papel = 'organizador' where grupo_id = ${grupoId} and usuario_id = ${paraId}`;
   if (g.status === 'aberto') {
@@ -99,10 +102,13 @@ export async function excluirGrupo(tx: Transacao, grupoId: string, usuarioId: st
 }
 
 export async function encerrarGrupo(grupoId: string, usuarioId: string): Promise<boolean> {
-  const r = await sql`
-    update public.grupos set status = 'encerrado', encerrado_em = now()
-     where id = ${grupoId} and status = 'sorteado' returning id
-  `;
-  if (r.length) await sql`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'grupo.encerrar', ${grupoId})`;
-  return r.length > 0;
+  return sql.begin(async (tx) => {
+    await marcarQuemFaz(tx, usuarioId);
+    const r = await tx`
+      update public.grupos set status = 'encerrado', encerrado_em = now()
+       where id = ${grupoId} and status = 'sorteado' returning id
+    `;
+    if (r.length) await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'grupo.encerrar', ${grupoId})`;
+    return r.length > 0;
+  });
 }

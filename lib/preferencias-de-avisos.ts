@@ -46,6 +46,8 @@ export const TIPOS_SEMPRE_LIGADOS: readonly TipoAviso[] = [
   'atendimento_respondido', 'alerta_administracao',
   // O convite para cuidar de uma criança só se responde pelo aviso: não dá para desligar.
   'kids_convite_responsavel',
+  // Spec 0003, seção 16: bloqueio e suspensão do grupo sempre avisam.
+  'grupo_bloqueado', 'grupo_desbloqueado', 'grupo_suspenso', 'grupo_reativado',
 ];
 
 /** As chaves das linhas, na ordem da tela (a lista fechada do banco). */

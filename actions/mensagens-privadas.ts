@@ -14,7 +14,7 @@ export async function enviarMensagemPrivada(_: Resultado | null, dados: FormData
   const grupoId = uuidDe(dados, 'grupoId');
   const outroId = uuidDe(dados, 'para');
   if (!grupoId || !outroId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(grupoId);
+  const { sessao } = await exigirMembro(grupoId, { escrita: true });
   const conteudo = texto(dados, 'texto').trim();
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };

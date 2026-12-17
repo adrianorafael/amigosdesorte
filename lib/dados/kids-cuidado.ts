@@ -10,6 +10,7 @@
  * é lido na hora de mostrar.
  */
 import 'server-only';
+import { marcarQuemFaz } from '@/lib/auditoria-do-grupo';
 import { sql, type Transacao } from '@/lib/db';
 import { criarAvisos } from '@/lib/dados/avisos';
 import type { StatusGrupo } from '@/lib/dados/grupos';
@@ -154,6 +155,7 @@ export async function convidarParaCuidar(grupoId: string, criancaId: string, usu
  */
 export async function cancelarConvite(grupoId: string, criancaId: string, usuarioId: string): Promise<'ok' | 'nao_encontrada'> {
   return sql.begin(async (tx) => {
+    await marcarQuemFaz(tx, usuarioId);
     await travarRoda(tx, grupoId);
     const r = await tx`
       delete from public.kids_responsaveis r

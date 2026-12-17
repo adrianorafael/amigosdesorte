@@ -6,6 +6,7 @@ import { CabecalhoDoGrupo } from '@/components/abas-do-grupo';
 import { MenuDeOpcoes, type ItemDoMenu } from '@/components/menu-de-opcoes';
 import { itemDeDenuncia } from '@/components/denuncia-no-menu';
 import { sairDoGrupo } from '@/actions/membros';
+import { FaixaDoGrupoSuspenso } from '@/components/faixa-do-grupo';
 
 /**
  * Casco do grupo: o cabeçalho com o nome, a engrenagem de Organizar (só quem organiza) e as
@@ -54,6 +55,7 @@ export default async function LayoutDoGrupo({ children, params }: { children: Re
         portaFechada={grupo.status === 'sorteado' && abri === false}
         acoes={acoes}
       />
+      {grupo.situacao === 'suspenso' && <FaixaDoGrupoSuspenso />}
       {children}
     </>
   );

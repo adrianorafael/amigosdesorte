@@ -32,7 +32,7 @@ export default async function ListaDaCrianca({ params }: { params: Promise<{ id:
       <div className="sheet">
         <div className="wrap miolo">
           <p className="hint" style={{ marginBottom: 16 }}>Vale tamanho de roupa, personagem preferido, o que {n} já tem. Não escreva endereço nem dado de saúde.</p>
-          <ListaDeDesejos grupoId={id} desejos={desejos} edita={grupo.status !== 'encerrado'}
+          <ListaDeDesejos grupoId={id} desejos={desejos} edita={!grupo.soLeitura}
             acoes={{ salvar: salvarDesejoKids, apagar: apagarDesejoKids, reordenar: reordenarDesejosKids }}
             campos={{ criancaId }}
             textos={{

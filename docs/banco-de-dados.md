@@ -9,7 +9,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | Tabela | O que guarda | Quem lê pela API | Quem escreve |
 | --- | --- | --- | --- |
 | `perfis` | Nome completo, apelido, `avatar` (uma das 32 chaves de `lib/avatares.ts` ou nulo para as iniciais, conferido por `perfis_avatar_check`), aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome, apelido e avatar, e nunca na conta de convidado); o resto pela via 2. O gatilho `privado.perfis_convidado_trava` recusa a troca de nome, apelido ou termos de conta de convidado em qualquer via; o avatar da conta de convidado sai pela ação `escolherAvatar` |
-| `grupos` | Dados do grupo, limite, total, status | Membros | Via 2 |
+| `grupos` | Dados do grupo, limite, total, status, `bloqueado_em` e `suspenso_em` (medidas da administração, spec 0003, seção 16) | Membros, enquanto o grupo não está bloqueado | Via 2 |
 | `membros` | Quem está em qual grupo e com que papel | Membros do grupo | Via 2 (a pessoa só marca `mural_visto_em`) |
 | `convites` | Código ativo e revogados | Membros (sem `revogado_em`) | Via 2 |
 | `grupo_bloqueios` | Quem foi removido e não volta | Organizadora | Via 2 |
@@ -41,7 +41,10 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `celulares` | Entrar pelo celular (spec 0004): o celular de cada conta, com 11 dígitos (`DD9XXXXXXXX`, DDD da lista da Anatel conferido por `privado.ddd_valido`), um por conta e um dono por número. Na conta de convidado, também o hash bcrypt do PIN (`extensions.crypt`, custo 10), os erros seguidos e o bloqueio de 15 minutos. Sai com a conta (cascata) | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/celulares.ts`) |
 | `grupo_celulares` | A lista de números de um grupo com "Entrar pelo celular" e quem entrou com cada um. Sai com o grupo, com a conta de quem entrou (RF-246) e 90 dias depois do encerramento | Ninguém pela API; quem organiza vê pela via 2 | Via 2 (`lib/dados/celulares.ts`) |
 | `preferencias_avisos` | "O que avisar" (spec 0006, RF-272): por pessoa e categoria (lista fechada, a mesma de `lib/preferencias-de-avisos.ts`), as caixas `no_site` e `no_navegador`. Sem linha vale o padrão da spec. Sai com a conta (cascata) | A própria pessoa | A própria pessoa (insert e update só da própria linha); o servidor grava pela via 2 (`lib/dados/preferencias-avisos.ts`) |
+| `eventos_dos_grupos` | Auditoria do grupo (spec 0003, RF-282): `tipo` (`area.acao`), `ator_id`, `alvo_id`, `detalhes` (só campos mudados, contagens, motivo da administração; nunca par, texto, desejo, nome de criança nem quem denunciou), sem chave estrangeira. Sai com o grupo (gatilho `apagar_eventos_do_grupo`) | Ninguém (RLS ligada, sem política e sem grant); o servidor lê depois de `exigirAdmin()` | Gatilhos `eventos_do_grupo` nas tabelas do grupo; quem fez vem de `app.ator` (marcado pelo servidor), `auth.uid()` ou do dono da linha. A administração grava pela via 2 (`privado.registrar_evento_do_grupo`) |
 | `eventos_limite` | Limites de taxa (IP só como hash) | Ninguém | Via 2 |
+
+Grupo bloqueado ou suspenso (spec 0003, RN-271 e RN-272): as políticas restritivas `<tabela>_grupo_liberado` (`privado.grupo_liberado`, não bloqueado) cortam leitura e escrita em todas as tabelas do grupo, e `<tabela>_grupo_editavel_ins`, `_upd` e `_del` (`privado.grupo_editavel`, nem bloqueado nem suspenso) cortam a escrita, menos em `membros` (marcar o mural como visto) e `atribuicoes` (abrir a porta). O gatilho `zz_grupo_parado` recusa insert pela via 2 com `grupo_bloqueado` ou `grupo_suspenso`, fora da junção de contas. A capa tem as mesmas restritivas em `storage.objects`.
 
 As funções `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` devolvem falso para
 quem tem suspensão ou banimento valendo (`privado.conta_liberada`, spec 0003, RN-208). A
@@ -108,6 +111,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261218000120_kids_dividir_o_cuidado` | Amigos Kids, fatia 2 (expandir): avisos `kids_convite_responsavel`, `kids_convite_aceito` e `kids_convite_recusado` (o `check` é ampliado a partir do que está no banco) e `kids_responsaveis.consentimento_versao` (nula, fora do grant). Rollback no cabeçalho do arquivo |
 | `20261218000121_cria_kids_desejos` | Amigos Kids, fatia 4 (expandir): `kids_desejos` com RLS e só grant de leitura, `privado.kids_desejos_antes` e `kids_desejos_contar`, `privado.cuido_de` e `privado.kids_tirei_no_grupo` (SQL dinâmico com parâmetro, só se `kids_atribuicoes` e `kids_sorteios` existirem; sem a fatia 3, devolve falso). Rollback no cabeçalho do arquivo |
 | `20261218000130_conta_suspensa_sem_escrita` | Administração, seção 15 (expandir): `privado.conta_pode_escrever(uuid)` e políticas restritivas que recusam a escrita pela API de quem está suspenso, bloqueado ou banido (perfis, desejos, apagar recado e comentário); avisos `conta_bloqueada`, `conta_desbloqueada` e `conta_reativada` |
+| `20261218000150_grupos_bloqueio_suspensao_e_eventos` | Grupo bloqueado e suspenso e auditoria do grupo (spec 0003, seção 16, expandir): `grupos.bloqueado_em`, `grupos.suspenso_em`, índice `grupos_criado_idx`, `privado.grupo_liberado` e `grupo_editavel` com as políticas restritivas (também na capa), o gatilho `zz_grupo_parado`, a tabela `eventos_dos_grupos` com os gatilhos `eventos_do_grupo` e os avisos `grupo_bloqueado`, `grupo_desbloqueado`, `grupo_suspenso` e `grupo_reativado` no `check`. O código anterior não lê as colunas novas e os grupos nascem normais. Rollback no cabeçalho do arquivo |
 | `20261218000055_mais_avatares` | Mais 8 avatares (spec 0005, seção 4, expandir): os checks de `perfis.avatar` e `kids_criancas.avatar` ganham `batom`, `bolsa`, `salto`, `laco`, `coroa`, `flor`, `esmalte` e `espelho`. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
@@ -125,7 +129,7 @@ mais de 90 dias; denúncias e auditoria com mais de
 identidades banidas vencidas (24 meses); contas banidas há mais de 30 dias (apagadas no
 Supabase Auth, com cascata); o e-mail de contato dos atendimentos 24 meses depois de
 tratados; atendimentos da LGPD com mais de 5 anos e os outros com mais de 24 meses; limites
-de taxa com mais de 2 dias; capas órfãs no Storage. As inscrições de avisos no navegador não
+de taxa com mais de 2 dias; capas órfãs no Storage. A auditoria do grupo (`eventos_dos_grupos`) não vence por tempo: sai junto com o grupo. As inscrições de avisos no navegador não
 vencem por tempo: saem quando a pessoa desliga, sai da conta no aparelho, exclui a conta ou
 quando o serviço de push diz que a inscrição não existe mais. Cada execução grava `tarefa.diaria` (ou
 `tarefa.diaria.falhou`) na auditoria, que o Painel mostra.

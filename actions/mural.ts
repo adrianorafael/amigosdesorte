@@ -21,7 +21,7 @@ const SO_LEITURA = 'Este grupo já foi encerrado. O mural fica só para leitura.
 export async function publicarPost(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(grupoId);
+  const { sessao } = await exigirMembro(grupoId, { escrita: true });
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   const g = await lerGrupo(grupoId);
@@ -44,7 +44,7 @@ export async function apagarPost(_: Resultado | null, dados: FormData): Promise<
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
-  await exigirMembro(grupoId);
+  await exigirMembro(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
@@ -71,7 +71,7 @@ export async function fixarNoTopo(_: Resultado | null, dados: FormData): Promise
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
@@ -87,7 +87,7 @@ export async function desafixar(_: Resultado | null, dados: FormData): Promise<R
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
@@ -109,7 +109,7 @@ function alvo(grupoId: unknown, recadoId: unknown): { grupoId: string; recadoId:
 export async function curtir(grupoId: string, recadoId: number): Promise<Resultado<{ curtido: boolean; total: number }>> {
   const a = alvo(grupoId, recadoId);
   if (!a) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(a.grupoId);
+  const { sessao } = await exigirMembro(a.grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(a.grupoId);
@@ -148,7 +148,7 @@ export async function comentar(_: Resultado<{ comentarios: ComentarioDoMural[]; 
   const grupoId = uuidDe(dados, 'grupoId');
   const recadoId = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(recadoId)) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(grupoId);
+  const { sessao } = await exigirMembro(grupoId, { escrita: true });
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   const pronto = await prepararTextoDoMural(grupoId, texto(dados, 'texto'), texto(dados, 'marcacoes'), MAXIMO_DO_COMENTARIO);
@@ -169,7 +169,7 @@ export async function apagarComentario(_: unknown, dados: FormData): Promise<Res
   const id = Number(texto(dados, 'id'));
   const recadoId = Number(texto(dados, 'recadoId'));
   if (!grupoId || !Number.isSafeInteger(id) || !Number.isSafeInteger(recadoId)) return { erro: ERRO_INESPERADO };
-  await exigirMembro(grupoId);
+  await exigirMembro(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);

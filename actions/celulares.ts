@@ -21,7 +21,7 @@ function atualizar(grupoId: string) {
 export async function mudarEntradaPeloCelularDoGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   await mudarEntradaPeloCelular(grupoId, sessao.usuarioId, texto(dados, 'ligar') === 'sim');
@@ -38,7 +38,7 @@ const plural = (n: number, um: string, varios: string) => (n === 1 ? `1 ${um}` :
 export async function adicionarCelulares(_: Resultado<string> | null, dados: FormData): Promise<Resultado<string>> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   // Uma linha por celular (`celular`, repetido); `celulares` é o campo único da versão anterior.
@@ -73,7 +73,7 @@ export async function removerCelular(_: Resultado | null, dados: FormData): Prom
   const grupoId = uuidDe(dados, 'grupoId');
   const numero = numeroDe(dados);
   if (!grupoId || !numero) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   await removerNumero(grupoId, numero);
@@ -86,7 +86,7 @@ export async function liberarCelular(_: Resultado | null, dados: FormData): Prom
   const grupoId = uuidDe(dados, 'grupoId');
   const numero = numeroDe(dados);
   if (!grupoId || !numero) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await liberarNumero(grupoId, sessao.usuarioId, numero);
@@ -102,7 +102,7 @@ export async function zerarPinDoCelular(_: Resultado | null, dados: FormData): P
   const grupoId = uuidDe(dados, 'grupoId');
   const numero = numeroDe(dados);
   if (!grupoId || !numero) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await zerarPin(grupoId, sessao.usuarioId, numero))) return { erro: 'Não deu para zerar o PIN desse número. Ele pode não ter entrado ainda.' };

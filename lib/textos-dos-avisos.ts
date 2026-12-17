@@ -126,6 +126,15 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${a.dados.apelido ?? 'Alguém'} curtiu o seu post no mural de ${g}.`, link: mural };
     case 'mural_fixado':
       return { texto: `Quem organiza ${g} fixou um post no topo do mural.`, link: mural };
+    // Spec 0003, seção 16: o motivo fica só na administração.
+    case 'grupo_bloqueado':
+      return { texto: `A administração bloqueou ${g}. Por enquanto ninguém entra no grupo.`, link: a.grupoId ? rota.avisoDoGrupo(a.grupoId) : null };
+    case 'grupo_desbloqueado':
+      return { texto: `${g} foi desbloqueado e voltou ao normal.`, link };
+    case 'grupo_suspenso':
+      return { texto: `A administração suspendeu ${g}. O grupo fica só para leitura por enquanto.`, link: a.grupoId ? rota.avisoDoGrupo(a.grupoId) : null };
+    case 'grupo_reativado':
+      return { texto: `${g} foi reativado. Dá para postar, mandar mensagem e organizar de novo.`, link };
     default:
       // Tipo gravado por uma versão mais nova do site (por exemplo, depois de voltar uma
       // publicação): a tela de avisos não quebra.

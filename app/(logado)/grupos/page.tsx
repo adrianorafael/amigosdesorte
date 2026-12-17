@@ -17,6 +17,9 @@ type Selo = { texto: string; tom: 'alerta' | 'ok' | 'neutro' };
 /** Linha de apoio (pessoas, papel, contagem) e o selo de estado de cada grupo da lista. */
 function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; selo: Selo } {
   const pessoas = `${g.totalMembros} de ${g.limite}`;
+  // Spec 0003, seção 16: o aviso da administração vem antes de tudo.
+  if (g.situacao === 'bloqueado') return { linha: 'Bloqueado pela administração. Toque para saber mais.', selo: { texto: 'Bloqueado', tom: 'alerta' } };
+  if (g.situacao === 'suspenso') return { linha: `${pessoas} · só leitura por enquanto`, selo: { texto: 'Suspenso', tom: 'alerta' } };
   const dias = g.dataTroca ? diasEntre(hoje, g.dataTroca) : null;
   const troca = dias !== null && dias >= 0 ? (dias === 0 ? ' · troca hoje' : ` · troca em ${textoDias(dias)}`) : '';
   if (g.status === 'aberto') {
@@ -38,7 +41,7 @@ export default async function MeusGrupos() {
   const hoje = hojeEmSaoPaulo();
   const ativos = grupos.filter((g) => g.status !== 'encerrado');
   const passados = grupos.filter((g) => g.status === 'encerrado');
-  const portaFechada = ativos.find((g) => g.status === 'sorteado' && g.revelei === false);
+  const portaFechada = ativos.find((g) => g.status === 'sorteado' && g.revelei === false && g.situacao !== 'bloqueado');
   return (
     <div className="tela-grupos">
       <div className="wrap topo-grupos">
@@ -79,8 +82,8 @@ export default async function MeusGrupos() {
                   {ativos.map((g) => {
                     const s = situacao(g, hoje);
                     return (
-                      <Link className="g g-ativo" key={g.id} href={rota.grupo(g.id)}>
-                        <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
+                      <Link className="g g-ativo" key={g.id} href={g.situacao === 'bloqueado' ? rota.avisoDoGrupo(g.id) : rota.grupo(g.id)}>
+                        <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto && g.situacao !== 'bloqueado' ? rota.capaDoGrupo(g.id) : null} />
                         <div className="txt"><span className="nm">{g.nome}{g.souOrganizador && <span className="papel"> (você organiza)</span>}</span><span className="sub">{s.linha}</span></div>
                         <span className={`selo selo-${s.selo.tom}`}>{s.selo.texto}</span>
                         <IconeSeta className="seta" />
@@ -107,10 +110,12 @@ export default async function MeusGrupos() {
               <div className="rows old">
                 {passados.map((g) => (
                   <div className="g g-passado" key={g.id}>
-                    <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
+                    <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto && g.situacao !== 'bloqueado' ? rota.capaDoGrupo(g.id) : null} />
                     <div className="txt">
-                      <Link className="nm" href={rota.grupo(g.id)}>{g.nome}</Link>
-                      <span className="sub">{g.totalMembros === 1 ? '1 pessoa' : `${g.totalMembros} pessoas`}{g.tirei ? ` · você tirou ${g.tirei}` : ''}{g.dataTroca ? ` · ${formatarData(g.dataTroca)}` : ''}</span>
+                      <Link className="nm" href={g.situacao === 'bloqueado' ? rota.avisoDoGrupo(g.id) : rota.grupo(g.id)}>{g.nome}</Link>
+                      {g.situacao === 'bloqueado'
+                        ? <span className="sub">Bloqueado pela administração</span>
+                        : <span className="sub">{g.totalMembros === 1 ? '1 pessoa' : `${g.totalMembros} pessoas`}{g.tirei ? ` · você tirou ${g.tirei}` : ''}{g.dataTroca ? ` · ${formatarData(g.dataTroca)}` : ''}{g.situacao === 'suspenso' ? ' · suspenso' : ''}</span>}
                     </div>
                     {g.souOrganizador && (
                       <Link className="botao-icone" href={rota.copiarGrupo(g.id)} aria-label={`Copiar o grupo ${g.nome}`} title="Copiar o grupo para o ano que vem">

@@ -17,7 +17,7 @@ export default async function Casais({ params }: { params: Promise<{ id: string 
   const { membro } = await exigirMembro(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
-  const edita = membro.papel === 'organizador' && grupo.status === 'aberto';
+  const edita = membro.papel === 'organizador' && grupo.status === 'aberto' && !grupo.soLeitura;
   const [casais, pessoas] = await Promise.all([listarCasais(id), listarParticipantes(id)]);
   const nome = (a: string | null) => a ?? 'esperando entrar';
   const souOrg = membro.papel === 'organizador';

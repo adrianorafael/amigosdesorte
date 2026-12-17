@@ -22,9 +22,9 @@ export default async function ChamarATurma({ params }: { params: Promise<{ id: s
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const souOrg = membro.papel === 'organizador';
-  const codigo = grupo.status === 'aberto' ? await codigoAtivoDoGrupo(id) : null;
+  const codigo = grupo.status === 'aberto' && grupo.situacao === 'normal' ? await codigoAtivoDoGrupo(id) : null;
   // Spec 0004, RF-233: com "Entrar pelo celular" ligado, quem organiza cadastra os números aqui também.
-  const adicionaNumeros = souOrg && grupo.entrarPeloCelular && grupo.status !== 'encerrado';
+  const adicionaNumeros = souOrg && grupo.entrarPeloCelular && !grupo.soLeitura;
   return (
     <div className="tela-grupo">
       <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Convidar" quemVe="Quem abre o link e faz o cadastro já entra no grupo." />
@@ -41,7 +41,7 @@ export default async function ChamarATurma({ params }: { params: Promise<{ id: s
           ) : (
             <div className="ld-vazia vazio-com-icone">
               <span className="vazio-icone" aria-hidden="true"><IconeCadeado /></span>
-              <p>{grupo.status === 'encerrado' ? 'Este amigo secreto já aconteceu, então o convite está fechado.' : 'O sorteio já foi feito, então o convite está fechado.'}</p>
+              <p>{grupo.situacao === 'suspenso' ? 'O grupo está suspenso pela administração, então o convite está fechado.' : grupo.status === 'encerrado' ? 'Este amigo secreto já aconteceu, então o convite está fechado.' : 'O sorteio já foi feito, então o convite está fechado.'}</p>
               <Link className="btn btn-gold" href={rota.participantes(id)}>Ver a turma</Link>
             </div>
           )}

@@ -17,7 +17,7 @@ import { ERRO_INESPERADO, type Resultado } from '@/lib/resultado';
 export async function mandarLembrete(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);

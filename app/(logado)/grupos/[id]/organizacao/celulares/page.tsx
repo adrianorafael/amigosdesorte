@@ -19,7 +19,7 @@ export default async function CelularesDoGrupo({ params }: { params: Promise<{ i
   await exigirOrganizador(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
-  const encerrado = grupo.status === 'encerrado';
+  const encerrado = grupo.soLeitura;
 
   return (
     <div className="tela-grupo">

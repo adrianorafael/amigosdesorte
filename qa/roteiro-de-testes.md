@@ -846,6 +846,49 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
 4. Como admin, abra Atendimentos, filtro Denúncias. **Confira:** as denúncias aparecem;
    a do desejo mostra só o texto do desejo, sem dona nem quem denunciou.
 
+### 0003 CT-270 · Lista de grupos (seção 16)
+1. Como admin, abra Administração > Grupos. **Confira:** os grupos mais novos primeiro, cada
+   um com nome, quem organiza (link para a ficha da pessoa), pessoas, crianças, estado,
+   situação e data; nenhum campo de busca e nada na URL além de `/administracao/grupos`.
+2. Toque em "Sorteado" e depois em "Suspenso". **Confira:** a lista filtra sem mudar a URL.
+3. Com mais de 30 grupos, toque em "Ver mais grupos". **Confira:** os próximos aparecem
+   abaixo, sem repetir.
+
+### 0003 CT-271 · Auditoria do grupo
+1. No grupo da Ana, faça: editar o grupo, gerar código novo, marcar um casal, sortear,
+   publicar e curtir no mural, mandar mensagem anônima e remover alguém.
+2. Como admin, abra o grupo e "Ver a auditoria". **Confira:** cada ação com quem fez e
+   quando; a remoção diz quem removeu e quem saiu; **nenhum** par, texto do post, texto de
+   mensagem, mensagem anônima ou desejo aparece.
+3. Filtre por "Sorteio", depois por uma pessoa e por um período. **Confira:** só as ações
+   certas; "Ver ações mais antigas" traz as próximas.
+
+### 0003 CT-272 · Suspender e reativar grupo
+1. Na ficha do grupo, ⋮ > Suspender, com motivo. **Confira:** todos do grupo recebem "A
+   administração suspendeu..." no sino.
+2. Como Bruno (membro) e Ana (quem organiza), **confira:** a faixa fixa "Este grupo está
+   suspenso..." em todas as telas do grupo, o selo "Suspenso" em Meus grupos, quem tirei,
+   lista, mural e chat abrem para ler, os botões de gravar somem e o convite não abre.
+3. Tente uma ação de escrita por um link antigo (por exemplo, editar o grupo). **Confira:**
+   cai na página do aviso, com o Fale conosco.
+4. ⋮ > Reativar. **Confira:** a faixa some e todos recebem "...foi reativado".
+
+### 0003 CT-273 · Bloquear e desbloquear grupo
+1. ⋮ > Bloquear. **Confira:** todos recebem o aviso; em Meus grupos o grupo continua, com o
+   selo "Bloqueado" e sem foto, e leva à página do aviso.
+2. Abra qualquer página do grupo, a capa e o convite. **Confira:** nada abre; o chat não
+   lista o grupo.
+3. ⋮ > Desbloquear. **Confira:** tudo volta e todos recebem "...foi desbloqueado".
+
+### 0003 CT-274 · Auditoria da administração
+1. Depois do CT-272 e do CT-273, abra Auditoria. **Confira:** `admin.grupo.suspender`,
+   `reativar`, `bloquear`, `desbloquear` e as consultas, com o motivo quando houve.
+
+### 0003 CT-275 · Grupo parado também no banco
+1. No ambiente local, com o grupo suspenso, rode `npm run test:rls`. **Confira:**
+   `tests/rls/grupos-bloqueados.test.ts` passa (leitura sim, escrita não, auditoria só pelo
+   servidor).
+
 ## Entrar pelo celular (spec 0004)
 
 Números de celular fictícios no formato `DD9XXXXXXXX` (escolha os 8 últimos dígitos à

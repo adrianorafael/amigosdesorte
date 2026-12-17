@@ -97,6 +97,15 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/administracao/usuarios/{id}` | Ficha da conta e as ações Suspender, Reativar, Bloquear, Desbloquear, Encerrar as sessões e Banir | Administrador |
 | `/conta-bloqueada` | Aviso de conta bloqueada (ou encerrada), com o Fale conosco e Sair; `/conta-suspensa` redireciona para cá | Quem está com a conta bloqueada |
 
+### Administração de grupos (spec 0003, seção 16)
+
+| Rota | O que mostra | Quem abre |
+| --- | --- | --- |
+| `/administracao/grupos` | Todos os grupos: quem organiza, pessoas, crianças, estado, situação e data, com filtro por estado e situação e sem busca por nome | Administrador (os outros recebem 404) |
+| `/administracao/grupos/{id}` | Ficha do grupo e as ações Bloquear, Desbloquear, Suspender e Reativar | Administrador |
+| `/administracao/grupos/{id}/auditoria` | Todas as ações do grupo, com filtro por tipo, pessoa e período | Administrador |
+| `/aviso-do-grupo/{id}` | Aviso de grupo bloqueado ou suspenso, com o Fale conosco | Membro do grupo |
+
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 
 ## Stack

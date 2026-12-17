@@ -39,7 +39,7 @@ export default async function OrganizacaoKids({ params }: { params: Promise<{ id
     contarQuemNaoSeTira(id, irmaosLigados),
   ]);
   const comResponsavel = lista.filter((c) => c.responsaveis.length > 0);
-  const encerrado = grupo.status === 'encerrado';
+  const encerrado = grupo.soLeitura;
   const aberto = !encerrado && roda.status === 'aberto';
   const link = `${env.NEXT_PUBLIC_SITE_URL}${rota.amigosKids(id)}`;
 
@@ -58,7 +58,7 @@ export default async function OrganizacaoKids({ params }: { params: Promise<{ id
               <div><span>Sorteio</span><span className="v">{sorteio ? `número ${sorteio.numero}, feito em ${formatarData(hojeEmSaoPaulo(sorteio.criadoEm))}` : 'ainda não feito'}</span></div>
             </div>
             {encerrado ? (
-              <p style={{ marginTop: 16 }}>Este grupo já foi encerrado. O Amigos Kids fica só para leitura.</p>
+              <p style={{ marginTop: 16 }}>{grupo.situacao === 'suspenso' ? 'Este grupo está suspenso. O Amigos Kids fica só para leitura.' : 'Este grupo já foi encerrado. O Amigos Kids fica só para leitura.'}</p>
             ) : !organizoOKids ? (
               <p className="hint" style={{ marginTop: 16 }}>Quem sorteia as crianças agora é outra pessoa. Você continua vendo a lista e pode tirar uma criança.</p>
             ) : (

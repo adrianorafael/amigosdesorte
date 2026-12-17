@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Copiar grupo' };
 /** RN-36: formulário de criação preenchido com o grupo encerrado, data vazia, ninguém colocado. */
 export default async function CopiarGrupo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await exigirOrganizador(id);
+  await exigirOrganizador(id, { escrita: true });
   const g = await lerGrupo(id);
   if (!g || g.status !== 'encerrado') notFound();
   const hoje = hojeEmSaoPaulo();

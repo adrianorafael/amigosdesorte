@@ -1509,3 +1509,13 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .selo-estado.selo-bloqueada { background: oklch(95% 0.03 27); color: oklch(35% 0.12 27); }
 .selo-estado.selo-banida { background: oklch(30% 0.02 27); color: var(--paper); }
 .faixa-restricao { position: sticky; top: 8px; z-index: 5; }
+
+/* ---- Administração > Grupos e grupo bloqueado ou suspenso (spec 0003, seção 16) ---- */
+.filtros-admin button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--g-text); font: inherit; cursor: pointer; }
+.filtros-admin button:hover { color: var(--paper); }
+.filtros-admin button.on { background: var(--paper); color: var(--ink); font-weight: 700; }
+.lista-admin-grupos .linha-do-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filtros-auditoria { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; margin-bottom: 20px; }
+.filtros-auditoria .btn { min-height: 48px; }
+.faixa-grupo-suspenso { position: sticky; top: 0; z-index: 30; }
+.faixa-grupo-suspenso p { margin: 0; }

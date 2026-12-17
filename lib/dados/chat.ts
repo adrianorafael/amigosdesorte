@@ -41,11 +41,12 @@ const LADOS: Lado[] = ['para-quem-tirei', 'de-quem-me-tirou'];
 const QUEM_VOCE_TIROU = 'Quem você tirou';
 const SEU_AMIGO_SECRETO = 'Seu amigo secreto';
 const LEMBRETE_REFAZER = 'Se quem organiza refizer o sorteio, as conversas começam do zero e todo mundo é avisado.';
-const SO_LEITURA = 'Este grupo já foi encerrado. A conversa fica só para leitura.';
+const SO_LEITURA_ENCERRADO = 'Este grupo já foi encerrado. A conversa fica só para leitura.';
+const SO_LEITURA_SUSPENSO = 'Este grupo está suspenso pela administração. A conversa fica só para leitura.';
 
 /** Grupos em que a pessoa tem par no sorteio ativo (as conversas anônimas existem). */
 async function gruposComSorteio(usuarioId: string) {
-  return (await listarMeusGrupos(usuarioId)).filter((g) => g.participo && g.revelei !== null);
+  return (await listarMeusGrupos(usuarioId)).filter((g) => g.participo && g.revelei !== null && g.situacao !== 'bloqueado');
 }
 
 /**
@@ -118,8 +119,10 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
   const membro = await lerMembro(alvo.grupoId, usuarioId);
   if (!membro) return null;
   const grupo = await lerGrupo(alvo.grupoId);
-  if (!grupo) return null;
-  const encerrado = grupo.status === 'encerrado';
+  // Grupo bloqueado pela administração: ninguém lê nada dele (spec 0003, seção 16).
+  if (!grupo || grupo.situacao === 'bloqueado') return null;
+  const encerrado = grupo.soLeitura;
+  const SO_LEITURA = grupo.situacao === 'suspenso' ? SO_LEITURA_SUSPENSO : SO_LEITURA_ENCERRADO;
   const grupoId = alvo.grupoId;
 
   if (alvo.tipo === 'privada') {
@@ -228,7 +231,7 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
  * opção anônima, que só quem tirou vê, leva o nome depois de abrir a porta.
  */
 export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNovaMensagem[]> {
-  const meus = (await listarMeusGrupos(usuarioId)).filter((g) => g.status !== 'encerrado');
+  const meus = (await listarMeusGrupos(usuarioId)).filter((g) => g.status !== 'encerrado' && g.situacao === 'normal');
   return Promise.all(
     meus.map(async (g) => {
       const contatos = await listarContatos(g.id, usuarioId);

@@ -37,7 +37,7 @@ export async function convidarResponsavel(_: Resultado<string> | null, dados: Fo
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const convidadoId = uuidDe(dados, 'convidadoId');
@@ -63,7 +63,7 @@ export async function cancelarConviteKids(_: Resultado | null, dados: FormData):
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await cancelarConvite(grupoId, criancaId, sessao.usuarioId);
@@ -81,7 +81,7 @@ export async function responderConviteKids(_: Resultado | null, dados: FormData)
   const criancaId = uuidDe(dados, 'criancaId');
   const resposta = texto(dados, 'resposta');
   if (!grupoId || !criancaId || (resposta !== 'aceitar' && resposta !== 'recusar')) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirKidsAtivo(grupoId);
+  const { sessao } = await exigirKidsAtivo(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const aceitar = resposta === 'aceitar';
@@ -108,7 +108,7 @@ export async function deixarDeCuidar(_: Resultado | null, dados: FormData): Prom
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await deixar(grupoId, criancaId, sessao.usuarioId);

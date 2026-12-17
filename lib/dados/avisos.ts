@@ -18,7 +18,8 @@ export type TipoAviso =
   | 'kids_sorteio_feito' | 'kids_sorteio_refeito' | 'kids_sorteio_desfeito' | 'kids_crianca_removida'
   | 'todos_entraram'
   | 'mural_post' | 'mural_mencao' | 'mural_comentario' | 'mural_curtida' | 'mural_fixado'
-  | 'kids_convite_responsavel' | 'kids_convite_aceito' | 'kids_convite_recusado';
+  | 'kids_convite_responsavel' | 'kids_convite_aceito' | 'kids_convite_recusado'
+  | 'grupo_bloqueado' | 'grupo_desbloqueado' | 'grupo_suspenso' | 'grupo_reativado';
 
 export type Aviso = {
   usuarioId: string;

@@ -18,12 +18,15 @@ export async function entrarPeloCodigo(codigo: string, usuarioId: string): Promi
       select grupo_id from public.convites where codigo = ${codigo} and revogado_em is null
     `;
     if (!conv) return { ok: false, motivo: 'convite' } as const;
-    const [g] = await tx<{ id: string; status: string; total_membros: number; limite: number; nome: string }[]>`
-      select id, status, total_membros, limite, nome from public.grupos where id = ${conv.grupo_id} for update
+    const [g] = await tx<{ id: string; status: string; total_membros: number; limite: number; nome: string; parado: boolean }[]>`
+      select id, status, total_membros, limite, nome, (bloqueado_em is not null or suspenso_em is not null) as parado
+        from public.grupos where id = ${conv.grupo_id} for update
     `;
     if (!g) return { ok: false, motivo: 'convite' } as const;
     const [ja] = await tx`select 1 from public.membros where grupo_id = ${g.id} and usuario_id = ${usuarioId}`;
     if (ja) return { ok: true, grupoId: g.id, jaEra: true } as const;
+    // Spec 0003, seção 16: grupo bloqueado ou suspenso não recebe ninguém (como convite trocado).
+    if (g.parado) return { ok: false, motivo: 'convite' } as const;
     const [bloq] = await tx`select 1 from public.grupo_bloqueios where grupo_id = ${g.id} and usuario_id = ${usuarioId}`;
     // Bloqueio responde igual a grupo cheio: não revela o bloqueio (RN-10).
     if (bloq) return { ok: false, motivo: 'cheio' } as const;

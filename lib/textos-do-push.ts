@@ -93,6 +93,11 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   mural_comentario: rota.mural,
   mural_curtida: rota.mural,
   mural_fixado: rota.mural,
+  // Spec 0003, seção 16: bloquear e suspender levam à página que explica; o resto, ao grupo.
+  grupo_bloqueado: rota.avisoDoGrupo,
+  grupo_desbloqueado: rota.grupo,
+  grupo_suspenso: rota.avisoDoGrupo,
+  grupo_reativado: rota.grupo,
 };
 
 /** Todos os tipos de aviso, para os testes conferirem um a um. */

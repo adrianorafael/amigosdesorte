@@ -25,7 +25,7 @@ export default async function QuemNaoSeTira({ params }: { params: Promise<{ id: 
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const { organizoOKids } = papelNoKids(sessao, membro, roda);
-  const edita = organizoOKids && grupo.status !== 'encerrado' && roda.status === 'aberto';
+  const edita = organizoOKids && !grupo.soLeitura && roda.status === 'aberto';
   const [pares, lista] = await Promise.all([listarQuemNaoSeTira(id, roda.irmaosPodemSeTirar), listarCriancas(id, sessao.usuarioId)]);
   const marcados = pares.filter((p) => !p.mesmaCasa);
 

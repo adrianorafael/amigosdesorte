@@ -31,7 +31,7 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
   if (!grupo) notFound();
   const souOrg = membro.papel === 'organizador';
   const [pessoas, bloqueados] = await Promise.all([listarParticipantes(id), souOrg ? listarBloqueados(id) : Promise.resolve([])]);
-  const podeRemover = souOrg && grupo.status !== 'encerrado';
+  const podeRemover = souOrg && !grupo.soLeitura;
   // RN-56: com o sorteio das crianças feito, a confirmação diz quais crianças saem junto.
   const kids = podeRemover ? await lerRodaKids(id) : null;
   const criancasQueSaem = new Map<string, string[]>();

@@ -38,6 +38,8 @@ export const rota = {
   deQuemMeTirou: (id: string) => `/grupos/${id}/mensagens/de-quem-me-tirou`,
   conversaPrivada: (id: string, membroId: string) => `/grupos/${id}/mensagens/com/${membroId}`,
   capaDoGrupo: (id: string) => `/grupos/${id}/capa`,
+  /** Grupo bloqueado ou suspenso pela administração: a página que explica (spec 0003, seção 16). */
+  avisoDoGrupo: (id: string) => `/aviso-do-grupo/${id}`,
   mural: (id: string) => `/grupos/${id}/mural`,
   chamarATurma: (id: string) => `/grupos/${id}/chamar-a-turma`,
   organizacao: (id: string) => `/grupos/${id}/organizacao`,
@@ -72,6 +74,10 @@ export const rota = {
   painelAdmin: () => '/administracao',
   adminUsuarios: () => '/administracao/usuarios',
   adminUsuario: (id: string) => `/administracao/usuarios/${id}`,
+  /** Spec 0003, seção 16: lista de grupos (sem busca por nome), ficha e auditoria do grupo. */
+  adminGrupos: () => '/administracao/grupos',
+  adminGrupo: (id: string) => `/administracao/grupos/${id}`,
+  adminAuditoriaDoGrupo: (id: string) => `/administracao/grupos/${id}/auditoria`,
   adminAuditoria: () => '/administracao/auditoria',
   adminAuditoriaPagina: (n: number) => `/administracao/auditoria/pagina/${n}`,
   adminEquipe: () => '/administracao/equipe',

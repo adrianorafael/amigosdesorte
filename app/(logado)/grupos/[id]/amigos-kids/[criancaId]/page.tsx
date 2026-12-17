@@ -31,7 +31,7 @@ export default async function PerfilDaCrianca({ params }: { params: Promise<{ id
   if (!crianca) notFound();
   const deQuem = filhoDe(crianca.responsaveis.map((r) => r.apelido));
   const responsaveis = crianca.responsaveis.map((r) => (r.usuarioId === sessao.usuarioId ? 'você' : r.apelido));
-  const encerrado = grupo.status === 'encerrado';
+  const encerrado = grupo.soLeitura;
   const pessoa = { id: crianca.id, nome: crianca.nome, apelido: null, avatar: crianca.avatar };
   // RF-091: só quem cuida vê a lista; para o resto do grupo, nem a contagem.
   const desejos = crianca.minha ? (await listarDesejosDaCrianca(id, criancaId, sessao.usuarioId)).length : 0;

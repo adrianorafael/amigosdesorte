@@ -19,6 +19,7 @@ export async function grupoComEntradaPeloCelular(codigo: string): Promise<GrupoD
     select g.id, g.nome, g.status, g.total_membros >= g.limite as cheio
       from public.convites c join public.grupos g on g.id = c.grupo_id
      where c.codigo = ${codigo} and c.revogado_em is null and g.entrar_pelo_celular
+       and g.bloqueado_em is null and g.suspenso_em is null
   `;
   return g ? { grupoId: g.id, nome: g.nome, status: g.status, cheio: g.cheio } : null;
 }

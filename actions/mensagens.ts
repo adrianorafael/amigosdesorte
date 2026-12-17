@@ -12,7 +12,7 @@ export async function enviarMensagemAnonima(_: Resultado | null, dados: FormData
   const grupoId = uuidDe(dados, 'grupoId');
   const lado = texto(dados, 'lado') as Lado;
   if (!grupoId || !LADOS.includes(lado)) return { erro: ERRO_INESPERADO };
-  const { sessao, membro } = await exigirMembro(grupoId);
+  const { sessao, membro } = await exigirMembro(grupoId, { escrita: true });
   if (!membro.participaSorteio) return { erro: 'Quem só organiza não participa das mensagens.' };
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };

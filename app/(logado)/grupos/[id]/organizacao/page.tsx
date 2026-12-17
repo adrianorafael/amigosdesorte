@@ -37,7 +37,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
   const noSorteio = participantes.filter((p) => p.participa);
   const semLista = noSorteio.filter((p) => !p.listaPronta);
   const aberto = grupo.status === 'aberto';
-  const encerrado = grupo.status === 'encerrado';
+  const encerrado = grupo.soLeitura;
   const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
   // A caixa "Sortear as crianças do Amigos Kids junto" e o lembrete depois do sorteio (RN-48).
   const organizoOKids = kids ? papelNoKids(sessao, membro, kids).organizoOKids : false;
@@ -52,7 +52,13 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
         quemVe="Só você, que organiza, vê esta página. Nem você vê quem tirou quem." />
       <div className="sheet">
         <div className="wrap miolo secoes">
-          {encerrado ? (
+          {grupo.situacao === 'suspenso' ? (
+            <section aria-labelledby="t-suspenso">
+              <h2 className="slab h3" id="t-suspenso">Grupo suspenso</h2>
+              <p>A administração suspendeu este grupo. Enquanto durar, nada da organização muda: nem sorteio, nem convite, nem a turma.</p>
+              <Link className="btn btn-gold" href={rota.faleConosco()}>Fale conosco</Link>
+            </section>
+          ) : encerrado ? (
             <section aria-labelledby="t-copiar">
               <h2 className="slab h3" id="t-copiar">Ano que vem</h2>
               <p>O grupo encerrado fica só para leitura. Copie para começar o próximo com a mesma turma.</p>

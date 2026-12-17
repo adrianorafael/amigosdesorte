@@ -134,17 +134,42 @@ export const lerMembro = cache(async (grupoId: string, usuarioId: string): Promi
   return m ? { grupoId, papel: m.papel, participaSorteio: m.participa_sorteio } : null;
 });
 
-/** Membro do grupo, ou 404 (nunca 403: não revela que o grupo existe). */
-export async function exigirMembro(grupoId: string): Promise<{ sessao: Sessao; membro: Membro }> {
+/** Situação do grupo para a administração (spec 0003, seção 16). */
+export type SituacaoDoGrupo = 'normal' | 'bloqueado' | 'suspenso';
+
+/** Bloqueado vence suspenso: quem bloqueia um grupo suspenso fecha tudo. */
+export const lerSituacaoDoGrupo = cache(async (grupoId: string): Promise<SituacaoDoGrupo> => {
+  if (!ehUuid(grupoId)) return 'normal';
+  const [g] = await sql<{ bloqueado: boolean; suspenso: boolean }[]>`
+    select bloqueado_em is not null as bloqueado, suspenso_em is not null as suspenso
+      from public.grupos where id = ${grupoId}
+  `;
+  if (!g) return 'normal';
+  return g.bloqueado ? 'bloqueado' : g.suspenso ? 'suspenso' : 'normal';
+});
+
+/** Opções das guardas do grupo. `escrita`: a ação grava algo no grupo. */
+export type OpcoesDoGrupo = { escrita?: boolean };
+
+/**
+ * Membro do grupo, ou 404 (nunca 403: não revela que o grupo existe).
+ *
+ * Grupo bloqueado pela administração: ninguém lê nem grava; vai para a página de aviso.
+ * Grupo suspenso: lê, mas toda ação com `escrita` vai para a mesma página, que explica
+ * que o grupo está só para leitura (a interface já esconde os botões; isto é a guarda).
+ */
+export async function exigirMembro(grupoId: string, opcoes: OpcoesDoGrupo = {}): Promise<{ sessao: Sessao; membro: Membro }> {
   const sessao = await exigirSessao();
   const membro = await lerMembro(grupoId, sessao.usuarioId);
   if (!membro) notFound();
+  const situacao = await lerSituacaoDoGrupo(grupoId);
+  if (situacao === 'bloqueado' || (situacao === 'suspenso' && opcoes.escrita)) redirect(rota.avisoDoGrupo(grupoId));
   return { sessao, membro };
 }
 
 /** Quem organiza o grupo. A conta de convidado nunca organiza (spec 0004, RF-239): 404. */
-export async function exigirOrganizador(grupoId: string): Promise<{ sessao: Sessao; membro: Membro }> {
-  const r = await exigirMembro(grupoId);
+export async function exigirOrganizador(grupoId: string, opcoes: OpcoesDoGrupo = {}): Promise<{ sessao: Sessao; membro: Membro }> {
+  const r = await exigirMembro(grupoId, opcoes);
   if (r.membro.papel !== 'organizador') notFound();
   if ((await lerPerfil(r.sessao.usuarioId)).contaDeConvidado) notFound();
   return r;

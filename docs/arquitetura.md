@@ -297,6 +297,17 @@ de escrita de quem está suspenso (`restricao`), menos Fale conosco, avisos, den
 excluir a conta. No banco, `privado.conta_liberada` corta a leitura pela API e
 `privado.conta_pode_escrever` corta a escrita direta (spec 0003, seção 15).
 
+Grupo bloqueado ou suspenso (spec 0003, seção 16): `lerSituacaoDoGrupo()` (`lib/acesso.ts`,
+com `cache`) lê `bloqueado_em` e `suspenso_em`. `exigirMembro()` e `exigirOrganizador()`
+(e as guardas do Amigos Kids, que repassam as opções) levam a `/aviso-do-grupo/[id]` quando o
+grupo está bloqueado, ou quando está suspenso e a ação passa `{ escrita: true }`. As páginas
+usam `grupo.soLeitura` (encerrado, bloqueado ou suspenso) para esconder os botões, e o layout
+do grupo mostra a faixa do suspenso. No banco, políticas restritivas e o gatilho
+`zz_grupo_parado` repetem a regra. A auditoria do grupo é escrita por gatilhos
+(`privado.eventos_do_grupo`); quando quem faz não vem da API, o servidor marca
+`app.ator` na transação com `marcarQuemFaz()` (`lib/auditoria-do-grupo.ts`). A leitura fica
+em `lib/dados/admin/grupos.ts` e as frases em `lib/servicos/admin-grupos.ts`.
+
 O Fale conosco (`/fale-conosco`) grava em `atendimentos` pela via 2; a tela Atendimentos
 junta esses pedidos e as denúncias. O botão de denunciar (`components/botao-denunciar.tsx`)
 chama `denunciarItem`, que copia só o texto do alvo e nunca guarda par: denúncia de desejo

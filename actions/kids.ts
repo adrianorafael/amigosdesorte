@@ -52,7 +52,7 @@ function lerCrianca(dados: FormData) {
 export async function ligarAmigosKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await ligarKids(grupoId, sessao.usuarioId);
@@ -66,7 +66,7 @@ export async function ligarAmigosKids(_: Resultado | null, dados: FormData): Pro
 export async function desligarAmigosKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (texto(dados, 'confirmacao').trim().toLowerCase() !== 'desligar') return { erro: 'Digite desligar para confirmar.' };
@@ -81,7 +81,7 @@ export async function desligarAmigosKids(_: Resultado | null, dados: FormData): 
 export async function cadastrarCrianca(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirKidsAtivo(grupoId);
+  const { sessao } = await exigirKidsAtivo(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerCrianca(dados);
@@ -106,7 +106,7 @@ export async function editarCrianca(_: Resultado | null, dados: FormData): Promi
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerCrianca(dados);
@@ -124,7 +124,7 @@ export async function escolherAvatarDaCrianca(_: Resultado | null, dados: FormDa
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const { sessao } = await exigirResponsavel(grupoId, criancaId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const valor = texto(dados, 'avatar');
@@ -147,7 +147,7 @@ export async function tirarCrianca(_: Resultado | null, dados: FormData): Promis
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao, membro, roda } = await exigirKidsAtivo(grupoId);
+  const { sessao, membro, roda } = await exigirKidsAtivo(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const papel = papelNoKids(sessao, membro, roda);
@@ -164,7 +164,7 @@ const TRAVADO = 'O sorteio das crianças já foi feito. Desfaça o sorteio para 
 export async function salvarParKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  await exigirOrganizadorKids(grupoId);
+  await exigirOrganizadorKids(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const a = uuidDe(dados, 'criancaA');
@@ -184,7 +184,7 @@ export async function apagarParKids(_: Resultado | null, dados: FormData): Promi
   const grupoId = uuidDe(dados, 'grupoId');
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id) || id <= 0) return { erro: ERRO_INESPERADO };
-  await exigirOrganizadorKids(grupoId);
+  await exigirOrganizadorKids(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if ((await apagarPar(grupoId, id)) === 'sorteado') return { erro: TRAVADO };
@@ -196,8 +196,8 @@ export async function apagarParKids(_: Resultado | null, dados: FormData): Promi
 export async function mudarIrmaosKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
-  await exigirKidsAtivo(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
+  await exigirKidsAtivo(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await mudarIrmaos(grupoId, sessao.usuarioId, texto(dados, 'ligar') === 'sim');
@@ -209,7 +209,7 @@ export async function mudarIrmaosKids(_: Resultado | null, dados: FormData): Pro
 async function sortearKids(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number }>> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizadorKids(grupoId);
+  const { sessao } = await exigirOrganizadorKids(grupoId, { escrita: true });
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   return sortearAsCriancas(grupoId, sessao.usuarioId, refazer);
@@ -229,7 +229,7 @@ export async function sortearDeNovoKids(_: unknown, dados: FormData) {
 export async function desfazerSorteioKids(_: unknown, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizadorKids(grupoId);
+  const { sessao } = await exigirOrganizadorKids(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`kids-desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };

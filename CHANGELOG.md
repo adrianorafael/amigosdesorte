@@ -7,6 +7,25 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Administração > Grupos (spec 0003, seção 16, RF-280 a RF-282). Lista de todos os grupos em
+  `/administracao/grupos`, de 30 em 30, sem busca por nome, com quem organiza (link para a
+  ficha da pessoa), pessoas, crianças do Amigos Kids, estado, situação e data, e filtros por
+  estado e situação. Ficha do grupo em `/administracao/grupos/[id]`, com Bloquear ou
+  Desbloquear e Suspender ou Reativar no ⋮ (confirmação e motivo opcional). Auditoria do grupo
+  em `/administracao/grupos/[id]/auditoria`: todas as ações do grupo com quem fez e quando,
+  filtro por tipo, pessoa e período, de 50 em 50. Nunca guarda par, texto de mensagem, autor
+  de mensagem anônima, texto do mural, desejo, nome de criança nem quem denunciou.
+- Grupo bloqueado e grupo suspenso (RN-271 a RN-273). Bloqueado: ninguém entra (páginas,
+  convite, capa e chat), o grupo fica em Meus grupos com o selo "Bloqueado" e leva a
+  `/aviso-do-grupo/[id]`, com o Fale conosco. Suspenso: todos leem e ninguém grava, com faixa
+  fixa em todas as telas do grupo e selo em Meus grupos. Avisos novos, sempre ligados:
+  `grupo_bloqueado`, `grupo_desbloqueado`, `grupo_suspenso` e `grupo_reativado`.
+- Migração `20261218000150_grupos_bloqueio_suspensao_e_eventos` (expandir): `grupos.bloqueado_em`
+  e `grupos.suspenso_em`, `privado.grupo_liberado` e `privado.grupo_editavel` com políticas
+  restritivas em todas as tabelas do grupo e na capa, o gatilho `zz_grupo_parado` que recusa
+  gravar pela via 2, a tabela `eventos_dos_grupos` (RLS ligada, sem política e sem grant)
+  preenchida por gatilhos, e os quatro avisos no `check`. Rollback no cabeçalho do arquivo.
+
 - Administração: lista de usuários, suspender, bloquear e banir (spec 0003, seção 15).
   `/administracao/usuarios` lista todas as contas com apelido, nome, e-mail, celular,
   cadastro, último login, estado (Ativa, Suspensa, Bloqueada, Banida) e grupos com o papel,

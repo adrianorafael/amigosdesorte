@@ -43,7 +43,7 @@ export async function criarGrupo(_: Resultado | null, dados: FormData): Promise<
   let origem: { grupoId: string; nome: string } | null = null;
   if (origemId) {
     if (!ehUuid(origemId)) return { erro: ERRO_INESPERADO };
-    const { membro } = await exigirOrganizador(origemId);
+    const { membro } = await exigirOrganizador(origemId, { escrita: true });
     const g = await lerGrupo(membro.grupoId);
     if (!g || g.status !== 'encerrado') return { erro: 'Só dá para copiar um grupo que já foi encerrado.' };
     origem = { grupoId: g.id, nome: g.nome };
@@ -92,7 +92,7 @@ async function avisarGrupoReaberto(origemId: string, novoId: string, nome: strin
 export async function editarGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = String(dados.get('grupoId') ?? '');
   if (!ehUuid(grupoId)) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const g = await lerGrupo(grupoId);
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
@@ -113,7 +113,7 @@ export async function editarGrupo(_: Resultado | null, dados: FormData): Promise
 export async function gerarCodigoNovo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = String(dados.get('grupoId') ?? '');
   if (!ehUuid(grupoId)) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`codigo-novo:${grupoId}`, 5, DIA))) return { erro: ERRO_LIMITE };

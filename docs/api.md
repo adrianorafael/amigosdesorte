@@ -69,6 +69,8 @@ grupo; quem escreve vem sempre da sessão.
 | `enviarAtendimento` | `fale-conosco.ts` | Qualquer pessoa. Sem login, só os assuntos conta e LGPD, com e-mail de contato | Sem login: 3/hora e 10/dia por IP; logada: 5/hora e 20/dia por pessoa |
 | `consultarPessoa` | `admin-usuarios.ts` | Administrador. Busca por e-mail exato ou id, com motivo; toda consulta vai para a auditoria | 30/hora e 200/dia por administrador |
 | `aplicarMedidaNaPessoa`, `desfazerMedidaDaPessoa` | `admin-usuarios.ts` | Administrador, com motivo e consulta auditada nos últimos 30 minutos. Ninguém aplica medida em administrador nem em si mesmo | 30/hora por administrador |
+| `carregarGrupos`, `carregarEventosDoGrupo` | `admin-grupos.ts` | Administrador. Próxima página da lista de grupos (filtro de estado e situação, nunca nome) e da auditoria do grupo (tipo, pessoa, período), por cursor | 600/hora por administrador |
+| `mudarSituacaoDoGrupo` | `admin-grupos.ts` | Administrador. Bloquear, desbloquear, suspender ou reativar o grupo, com motivo opcional; auditoria da administração, evento do grupo e aviso a todos na mesma transação | 30/hora por administrador (o mesmo das medidas em pessoa) |
 | `darPapelDeAdministrador`, `tirarPapelDeAdministrador` | `admin-equipe.ts` | Só o dono (conta do `ADMIN_EMAIL`). Até 3 administradores além do dono | 10/hora |
 | `responderAoAtendimento`, `arquivarOAtendimento`, `verEmailDoAtendimento` | `admin-atendimentos.ts` | Administrador. Ver o e-mail de contato pede motivo e vai para a auditoria | 60/hora por administrador |
 | `entrarDeTeste` | `teste.ts` | Só fora de produção, com `LOGIN_DE_TESTE=ligado` | 5 a cada 15 min por e-mail |

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Cadastrar uma criança' };
 export default async function CadastrarCrianca({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!ehUuid(id)) notFound();
-  const { roda } = await exigirKidsAtivo(id);
+  const { roda } = await exigirKidsAtivo(id, { escrita: true });
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const fechado = grupo.status === 'encerrado' || roda.status !== 'aberto';

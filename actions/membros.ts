@@ -32,7 +32,7 @@ export async function removerParticipante(_: Resultado | null, dados: FormData):
   const grupoId = uuidDe(dados, 'grupoId');
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const r = await m.removerParticipante(grupoId, sessao.usuarioId, alvoId);
@@ -48,7 +48,7 @@ export async function liberarParticipante(_: Resultado | null, dados: FormData):
   const grupoId = uuidDe(dados, 'grupoId');
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
-  await exigirOrganizador(grupoId);
+  await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   await m.liberarParticipante(grupoId, alvoId);
@@ -61,7 +61,7 @@ export async function transferirOrganizacao(_: Resultado | null, dados: FormData
   const grupoId = uuidDe(dados, 'grupoId');
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const ok = await sql.begin((tx) => m.transferirOrganizacao(tx, grupoId, sessao.usuarioId, alvoId));
@@ -74,7 +74,7 @@ export async function transferirOrganizacao(_: Resultado | null, dados: FormData
 export async function excluirGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
@@ -92,7 +92,7 @@ export async function excluirGrupo(_: Resultado | null, dados: FormData): Promis
 export async function encerrarGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao } = await exigirOrganizador(grupoId, { escrita: true });
   const recusaDaConta = await recusaDeEscritaDaSessao();
   if (recusaDaConta) return { erro: recusaDaConta };
   const ok = await m.encerrarGrupo(grupoId, sessao.usuarioId);

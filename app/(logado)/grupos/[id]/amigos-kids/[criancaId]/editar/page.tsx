@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: 'Editar a criança' };
 export default async function EditarCrianca({ params }: { params: Promise<{ id: string; criancaId: string }> }) {
   const { id, criancaId } = await params;
   if (!ehUuid(id) || !ehUuid(criancaId)) notFound();
-  const { sessao, roda, crianca } = await exigirResponsavel(id, criancaId);
+  const { sessao, roda, crianca } = await exigirResponsavel(id, criancaId, { escrita: true });
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const encerrado = grupo.status === 'encerrado';
