@@ -23,7 +23,7 @@ export function FormPrimeiroAcesso({ codigo, soPin }: { codigo: string; soPin: b
       <input type="hidden" name="codigo" value={codigo} />
       <MensagemDoFormulario estado={estado} />
       {!soPin && (
-        <Campo id="nome" rotulo="Como você quer ser chamado?" dica="É o nome que aparece na portinha e na lista do grupo." erro={erros.nome}>
+        <Campo id="nome" rotulo="Como você quer ser chamado?" dica="É o nome que aparece no sorteio e na lista do grupo." erro={erros.nome}>
           {(p) => <input {...p} name="nome" className="input" autoComplete="nickname" maxLength={24} required value={nome} onChange={(e) => setNome(e.target.value)} />}
         </Campo>
       )}

@@ -66,7 +66,7 @@ export default async function FichaDaPessoa({ params }: { params: Promise<{ id: 
   // Ordem do menu: da mais leve à mais grave; banir por último, em vermelho (RN do dono).
   const medidas: ItemDoMenu[] = [
     { rotulo: 'Restringir', confirmar: { acao: aplicarMedidaNaPessoa, campos: {}, titulo: `Restringir ${nome}?`, botao: 'Restringir', enviando: 'Aplicando', classeBotao: 'btn btn-green',
-      texto: medida('restricao', 'A pessoa continua vendo os grupos e a porta, mas não escreve recado nem mensagem, não cria nem entra em grupo e não sorteia. Ela recebe um aviso.') } },
+      texto: medida('restricao', 'A pessoa continua vendo os grupos e quem tirou, mas não escreve recado nem mensagem, não cria nem entra em grupo e não sorteia. Ela recebe um aviso.') } },
     { rotulo: 'Suspender', confirmar: { acao: aplicarMedidaNaPessoa, campos: {}, titulo: `Suspender ${nome}?`, botao: 'Suspender', enviando: 'Aplicando', classeBotao: 'btn btn-green',
       texto: medida('suspensao', 'A pessoa só vê a página de conta suspensa, de onde baixa os dados ou exclui a conta. O sorteio dos grupos continua valendo e ninguém do grupo é avisado.') } },
     { rotulo: 'Encerrar as sessões', confirmar: { acao: aplicarMedidaNaPessoa, campos: {}, titulo: `Encerrar as sessões de ${nome}?`, botao: 'Encerrar as sessões', enviando: 'Encerrando', classeBotao: 'btn btn-green',

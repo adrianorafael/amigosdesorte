@@ -133,7 +133,7 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   // Antes de abrir a porta, a lista da Carla não tem linha diferente.
   await carla.goto(`/grupos/${grupoId}/mensagens`);
   await expect(carla.locator('.contatos li.duplo')).toHaveCount(0);
-  await carla.goto(`/grupos/${grupoId}/minha-porta`);
+  await carla.goto(`/grupos/${grupoId}/quem-tirei`);
   await carla.locator('button.leaf').click();
   const tirado = (await carla.locator('.inside .nm').textContent())!.trim();
   expect(['Ana', 'Bruno']).toContain(tirado);

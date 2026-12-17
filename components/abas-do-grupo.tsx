@@ -22,7 +22,7 @@ type Aba = { href: string; rotulo: string; icone: React.ReactNode; extra?: React
 
 /** As cinco páginas com abas. As outras (organizar, editar, conversas...) são subpáginas com Voltar. */
 export function paginasComAbas(id: string): string[] {
-  return [rota.grupo(id), rota.listaDeDesejos(id), rota.minhaPorta(id), rota.mural(id), rota.participantes(id)];
+  return [rota.grupo(id), rota.listaDeDesejos(id), rota.quemTirei(id), rota.mural(id), rota.participantes(id)];
 }
 
 /**
@@ -46,13 +46,13 @@ export function AbasDoGrupo({ grupoId, status, participo, recadosNovos, portaFec
       ? [
           { href: rota.listaDeDesejos(grupoId), rotulo: 'Minha lista', icone: <IconeLista /> },
           {
-            href: rota.minhaPorta(grupoId),
+            href: rota.quemTirei(grupoId),
             rotulo: 'Quem tirei',
             icone: <IconePresente />,
             extra: trancada ? (
               <span className="aba-cadeado"><IconeCadeadoPequeno /><span className="sr-only">, abre depois do sorteio</span></span>
             ) : portaFechada ? (
-              <span className="aba-ponto"><span className="sr-only">, porta ainda fechada</span></span>
+              <span className="aba-ponto"><span className="sr-only">, sorteio ainda não revelado</span></span>
             ) : null,
           },
         ]

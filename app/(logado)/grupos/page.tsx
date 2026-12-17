@@ -23,7 +23,7 @@ function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; selo: Selo 
     return { linha: `${pessoas} · ${listas}${troca}`, selo: { texto: 'Esperando o sorteio', tom: 'neutro' } };
   }
   const sorteado = g.sorteadoEm ? `sorteado dia ${Number(hojeEmSaoPaulo(g.sorteadoEm).slice(8, 10))}` : 'sorteado';
-  if (g.revelei === false) return { linha: `${pessoas} · ${sorteado}${troca}`, selo: { texto: 'Falta abrir a porta', tom: 'alerta' } };
+  if (g.revelei === false) return { linha: `${pessoas} · ${sorteado}${troca}`, selo: { texto: 'Falta ver quem tirou', tom: 'alerta' } };
   return { linha: `${pessoas} · ${sorteado}${troca}`, selo: { texto: 'Sorteio feito', tom: 'ok' } };
 }
 
@@ -49,10 +49,10 @@ export default async function MeusGrupos() {
               </CapaPorta>
               <div>
                 <span className="cap">{portaFechada.nome}</span>
-                <div className="nm">Sua porta abriu</div>
+                <div className="nm">O sorteio saiu</div>
                 <span className="cap">O sorteio saiu. Descubra quem você tirou.</span>
               </div>
-              <Link className="btn btn-gold" href={rota.minhaPorta(portaFechada.id)}>Ver quem eu tirei</Link>
+              <Link className="btn btn-gold" href={rota.quemTirei(portaFechada.id)}>Ver quem eu tirei</Link>
             </div>
           )}
         </section>

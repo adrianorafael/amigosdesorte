@@ -13,7 +13,7 @@ const campos: [string, string, string][] = [
   ['E-mail da conta', 'Identificar a sua conta no login e juntar Google, Facebook e Microsoft da mesma pessoa. Nunca aparece para outra pessoa e não mandamos e-mail.', 'Até você excluir a conta'],
   ['Identificador do Google, Facebook ou Microsoft', 'Fazer o login', 'Até você excluir a conta'],
   ['Nome completo', 'Quem te tirou saber quem você é; lista de participantes do grupo', 'Até você excluir a conta'],
-  ['Como te chamam (apelido)', 'Nome mostrado no grupo, na porta e no mural', 'Até você excluir a conta'],
+  ['Como te chamam (apelido)', 'Nome mostrado no grupo, no sorteio e no mural', 'Até você excluir a conta'],
   ['Aceite dos termos (versão e data)', 'Provar o seu consentimento', 'Até você excluir a conta'],
   ['Celular (só o DDD e o número, sem o código do país)', 'Reconhecer a mesma pessoa entre convites: quem entra pelo celular num grupo e quem entra pelo Google são a mesma conta quando o número é o mesmo. Pedido de toda conta. Nunca aparece para outra pessoa do grupo, e não mandamos mensagem para ele', 'Até você excluir a conta'],
   ['PIN de quem entra pelo celular (guardado só como um resumo cifrado, que não dá para reverter)', 'Conferir que é você ao entrar pelo celular', 'Até completar a conta com o Google ou excluir a conta'],

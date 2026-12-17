@@ -43,7 +43,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
         <div className="wrap miolo secoes amigos-kids">
           <section aria-labelledby="t-kids-sobre">
             <h2 className="sr-only" id="t-kids-sobre">Sobre o Amigos Kids</h2>
-            <p>O amigo secreto das crianças deste grupo. Cada responsável cadastra as crianças da casa e, depois do sorteio, abre a porta por elas.</p>
+            <p>O amigo secreto das crianças deste grupo. Cada responsável cadastra as crianças da casa e, depois do sorteio, vê por elas quem elas tiraram.</p>
             <p className="hint">{criancas(roda.totalCriancas)} até agora. O sorteio das crianças chega em breve.</p>
             {grupo.status === 'sorteado' && podeCadastrar && (
               <p className="hint">O convite do grupo já fechou, mas quem está no grupo ainda cadastra crianças.</p>

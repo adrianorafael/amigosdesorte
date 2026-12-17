@@ -103,7 +103,7 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   await expect(abas.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page');
   await expect(carla.getByRole('link', { name: 'Organizar o grupo' })).toHaveCount(0);
   await abas.getByRole('link', { name: /Quem tirei/ }).click();
-  await carla.waitForURL(/\/minha-porta$/);
+  await carla.waitForURL(/\/quem-tirei$/);
   await expect(carla.locator('main')).toContainText('Abre depois do sorteio');
   await abas.getByRole('link', { name: 'Minha lista' }).click();
   await carla.waitForURL(/\/lista-de-desejos$/);
@@ -139,7 +139,7 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
 
   // Bruno abre a porta: o nome não vem no HTML antes do toque.
   const bruno = await entrar(browser, 'bruno@example.com');
-  await bruno.goto(`/grupos/${grupoId}/minha-porta`);
+  await bruno.goto(`/grupos/${grupoId}/quem-tirei`);
   const antes = await bruno.content();
   for (const nome of ['Carla', 'Davi', 'Ana Prado']) expect(antes).not.toContain(nome);
   await bruno.locator('button.leaf').click();

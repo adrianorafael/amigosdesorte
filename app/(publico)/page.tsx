@@ -52,7 +52,7 @@ export default async function PaginaInicial() {
             <h1 className="slab h1">Amigo secreto sem papelzinho e sem confusão</h1>
             <p className="lead">Monte o amigo secreto, convide sua turma pelo link e divirtam-se!</p>
             <Link className="btn btn-gold" href={logado ? rota.criarGrupo() : rota.entrar()}>
-              Criar o calendário do grupo
+              Criar um grupo
             </Link>
             <CampoCodigo rotulo="Recebeu um código de convite?" />
           </div>

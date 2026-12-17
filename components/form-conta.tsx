@@ -15,7 +15,7 @@ export function FormConta({ nome, apelido }: { nome: string; apelido: string }) 
       <Campo id="nomeCompleto" rotulo="Nome completo" dica="Só a turma dos seus grupos vê." erro={erros.nomeCompleto}>
         {(p) => <input {...p} name="nomeCompleto" className="input" defaultValue={nome} autoComplete="name" maxLength={80} required />}
       </Campo>
-      <Campo id="apelido" rotulo="Como te chamam" dica="Aparece na portinha e na lista do grupo." erro={erros.apelido}>
+      <Campo id="apelido" rotulo="Como te chamam" dica="Aparece no sorteio e na lista do grupo." erro={erros.apelido}>
         {(p) => <input {...p} name="apelido" className="input" defaultValue={apelido} autoComplete="nickname" maxLength={24} required />}
       </Campo>
       <div className="acoes-form">

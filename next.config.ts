@@ -36,6 +36,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: '3mb' },
     agentUpgrade: false,
   },
+  // O endereço antigo de "Quem tirei" (avisos e notificações antigas ainda levam para ele).
+  async redirects() {
+    return [{ source: '/grupos/:id/minha-porta', destination: '/grupos/:id/quem-tirei', permanent: true }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: cabecalhosDeSeguranca },

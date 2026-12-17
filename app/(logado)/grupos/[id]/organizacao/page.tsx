@@ -78,13 +78,13 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                           ),
                         }}
                       />
-                      <span className="hint">Cada um recebe um aviso e abre a própria porta. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
+                      <span className="hint">Cada um recebe um aviso e vê quem tirou. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
                       {grupo.evitarParAnterior && grupo.grupoOrigemId ? <span className="hint">Quando dá, o sorteio evita repetir os pares do ano passado.</span> : null}
                     </>
                   ) : (
                     <>
-                      <p className="sucesso">Sorteio número {sorteio?.numero} feito. Avise a turma para abrir a porta.</p>
-                      <BotaoWhatsApp texto={`O sorteio do ${grupo.nome} saiu. Abra a sua porta: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+                      <p className="sucesso">Sorteio número {sorteio?.numero} feito. Avise a turma para ver quem tirou.</p>
+                      <BotaoWhatsApp texto={`O sorteio do ${grupo.nome} saiu. Veja quem você tirou: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
                       <BotaoDeAcao acao={sortearDeNovo} campos={{ grupoId: id }} rotulo="Sortear de novo" enviando="Sorteando" className="btn btn-outline"
                         confirmar={{ botao: 'Sortear de novo', texto: <p>O sorteio atual deixa de valer, as mensagens anônimas são apagadas e todo mundo é avisado de que o nome anterior não vale mais.</p> }} />
                       <BotaoDeAcao acao={desfazerSorteio} campos={{ grupoId: id }} rotulo="Desfazer o sorteio" enviando="Desfazendo" className="btn btn-outline"
@@ -127,7 +127,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                   </>
                 ) : (
                   <div className="pilha">
-                    <p>Um amigo secreto só das crianças, dentro deste grupo. Os responsáveis cadastram as crianças e abrem a porta por elas.</p>
+                    <p>Um amigo secreto só das crianças, dentro deste grupo. Os responsáveis cadastram as crianças e veem por elas quem elas tiraram.</p>
                     <BotaoDeAcao acao={ligarAmigosKids} campos={{ grupoId: id }} rotulo="Ligar o Amigos Kids" enviando="Ligando" className="btn btn-gold"
                       sucesso="Amigos Kids ligado. A turma já foi avisada." />
                     <span className="hint">Ligado, todo o grupo vê o primeiro nome e a idade das crianças cadastradas. Ninguém de fora vê, nem na página do convite.</span>

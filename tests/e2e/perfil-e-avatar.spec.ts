@@ -124,7 +124,7 @@ test('CT-235: membro abre o perfil de outro, sem a lista', async ({ browser }) =
   await bruno.context().close();
 });
 
-test('CT-SEC-214 e CT-236: com o sorteio, o perfil é igual para quem não tirou; quem tirou vê a lista só depois da porta', async ({ browser }) => {
+test('CT-SEC-214 e CT-236: com o sorteio, o perfil é igual para quem não tirou; quem tirou vê a lista só depois de revelar', async ({ browser }) => {
   // Ana tira Carla, Carla tira Bruno, Bruno tira Ana.
   const [s] = await sql<{ id: string }[]>`insert into public.sorteios (grupo_id, numero, feito_por) values (${grupoId}, 1, ${ids.ana}) returning id`;
   await sql`insert into public.atribuicoes (sorteio_id, grupo_id, quem_tira_id, quem_recebe_id) values
@@ -139,8 +139,8 @@ test('CT-SEC-214 e CT-236: com o sorteio, o perfil é igual para quem não tirou
   // Antes de abrir a porta, quem tirou recebe o mesmo que todo mundo.
   expect(await formaDoPerfil(ana, ids.carla)).toBe(formaSemSorteio);
 
-  await ana.goto(`/grupos/${grupoId}/minha-porta`);
-  await ana.getByRole('button', { name: /Abrir a porta/ }).click();
+  await ana.goto(`/grupos/${grupoId}/quem-tirei`);
+  await ana.getByRole('button', { name: 'Revelar quem você tirou' }).click();
   await ana.locator('.inside').getByRole('link', { name: 'Carla' }).click();
   await ana.waitForURL(perfil(ids.carla));
   const corpo = ana.locator('.perfil');
@@ -191,7 +191,7 @@ test('CT-239: escolher o avatar em Minha conta aparece em Turma, no perfil, no m
   const ana = await entrar(browser, 'ana@example.com');
   await ana.goto('/minha-conta');
   const grade = ana.getByRole('list', { name: 'Escolha o seu avatar' });
-  await expect(grade.getByRole('button')).toHaveCount(25);
+  await expect(grade.getByRole('button')).toHaveCount(33);
   await expect(grade.getByRole('button', { name: 'Usar as iniciais' })).toHaveAttribute('aria-pressed', 'true');
   await grade.getByRole('button', { name: 'Gorro de Natal' }).click();
   await expect(ana.getByRole('status').filter({ hasText: 'Avatar salvo.' })).toBeVisible();

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Página não encontrada', robots: { 
 export default async function NaoEncontrada() {
   const logado = await dadosDoCabecalho(await lerSessao());
   return (
-    <PaginaInstitucional titulo="Essa porta não abre" chamada="Não achamos esta página." logado={logado}>
+    <PaginaInstitucional titulo="Página não encontrada" chamada="Não achamos esta página." logado={logado}>
       <Miolo logada={Boolean(logado)} />
     </PaginaInstitucional>
   );

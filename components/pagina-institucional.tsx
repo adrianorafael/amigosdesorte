@@ -1,16 +1,19 @@
 import { Cabecalho, type Logado } from './cabecalho';
 import { Rodape } from './rodape';
+import { lerSessao } from '@/lib/acesso';
+import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 
 /**
  * Moldura das páginas públicas de texto: título sobre o verde, texto na folha branca.
- * Com `logado`, o cabeçalho é o da área logada. Com `dentroDaAreaLogada`, a moldura não
+ * Quem está logado vê o cabeçalho da área logada: a moldura lê a sessão quando `logado` não
+ * vem pronto (por isso estas páginas são renderizadas a cada pedido). Com `dentroDaAreaLogada`, a moldura não
  * traz cabeçalho, `<main>` nem rodapé, porque o layout logado já tem os dois primeiros.
  */
-export function PaginaInstitucional({
+export async function PaginaInstitucional({
   titulo,
   chamada,
   children,
-  logado = null,
+  logado,
   dentroDaAreaLogada = false,
 }: {
   titulo: string;
@@ -31,10 +34,11 @@ export function PaginaInstitucional({
     </>
   );
   if (dentroDaAreaLogada) return miolo;
+  const cabecalho = logado === undefined ? await dadosDoCabecalho(await lerSessao()) : logado;
   return (
     <>
-      <Cabecalho logado={logado} />
-      <main id="conteudo" className={logado ? 'pagina' : undefined}>{miolo}</main>
+      <Cabecalho logado={cabecalho} />
+      <main id="conteudo" className={cabecalho ? 'pagina' : undefined}>{miolo}</main>
     </>
   );
 }

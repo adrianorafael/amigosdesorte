@@ -67,7 +67,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   // passo da organização, e a lista vazia depois do sorteio (quem tirou a pessoa está sem dica).
   const extras: { href: string; nome: string; estado?: string; alerta?: boolean }[] = [];
   if (participa && !encerrado) {
-    if (souOrg && sorteado && !abri) extras.push({ href: rota.minhaPorta(id), nome: 'Sua porta abriu: veja quem você tirou' });
+    if (souOrg && sorteado && !abri) extras.push({ href: rota.quemTirei(id), nome: 'O sorteio saiu: veja quem você tirou' });
     if (souOrg && !sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Escreva a sua lista de desejos' });
     if (sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Sua lista está vazia: quem tirou você está sem dica' });
   }
@@ -156,7 +156,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     if (sorteado) {
       return (
         <Passo titulo="Sorteio feito" frase="Avise a turma para ver quem tirou.">
-          <BotaoWhatsApp texto={`O sorteio do ${grupo!.nome} saiu. Abra a sua porta: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+          <BotaoWhatsApp texto={`O sorteio do ${grupo!.nome} saiu. Veja quem você tirou: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
         </Passo>
       );
     }
@@ -198,7 +198,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     if (encerrado) {
       return (
         <Passo titulo="Este amigo secreto já aconteceu" frase="O grupo fica só para leitura.">
-          {participa && sorteio ? <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link> : null}
+          {participa && sorteio ? <Link className="btn btn-outline" href={rota.quemTirei(id)}>Ver quem eu tirei</Link> : null}
         </Passo>
       );
     }
@@ -207,15 +207,15 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     }
     if (sorteado && !abri) {
       return (
-        <Passo titulo="Sua porta abriu" frase="O sorteio saiu. Descubra quem você tirou.">
-          <Link className="btn btn-gold" href={rota.minhaPorta(id)}>Abrir a minha porta</Link>
+        <Passo titulo="O sorteio saiu" frase="O sorteio saiu. Descubra quem você tirou.">
+          <Link className="btn btn-gold" href={rota.quemTirei(id)}>Ver quem eu tirei</Link>
         </Passo>
       );
     }
     if (sorteado) {
       return (
         <Passo titulo="Você já sabe quem tirou" frase="Dá para abrir de novo quando quiser.">
-          <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link>
+          <Link className="btn btn-outline" href={rota.quemTirei(id)}>Ver quem eu tirei</Link>
           <Link className="btn btn-outline btn-com-icone" href={rota.paraQuemTirei(id)}><IconeMensagem />Mandar mensagem anônima</Link>
         </Passo>
       );

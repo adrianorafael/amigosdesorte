@@ -68,7 +68,7 @@ describe('avisos no navegador: privacidade de cada aviso', () => {
 
   it('aviso de grupo diz o grupo e leva à tela certa', () => {
     expect(notificacaoDoAviso({ tipo: 'sorteio_feito', grupoId: G, dados: { grupo: 'Natal' } })).toEqual({
-      titulo: 'Amigos de Sorte', corpo: 'Novidade no grupo Natal.', url: rota.minhaPorta(G), tag: `grupo-${G}`,
+      titulo: 'Amigos de Sorte', corpo: 'Novidade no grupo Natal.', url: rota.quemTirei(G), tag: `grupo-${G}`,
     });
     expect(notificacaoDoAviso({ tipo: 'lembrete_lista', grupoId: G, dados: { grupo: 'Natal' } })!.url).toBe(rota.listaDeDesejos(G));
   });

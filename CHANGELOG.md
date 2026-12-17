@@ -192,6 +192,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- O site para de falar em "porta" e "portinha": "Ver quem eu tirei", "O sorteio saiu", "Falta
+  ver quem tirou", "Revelar quem você tirou" e "Página não encontrada", também nos avisos, nas
+  conversas e nas dicas dos formulários. O endereço `/grupos/{id}/minha-porta` vira
+  `/grupos/{id}/quem-tirei`, e o antigo redireciona (avisos e notificações já enviados).
+  "Criar o calendário do grupo" vira "Criar um grupo".
+- Páginas públicas (Ajuda, Como funciona, Fale conosco, Amigo oculto, Termos e Política):
+  quem está logado vê o cabeçalho da área logada, não mais "Entrar".
+- Entrar: "Sem senha nova. Não pedimos CPF nem endereço." vira "Site seguro e dados essenciais."
 - Página do grupo: o Amigos Kids sai da lista do Resumo e vira um cartão menta com confete,
   um balão que flutua (parado para quem pede menos movimento), "Kids" e o botão em vermelho.
   Sem crianças, chama para "Cadastrar as crianças da casa"; com crianças, diz quantas e quais.

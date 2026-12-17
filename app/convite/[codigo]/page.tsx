@@ -102,7 +102,7 @@ export default async function Convite({ params }: Props) {
               <div className="rows">
                 <div><span className="n">1</span><p>{grupo.entrarPeloCelular ? 'Entre com Google, Facebook ou Microsoft, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com Google, Facebook ou Microsoft e confirme o seu nome.'}</p></div>
                 <div><span className="n">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></div>
-                <div><span className="n">3</span><p>Quando quem organiza sortear, abra a sua porta e descubra quem você tirou.</p></div>
+                <div><span className="n">3</span><p>Quando quem organiza sortear, você descobre aqui quem tirou.</p></div>
               </div>
             </div>
             <div>

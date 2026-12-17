@@ -66,7 +66,7 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 ### CT-005 · Código novo
 1. Como Ana, em "Convidar", toque no ícone de setas ao lado do código ("Gerar código novo")
    e confirme.
-2. Abra o código antigo numa janela anônima. **Confira:** página "Essa porta não abre", com
+2. Abra o código antigo numa janela anônima. **Confira:** página "Página não encontrada", com
    a frase sobre convite trocado. É exatamente a mesma página de `/convite/ABCD2345`.
 
 ### CT-013 · Navegador de aplicativo
@@ -118,7 +118,7 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 2. Digite um nome diferente. **Confira:** o botão fica desabilitado.
 3. Digite `Descartável` e confirme. **Confira:** volta para Meus grupos sem o grupo.
 
-## Sorteio e porta
+## Sorteio e "Quem tirei"
 
 Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisar).
 
@@ -127,15 +127,15 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
    Carla.
 2. Volte a "Organizar", toque em "Fazer o sorteio agora" e confirme.
 3. **Confira:** aparece "Sorteio número 1 feito" e o botão de avisar no WhatsApp.
-4. Entre como cada um dos quatro e abra a própria porta.
+4. Entre como cada um dos quatro e toque em "Ver quem eu tirei".
 5. **Confira:** ninguém tirou a si mesmo; Bruno não tirou Carla e Carla não tirou Bruno;
    os quatro nomes tirados são diferentes.
 
-### CT-043 · A porta guarda o segredo
+### CT-043 · "Quem tirei" guarda o segredo
 1. Como Davi, abra a aba "Quem tirei" e, antes de tocar, veja o código-fonte.
 2. **Confira:** o nome tirado não está no HTML.
-3. Toque na porta. **Confira:** ela abre e mostra apelido, nome completo e a lista de desejos.
-4. Com o sistema em "reduzir movimento", repita. **Confira:** a porta abre sem animação.
+3. Toque em "Revelar quem você tirou". **Confira:** mostra apelido, nome completo e a lista de desejos.
+4. Com o sistema em "reduzir movimento", repita. **Confira:** revela sem animação.
 
 ### CT-042 · Convite fecha depois do sorteio
 1. Abra o convite do grupo numa janela anônima.
@@ -163,7 +163,7 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 
 ### Organizadora não vê pares
 1. Como Ana, abra Participantes e a página do grupo.
-2. **Confira:** nenhuma tela mostra quem tirou quem, só quem já abriu a porta.
+2. **Confira:** nenhuma tela mostra quem tirou quem, só quem já viu quem tirou.
 
 ## Avisos, conta e administração
 
@@ -323,7 +323,7 @@ o último caractere de um código válido.
    regra de não repetir o par do ano passado e salve.
 2. Faça entrar no grupo novo só mais duas pessoas do grupo antigo (3 no total).
 3. Como Ana, em "Organizar", faça o sorteio. **Confira:** aparece só "Sorteio
-   número 1 feito. Avise a turma para abrir a porta.", sem nenhuma frase dizendo que não deu
+   número 1 feito. Avise a turma para ver quem tirou.", sem nenhuma frase dizendo que não deu
    para evitar os pares do ano passado. A dica fixa "Quando dá, o sorteio evita repetir os
    pares do ano passado." pode aparecer: ela é igual em todo grupo copiado.
 4. Desfaça e sorteie de novo algumas vezes. **Confira:** a mensagem é sempre a mesma.
@@ -387,7 +387,7 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    **Confira:** a resposta aparece sozinha (com leitor de tela, ela é anunciada).
 4. Na tela Mensagens, toque no lápis (Nova mensagem). **Confira:** os grupos abertos, cada um
    com as conversas anônimas (se há sorteio) e as pessoas do grupo; escolher abre a conversa.
-5. Antes de abrir a porta, **confira** que a conversa anônima com quem a pessoa tirou se chama
+5. Antes de ver quem tirou, **confira** que a conversa anônima com quem a pessoa tirou se chama
    "Quem você tirou", sem nome. Depois de abrir, ela mostra o nome. Como a pessoa tirada,
    **confira** que a conversa aparece só como "Seu amigo secreto", sem nome nem apelido de quem
    escreve, em nenhum lugar da tela nem do código da página.
@@ -421,17 +421,17 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    tela e um botão dourado "Meus grupos" com texto legível. Deslogada, `/nao-existe` mostra
    o cabeçalho público e o botão "Ir para o início".
 2. Em Meus grupos, **confira:** cada grupo é uma linha inteira clicável com seta, nome em
-   destaque e um selo de estado ("Falta sortear", "Esperando o sorteio", "Falta abrir a
-   porta" ou "Sorteio feito"); o rótulo "Código do convite" se lê bem sobre o papel.
+   destaque e um selo de estado ("Falta sortear", "Esperando o sorteio", "Falta ver quem
+   tirou" ou "Sorteio feito"); o rótulo "Código do convite" se lê bem sobre o papel.
 3. Em Minha conta, **confira:** "Salvar" afastado da dica de cima e os botões com a mesma
    largura (largura total no celular). Em "Excluir minha conta", "Cancelar" fecha a confirmação.
 4. Na Ajuda, no celular, **confira:** perguntas separadas por um fio e nenhuma palavra
    quebrada com hífen.
 
 ### CT-082 · Quem eu tirei, depois do sorteio
-1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de abrir a porta.
+1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.
-2. Abra a porta e volte a "Mensagens". **Confira:** só a linha de quem a Carla tirou mudou:
+2. Veja quem tirou e volte a "Mensagens". **Confira:** só a linha de quem a Carla tirou mudou:
    leva à conversa anônima ("Anônimo: você aparece como Seu amigo secreto") e tem "Mandar
    com meu nome" ao lado.
 3. Toque em "Mandar com meu nome". **Confira:** o alerta "Isso não revela que você tirou essa
@@ -525,14 +525,14 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
    Escolha "Restringir", categoria Spam, 7 dias, escreva o motivo e confirme no diálogo.
 2. Como Carla, **confira** a faixa no topo com a data de volta. Tente publicar no mural e
    mandar mensagem com nome. **Confira:** a frase "Seu envio está pausado até ...".
-3. **Confira:** a Carla ainda abre a porta, lê a lista de quem tirou e as mensagens.
+3. **Confira:** a Carla ainda vê quem tirou, lê a lista de quem tirou e as mensagens.
 4. Como admin, no ⋮ da medida, escolha "Desfazer a medida" e confirme com motivo. **Confira:** a faixa some para a Carla.
 
 ### 0003 CT-213 · Suspender
 1. Pelo ⋮, suspenda a Carla por 30 dias. **Confira:** Carla cai em `/conta-suspensa` em qualquer
    página, com a data, o motivo em categoria e o caminho para Fale conosco.
 2. Em `/conta-suspensa`, toque em "Baixar meus dados". **Confira:** o JSON baixa.
-3. Como Ana, **confira** que o grupo sorteado segue igual: a porta de quem tirou a Carla
+3. Como Ana, **confira** que o grupo sorteado segue igual: "Quem tirei" de quem tirou a Carla
    ainda abre.
 4. Desfaça a suspensão. **Confira:** a Carla volta a usar tudo.
 
@@ -584,7 +584,7 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
    acessível é "Denunciar recado" e o alvo do toque tem 44 px.
 2. Escolha "Golpe ou spam" e envie. **Confira:** "Recebemos. Obrigado por avisar."
 3. Repita na página do grupo, num apelido em Participantes, na capa (foto) e num desejo da
-   pessoa que o Bruno tirou, na porta.
+   pessoa que o Bruno tirou, em "Quem tirei".
 4. Como admin, abra Atendimentos, filtro Denúncias. **Confira:** as denúncias aparecem;
    a do desejo mostra só o texto do desejo, sem dona nem quem denunciou.
 
@@ -647,7 +647,7 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 2. Toque nele e escolha um Google que ainda não entrou no Amigos de Sorte. **Confira:** a
    volta para Minha conta com "Você entra com {e-mail do Google}", o perfil com campos para
    editar e "Criar grupo" no Menu.
-3. **Confira:** os mesmos grupos, a mesma lista de desejos, a mesma porta e as mesmas
+3. **Confira:** os mesmos grupos, a mesma lista de desejos, o mesmo sorteio e as mesmas
    mensagens de antes; como Ana, a lista de celulares ainda mostra "Entrou como Bia".
 4. Saia e entre de novo pelo Google. **Confira:** a mesma conta. Pelo convite, "Entrar com o
    celular" com o número da Bia agora pede para entrar com o Google.
@@ -670,7 +670,7 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 2. "Não, usar outro número". **Confira:** o campo do número vazio de novo; a conta de
    convidado continua entrando com o PIN.
 3. Repita o passo 1, digite o PIN da conta do celular e toque em "Sim, juntar as contas".
-   **Confira:** Meus grupos com o grupo da Ana; a porta, a lista e as mensagens da Bia estão
+   **Confira:** Meus grupos com o grupo da Ana; "Quem tirei", a lista e as mensagens da Bia estão
    lá; entrar pelo celular com o número e o PIN não abre mais a conta de convidado.
 
 ### 0004 CT-231 · As duas contas no mesmo grupo
@@ -684,7 +684,7 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
    esse celular e PIN." e nada mudou; com 5 erros, o número fica bloqueado por 15 minutos.
 
 ### 0004 CT-SEC-212 · O par depois de juntar
-1. Junte as contas de alguém que já foi sorteado. **Confira:** a porta mostra o mesmo par
+1. Junte as contas de alguém que já foi sorteado. **Confira:** "Quem tirei" mostra o mesmo par
    para a pessoa; a Ana, o administrador e os outros continuam sem ver quem tirou quem.
 
 ### 0004 CT-232 · Liberar o número de novo
@@ -733,9 +733,9 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 2. Toque em "Turma", no topo. **Confira:** a volta para a lista.
 
 ### 0005 CT-236 · Quem tirou vê a lista no perfil
-1. Depois do sorteio, como a pessoa que tirou a Carla, abra o perfil dela antes de abrir a
-   porta. **Confira:** igual ao do passo 1 do CT-235, sem a lista.
-2. Abra a porta e toque no nome da Carla. **Confira:** o perfil dela com "A lista de Carla",
+1. Depois do sorteio, como a pessoa que tirou a Carla, abra o perfil dela antes de ver quem
+   tirou. **Confira:** igual ao do passo 1 do CT-235, sem a lista.
+2. Revele quem tirou e toque no nome da Carla. **Confira:** o perfil dela com "A lista de Carla",
    os desejos com os links das lojas e o botão de denunciar cada desejo.
 
 ### 0005 CT-237 · O próprio perfil

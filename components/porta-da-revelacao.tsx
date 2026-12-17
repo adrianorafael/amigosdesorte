@@ -28,20 +28,20 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
           <div className="inside" aria-live="polite">
             {aberta ? (
               <>
-                <small>Atrás da porta {numero} você tirou</small>
+                <small>Você tirou</small>
                 <div className="nm"><Link className="nome-perfil" href={rota.perfilNoGrupo(grupoId, aberta.pessoaId)}>{aberta.apelido}</Link></div>
                 <p>{aberta.nomeCompleto}</p>
               </>
             ) : (
-              <p className="sr-only">A porta está fechada.</p>
+              <p className="sr-only">Quem você tirou ainda está escondido.</p>
             )}
           </div>
           <button type="button" className="leaf" onClick={aberta ? undefined : abrir} disabled={abrindo || Boolean(aberta)}
-            aria-label={aberta ? `Porta ${numero}, aberta` : `Abrir a porta ${numero} e descobrir quem você tirou`}>
+            aria-label={aberta ? 'Quem você tirou, revelado' : 'Revelar quem você tirou'}>
             {numero}
           </button>
         </div>
-        {!aberta && <p className="cap" style={{ marginTop: 12 }}>{abrindo ? 'Abrindo a porta' : 'Toque na porta para descobrir quem você tirou.'}</p>}
+        {!aberta && <p className="cap" style={{ marginTop: 12 }}>{abrindo ? 'Revelando' : 'Toque para descobrir quem você tirou.'}</p>}
         {erro && <p className="alerta" role="alert" style={{ marginTop: 12 }}>{erro}</p>}
       </div>
       <div>
@@ -77,7 +77,7 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
         <div className="foot">
           {aberta && <Link className="btn btn-gold" href={rota.paraQuemTirei(grupoId)}>Perguntar algo para {aberta.apelido}, sem se entregar</Link>}
           {aberta ? (
-            <button type="button" className="btn btn-ghost" onClick={() => setAberta(null)}>Fechar a porta</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setAberta(null)}>Esconder de novo</button>
           ) : (
             <Link className="btn btn-ghost" href={rota.grupo(grupoId)}>Voltar para o grupo</Link>
           )}

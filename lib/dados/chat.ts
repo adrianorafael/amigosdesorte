@@ -205,7 +205,7 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
       ? `${apelidoTirado ?? 'A pessoa'} vê "Seu amigo secreto" no lugar do seu nome.`
       : 'Você não sabe quem é, e a pessoa sabe que é você. Responda à vontade.',
     alerta: paraQuem && !par.revelado
-      ? { texto: 'Abra a sua porta primeiro para saber com quem está falando.', link: { alvo: null, href: rota.minhaPorta(grupoId), texto: 'Abrir a porta' } }
+      ? { texto: 'Veja quem você tirou primeiro para saber com quem está falando.', link: { alvo: null, href: rota.quemTirei(grupoId), texto: 'Ver quem eu tirei' } }
       : null,
     trocar: paraQuem && par.revelado && !encerrado
       ? { alvo: { tipo: 'privada', grupoId, membroId: par.presenteadoId }, texto: 'Mandar com meu nome' }
@@ -235,7 +235,7 @@ export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNo
         opcoes.push({
           alvo: { tipo: 'anonima', grupoId: g.id, lado: 'para-quem-tirei' },
           titulo: g.revelei && g.tirei ? g.tirei : QUEM_VOCE_TIROU,
-          detalhe: g.revelei ? 'Você aparece como Seu amigo secreto' : 'Abra a sua porta para saber quem é',
+          detalhe: g.revelei ? 'Você aparece como Seu amigo secreto' : 'Veja quem você tirou para saber quem é',
           pessoa: null,
         });
         opcoes.push({ alvo: { tipo: 'anonima', grupoId: g.id, lado: 'de-quem-me-tirou' }, titulo: SEU_AMIGO_SECRETO, detalhe: 'Quem tirou você', pessoa: null });

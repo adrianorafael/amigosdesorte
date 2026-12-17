@@ -36,7 +36,7 @@ export default async function Entrar() {
               </p>
             </div>
           )}
-          <h1 className="slab h1">{grupo ? 'Sua portinha está te esperando' : 'Que bom te ver por aqui'}</h1>
+          <h1 className="slab h1">{grupo ? 'Seu grupo está te esperando' : 'Que bom te ver por aqui'}</h1>
           <p className="lead">
             Entre com uma conta que você já tem.
             {grupo ? ' Assim que terminar, você já está no grupo, sem precisar clicar no convite de novo.' : ''}
@@ -46,7 +46,7 @@ export default async function Entrar() {
           <h2 className="slab h3" style={{ marginBottom: 18 }}>Entrar ou criar conta</h2>
           {embutido ? <AvisoNavegadorEmbutido /> : <BotoesDeLogin />}
           <div className="rows">
-            <div><IconeCadeado />Sem senha nova. Não pedimos CPF nem endereço.</div>
+            <div><IconeCadeado />Site seguro e dados essenciais.</div>
             <div>Não publicamos nada nas suas redes.</div>
           </div>
           <p className="legal">

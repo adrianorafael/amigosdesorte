@@ -40,7 +40,7 @@ export default async function MinhaConta() {
           {convidado && (
             <section aria-labelledby="t-completar">
               <h2 className="slab h3" id="t-completar">Completar a conta</h2>
-              <p>Ligue o seu Google a esta conta para criar e organizar grupos e mudar o seu nome. Você continua nos mesmos grupos, com a mesma lista de desejos, a mesma porta e as mesmas mensagens. Depois disso, você entra pelo Google, e o PIN deixa de valer.</p>
+              <p>Ligue o seu Google a esta conta para criar e organizar grupos e mudar o seu nome. Você continua nos mesmos grupos, com a mesma lista de desejos, o mesmo sorteio e as mesmas mensagens. Depois disso, você entra pelo Google, e o PIN deixa de valer.</p>
               <BotaoCompletarComGoogle />
             </section>
           )}

@@ -16,7 +16,7 @@ export function FormCadastro({ nome, apelido, comGrupo }: { nome: string; apelid
       <Campo id="nomeCompleto" rotulo="Nome completo" dica="Só a turma do grupo vê. Ajuda quem vai te tirar a saber quem é você." erro={erros.nomeCompleto}>
         {(p) => <input {...p} name="nomeCompleto" className="input" defaultValue={nome} autoComplete="name" maxLength={80} required />}
       </Campo>
-      <Campo id="apelido" rotulo="Como te chamam" dica="É o nome que aparece na portinha e na lista do grupo." erro={erros.apelido}>
+      <Campo id="apelido" rotulo="Como te chamam" dica="É o nome que aparece no sorteio e na lista do grupo." erro={erros.apelido}>
         {(p) => <input {...p} name="apelido" className="input" defaultValue={apelido} autoComplete="nickname" maxLength={24} required />}
       </Campo>
       <label className="caixa check-row">

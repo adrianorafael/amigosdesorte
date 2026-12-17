@@ -27,7 +27,7 @@ export default async function ConcluirCadastro() {
       <header className="wrap topbar"><span className="logo">Amigos de Sorte</span><span className="cap">Passo 2 de 2</span></header>
       <main id="conteudo" className="wrap split">
         <section className="intro">
-          <h1 className="slab h2">Falta pouco para abrir a sua porta</h1>
+          <h1 className="slab h2">Falta pouco para entrar no amigo secreto</h1>
           <p className="lead">
             Confira como a turma vai ver o seu nome.
             {grupo ? <> Ao concluir, você entra direto em <b style={{ color: 'var(--paper)' }}>{grupo.nome}</b>.</> : null}

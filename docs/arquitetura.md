@@ -238,7 +238,7 @@ Navegação:
   `exigirMembro` antes de ler o grupo (404 para quem não é do grupo, sem `loading.tsx` nem
   Suspense) e monta o cabeçalho do grupo com as abas (`components/abas-do-grupo.tsx`, client,
   `aria-current` pela rota): Início (`/grupos/{id}`), Minha lista (`lista-de-desejos`),
-  Quem tirei (`minha-porta`, trancada antes do sorteio), Mural e Turma (`participantes`).
+  Quem tirei (`quem-tirei`, trancada antes do sorteio; `minha-porta` redireciona para cá), Mural e Turma (`participantes`).
   Minha lista e Quem tirei só para quem participa do sorteio. Das portas, as abas só sabem
   se a própria pessoa já abriu a dela (regra 2). Layout não renderiza de novo ao trocar de
   aba; a contagem do mural some no cliente depois de passar por ele. Subpáginas (`organizacao`,

@@ -41,7 +41,7 @@ function AindaESeu({ numero, outroNumero }: { numero: string; outroNumero: () =>
       <h2 className="slab h3">Este número ainda é seu?</h2>
       <p>
         O {formatarCelular(numero)} já entrou num grupo pelo celular, com PIN. Se essa conta é sua, digite o PIN dela: os grupos,
-        as listas, a porta e as mensagens passam para esta conta, e a outra deixa de existir.
+        as listas, o sorteio e as mensagens passam para esta conta, e a outra deixa de existir.
       </p>
       <input type="hidden" name="celular" value={numero} />
       <MensagemDoFormulario estado={estado} />

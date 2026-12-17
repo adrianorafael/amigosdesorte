@@ -19,8 +19,8 @@ export function diaPorExtenso(d: Date): string {
 /** Frase da restrição (RN-207), usada na faixa e na recusa. */
 export function fraseDaRestricao(ate: Date | null): string {
   return ate
-    ? `Sua conta está com o envio pausado até ${diaPorExtenso(ate)}. Você continua vendo seus grupos e a sua porta.`
-    : 'Sua conta está com o envio pausado. Você continua vendo seus grupos e a sua porta.';
+    ? `Sua conta está com o envio pausado até ${diaPorExtenso(ate)}. Você continua vendo seus grupos e quem tirou.`
+    : 'Sua conta está com o envio pausado. Você continua vendo seus grupos e quem tirou.';
 }
 
 /**

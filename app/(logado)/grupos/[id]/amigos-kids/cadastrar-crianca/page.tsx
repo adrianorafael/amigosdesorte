@@ -36,7 +36,7 @@ export default async function CadastrarCrianca({ params }: { params: Promise<{ i
             </div>
           ) : (
             <>
-              <p style={{ marginBottom: 18 }}>Você fica como responsável pela criança: abre a porta dela e cuida da lista de desejos. A criança não tem conta e não entra no site.</p>
+              <p style={{ marginBottom: 18 }}>Você fica como responsável pela criança: vê quem ela tirou e cuida da lista de desejos. A criança não tem conta e não entra no site.</p>
               <FormCrianca modo="cadastrar" grupoId={id} valores={{ nome: '', idadeValor: '', idadeUnidade: 'anos' }} />
             </>
           )}

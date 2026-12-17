@@ -17,9 +17,9 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
     case 'grupo_cheio':
       return { texto: `${g} encheu. Se quiser chamar mais gente, aumente o limite do grupo.`, link };
     case 'sorteio_feito':
-      return { texto: `O sorteio de ${g} saiu. Abra a sua porta para descobrir quem você tirou.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+      return { texto: `O sorteio de ${g} saiu. Veja quem você tirou.`, link: a.grupoId ? rota.quemTirei(a.grupoId) : null };
     case 'sorteio_refeito':
-      return { texto: `O sorteio de ${g} foi feito de novo (sorteio ${a.dados.numero}). O nome que você tirou antes não vale mais: abra a porta de novo.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+      return { texto: `O sorteio de ${g} foi feito de novo (sorteio ${a.dados.numero}). O nome que você tirou antes não vale mais: veja quem você tirou agora.`, link: a.grupoId ? rota.quemTirei(a.grupoId) : null };
     case 'sorteio_desfeito':
       return { texto: `O sorteio número ${a.dados.numero} de ${g} foi desfeito. O nome que você tirou não vale mais. Espere o próximo sorteio.`, link };
     case 'mensagem_anonima':
@@ -44,15 +44,15 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
     case 'lembrete_sortear':
       return { texto: `A troca de ${g} está chegando. Que tal fazer o sorteio?`, link };
     case 'lembrete_porta':
-      return { texto: `Você ainda não abriu a sua porta em ${g}.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
+      return { texto: `Você ainda não viu quem tirou em ${g}.`, link: a.grupoId ? rota.quemTirei(a.grupoId) : null };
     case 'lembrete_troca':
       return { texto: `Faltam 3 dias para a troca de ${g}. Já comprou o presente?`, link };
     case 'conta_restrita': {
       const ate = typeof a.dados.ate === 'string' ? formatarData(hojeEmSaoPaulo(new Date(a.dados.ate))) : null;
       return {
         texto: ate
-          ? `O envio de recados e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e a sua porta.`
-          : 'O envio de recados e mensagens da sua conta está pausado. Você continua vendo seus grupos e a sua porta.',
+          ? `O envio de recados e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e quem tirou.`
+          : 'O envio de recados e mensagens da sua conta está pausado. Você continua vendo seus grupos e quem tirou.',
         link: null,
       };
     }

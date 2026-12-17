@@ -97,7 +97,7 @@ export function FormGrupo({
 
         <fieldset className="part">
           <legend className="slab h3">Capa</legend>
-          <span className="hint">É a porta do grupo no convite e na lista de cada um.</span>
+          <span className="hint">É a capa do grupo no convite e na lista de cada um.</span>
           <div className="capas" role="radiogroup" aria-label="Capa do grupo">
             {ARTES.map((a) => (
               <label key={a} className={`door art-${a} ${capaTipo === 'arte' && arte === a ? 'sel' : ''}`} title={NOME_DA_ARTE[a]}>

@@ -1,8 +1,8 @@
 # Amigos de Sorte
 
 Site gratuito para montar o amigo secreto (ou amigo oculto) de fim de ano. Quem organiza
-cria o grupo, manda o link no WhatsApp e faz o sorteio pelo celular. Cada pessoa abre a sua
-portinha e descobre só o nome que tirou: nem quem organiza vê os pares.
+cria o grupo, manda o link no WhatsApp e faz o sorteio pelo celular. Cada pessoa descobre só o
+nome que tirou: nem quem organiza vê os pares.
 
 Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 
@@ -41,7 +41,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
   só por e-mail exato ou id (com motivo e auditoria), restringir, suspender, banir e
   encerrar sessões, e a fila de atendimentos. Ninguém da administração vê quem tirou quem
   nem quem escreveu uma mensagem anônima.
-- Perfil de cada pessoa na turma, com a lista só para quem a tirou e já abriu a porta, e
+- Perfil de cada pessoa na turma, com a lista só para quem a tirou e já viu quem tirou, e
   avatar com as iniciais ou um de 32 desenhos de objetos, nunca foto.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
 - Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para

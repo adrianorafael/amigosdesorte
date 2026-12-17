@@ -5,7 +5,7 @@ import { rota } from '@/lib/rotas';
 
 export const metadata: Metadata = {
   title: 'Como funciona o amigo secreto online',
-  description: 'Passo a passo do amigo secreto (amigo oculto) no Amigos de Sorte: criar o grupo, chamar a turma, sortear e abrir a porta.',
+  description: 'Passo a passo do amigo secreto (amigo oculto) no Amigos de Sorte: criar o grupo, chamar a turma, sortear e descobrir quem você tirou.',
   robots: { index: true, follow: true },
   alternates: { canonical: '/como-funciona' },
 };
@@ -21,8 +21,8 @@ export default function ComoFunciona() {
       <p>Até 20 ideias, com tamanho, cor, preço e link de loja. Só a própria pessoa vê a lista, e, depois do sorteio, quem a tirou.</p>
       <h2>4. Quem organiza faz o sorteio</h2>
       <p>Na hora que quiser. Ninguém tira o próprio nome, e dá para marcar casais que não se tiram. Nem quem organiza vê quem tirou quem.</p>
-      <h2>5. Cada um abre a sua porta</h2>
-      <p>Toque na porta e descubra quem você tirou. Ficou na dúvida do presente? Mande uma mensagem anônima para a pessoa. Ela responde sem saber que é você.</p>
+      <h2>5. Cada um descobre quem tirou</h2>
+      <p>Toque em &ldquo;Ver quem eu tirei&rdquo; e descubra o nome. Ficou na dúvida do presente? Mande uma mensagem anônima para a pessoa. Ela responde sem saber que é você.</p>
       <p style={{ marginTop: 24 }}>
         Dúvidas? Veja a <Link href={rota.ajuda()}>ajuda</Link>.
       </p>

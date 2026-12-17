@@ -15,12 +15,12 @@ export type Revelacao = {
   desejos: { id: number; titulo: string; observacao: string | null; precoCentavos: number | null; link: string | null }[];
 };
 
-const FALHOU = 'Não conseguimos abrir a porta. Tente de novo.';
+const FALHOU = 'Não conseguimos mostrar quem você tirou. Tente de novo.';
 
 export async function abrirPorta(grupoId: string): Promise<Resultado<Revelacao>> {
   if (!ehUuid(grupoId)) return { erro: FALHOU };
   const { membro } = await exigirMembro(grupoId);
-  if (!membro.participaSorteio) return { erro: 'Você só organiza este grupo, então não tem porta.' };
+  if (!membro.participaSorteio) return { erro: 'Você só organiza este grupo, então não participa do sorteio.' };
   const supabase = await criarClienteServidor();
   const { data: sorteio } = await supabase.from('sorteios').select('id').eq('grupo_id', grupoId).eq('status', 'ativo').maybeSingle();
   if (!sorteio) return { erro: 'O sorteio ainda não foi feito.' };
