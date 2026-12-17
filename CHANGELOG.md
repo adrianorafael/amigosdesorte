@@ -199,6 +199,10 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   320 px; contador do sino no desktop; respiro do lembrete; nomes de grupo em Meus grupos
   no celular; "1 pessoa"; alvos de toque de 44 px; faixa verde no fim das páginas.
 - A gaveta passa a mostrar o grupo recém-criado ou em que a pessoa acabou de entrar.
+- Mensagens do grupo sem mais ninguém: o link "Chame a turma" vira o botão "Convidar", como
+  na Turma.
+- Caixa de mensagens no computador: alinhada à grade das outras páginas (a 48 px da barra
+  lateral, coluna de 640 px), sem o cartão centralizado.
 
 ### Corrigido
 

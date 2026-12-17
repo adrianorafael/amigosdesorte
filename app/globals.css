@@ -1068,6 +1068,9 @@ main.pagina > .faixa-restricao { width: 100%; }
   :where(main.pagina) .miolo { max-width: calc(640px + 96px); }
   .grupo-voltar { display: none !important; }
   main.pagina .sheet { border-radius: 0; }
+  /* Caixa de mensagens: na mesma grade das outras páginas de coluna, sem cartão centralizado. */
+  .tela-caixa .sheet { max-width: none; margin: 0; border-radius: 0; }
+  .tela-caixa .tela-caixa-topo, .tela-caixa > .wrap { max-width: calc(640px + 96px); }
 }
 /* Administração: ⋮ ao lado do título e das linhas, paginação com ‹ › */
 .titulo-com-opcoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

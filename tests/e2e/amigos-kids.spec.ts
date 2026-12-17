@@ -55,7 +55,7 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
 
   // Só quem organiza vê a seção, e liga.
   await ana.goto(`/grupos/${grupoId}/organizacao`);
-  await ana.getByRole('button', { name: 'Ligar o Amigos Kids' }).click();
+  await ana.getByRole('button', { name: 'Ligar o Amigos Kids', exact: true }).click();
   await expect(ana.locator('main')).toContainText('Crianças cadastradas');
 
   // A turma recebe o aviso; a linha Amigos Kids aparece no Início do grupo.
@@ -137,7 +137,7 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
   await ana.getByRole('button', { name: 'Desligar o Amigos Kids' }).click();
   await ana.getByLabel('Digite desligar para confirmar').fill('desligar');
   await ana.getByRole('button', { name: 'Desligar o Amigos Kids' }).click();
-  await expect(ana.getByRole('button', { name: 'Ligar o Amigos Kids' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Ligar o Amigos Kids', exact: true })).toBeVisible();
   expect((await sql`select id from public.kids_criancas where grupo_id = ${grupoId}`).length).toBe(0);
   await carla.goto('/avisos');
   await expect(carla.locator('main')).toContainText('foi desligado');

@@ -64,7 +64,10 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
           <h2 className="slab h3" id="t-privadas">Mensagens privadas</h2>
           <span className="hint">Com o seu nome. Só vocês dois leem a conversa.</span>
           {contatos.length === 0 ? (
-            <p>Só você por enquanto. <Link className="link" href={rota.chamarATurma(id)}>Chame a turma</Link></p>
+            <div className="turma-convidar">
+              <p>Só você por enquanto. Mande o link ou o código do grupo.</p>
+              <Link className="btn btn-gold btn-small" href={rota.chamarATurma(id)}>Convidar</Link>
+            </div>
           ) : (
             <ul className="rows atalhos contatos">
               {contatos.map((c) =>

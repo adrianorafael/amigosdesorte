@@ -151,6 +151,7 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   await bruno.fill('#mensagem', 'Qual o seu tamanho de camiseta?');
   await bruno.getByRole('button', { name: 'Enviar mensagem' }).click();
   await expect(bruno.locator('.msg')).toContainText('camiseta');
+  await expect(bruno.locator('.msg.pendente')).toHaveCount(0);
   const email = tirado === 'Ana' ? 'ana' : tirado.toLowerCase();
   const destino = tirado === 'Ana' ? ana : await entrar(browser, `${email}@example.com`);
   await destino.goto(`/grupos/${grupoId}/mensagens/de-quem-me-tirou`);
