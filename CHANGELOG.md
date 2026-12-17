@@ -94,6 +94,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Meus grupos: os grupos deste ano ficam na folha branca. Sai o título "Tem um código?" e o botão
+  "Criar um grupo novo" (criar fica no menu); a explicação do código foi para um ícone de ajuda
+  (?) ao lado de "Código do convite", que abre um balão ao tocar, passar o mouse ou focar.
 - As conversas (`/grupos/<id>/mensagens/com/<pessoa>`, `para-quem-tirei` e
   `de-quem-me-tirou`) viraram chat. Bloquear, desbloquear e silenciar ficam no ⋮ do topo,
   com confirmação; denunciar é a bandeira ao lado de cada mensagem recebida. Nenhuma ação em

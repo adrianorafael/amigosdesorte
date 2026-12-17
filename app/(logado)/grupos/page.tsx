@@ -36,7 +36,7 @@ export default async function MeusGrupos() {
   const portaFechada = ativos.find((g) => g.status === 'sorteado' && g.revelei === false);
   return (
     <div className="tela-grupos">
-      <div className="wrap top2">
+      <div className="wrap topo-grupos">
         <section className="head">
           <h1 className="slab h2">Meus grupos</h1>
           <p className="cap" style={{ marginBottom: 20 }}>
@@ -56,36 +56,37 @@ export default async function MeusGrupos() {
             </div>
           )}
         </section>
-        <section className="list">
-          <h2 className="slab h3">Deste ano</h2>
-          {ativos.length ? (
-            <div className="rows">
-              {ativos.map((g) => {
-                const s = situacao(g, hoje);
-                return (
-                  <Link className="g g-ativo" key={g.id} href={rota.grupo(g.id)}>
-                    <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
-                    <div className="txt"><span className="nm">{g.nome}</span><span className="sub">{s.linha}</span></div>
-                    <span className={`selo selo-${s.selo.tom}`}>{s.selo.texto}</span>
-                    <IconeSeta className="seta" />
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="cap">Crie um grupo para a família ou a turma, ou digite o código que alguém te mandou.</p>
-          )}
-        </section>
       </div>
       <section className="sheet">
         <div className="wrap inner">
           <div>
-            <h2 className="slab h3">Tem um código?</h2>
-            <p>Digite o código que quem organiza mandou. Ele tem 8 letras e números.</p>
-            <CampoCodigo rotulo="Código do convite" sobreVerde={false} />
-            <Link className="btn btn-gold new" href={rota.criarGrupo()}>Criar um grupo novo</Link>
+            <section className="list">
+              <h2 className="slab h3">Deste ano</h2>
+              {ativos.length ? (
+                <div className="rows">
+                  {ativos.map((g) => {
+                    const s = situacao(g, hoje);
+                    return (
+                      <Link className="g g-ativo" key={g.id} href={rota.grupo(g.id)}>
+                        <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
+                        <div className="txt"><span className="nm">{g.nome}</span><span className="sub">{s.linha}</span></div>
+                        <span className={`selo selo-${s.selo.tom}`}>{s.selo.texto}</span>
+                        <IconeSeta className="seta" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="cap">Crie um grupo para a família ou a turma, ou digite o código que alguém te mandou.</p>
+              )}
+            </section>
           </div>
           <div>
+            <CampoCodigo
+              rotulo="Código do convite"
+              sobreVerde={false}
+              ajuda="Digite o código que quem organiza mandou. Ele tem 8 letras e números."
+            />
             <h2 className="slab h3">Natais passados</h2>
             {passados.length ? (
               <div className="rows old">

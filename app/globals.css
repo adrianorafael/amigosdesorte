@@ -1075,3 +1075,28 @@ main.pagina > .faixa-restricao { width: 100%; }
 .paginacao-admin { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
 .paginacao-admin .botao-icone { font-size: 28px; line-height: 1; color: var(--g); text-decoration: none; }
 .paginacao-admin .botao-icone[data-desligado] { color: var(--line); cursor: default; }
+
+/* ---- Meus grupos: lista na folha branca e ajuda do código ---- */
+.tela-grupos .topo-grupos { padding-top: 24px; }
+@media (min-width: 900px) { .tela-grupos .topo-grupos { padding-top: 32px; } .tela-grupos .topo-grupos .head { max-width: 720px; } }
+.tela-grupos .sheet .list h2 { margin-bottom: 8px; }
+.tela-grupos .sheet .list .rows { margin-top: 0; }
+.tela-grupos .sheet .g-ativo { color: var(--ink); }
+.tela-grupos .sheet .g-ativo .sub { color: var(--ink-2); }
+.tela-grupos .sheet .g-ativo > .seta { color: var(--ink-2); }
+.tela-grupos .sheet .selo-neutro { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-2); }
+.tela-grupos .sheet .selo-ok { background: oklch(93% 0.05 160); color: oklch(36% 0.09 160); }
+.tela-grupos .sheet .codigo { margin-top: 0; margin-bottom: 34px; }
+.tela-grupos .sheet .new { margin: 20px 0 34px; }
+@media (max-width: 899px) { .tela-grupos .sheet .inner > div + div { margin-top: 34px; } }
+.rotulo-com-ajuda { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.rotulo-com-ajuda > label { margin-bottom: 0 !important; }
+.dica-ajuda { position: relative; display: inline-flex; }
+.dica-ajuda-botao { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.on-green .dica-ajuda-botao { color: var(--g-text); }
+.dica-ajuda-botao:hover, .dica-ajuda[data-aberta] .dica-ajuda-botao { color: var(--g); background: var(--mint); }
+.dica-ajuda-balao { position: absolute; z-index: 40; top: calc(100% + 6px); left: 50%; width: max-content; max-width: min(280px, calc(100vw - 48px)); padding: 10px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 28px rgb(0 0 0 / .25); transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, visibility .15s; }
+.dica-ajuda-balao::before { content: ''; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; background: var(--ink); transform: rotate(45deg); }
+.dica-ajuda[data-aberta] .dica-ajuda-balao, .dica-ajuda:has(.dica-ajuda-botao:focus-visible) .dica-ajuda-balao { opacity: 1; visibility: visible; }
+@media (hover: hover) { .dica-ajuda:hover .dica-ajuda-balao { opacity: 1; visibility: visible; } }
+@media (max-width: 480px) { .dica-ajuda-balao { left: -60px; transform: none; } .dica-ajuda-balao::before { left: 82px; } }
