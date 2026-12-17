@@ -492,6 +492,14 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    no campo e nada salvo.
 3. **Confira** a linha com cadeado sobre quem vê a lista no fim da folha, e não no topo verde.
 
+### CT-099 · Convite fechado e casais travados
+1. Como Ana, num grupo já sorteado, abra Convidar. **Confira:** um quadro com cadeado diz que o
+   convite está fechado, com o botão "Ver a turma" que leva à Turma.
+2. Abra Casais. **Confira:** cada par (ou o quadro vazio) tem o cadeado e "Travado depois do
+   sorteio", e a dica manda desfazer o sorteio em Organizar para mudar.
+3. Num grupo aberto só com a Ana, abra Casais. **Confira:** o quadro vazio diz que dá para marcar
+   quando tiver mais gente no grupo.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

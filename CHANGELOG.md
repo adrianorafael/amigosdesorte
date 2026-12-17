@@ -194,6 +194,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Convidar e Casais: com o convite fechado, Convidar mostra um quadro com cadeado,
+  o motivo e o botão "Ver a turma". Em Casais, depois do sorteio, cada par e o quadro vazio
+  ganham o cadeado com "Travado depois do sorteio", e a dica diz onde desfazer o sorteio. Com
+  menos de duas pessoas, o quadro vazio avisa que dá para marcar quando tiver mais gente.
+
 - Usabilidade, Minha lista: "Salvar" da folha e "Adicionar o primeiro desejo" passam a ser
   dourados. Das quatro dicas da folha, fica só a do link ("Cole o endereço da página do
   produto."); os exemplos viram texto de exemplo dentro do campo. O preço tem "R$" fixo e

@@ -1379,3 +1379,9 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .linha-privada { display: flex; gap: 10px; align-items: flex-start; margin-top: 32px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .sheet .linha-privada { color: var(--ink-2); }
 .linha-privada svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }
+
+/* Estado vazio com ícone (convite fechado, casais). */
+.vazio-com-icone .vazio-icone { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: var(--mint); color: var(--g); }
+.tela-grupo .travado { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.tela-grupo .travado svg { width: 16px; height: 16px; }
+@media (max-width: 480px) { .tela-grupo .travado > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
