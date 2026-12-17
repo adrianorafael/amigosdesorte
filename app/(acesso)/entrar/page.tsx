@@ -46,7 +46,7 @@ export default async function Entrar() {
           <h2 className="slab h3" style={{ marginBottom: 18 }}>Entrar ou criar conta</h2>
           {embutido ? <AvisoNavegadorEmbutido /> : <BotoesDeLogin />}
           <div className="rows">
-            <div><IconeCadeado />Sem senha nova. Não pedimos CPF, endereço nem telefone.</div>
+            <div><IconeCadeado />Sem senha nova. Não pedimos CPF nem endereço.</div>
             <div>Não publicamos nada nas suas redes.</div>
           </div>
           <p className="legal">

@@ -60,6 +60,17 @@ export default async function MinhaConta() {
             )}
           </section>
 
+          {!convidado && celular && (
+            <section aria-labelledby="t-celular">
+              <h2 className="slab h3" id="t-celular">Celular</h2>
+              <div className="rows">
+                <div><span>Seu celular</span><span className="v">{formatarCelular(celular)}</span></div>
+              </div>
+              <p style={{ marginTop: 12 }}>Ninguém dos seus grupos vê o seu número. Quem organiza um grupo só vê o número que ele mesmo pôs na lista do grupo.</p>
+              <Link className="btn btn-outline" href={rota.meuCelular()}>Trocar o celular</Link>
+            </section>
+          )}
+
           {chaveDoPush && (
             <section aria-labelledby="t-avisos-navegador">
               <h2 className="slab h3" id="t-avisos-navegador">Avisos no navegador</h2>

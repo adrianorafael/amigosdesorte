@@ -111,6 +111,17 @@ outra conta, e a sessão é renovada. O id da conta não muda, então grupos, li
 pares e mensagens ficam onde estavam. Recusa do Google com a marca no cookie leva a
 `/minha-conta/nao-deu-certo`.
 
+Celular na conta completa (RF-242 a RF-246): `exigirSessao` leva toda conta completa sem
+celular para `/meu-celular` (RN-243), menos com `celular: false` (a própria tela) ou
+`cadastro: false` (concluir o cadastro, excluir a conta); a área logada inteira passa por
+ali. `informarMeuCelular` (`actions/meu-celular.ts`) classifica o número
+(`donoDoNumero`, `lib/dados/meu-celular.ts`): livre, grava; de outra conta completa, recusa;
+de conta de convidado, devolve a pergunta "Este número ainda é seu?". No "Sim",
+`juntarComContaDoCelular` confere o PIN pela mesma `conferirPin` do convite (com o bloqueio
+de 5 erros) e chama `privado.juntar_contas(origem, destino)`, que move tudo numa transação e
+devolve o nome do grupo quando as duas contas estão nele (RN-246); depois o servidor apaga
+o usuário de convidado no Auth. O "Não" só volta para o número no navegador (RN-247).
+
 ## Fluxo do sorteio
 
 `lib/servicos/sorteio.ts` monta um ciclo aleatório com `crypto.randomInt`, respeitando

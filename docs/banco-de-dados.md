@@ -40,6 +40,14 @@ quem tem suspensão ou banimento valendo (`privado.conta_liberada`, spec 0003, R
 função `privado.ampliar_check` soma valores a um `check (coluna in (...))` a partir do que
 está no banco; só as migrações a usam.
 
+`privado.juntar_contas(origem, destino)` (spec 0004, RN-245) passa tudo da conta de
+convidado para a conta com Google numa transação: participações (a linha nova entra antes,
+para as crianças do Amigos Kids mudarem de responsável sem serem apagadas), desejos, pares
+do sorteio, mensagens anônimas e privadas, bloqueios, casais, recados, avisos, aparelhos,
+denúncias, atendimentos, medidas, auditoria, a lista de celulares e o número, sem PIN. Se as
+duas contas estão num mesmo grupo, não move nada e devolve o nome do grupo (RN-246). Só o
+servidor chama, depois do PIN; o par nunca passa pelo app (`tests/rls/juntar-contas.test.ts`).
+
 O par do sorteio é o dado mais sensível. A única política de leitura de `atribuicoes`
 exige `quem_tira_id = auth.uid()`: a organizadora e o administrador não têm política, e
 quem foi tirado não lê a linha em que aparece como `quem_recebe_id`.
@@ -77,6 +85,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261217000020_cria_administracao_fundacao` | Administração, fatia 1: `sancoes` (com o gatilho `privado.conferir_sancao`), `identidades_banidas`, colunas `motivo`, `alvo_tipo` e `detalhes` em `auditoria`, `privado.conta_liberada` e as três funções de membresia reescritas, `privado.ampliar_check`, avisos `conta_restrita` e `alerta_administracao`, e a contração da RN-226 (saem as políticas `denuncias_select_admin` e `auditoria_select_admin` e o `grant select`) |
 | `20261217000021_cria_atendimentos` | Fale conosco: `atendimentos` (protocolo a partir de 1000), colunas `alvo_id` e `denunciado_id` em `denuncias`, tipos `desejo`, `apelido` e `capa`, os `check` `denuncias_sem_autor_anonimo` e `denuncias_desejo_sem_denunciante`, e o aviso `atendimento_respondido` |
 | `20261217000040_cria_inscricoes_push` | Avisos no navegador: `inscricoes_push` (endereço único em https, RLS ligada, nenhum grant para anon e authenticated). Rollback: `drop table public.inscricoes_push;` |
+| `20261218000020_juntar_contas` | Juntar contas (spec 0004, RN-245, expandir): `privado.juntar_contas(origem, destino)`, `security definer` com `search_path` vazio e sem execute para `public`, `anon` e `authenticated`, e `privado.desejos_antes` aceitando a troca de dono do desejo só durante a junção (`privado.juntando_contas`, configuração local da transação). Rollback no cabeçalho do arquivo |
 | `20261218000010_celulares` | Entrar pelo celular (spec 0004, expandir): `celulares` e `grupo_celulares` (RLS ligada, nenhum grant), `privado.ddd_valido`, `grupos.entrar_pelo_celular`, `perfis.conta_de_convidado`, a política `perfis_update_dono` que recusa a troca de nome na conta de convidado. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,

@@ -1160,3 +1160,13 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-celular .lembrete-pin { margin-top: 8px; text-align: center; font-size: 16px; color: var(--ink); }
 .tela-celular .sheet .btn-link { width: auto; margin-top: 0; }
 .tela-convite .entrar-celular { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; color: var(--g-text); }
+
+/* Spec 0004: o celular da conta completa e "Este número ainda é seu?". */
+.tela-cadastro .ainda-e-seu h2 { margin-bottom: 8px; }
+.tela-cadastro .ainda-e-seu > p { color: var(--ink-2); margin-bottom: 18px; }
+.tela-cadastro .ainda-e-seu .btn-outline { margin-top: 12px; }
+.tela-cadastro .saidas-do-celular { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.tela-cadastro .saidas-do-celular .btn { margin-top: 14px; }
+.tela-cadastro .saidas-do-celular details { margin-top: 18px; }
+.tela-cadastro .saidas-do-celular summary { cursor: pointer; font-weight: 700; color: var(--ink-2); padding: 12px 0; }
+.tela-cadastro .saidas-do-celular details p { color: var(--ink-2); margin: 8px 0 0; }

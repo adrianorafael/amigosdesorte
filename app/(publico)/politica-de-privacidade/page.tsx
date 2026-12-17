@@ -15,7 +15,7 @@ const campos: [string, string, string][] = [
   ['Nome completo', 'Quem te tirou saber quem você é; lista de participantes do grupo', 'Até você excluir a conta'],
   ['Como te chamam (apelido)', 'Nome mostrado no grupo, na porta e no mural', 'Até você excluir a conta'],
   ['Aceite dos termos (versão e data)', 'Provar o seu consentimento', 'Até você excluir a conta'],
-  ['Celular (só o DDD e o número, sem o código do país)', 'Entrar pelo celular nos grupos em que quem organiza liberou essa opção. Nunca aparece para outra pessoa do grupo, e não mandamos mensagem para ele', 'Até você excluir a conta'],
+  ['Celular (só o DDD e o número, sem o código do país)', 'Reconhecer a mesma pessoa entre convites: quem entra pelo celular num grupo e quem entra pelo Google são a mesma conta quando o número é o mesmo. Pedido de toda conta. Nunca aparece para outra pessoa do grupo, e não mandamos mensagem para ele', 'Até você excluir a conta'],
   ['PIN de quem entra pelo celular (guardado só como um resumo cifrado, que não dá para reverter)', 'Conferir que é você ao entrar pelo celular', 'Até completar a conta com o Google ou excluir a conta'],
   ['Celulares cadastrados por quem organiza um grupo, e quem entrou com cada um', 'Saber quem pode entrar pelo celular naquele grupo. Só quem organiza vê', 'Até quem organiza tirar o número da lista, a pessoa excluir a conta, o grupo ser excluído ou 90 dias depois do fim do grupo'],
   ['Participação em grupos', 'Funcionamento do grupo', 'Até você sair, ser removido, o grupo ser excluído ou a conta ser excluída'],
@@ -54,7 +54,7 @@ export default function Privacidade() {
         </tbody>
       </table>
       <h2>O que não pedimos</h2>
-      <p>CPF, telefone fixo, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes. O celular só entra quando você entra pelo celular num grupo que liberou essa opção.</p>
+      <p>CPF, telefone fixo, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes. O celular é o único contato que pedimos, para reconhecer você entre convites; você troca o número em Minha conta.</p>
       <h2>Quem vê o quê</h2>
       <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas. A mensagem com nome é lida só por você e pela pessoa com quem você conversa.</p>
       <h2>O que a administração vê</h2>
@@ -66,7 +66,7 @@ export default function Privacidade() {
       <h2>Cookies</h2>
       <p>Só os essenciais: o da sua sessão, o que guarda o convite por duas horas enquanto você faz o login, um de 15 minutos que leva o número do celular de uma tela para a seguinte quando você entra pelo celular, um de dez minutos enquanto você liga o Google a uma conta que entra pelo celular, um de dez minutos depois de entrar num grupo, que só decide quando mostrar o convite dos avisos no navegador, e, se você ligar esses avisos, um que lembra qual aparelho é este, para desligá-los quando você sair da conta. Não usamos cookie de publicidade nem de rastreio.</p>
       <h2>Seus direitos</h2>
-      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. Na conta criada pelo celular, o nome muda depois de completar a conta com o Google. Para os outros pedidos da LGPD, use o Fale conosco: respondemos em até 15 dias. A exclusão apaga o seu cadastro, as suas participações, listas, pares, conversas em que você foi presenteado e os avisos no navegador de todos os aparelhos. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
+      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. Na conta criada pelo celular, o nome muda depois de completar a conta com o Google. O celular você troca em Minha conta, e ele sai junto quando a conta é excluída. Para os outros pedidos da LGPD, use o Fale conosco: respondemos em até 15 dias. A exclusão apaga o seu cadastro, as suas participações, listas, pares, conversas em que você foi presenteado e os avisos no navegador de todos os aparelhos. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
       <h2>Onde ficam os dados</h2>
       <p>Num banco de dados do Supabase e em servidores da Vercel, que hospedam o site.</p>
     </PaginaInstitucional>

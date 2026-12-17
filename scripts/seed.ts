@@ -67,8 +67,17 @@ const EXEMPLOS = [
   { email: 'novo@example.com', nome: null, apelido: null },
 ];
 
+/**
+ * Spec 0004, RN-243: toda conta completa tem celular. Os de teste ganham números fictícios
+ * da faixa 11 98000-0001 em diante, na ordem da lista.
+ */
+async function darCelular(id: string, ordem: number): Promise<void> {
+  const numero = `1198000${String(ordem).padStart(4, '0')}`;
+  await sql`insert into public.celulares (usuario_id, numero) values (${id}, ${numero}) on conflict do nothing`;
+}
+
 async function criarExemplos(senha: string): Promise<void> {
-  for (const e of EXEMPLOS) {
+  for (const [ordem, e] of EXEMPLOS.entries()) {
     let id = await acharUsuario(e.email);
     if (!id) {
       const { data, error } = await admin.auth.admin.createUser({ email: e.email, password: senha, email_confirm: true });
@@ -82,6 +91,7 @@ async function criarExemplos(senha: string): Promise<void> {
                termos_aceitos_em = coalesce(termos_aceitos_em, now()), cadastro_completo_em = coalesce(cadastro_completo_em, now())
          where id = ${id}
       `;
+      await darCelular(id, ordem + 1);
     }
   }
   const adminEmail = 'admin@example.com';
@@ -91,6 +101,7 @@ async function criarExemplos(senha: string): Promise<void> {
   }
   const adminId = await acharUsuario(adminEmail);
   await sql`update public.perfis set nome_completo = 'Admin de Teste', apelido = 'Admin', cadastro_completo_em = coalesce(cadastro_completo_em, now()) where id = ${adminId}`;
+  if (adminId) await darCelular(adminId, 99);
   // O administrador de teste é dono no ambiente local, para o roteiro da tela Equipe.
   await marcarAdmin(adminEmail, true);
 }

@@ -27,6 +27,11 @@ Auth Admin API e marca o administrador.
 | `novo@example.com` | Primeira entrada | **Sem** cadastro: cai em Concluir cadastro |
 | `admin@example.com` | Administrador (`app_metadata.papel = admin`) | Completo |
 
+Toda conta completa tem celular (spec 0004, RN-243). O seed dá números fictícios, na ordem
+da tabela: Ana termina em 0001, Bruno em 0002 e assim até Fábio em 0006, todos na faixa
+(11) 98000; o administrador termina em 0099. `novo@example.com` não tem: depois de concluir
+o cadastro, cai em "Qual é o seu celular?".
+
 A senha de todos vem da variável `SENHA_USUARIOS_DE_TESTE` do `.env.local`. Ela nunca é
 escrita neste repositório.
 

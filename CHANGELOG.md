@@ -40,6 +40,16 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   deixa de valer, o nome completo vem do Google quando faltava e o e-mail interno dá lugar ao
   do Google. Se o Google recusa ou já é de outra conta, `/minha-conta/nao-deu-certo` explica
   e a conta continua como estava.
+- Entrar pelo celular, fatia 5: toda conta completa tem celular. Quem entra pelo Google sem
+  número cai em "Qual é o seu celular?" (`/meu-celular`) e só sai dali informando um número
+  válido; antes disso funcionam Sair, os Termos, a Política e Excluir a conta. Número de
+  outra conta completa é recusado. Número de conta de convidado pergunta "Este número ainda é
+  seu?": com "Sim" e o PIN dela, as contas se juntam pela função `privado.juntar_contas`
+  (migração `20261218000020_juntar_contas`), que move grupos, listas, porta, pares,
+  mensagens, avisos e crianças do Amigos Kids dentro do banco, e a conta de convidado é
+  apagada; com as duas no mesmo grupo, a junção para e explica o que fazer. Em Minha conta,
+  "Celular" com "Trocar o celular". A exportação de dados traz o celular, e o seed dá
+  números fictícios aos usuários de teste.
 
 - Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
   pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",
@@ -256,6 +266,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   página do grupo. Links de voltar no formato "‹ Meus grupos".
 
 ### Corrigido
+
+- `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
+  conta (spec 0004).
 
 - Menu da conta não fica mais por baixo das portinhas; apelido visível no celular; logo em
   320 px; contador do sino no desktop; respiro do lembrete; nomes de grupo em Meus grupos

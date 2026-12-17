@@ -650,6 +650,39 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 5. Repita o passo 2 com um Google que já tem conta no site. **Confira:** "Não deu para
    completar a conta", e a Bia continua entrando com número e PIN.
 
+### 0004 CT-229 · Celular obrigatório na conta completa
+1. Entre com uma conta do Google que ainda não tem celular. **Confira:** "Qual é o seu
+   celular?"; Meus grupos e Minha conta voltam para essa tela; Termos, Política, Sair e
+   Excluir a conta funcionam.
+2. Digite um número sem o 9 depois do DDD. **Confira:** "Celular começa com 9 depois do DDD."
+3. Digite o número da Ana. **Confira:** "Esse número já é de outra conta do Amigos de Sorte.
+   Confira o número ou use outro."
+4. Digite um número livre. **Confira:** Meus grupos abre; em Minha conta, "Celular" com o
+   número e "Trocar o celular".
+
+### 0004 CT-230 · Juntar com a conta de convidado
+1. A Bia entrou pelo celular num grupo da Ana. Em outro navegador, entre com o Google da Bia
+   (sem celular) e digite o número dela. **Confira:** "Este número ainda é seu?".
+2. "Não, usar outro número". **Confira:** o campo do número vazio de novo; a conta de
+   convidado continua entrando com o PIN.
+3. Repita o passo 1, digite o PIN da conta do celular e toque em "Sim, juntar as contas".
+   **Confira:** Meus grupos com o grupo da Ana; a porta, a lista e as mensagens da Bia estão
+   lá; entrar pelo celular com o número e o PIN não abre mais a conta de convidado.
+
+### 0004 CT-231 · As duas contas no mesmo grupo
+1. A conta com Google e a de convidado da mesma pessoa estão no mesmo grupo. Junte as contas
+   com o PIN certo. **Confira:** "Você está duas vezes no grupo {nome}. Peça para quem
+   organiza liberar o seu número nesse grupo e tente de novo." e nada mudou.
+2. Como Ana, libere o número nesse grupo e repita. **Confira:** as contas se juntam.
+
+### 0004 CT-SEC-210 · Juntar sem o PIN certo
+1. Em "Este número ainda é seu?", digite um PIN errado. **Confira:** "Não deu para juntar com
+   esse celular e PIN." e nada mudou; com 5 erros, o número fica bloqueado por 15 minutos.
+
+### 0004 CT-SEC-212 · O par depois de juntar
+1. Junte as contas de alguém que já foi sorteado. **Confira:** a porta mostra o mesmo par
+   para a pessoa; a Ana, o administrador e os outros continuam sem ver quem tirou quem.
+
 ### 0004 CT-232 · Liberar o número de novo
 1. Como Ana, na lista, ⋮ do número da Bia, "Liberar o número de novo". **Confira:** o
    diálogo diz que a Bia sai do grupo e que o sorteio, se feito, precisa ser refeito.

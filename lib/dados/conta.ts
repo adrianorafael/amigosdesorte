@@ -125,10 +125,12 @@ export async function exportarDados(usuarioId: string, email: string | null) {
       join public.perfis p on p.id = a.quem_recebe_id
      where a.quem_tira_id = ${usuarioId}
   `;
+  const [celular] = await sql<{ numero: string }[]>`select numero from public.celulares where usuario_id = ${usuarioId}`;
   return {
     geradoEm: new Date().toISOString(),
     cadastro: {
       email,
+      celular: celular?.numero ?? null,
       nomeCompleto: perfil?.nome_completo ?? null,
       apelido: perfil?.apelido ?? null,
       versaoDosTermosAceitos: perfil?.termos_versao ?? null,
