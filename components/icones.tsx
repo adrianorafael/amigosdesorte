@@ -34,3 +34,19 @@ export const IconeFechar = ({ className }: P) => (
     <path d="M5 5l12 12M17 5L5 17" />
   </svg>
 );
+export const IconeMais = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M11 4v14M4 11h14" />
+  </svg>
+);
+export const IconeLapis = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M14.5 3.5l4 4L8 18l-5 1 1-5z" />
+    <path d="M12.5 5.5l4 4" />
+  </svg>
+);
+export const IconeLixeira = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M3.5 6h15M8.5 6V4h5v2M5.5 6l1 13h9l1-13M9.5 10v5.5M12.5 10v5.5" />
+  </svg>
+);

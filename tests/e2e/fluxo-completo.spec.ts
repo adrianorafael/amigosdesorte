@@ -59,10 +59,38 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   // Lista de desejos a partir do próximo passo, em dois toques.
   await carla.goto(`/grupos/${grupoId}`);
   await carla.getByRole('link', { name: 'Criar minha lista de desejos' }).click();
-  await carla.getByLabel('O que você quer ganhar').fill('Caneca térmica');
-  await carla.getByRole('button', { name: 'Adicionar à lista' }).click();
-  await expect(carla.getByText('Desejo adicionado. Quer incluir mais um?')).toBeVisible();
-  await expect(carla.locator('main')).toContainText('Na sua lista (1 de 20)');
+  // Lista vazia: o botão do primeiro desejo abre a folha; Salvar fecha e o item aparece.
+  await carla.getByRole('button', { name: 'Adicionar o primeiro desejo' }).click();
+  const folha = carla.locator('dialog.ld-folha[open]');
+  await folha.getByLabel('O que você quer ganhar').fill('Caneca térmica');
+  await folha.getByRole('button', { name: 'Salvar' }).click();
+  await expect(folha).toBeHidden();
+  await expect(carla.locator('.ld-aviso')).toHaveText('Desejo adicionado.');
+  await expect(carla.locator('.ld-contador')).toHaveText('1 de 20');
+  await expect(carla.getByRole('button', { name: 'Adicionar desejo' })).toBeFocused();
+  await expect(carla.getByRole('button', { name: 'Excluir Caneca térmica' })).toBeVisible();
+  // O "+" abre a mesma folha para o segundo desejo.
+  await carla.getByRole('button', { name: 'Adicionar desejo' }).click();
+  await folha.getByLabel('O que você quer ganhar').fill('Livro de receitas');
+  await folha.getByRole('button', { name: 'Salvar' }).click();
+  await expect(carla.locator('.ld-contador')).toHaveText('2 de 20');
+  // O lápis edita.
+  await carla.getByRole('button', { name: 'Editar Livro de receitas' }).click();
+  await expect(folha.getByLabel('O que você quer ganhar')).toHaveValue('Livro de receitas');
+  await folha.getByLabel('O que você quer ganhar').fill('Livro de contos');
+  await folha.getByLabel('Preço aproximado').fill('59,90');
+  await folha.getByRole('button', { name: 'Salvar' }).click();
+  await expect(folha).toBeHidden();
+  await expect(carla.locator('.ld-lista')).toContainText('Livro de contos');
+  await expect(carla.locator('.ld-lista')).toContainText('59,90');
+  // A lixeira pede confirmação; Cancelar não apaga, Excluir apaga.
+  await carla.getByRole('button', { name: 'Excluir Livro de contos' }).click();
+  await folha.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(carla.locator('.ld-contador')).toHaveText('2 de 20');
+  await carla.getByRole('button', { name: 'Excluir Livro de contos' }).click();
+  await folha.getByRole('button', { name: 'Excluir', exact: true }).click();
+  await expect(carla.locator('.ld-contador')).toHaveText('1 de 20');
+  await expect(carla.locator('.ld-lista')).not.toContainText('Livro de contos');
   // A lista também está na gaveta do menu, na seção do grupo.
   await carla.goto(`/grupos/${grupoId}`);
   await carla.locator('.botao-menu').click();

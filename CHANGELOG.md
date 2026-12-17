@@ -24,6 +24,13 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Minha lista de desejos: a lista vem primeiro, com o contador ("2 de 20") e um botão
+  redondo "+" ao lado do título. Cada desejo tem à direita um lápis (editar) e uma lixeira
+  (excluir, com confirmação); sai o link "Mudar este desejo" e o formulário fixo no topo.
+  "+" e lápis abrem a mesma folha ("Novo desejo" ou "Editar desejo"), que sobe do rodapé no
+  celular e fica centralizada no computador, com os campos em uma coluna e "Salvar" e
+  "Cancelar". Subir e descer na lista ficam dentro da folha de edição. Sem JavaScript, a
+  folha aparece no fim da página.
 - Capa "presente": ganhou um laço dourado no centro, no cruzamento das fitas.
 - O botão do menu mostra só o ícone de três linhas, em todas as larguras; "Menu" fica
   para leitor de tela.

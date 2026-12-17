@@ -77,11 +77,22 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 
 ### CT-020 · Lista de desejos
 1. Como Bruno, na página do grupo, toque em "Criar minha lista de desejos" (o próximo passo).
-   Digite `Livro de receitas`, abra "Colocar detalhes, preço ou link (opcional)" e preencha
-   preço `80` e link `https://example.com/livro`. Toque em "Adicionar à lista".
-2. **Confira:** aparece "Desejo adicionado. Quer incluir mais um?", o foco volta ao campo
-   e o item aparece em "Na sua lista (1 de 20)". Na página do grupo, "Minha lista de
-   desejos" mostra "1 desejo".
+   **Confira:** a lista vazia diz "Sua lista está vazia. Quem tirar você vai usar ela como
+   dica." e mostra "Adicionar o primeiro desejo". Toque nele. **Confira:** abre a folha
+   "Novo desejo" (no celular, sobe do rodapé), com o cursor em "O que você quer ganhar" e os
+   campos "Detalhes", "Preço aproximado" e "Link da loja (https)" à vista, um embaixo do outro,
+   alinhados. Digite `Livro de receitas`, preço `80` e link `https://example.com/livro`.
+   Toque em "Salvar".
+2. **Confira:** a folha fecha, aparece "Desejo adicionado.", o contador mostra "1 de 20" e o
+   item tem à direita um lápis ("Editar Livro de receitas") e uma lixeira ("Excluir Livro de
+   receitas"). O botão redondo "+" ("Adicionar desejo") aparece ao lado do título. Na página
+   do grupo, "Minha lista de desejos" mostra "1 desejo".
+   Toque no lápis, troque o preço para `90` e salve. **Confira:** a folha "Editar desejo"
+   abre preenchida, fecha ao salvar, mostra "Desejo salvo." e o foco volta ao lápis. Esc e
+   um toque fora da folha também fecham sem salvar.
+   Inclua outro desejo pelo "+" e toque na lixeira dele. **Confira:** pergunta "Excluir
+   "<título>"?" com "Excluir" em vermelho e "Cancelar"; Cancelar mantém o item, Excluir tira
+   e mostra "Desejo excluído.".
 3. Como Carla, tente abrir a lista de Bruno pela página de participantes. **Confira:** ela
    vê só o número de itens, nunca os títulos.
 

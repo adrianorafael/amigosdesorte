@@ -7,45 +7,52 @@ import { MensagemDoFormulario } from './mensagem-do-formulario';
 
 export type DesejoEditavel = { id?: number; titulo: string; observacao: string; preco: string; link: string };
 
-export function FormDesejo({ grupoId, desejo, rotulo }: { grupoId: string; desejo?: DesejoEditavel; rotulo: string }) {
+/**
+ * O mesmo formulário para incluir e para editar um desejo. Quem o abre (a folha da lista)
+ * recebe `aoSalvar` quando a ação confirma e decide o que fazer: fechar, avisar, devolver o foco.
+ */
+export function FormDesejo({
+  grupoId,
+  desejo,
+  aoSalvar,
+  aoCancelar,
+}: {
+  grupoId: string;
+  desejo?: DesejoEditavel;
+  aoSalvar?: () => void;
+  aoCancelar?: () => void;
+}) {
   const [estado, acao] = useActionState(salvarDesejo, null);
   const erros = estado && 'campos' in estado ? (estado.campos ?? {}) : {};
-  const ref = useRef<HTMLFormElement>(null);
   const novo = !desejo?.id;
-  const titulo = useRef<HTMLInputElement>(null);
+  const ultimo = useRef(estado);
   useEffect(() => {
-    if (estado?.ok && novo) {
-      ref.current?.reset();
-      titulo.current?.focus();
-    }
-  }, [estado, novo]);
-  const detalhesComErro = Boolean(erros.observacao || erros.preco || erros.link);
+    if (estado === ultimo.current) return;
+    ultimo.current = estado;
+    if (estado?.ok) aoSalvar?.();
+  }, [estado, aoSalvar]);
   const pre = `d${desejo?.id ?? 'novo'}`;
   return (
-    <form ref={ref} action={acao} className="pilha" noValidate>
+    <form action={acao} className="pilha ld-form" noValidate>
       <input type="hidden" name="grupoId" value={grupoId} />
       {desejo?.id ? <input type="hidden" name="id" value={desejo.id} /> : null}
-      <MensagemDoFormulario estado={estado} sucesso={novo ? 'Desejo adicionado. Quer incluir mais um?' : 'Desejo salvo.'} />
+      <MensagemDoFormulario estado={estado && !estado.ok ? estado : null} />
       <Campo id={`${pre}-titulo`} rotulo="O que você quer ganhar" dica={novo ? 'Por exemplo: caneca térmica, meia de lã, um livro.' : undefined} erro={erros.titulo}>
-        {(p) => <input {...p} ref={titulo} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required />}
+        {(p) => <input {...p} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required autoFocus autoComplete="off" />}
       </Campo>
-      <details className="mais-detalhes" open={!novo || detalhesComErro}>
-        <summary>Colocar detalhes, preço ou link (opcional)</summary>
-        <div className="pilha" style={{ marginTop: 12 }}>
       <Campo id={`${pre}-obs`} rotulo="Detalhes" dica="Opcional. Tamanho, cor, modelo." erro={erros.observacao}>
-        {(p) => <input {...p} name="observacao" className="input" maxLength={200} defaultValue={desejo?.observacao} />}
+        {(p) => <input {...p} name="observacao" className="input" maxLength={200} defaultValue={desejo?.observacao} autoComplete="off" />}
       </Campo>
-      <div className="grade-2">
-        <Campo id={`${pre}-preco`} rotulo="Preço, em reais" dica="Opcional." erro={erros.preco}>
-          {(p) => <input {...p} name="preco" className="input" inputMode="decimal" maxLength={12} defaultValue={desejo?.preco} />}
-        </Campo>
-        <Campo id={`${pre}-link`} rotulo="Link da loja" dica="Opcional. Começa com https://" erro={erros.link}>
-          {(p) => <input {...p} name="link" type="url" className="input" maxLength={500} defaultValue={desejo?.link} />}
-        </Campo>
+      <Campo id={`${pre}-preco`} rotulo="Preço aproximado" dica="Opcional. Em reais, como 59,90." erro={erros.preco}>
+        {(p) => <input {...p} name="preco" className="input" inputMode="decimal" maxLength={12} defaultValue={desejo?.preco} autoComplete="off" />}
+      </Campo>
+      <Campo id={`${pre}-link`} rotulo="Link da loja (https)" dica="Opcional. Começa com https://" erro={erros.link}>
+        {(p) => <input {...p} name="link" type="url" className="input" maxLength={500} defaultValue={desejo?.link} autoComplete="off" />}
+      </Campo>
+      <div className="ld-botoes">
+        <button type="button" className="btn btn-outline" onClick={aoCancelar}>Cancelar</button>
+        <BotaoEnviar className="btn btn-green" enviando="Salvando">Salvar</BotaoEnviar>
       </div>
-        </div>
-      </details>
-      <BotaoEnviar className="btn btn-green" enviando="Salvando">{rotulo}</BotaoEnviar>
     </form>
   );
 }

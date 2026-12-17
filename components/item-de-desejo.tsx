@@ -1,20 +1,25 @@
 import { formatarReais } from '@/lib/servicos/datas';
 import type { Desejo } from '@/lib/dados/membros';
 
-/** Um item da lista, só leitura. O link abre fora, sem passar referência. */
-export function ItemDeDesejo({ d }: { d: Desejo }) {
+/**
+ * Um item da lista: título, a linha de detalhes e preço, e o link da loja. O link abre fora,
+ * sem passar referência. `children` fica à direita (os botões de editar e excluir, na lista
+ * da própria pessoa); sem eles, o item é só leitura.
+ */
+export function ItemDeDesejo({ d, children }: { d: Desejo; children?: React.ReactNode }) {
+  const linha = [d.observacao, d.precoCentavos !== null ? formatarReais(d.precoCentavos) : null].filter(Boolean).join(' · ');
   return (
-    <div>
-      <span>
-        <b style={{ color: 'inherit' }}>{d.titulo}</b>
-        {d.observacao && <span className="sub" style={{ display: 'block' }}>{d.observacao}</span>}
+    <div className="ld-item">
+      <div className="ld-texto">
+        <b className="ld-titulo">{d.titulo}</b>
+        {linha && <span className="ld-linha">{linha}</span>}
         {d.link && (
-          <a className="link ver-na-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">
+          <a className="link ver-na-loja ld-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">
             Ver na loja
           </a>
         )}
-      </span>
-      {d.precoCentavos !== null && <span className="v">{formatarReais(d.precoCentavos)}</span>}
+      </div>
+      {children ? <div className="ld-acoes">{children}</div> : null}
     </div>
   );
 }
