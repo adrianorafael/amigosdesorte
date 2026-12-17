@@ -1183,6 +1183,13 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .lista-celulares .quem { flex: 1 1 auto; min-width: 0; }
 .lista-celulares .nm { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .sheet .lista-celulares .sub { font-size: 14px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+/* Convite com o convite fechado: a seção de números vem depois do aviso, com o mesmo fio das seções. */
+.secoes > .ld-vazia + section { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+/* Turma: a lista de celulares de quem organiza fica depois da lista de pessoas. */
+.secao-celulares { margin-top: 0; }
+.lista-pessoas ~ .secao-celulares { margin-top: 48px; }
+.lista-pessoas ~ .secao-celulares h2 { margin-bottom: 4px; }
+.lista-pessoas ~ .secao-celulares .hint { display: block; margin: 0 0 12px; }
 .celulares-interruptor .cap { margin-top: 8px; }
 .tela-celular .intro .who { margin: 0 0 14px; }
 .tela-celular .campo-pin { max-width: 220px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }

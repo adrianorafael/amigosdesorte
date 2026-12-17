@@ -13,6 +13,7 @@ function atualizar(grupoId: string) {
   revalidatePath(rota.celularesDoGrupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
   revalidatePath(rota.participantes(grupoId));
+  revalidatePath(rota.chamarATurma(grupoId));
 }
 
 /** RF-232: liga ou desliga "Entrar pelo celular". */

@@ -834,6 +834,18 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 5. No ⋮ de um número, "Remover da lista", e confirme. **Confira:** ele sai da lista.
 6. Como Carla (participante), abra o endereço da página. **Confira:** página não encontrada.
 
+### 0004 CT-222b · Números também em Convidar e na Turma
+1. Com a opção ligada, como Ana, abra Convidar. **Confira:** abaixo do link e do código, a seção
+   "Adicionar números", igual à de Organizar (linhas com máscara, + amarelo, Enviar arquivo e
+   Salvar). Adicione um número. **Confira:** "Lista salva: 1 número entrou."
+2. Abra a Turma. **Confira:** depois das pessoas, "Lista de celulares", com "Só você, que
+   organiza, vê estes números.", a contagem ("N números, ninguém entrou ainda.") e o número
+   novo com "Ainda não entrou". No ⋮ dele, "Remover da lista" tira o número.
+3. Como Carla (participante), abra Convidar e a Turma. **Confira:** nenhum número e nenhuma
+   das duas seções (CT-SEC-209).
+4. Como Ana, desligue a opção. **Confira:** Convidar e Turma sem as duas seções; a lista
+   continua guardada em Organizar.
+
 ### 0004 CT-223 · Onde a entrada pelo celular aparece
 1. Sem login, abra o convite de um grupo com a opção desligada. **Confira:** só "Entrar no
    grupo"; `/convite/{codigo}/celular` dá página não encontrada.

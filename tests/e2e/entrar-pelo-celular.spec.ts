@@ -394,3 +394,63 @@ test('CT-232: liberar o número de novo tira a pessoa do grupo e o número volta
   expect(c!.n).toBe(0);
   await ana.context().close();
 });
+
+test('CT-222b: com a opção ligada, quem organiza adiciona em Convidar e vê a lista na Turma', async ({ browser }) => {
+  const g = await novoGrupo(`Celular E2E paginas ${sufixo}`, true);
+  const n = numero('31', '0000');
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${g.id}/chamar-a-turma`);
+  await expect(ana.getByRole('heading', { name: 'Adicionar números' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Enviar arquivo' })).toBeVisible();
+  await ana.getByLabel('Celular 1', { exact: true }).fill(n);
+  await expect(ana.getByRole('button', { name: 'Adicionar mais um celular' })).toBeVisible();
+  await ana.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(ana.getByRole('status').filter({ hasText: 'Lista salva: 1 número entrou.' })).toBeVisible();
+  // Convidar não mostra a lista.
+  await expect(ana.locator('.lista-celulares')).toHaveCount(0);
+
+  await ana.goto(`/grupos/${g.id}/participantes`);
+  await expect(ana.getByRole('heading', { name: 'Lista de celulares' })).toBeVisible();
+  await expect(ana.getByText('1 número, ninguém entrou ainda.')).toBeVisible();
+  const lista = ana.locator('.lista-celulares');
+  await expect(lista.locator('li')).toHaveCount(1);
+  await expect(lista).toContainText(formatar(n));
+  await expect(lista).toContainText('Ainda não entrou');
+  // A Turma não oferece adicionar.
+  await expect(ana.getByRole('heading', { name: 'Adicionar números' })).toHaveCount(0);
+
+  await ana.getByRole('button', { name: `Opções para ${formatar(n)}` }).click();
+  await ana.getByRole('menuitem', { name: 'Remover da lista' }).click();
+  await ana.locator('dialog[open]').getByRole('button', { name: 'Remover' }).click();
+  await expect(ana.getByText('Nenhum número ainda.')).toBeVisible();
+  await expect(lista.locator('li')).toHaveCount(0);
+  await ana.context().close();
+
+  // CT-SEC-209: participante não vê nenhuma das duas seções, nem números.
+  await sql`insert into public.grupo_celulares (grupo_id, numero) values (${g.id}, ${n})`;
+  const carla = await entrar(browser, 'carla@example.com');
+  for (const caminho of [`/grupos/${g.id}/chamar-a-turma`, `/grupos/${g.id}/participantes`]) {
+    await carla.goto(caminho);
+    await expect(carla.locator('main')).toBeVisible();
+    await expect(carla.getByRole('heading', { name: 'Adicionar números' })).toHaveCount(0);
+    await expect(carla.getByRole('heading', { name: 'Lista de celulares' })).toHaveCount(0);
+    await expect(carla.locator('.lista-celulares')).toHaveCount(0);
+    expect(await carla.content()).not.toContain(formatar(n));
+  }
+  await carla.context().close();
+});
+
+test('CT-222b: com a opção desligada, Convidar e Turma não mostram números', async ({ browser }) => {
+  const g = await novoGrupo(`Celular E2E paginas off ${sufixo}`, false);
+  const n = numero('41', '0000');
+  await sql`insert into public.grupo_celulares (grupo_id, numero) values (${g.id}, ${n})`;
+  const ana = await entrar(browser, 'ana@example.com');
+  for (const caminho of [`/grupos/${g.id}/chamar-a-turma`, `/grupos/${g.id}/participantes`]) {
+    await ana.goto(caminho);
+    await expect(ana.locator('main')).toBeVisible();
+    await expect(ana.getByRole('heading', { name: 'Adicionar números' })).toHaveCount(0);
+    await expect(ana.getByRole('heading', { name: 'Lista de celulares' })).toHaveCount(0);
+    await expect(ana.locator('.lista-celulares')).toHaveCount(0);
+  }
+  await ana.context().close();
+});

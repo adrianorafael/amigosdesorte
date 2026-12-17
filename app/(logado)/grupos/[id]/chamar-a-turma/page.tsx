@@ -8,6 +8,7 @@ import { IconeAtualizar, IconeCadeado } from '@/components/icones';
 import Link from '@/components/link';
 import { ChameATurma } from '@/components/chame-a-turma';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { SecaoAdicionarNumeros } from '@/components/celulares/secao-adicionar';
 import { gerarCodigoNovo } from '@/actions/grupo';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
@@ -22,11 +23,13 @@ export default async function ChamarATurma({ params }: { params: Promise<{ id: s
   if (!grupo) notFound();
   const souOrg = membro.papel === 'organizador';
   const codigo = grupo.status === 'aberto' ? await codigoAtivoDoGrupo(id) : null;
+  // Spec 0004, RF-233: com "Entrar pelo celular" ligado, quem organiza cadastra os números aqui também.
+  const adicionaNumeros = souOrg && grupo.entrarPeloCelular && grupo.status !== 'encerrado';
   return (
     <div className="tela-grupo">
       <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Convidar" quemVe="Quem abre o link e faz o cadastro já entra no grupo." />
       <div className="sheet">
-        <div className="wrap miolo">
+        <div className={adicionaNumeros ? 'wrap miolo secoes' : 'wrap miolo'}>
           {codigo ? (
             <section>
               <ChameATurma codigo={codigo} url={`${env.NEXT_PUBLIC_SITE_URL}${rota.convite(codigo)}`} nomeDoGrupo={grupo.nome}
@@ -42,6 +45,7 @@ export default async function ChamarATurma({ params }: { params: Promise<{ id: s
               <Link className="btn btn-gold" href={rota.participantes(id)}>Ver a turma</Link>
             </div>
           )}
+          {adicionaNumeros && <SecaoAdicionarNumeros grupoId={id} />}
         </div>
       </div>
     </div>

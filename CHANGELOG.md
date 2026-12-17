@@ -29,6 +29,13 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   leitura (o par só para os responsáveis de quem tira), as funções `privado.cuido_de` e
   `privado.eh_do_kids`, os gatilhos que recusam par de irmãos e desfazem o sorteio quando uma
   criança sorteada sai, e quatro avisos novos. Casos em `tests/rls/kids-sorteio.test.ts`.
+
+- Entrar pelo celular ligado: quem organiza vê também a seção "Adicionar números" em Convidar
+  (`/grupos/[id]/chamar-a-turma`) e a "Lista de celulares", com o estado e o ⋮ de cada número,
+  no fim da Turma (`/grupos/[id]/participantes`). Participantes não veem nenhuma das duas
+  (RN-233, CT-SEC-209). As seções saíram para `components/celulares/secao-adicionar.tsx` e
+  `components/celulares/secao-lista.tsx`, usadas também em Organizar; as ações de celulares
+  revalidam Convidar.
 - Adicionar números: botão "Enviar arquivo" (.txt ou .csv, até 64 KB e 200 números). O arquivo é
   lido no próprio navegador, sem subir para o servidor: números separados por vírgula, ponto e
   vírgula ou quebra de linha, só com dígitos, espaços e `+ ( ) -` (qualquer outro caractere
