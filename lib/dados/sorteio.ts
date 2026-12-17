@@ -44,7 +44,7 @@ export async function cancelarSorteioAtivo(tx: Transacao, grupoId: string, motiv
 }
 
 export type ResultadoDoSorteio =
-  | { ok: true; numero: number; regraParAnteriorDescartada: boolean }
+  | { ok: true; numero: number }
   | { ok: false; erro: 'estado' | 'poucos_participantes' | 'inviavel' }
   | { ok: false; erro: 'opcoes_insuficientes'; apelido: string };
 
@@ -90,8 +90,8 @@ export async function executarSorteio(grupoId: string, usuarioId: string, refaze
       const [ultimo] = await tx<{ n: number }[]>`select coalesce(max(numero), 0)::int as n from public.sorteios where grupo_id = ${grupoId}`;
       const numero = (ultimo?.n ?? 0) + 1;
       const [s] = await tx<{ id: string }[]>`
-        insert into public.sorteios (grupo_id, numero, feito_por, regra_par_anterior_aplicada)
-        values (${grupoId}, ${numero}, ${usuarioId}, ${r.regraParAnteriorAplicada}) returning id
+        insert into public.sorteios (grupo_id, numero, feito_por)
+        values (${grupoId}, ${numero}, ${usuarioId}) returning id
       `;
       if (!s) throw new Error('sorteio_nao_gravado');
       const linhas = r.pares.map((p) => ({ sorteio_id: s.id, grupo_id: grupoId, quem_tira_id: p.quemTira, quem_recebe_id: p.quemRecebe }));
@@ -108,8 +108,7 @@ export async function executarSorteio(grupoId: string, usuarioId: string, refaze
         })),
       );
       await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, ${refazer ? 'sorteio.refazer' : 'sorteio.fazer'}, ${grupoId})`;
-      const regraPedida = g.evitar_par_anterior && anteriores.length > 0;
-      return { ok: true, numero, regraParAnteriorDescartada: regraPedida && !r.regraParAnteriorAplicada } as const;
+      return { ok: true, numero } as const;
     });
   } catch (e) {
     // Sem os pares: só a mensagem do erro.

@@ -21,7 +21,7 @@ function textoDoErro(r: Exclude<ResultadoDoSorteio, { ok: true }>): string {
   }
 }
 
-async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number; aviso: string | null }>> {
+async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number }>> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
@@ -37,13 +37,7 @@ async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ n
   if (!r.ok) return { erro: textoDoErro(r) };
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
-  return {
-    ok: true,
-    dados: {
-      numero: r.numero,
-      aviso: r.regraParAnteriorDescartada ? 'Não deu para evitar todos os pares do ano passado. O sorteio foi feito sem essa regra.' : null,
-    },
-  };
+  return { ok: true, dados: { numero: r.numero } };
 }
 
 /** Primeiro sorteio do grupo. */

@@ -4,6 +4,7 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { OPCOES_COOKIE_SESSAO } from '@/lib/supabase/cookies';
 
 const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo'];
 // /convite/ fica de fora: o código é em maiúsculas e é normalizado na página.
@@ -35,6 +36,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
     {
+      cookieOptions: OPCOES_COOKIE_SESSAO,
       cookies: {
         getAll() {
           return request.cookies.getAll();

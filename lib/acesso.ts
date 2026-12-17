@@ -92,8 +92,19 @@ export async function exigirOrganizador(grupoId: string): Promise<{ sessao: Sess
   return r;
 }
 
+/**
+ * Exige o papel no servidor de autenticação, não só no token. As claims do
+ * getClaims valem até o token vencer (até 1 h); o getUser consulta o Supabase
+ * Auth, então quem perdeu o papel perde o acesso na hora.
+ */
 export async function exigirPapel(papel: 'admin'): Promise<Sessao> {
   const sessao = await exigirSessao();
   if (sessao.papel !== papel) notFound();
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.auth.getUser();
+  const usuario = data?.user;
+  if (error || !usuario || usuario.id !== sessao.usuarioId) notFound();
+  const meta = (usuario.app_metadata ?? {}) as Record<string, unknown>;
+  if (meta.papel !== papel) notFound();
   return sessao;
 }

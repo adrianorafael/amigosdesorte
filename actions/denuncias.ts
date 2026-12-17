@@ -5,6 +5,7 @@ import { lerSessao, exigirPapel, exigirSessao } from '@/lib/acesso';
 import { sql } from '@/lib/db';
 import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
 import { consumir, hashDoIp, HORA } from '@/lib/limite';
+import { codigoErradoEstourou, registrarCodigoErrado } from '@/lib/fluxo-convite';
 import { textoDaMensagemParaDenuncia } from '@/lib/dados/mensagens-anonimas';
 import { removerFoto, apagarArquivos } from '@/lib/dados/capas';
 import { excluirGrupo } from '@/lib/dados/membresia';
@@ -12,7 +13,11 @@ import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
 import { ERRO_INESPERADO, ERRO_LIMITE, type Resultado } from '@/lib/resultado';
 
-/** Denuncia um grupo pela página do convite. Qualquer pessoa, 5 por hora por IP. */
+/**
+ * Denuncia um grupo pela página do convite. Qualquer pessoa, 5 por hora por IP. Código
+ * inexistente entra na conta de códigos errados e recebe a mesma resposta de sucesso, sem
+ * gravar denúncia, para a ação não servir de oráculo de convites.
+ */
 export async function denunciarGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const codigo = normalizarCodigo(texto(dados, 'codigo'));
   if (!codigo) return { erro: ERRO_INESPERADO };
@@ -20,11 +25,16 @@ export async function denunciarGrupo(_: Resultado | null, dados: FormData): Prom
   if (!(await consumir(`denuncia:${ip}`, 5, HORA))) return { erro: ERRO_LIMITE };
   const motivo = texto(dados, 'motivo').trim().slice(0, 500);
   const sessao = await lerSessao();
+  const usuarioId = sessao?.usuarioId ?? null;
+  if (await codigoErradoEstourou(ip, usuarioId)) return { erro: ERRO_LIMITE };
   const [c] = await sql<{ grupo_id: string }[]>`select grupo_id from public.convites where codigo = ${codigo} and revogado_em is null`;
-  if (!c) return { erro: 'Não achamos esse convite.' };
+  if (!c) {
+    await registrarCodigoErrado(ip, usuarioId);
+    return { ok: true };
+  }
   await sql`
     insert into public.denuncias (tipo, grupo_id, motivo, denunciante_id)
-    values ('grupo', ${c.grupo_id}, ${motivo}, ${sessao?.usuarioId ?? null})
+    values ('grupo', ${c.grupo_id}, ${motivo}, ${usuarioId})
   `;
   return { ok: true };
 }

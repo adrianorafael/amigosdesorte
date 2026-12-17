@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { exigirOrganizador, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
@@ -75,6 +75,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                         }}
                       />
                       <span className="hint">Cada um recebe um aviso e abre a própria porta. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
+                      {grupo.evitarParAnterior && grupo.grupoOrigemId ? <span className="hint">Quando dá, o sorteio evita repetir os pares do ano passado.</span> : null}
                     </>
                   ) : (
                     <>

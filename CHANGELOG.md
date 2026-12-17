@@ -8,8 +8,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 ### Adicionado
 
 - Navegação com resposta ao toque e transição entre páginas: avançar desliza da direita,
-  voltar desliza da esquerda, as abas do topo esmaecem e a barra fica parada. Esqueleto de
-  carregamento no instante do toque. Tudo desligado com "reduzir movimento".
+  voltar desliza da esquerda, as abas do topo esmaecem e a barra fica parada. Barra de progresso
+  no topo enquanto a página chega. Tudo desligado com "reduzir movimento".
 - Menu da conta no cabeçalho, com Minha conta, Sair e, para admin, Denúncias; no celular,
   também Meus grupos e Ajuda. Fecha ao navegar, com Escape e ao tocar fora.
 - Páginas do grupo `mural`, `chamar-a-turma` e `organizacao`.
@@ -26,6 +26,17 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 - `SAL_DO_IP` e `CHAVE_CIFRA_MENSAGENS` ficaram opcionais: sem elas, o app deriva as duas da
   `SUPABASE_SECRET_KEY` com HKDF-SHA256 (ADR 0005). `CRON_SECRET` ficou opcional: sem ela, a
   tarefa diária fica desligada e a rota responde 503.
+
+### Segurança
+
+- Código de convite inexistente passa a contar nos limites de códigos errados também no
+  título da página do convite, na foto de capa e na denúncia de grupo, que deixam de revelar
+  se o código existe.
+- Cookies de sessão com `HttpOnly` e `Secure` (em https); papel de admin conferido no Supabase
+  Auth a cada acesso à administração; limite de taxa sem corrida entre requisições.
+- A regra de não repetir o par do ano passado só entra com 6 pessoas ou mais e quando cada
+  um ainda tem 3 opções, e o sorteio não avisa mais quando ela cai: o aviso deixava a
+  organizadora de um grupo pequeno descobrir quem tirou quem no ano anterior.
 
 ## [0.1.0] - 2026-12-16
 

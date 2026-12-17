@@ -109,7 +109,7 @@ Quem organiza um amigo secreto cria um grupo, manda um link no WhatsApp e faz o 
 | RF-048 | A pessoa manda mensagens para quem tirou sem que o nome dela apareça. |
 | RF-049 | A pessoa lê e responde as mensagens de quem a tirou sem descobrir quem é. |
 | RF-050 | Quem recebe mensagens anônimas silencia a conversa e denuncia uma mensagem. |
-| RF-051 | Em grupo copiado, a organizadora pede que ninguém repita o par do ano anterior. Se isso tornar o sorteio impossível, o sorteio sai sem essa regra e ela é avisada. |
+| RF-051 | Em grupo copiado, a organizadora pede que ninguém repita o par do ano anterior. A regra só entra com 6 pessoas ou mais e quando cada um ainda tem 3 opções com ela; fora disso, ou se ela tornar o sorteio impossível, o sorteio sai sem ela, sem aviso (o aviso revelaria pares do ano anterior). |
 
 **E. Avisos e ciclo de vida**
 
@@ -580,7 +580,7 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
   1. Aleatoriedade criptográfica: a ação injeta `crypto.randomInt`. Nunca `Math.random`.
   2. **Regra das duas opções:** se alguém tem menos de 2 pessoas possíveis para tirar, erro `opcoes_insuficientes` com o apelido. Isso impede a organizadora de forçar, e portanto descobrir, um par pelas regras.
   3. **Viabilidade:** monte o grafo bipartido "quem tira" para "quem pode receber" e procure um emparelhamento perfeito (algoritmo de Kuhn). Sem emparelhamento, erro `inviavel`.
-  4. **Par do ano anterior é regra flexível:** se os passos 2 ou 3 falham só por causa dela, refaça sem ela, grave `regra_par_anterior_aplicada = false` e avise a organizadora.
+  4. **Par do ano anterior é regra flexível e silenciosa:** só entra com 6 pessoas ou mais e quando, com ela, cada pessoa tem pelo menos 3 opções; fora disso é ignorada antes de tentar. Se mesmo assim o passo 3 falhar com ela, refaça sem ela. O resultado não diz se ela valeu e nada avisa a organizadora: em grupo pequeno, o aviso revelaria quem tirou quem no ano anterior. A coluna `regra_par_anterior_aplicada` deixa de ser gravada (fica no padrão).
   5. **Sorteio uniforme por rejeição:** embaralhe com Fisher-Yates e aceite a permutação sem par proibido. Até 2.000 tentativas. Todo resultado válido tem a mesma chance.
   6. **Reserva:** esgotadas as tentativas, use o emparelhamento do passo 3 com as ordens de visita embaralhadas.
   7. Confira antes de devolver: é permutação, sem ponto fixo, sem par proibido. Falhou, lance erro e não grave.
@@ -732,7 +732,7 @@ Mensagens do sorteio para a organizadora:
 - Menos de 3: "Precisa de pelo menos 3 pessoas para sortear. Chame mais gente e tente de novo."
 - `opcoes_insuficientes`: "Com essas regras, a Juliana só teria uma pessoa para tirar. Tire algum casal da lista ou chame mais gente."
 - `inviavel`: "Com essas regras não dá para fechar o sorteio. Tire algum casal da lista ou chame mais gente."
-- Regra do ano anterior descartada: "Não deu para evitar todos os pares do ano passado. O sorteio foi feito sem essa regra."
+- Regra do ano anterior: sem aviso por sorteio. A página de organização mostra sempre a mesma frase, "Quando dá, o sorteio evita repetir os pares do ano passado."
 
 ## 2.10 Segurança
 
@@ -982,9 +982,9 @@ RF-050  DADO a Juliana na conversa com quem a tirou
         QUANDO ela silencia a conversa
         ENTÃO a próxima mensagem da Marina é recusada com "Esta conversa foi silenciada."
 
-RF-051  DADO um grupo copiado em que a regra do ano anterior tornaria o sorteio impossível
+RF-051  DADO um grupo copiado com 3 pessoas, com ou sem par do ano anterior entre elas
         QUANDO a organizadora sorteia
-        ENTÃO o sorteio acontece e ela vê que a regra não pôde ser aplicada
+        ENTÃO o sorteio acontece e a resposta é a mesma nos dois casos, sem aviso sobre a regra
 
 RF-060  DADO um sorteio recém-feito
         QUANDO a Juliana abre o site
@@ -1037,7 +1037,7 @@ Alimentam `qa/roteiro-de-testes.md` (R11). Os identificadores fixos do modelo de
 | | RF-041: com n = 4 e 20 mil sorteios, os 9 resultados possíveis aparecem dentro da margem (qui-quadrado) |
 | | RF-041: dois casais e mais ninguém (n = 4) dá sorteio válido |
 | | RF-042: n = 3 com um casal devolve erro; pessoa com uma opção devolve `opcoes_insuficientes` com o apelido certo; grafo sem emparelhamento perfeito, com todos tendo 2 opções, devolve `inviavel` |
-| | RF-051: regra do ano anterior inviável é descartada e sinalizada |
+| | RF-051: com menos de 6 pessoas ou menos de 3 opções, a regra do ano anterior é ignorada e o resultado não muda; com 6 ou mais, os pares do ano anterior são evitados |
 | | RF-041: com muitas exclusões, o caminho de reserva devolve resultado válido |
 | `tests/unit/codigo-convite.test.ts` | RF-014: alfabeto, tamanho, normalização de "k7qm-4xzp", distribuição sem viés em 1 milhão de amostras, recusa de termo ofensivo |
 | `tests/unit/cifra.test.ts` | RN-34: cifra e decifra; texto alterado falha; IV diferente a cada chamada |

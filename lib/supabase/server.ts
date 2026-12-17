@@ -10,10 +10,12 @@ import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { env } from '@/lib/env';
+import { OPCOES_COOKIE_SESSAO } from '@/lib/supabase/cookies';
 
 export async function criarClienteServidor() {
   const loja = await cookies();
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: OPCOES_COOKIE_SESSAO,
     cookies: {
       getAll() {
         return loja.getAll();

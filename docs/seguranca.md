@@ -19,6 +19,7 @@ por outras, e o par do sorteio é segredo.
 | Página pública mínima | A consulta do convite seleciona só nome, descrição, capa, total, limite e status. `noindex` e `Referrer-Policy: no-referrer` |
 | Dados só para membros | RLS com `privado.eh_membro()`, mais `exigirMembro()` em toda página e ação |
 | Sigilo do par | Política de `atribuicoes` só para quem tira; nome revelado só no toque da porta, nunca no HTML inicial |
+| Par do ano anterior | A regra de não repetir o par só entra com 6 pessoas ou mais e quando, com ela, cada um ainda tem 3 opções; fora disso é ignorada antes de sortear. Nenhuma resposta, tela ou coluna diz se ela valeu, para que remover gente e sortear de novo não revele quem tirou quem no ano anterior. Teste: `tests/unit/sorteio.test.ts` |
 | Anonimato | `mensagens_anonimas` não tem coluna de autor; texto cifrado (AES-256-GCM) com `CHAVE_CIFRA_MENSAGENS` (ou a chave derivada da `SUPABASE_SECRET_KEY`, ADR 0005); resposta só com texto, data e `minha` |
 
 Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
@@ -28,7 +29,12 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
 
 - Login só por Google, Facebook e Microsoft. Em produção, o provedor de e-mail e senha fica
   **desligado** no Supabase; `/entrar-de-teste` responde 404.
-- Sessão lida com `getClaims()`; papel de administrador só em `app_metadata`.
+- Sessão lida com `getClaims()`; papel de administrador só em `app_metadata`. A área de
+  administração confere o papel também com `getUser()`, no Supabase Auth: quem perde o papel
+  perde o acesso na hora, sem esperar o token vencer.
+- Cookies de sessão com `HttpOnly`, `SameSite=Lax`, `Path=/` e `Secure` quando o site é https
+  (`lib/supabase/cookies.ts`). Não há cliente do Supabase no navegador: login, PKCE e renovação
+  rodam no servidor.
 - Server Actions com a conferência de origem do Next.js; Route Handlers sem efeito, menos os
   dois protegidos (veja [`api.md`](api.md)).
 - Upload: tipo conferido pelos bytes, imagem reprocessada com `sharp` (sai WebP 960 px, sem
@@ -37,7 +43,13 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
   em `next.config.ts`. A CSP completa ainda roda em modo relatório; a parte obrigatória já
   bloqueia molduras, `base-uri` e `object`.
 - Logs sem código de convite, par, texto de mensagem, e-mail ou IP cru.
-- Limites de taxa na tabela `eventos_limite`, com o IP só como hash com sal.
+- Limites de taxa na tabela `eventos_limite`, com o IP só como hash com sal. Contar e gravar
+  rodam numa transação com trava por chave (`pg_advisory_xact_lock`), sem corrida.
+- Código de convite inexistente conta nos limites de códigos errados (10 em 10 minutos e 50
+  por dia por IP, 10 por hora por pessoa) em todo lugar que responde se o código existe: o
+  campo de código, a página do convite e o título dela, a foto de capa e a denúncia de grupo.
+  A denúncia com código inexistente responde como se tivesse dado certo e não grava nada. Com
+  o limite estourado, o título da página é só "Convite", sem nome nem imagem.
 
 ## Desvios aceitos pelo dono
 

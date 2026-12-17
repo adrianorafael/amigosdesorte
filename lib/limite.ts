@@ -20,13 +20,18 @@ export async function hashDoIp(): Promise<string> {
  * @returns true se passou; false se estourou (nada é gravado nesse caso).
  */
 export async function consumir(chave: string, maximo: number, janelaSegundos: number): Promise<boolean> {
-  const [linha] = await sql<{ total: number }[]>`
-    select count(*)::int as total from public.eventos_limite
-     where chave = ${chave} and criado_em > now() - make_interval(secs => ${janelaSegundos})
-  `;
-  if ((linha?.total ?? 0) >= maximo) return false;
-  await sql`insert into public.eventos_limite (chave) values (${chave})`;
-  return true;
+  // Trava por chave até o fim da transação: contar e gravar viram um passo só,
+  // e duas requisições ao mesmo tempo não passam juntas do limite.
+  return sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext(${chave}))`;
+    const [linha] = await tx<{ total: number }[]>`
+      select count(*)::int as total from public.eventos_limite
+       where chave = ${chave} and criado_em > now() - make_interval(secs => ${janelaSegundos})
+    `;
+    if ((linha?.total ?? 0) >= maximo) return false;
+    await tx`insert into public.eventos_limite (chave) values (${chave})`;
+    return true;
+  });
 }
 
 /** Só conta, sem registrar. */

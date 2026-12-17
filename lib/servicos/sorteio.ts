@@ -8,8 +8,10 @@
  *   - cada pessoa tem pelo menos 2 opções, para a organizadora não conseguir forçar
  *     (e portanto descobrir) um par pelas regras;
  *   - todo resultado válido tem a mesma chance (rejeição sobre Fisher-Yates);
- *   - a regra "não repetir o par do ano anterior" é flexível: se só ela impede o
- *     sorteio, ele sai sem ela e quem chama avisa a organizadora.
+ *   - a regra "não repetir o par do ano anterior" só entra em grupo com pelo menos
+ *     6 pessoas e quando, com ela, cada pessoa ainda tem pelo menos 3 opções. Fora
+ *     disso ela é ignorada antes de tentar. O resultado não diz se ela valeu: em grupo
+ *     pequeno, saber que ela caiu revelaria quem tirou quem no ano anterior.
  */
 
 /** Uma pessoa do sorteio. `apelido` só entra na mensagem de erro. */
@@ -28,7 +30,7 @@ export type EntradaSorteio = {
   participantes: Participante[];
   /** Exclusões rígidas (casais), já nos dois sentidos ou não: a função espelha. */
   exclusoes: Array<[string, string]>;
-  /** Pares do ano anterior a evitar (dirigidos). Regra flexível. */
+  /** Pares do ano anterior a evitar (dirigidos). Regra flexível e silenciosa. */
   paresAnteriores?: ParDirigido[];
   aleatorio: Aleatorio;
   /** Teto de tentativas da rejeição. Padrão 2.000 (RN-27). */
@@ -36,7 +38,7 @@ export type EntradaSorteio = {
 };
 
 export type ResultadoSorteio =
-  | { ok: true; pares: ParSorteado[]; regraParAnteriorAplicada: boolean }
+  | { ok: true; pares: ParSorteado[] }
   | { ok: false; erro: 'poucos_participantes' }
   | { ok: false; erro: 'opcoes_insuficientes'; apelido: string }
   | { ok: false; erro: 'inviavel' };
@@ -45,6 +47,10 @@ export type ResultadoSorteio =
 export const MINIMO_PARTICIPANTES = 3;
 /** Mínimo de opções de cada pessoa (RN-27, passo 2). */
 export const MINIMO_OPCOES = 2;
+/** Mínimo de participantes para a regra do ano anterior entrar. */
+export const MINIMO_PARTICIPANTES_PAR_ANTERIOR = 6;
+/** Mínimo de opções de cada pessoa, com a regra do ano anterior, para ela entrar. */
+export const MINIMO_OPCOES_PAR_ANTERIOR = 3;
 
 const chave = (a: string, b: string) => `${a}\u0000${b}`;
 
@@ -169,24 +175,23 @@ export function sortear(entrada: EntradaSorteio): ResultadoSorteio {
     if (presentes.has(p.quemTira) && presentes.has(p.quemRecebe)) comAnterior.add(chave(p.quemTira, p.quemRecebe));
   }
 
-  const temAnterior = comAnterior.size > rigidos.size;
-  let resultado = tentarComRegras(ids, comAnterior, aleatorio, tentativas);
-  let aplicada = temAnterior;
-  if (!resultado.ok && temAnterior) {
-    // Só a regra flexível atrapalha? Refaz sem ela.
-    const semAnterior = tentarComRegras(ids, rigidos, aleatorio, tentativas);
-    if (semAnterior.ok) {
-      resultado = semAnterior;
-      aplicada = false;
-    }
+  // A regra do ano anterior só entra com folga, decidida antes de sortear. Se mesmo
+  // assim ela fechar o sorteio, ele sai sem ela, sem sinal para quem chama.
+  const usarAnterior =
+    comAnterior.size > rigidos.size &&
+    ids.length >= MINIMO_PARTICIPANTES_PAR_ANTERIOR &&
+    montarOpcoes(ids, comAnterior).every((o) => o.length >= MINIMO_OPCOES_PAR_ANTERIOR);
+  let resultado = tentarComRegras(ids, usarAnterior ? comAnterior : rigidos, aleatorio, tentativas);
+  let aplicada = usarAnterior;
+  if (!resultado.ok && usarAnterior) {
+    resultado = tentarComRegras(ids, rigidos, aleatorio, tentativas);
+    aplicada = false;
   }
 
+  // Daqui para baixo, todo erro vem das regras rígidas: o ano anterior não muda a resposta.
   if (!resultado.ok) {
     if (resultado.erro === 'opcoes_insuficientes') {
-      // Recalcula só com as regras rígidas para apontar quem está sem opção.
-      const r = tentarComRegras(ids, rigidos, aleatorio, 1);
-      const indice = !r.ok && r.erro === 'opcoes_insuficientes' ? r.indice : resultado.indice;
-      return { ok: false, erro: 'opcoes_insuficientes', apelido: participantes[indice]?.apelido ?? '' };
+      return { ok: false, erro: 'opcoes_insuficientes', apelido: participantes[resultado.indice]?.apelido ?? '' };
     }
     return { ok: false, erro: 'inviavel' };
   }
@@ -195,5 +200,5 @@ export function sortear(entrada: EntradaSorteio): ResultadoSorteio {
   const opcoesFinais = montarOpcoes(ids, aplicada ? comAnterior : rigidos);
   if (!conferir(destino, opcoesFinais)) throw new Error('Sorteio inconsistente.');
   const pares = destino.map((j, i) => ({ quemTira: ids[i] as string, quemRecebe: ids[j] as string }));
-  return { ok: true, pares, regraParAnteriorAplicada: aplicada };
+  return { ok: true, pares };
 }

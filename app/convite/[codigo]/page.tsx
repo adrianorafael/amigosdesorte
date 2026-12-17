@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound, redirect } from 'next/navigation';
 import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
-import { grupoDoConvite } from '@/lib/dados/convite-pagina';
+import { acessoAoConvite } from '@/lib/dados/convite-pagina';
 import { estaBloqueado } from '@/lib/dados/convites';
 import { lerSessao, lerMembro } from '@/lib/acesso';
-import { consumir, hashDoIp, MINUTO } from '@/lib/limite';
-import { codigoErradoEstourou, registrarCodigoErrado } from '@/lib/fluxo-convite';
 import { Cabecalho } from '@/components/cabecalho';
 import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Lembrete } from '@/components/lembrete';
@@ -18,10 +16,14 @@ import { rota } from '@/lib/rotas';
 type Props = { params: Promise<{ codigo: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const codigo = normalizarCodigo((await params).codigo);
-  const grupo = codigo ? await grupoDoConvite(codigo) : null;
+  const bruto = (await params).codigo;
+  const codigo = normalizarCodigo(decodeURIComponent(bruto));
   const base: Metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer' };
-  if (!grupo || !codigo) return { ...base, title: 'Convite' };
+  // Código fora do formato canônico: a página redireciona sem gastar o limite aqui.
+  if (!codigo || codigo !== bruto) return { ...base, title: 'Convite' };
+  const acesso = await acessoAoConvite(codigo);
+  if (acesso.estado !== 'ok') return { ...base, title: 'Convite' };
+  const { grupo } = acesso;
   const titulo = `Você foi chamado para ${grupo.nome}`;
   const descricao = 'Entre no amigo secreto pelo celular, escreva a sua lista de desejos e espere o sorteio.';
   return {
@@ -46,14 +48,11 @@ export default async function Convite({ params }: Props) {
   const codigo = normalizarCodigo(decodeURIComponent(bruto));
   if (!codigo) notFound();
   if (codigo !== bruto) redirect(rota.convite(codigo));
-  const ip = await hashDoIp();
+  const acesso = await acessoAoConvite(codigo);
+  if (acesso.estado === 'limite') return <MuitasTentativas />;
+  if (acesso.estado === 'nao_achou') notFound();
+  const { grupo } = acesso;
   const sessao = await lerSessao();
-  if (!(await consumir(`convite:ip:${ip}`, 20, MINUTO)) || (await codigoErradoEstourou(ip, sessao?.usuarioId ?? null))) return <MuitasTentativas />;
-  const grupo = await grupoDoConvite(codigo);
-  if (!grupo) {
-    await registrarCodigoErrado(ip, sessao?.usuarioId ?? null);
-    notFound();
-  }
   if (sessao && (await lerMembro(grupo.grupoId, sessao.usuarioId))) redirect(rota.grupo(grupo.grupoId));
   const bloqueado = sessao ? await estaBloqueado(grupo.grupoId, sessao.usuarioId) : false;
   const cheio = bloqueado || grupo.totalMembros >= grupo.limite;

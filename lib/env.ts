@@ -2,7 +2,7 @@
  * lib/env.ts: toda variável de ambiente do servidor, validada na carga (R1, R9).
  *
  * O resto do código lê `env.NOME`, nunca o process.env direto. As exceções são
- * lib/supabase/browser.ts (as duas variáveis NEXT_PUBLIC_ escritas por extenso)
+ * lib/supabase/server.ts e proxy.ts (as duas variáveis NEXT_PUBLIC_ escritas por extenso)
  * e lib/db.ts (POSTGRES_URL, conferida também aqui).
  *
  * Rodado direto pelo Node no `prebuild` (com --conditions=react-server), quebra o
