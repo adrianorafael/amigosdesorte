@@ -21,7 +21,7 @@ export default async function CopiarGrupo({ params }: { params: Promise<{ id: st
   return (
     <div className="tela-criar">
       <div className="wrap">
-        <Link className="cap" href={rota.grupo(id)}>Voltar para {g.nome}</Link>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupo(id)} aria-label={`Voltar para ${g.nome}`}><span aria-hidden="true">‹</span>&nbsp;{g.nome}</Link>
         <section className="head">
           <h1 className="slab h2">Mais um ano com a turma</h1>
           <p className="lead">

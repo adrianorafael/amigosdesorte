@@ -88,7 +88,7 @@ export default async function MeusGrupos() {
                     <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
                     <div>
                       <Link className="nm" href={rota.grupo(g.id)}>{g.nome}</Link>
-                      <span className="sub">{g.totalMembros} pessoas{g.tirei ? ` · você tirou ${g.tirei}` : ''}{g.dataTroca ? ` · ${formatarData(g.dataTroca)}` : ''}</span>
+                      <span className="sub">{g.totalMembros === 1 ? '1 pessoa' : `${g.totalMembros} pessoas`}{g.tirei ? ` · você tirou ${g.tirei}` : ''}{g.dataTroca ? ` · ${formatarData(g.dataTroca)}` : ''}</span>
                     </div>
                     {g.souOrganizador && <Link className="btn btn-outline" href={rota.copiarGrupo(g.id)}>Copiar grupo</Link>}
                   </div>

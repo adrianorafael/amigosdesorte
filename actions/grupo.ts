@@ -60,6 +60,7 @@ export async function criarGrupo(_: Resultado | null, dados: FormData): Promise<
   const erroFoto = await tratarFoto(id, sessao.usuarioId, dados);
   if (origem) await avisarGrupoReaberto(origem.grupoId, id, v.data.nome, sessao.usuarioId);
   if (erroFoto) console.warn('[criarGrupo] foto recusada');
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupo(id));
 }
 
@@ -97,6 +98,7 @@ export async function editarGrupo(_: Resultado | null, dados: FormData): Promise
   const erroFoto = await tratarFoto(grupoId, sessao.usuarioId, dados);
   if (erroFoto) return { erro: `Os dados foram salvos, mas a capa não. ${erroFoto}` };
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupo(grupoId));
 }
 

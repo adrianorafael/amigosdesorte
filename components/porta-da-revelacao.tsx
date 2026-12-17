@@ -53,7 +53,7 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
                     <span>
                       {d.titulo}
                       {d.observacao && <span className="sub">{d.observacao}</span>}
-                      {d.link && <a className="link" href={d.link} target="_blank" rel="noopener noreferrer nofollow" style={{ display: 'block', marginTop: 4 }}>Ver na loja</a>}
+                      {d.link && <a className="link ver-na-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">Ver na loja</a>}
                     </span>
                     {d.precoCentavos !== null && <span className="v">{formatarReais(d.precoCentavos)}</span>}
                   </div>

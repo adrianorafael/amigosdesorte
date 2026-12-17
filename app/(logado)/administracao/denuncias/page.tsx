@@ -20,7 +20,7 @@ export default async function Denuncias() {
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
-        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()}>Voltar para Meus grupos</Link>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
         <h1 className="slab h2">Denúncias</h1>
         <p className="cap" style={{ marginTop: 8 }}>Aqui não aparecem participantes, pares do sorteio nem conversas.</p>
       </div>

@@ -5,6 +5,21 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Alterado
+
+- Navegação refeita: botão Menu sempre à esquerda abre uma gaveta com Meus grupos, as
+  funções do grupo (lista de desejos, minha porta, mensagens, chame a turma, organizar),
+  outros grupos, criar grupo, Avisos e Ajuda. O apelido fica sempre à direita, sem moldura,
+  e abre Minha conta, Denúncias (admin) e Sair. Mural e Quem está no grupo ficam só na
+  página do grupo. Links de voltar no formato "‹ Meus grupos".
+
+### Corrigido
+
+- Menu da conta não fica mais por baixo das portinhas; apelido visível no celular; logo em
+  320 px; contador do sino no desktop; respiro do lembrete; nomes de grupo em Meus grupos
+  no celular; "1 pessoa"; alvos de toque de 44 px; faixa verde no fim das páginas.
+- A gaveta passa a mostrar o grupo recém-criado ou em que a pessoa acabou de entrar.
+
 ### Corrigido
 
 - "Abrir convite" sem código não deforma mais o botão: largura estável e o erro aparece

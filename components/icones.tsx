@@ -29,3 +29,8 @@ export const IconeSeta = ({ className }: P) => (
     <path d="M6 9l5 5 5-5" />
   </svg>
 );
+export const IconeFechar = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M5 5l12 12M17 5L5 17" />
+  </svg>
+);

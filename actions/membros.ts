@@ -19,6 +19,7 @@ export async function sairDoGrupo(_: Resultado | null, dados: FormData): Promise
   const r = await m.sairDoGrupo(grupoId, sessao.usuarioId);
   if (r === 'sorteado') return { erro: 'O sorteio já foi feito. Fale com quem organiza para sair.' };
   if (r === 'organizador') return { erro: 'Você organiza este grupo. Passe a organização para outra pessoa ou exclua o grupo antes de sair.' };
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupos());
 }
 
@@ -55,6 +56,7 @@ export async function transferirOrganizacao(_: Resultado | null, dados: FormData
   const { sessao } = await exigirOrganizador(grupoId);
   const ok = await sql.begin((tx) => m.transferirOrganizacao(tx, grupoId, sessao.usuarioId, alvoId));
   if (!ok) return { erro: 'Não deu para passar a organização. Confira se a pessoa ainda está no grupo.' };
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupo(grupoId));
 }
 
@@ -70,6 +72,7 @@ export async function excluirGrupo(_: Resultado | null, dados: FormData): Promis
   }
   const capa = await sql.begin((tx) => m.excluirGrupo(tx, grupoId, sessao.usuarioId));
   if (capa) await apagarArquivos([capa]);
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupos());
 }
 
@@ -80,6 +83,7 @@ export async function encerrarGrupo(_: Resultado | null, dados: FormData): Promi
   const { sessao } = await exigirOrganizador(grupoId);
   const ok = await m.encerrarGrupo(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Só dá para encerrar depois do sorteio.' };
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
   return { ok: true };

@@ -19,7 +19,7 @@ export default async function EditarGrupo({ params }: { params: Promise<{ id: st
   return (
     <div className="tela-criar">
       <div className="wrap">
-        <Link className="cap" href={rota.grupo(id)}>Voltar para {g.nome}</Link>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupo(id)} aria-label={`Voltar para ${g.nome}`}><span aria-hidden="true">‹</span>&nbsp;{g.nome}</Link>
         <section className="head">
           <h1 className="slab h2">Editar o grupo</h1>
           <p className="lead">{g.totalMembros === 1 ? 'Só você entrou até agora.' : `${g.totalMembros} pessoas já entraram, então o limite não pode ficar abaixo disso.`}</p>

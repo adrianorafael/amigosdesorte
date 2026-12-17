@@ -52,7 +52,7 @@ export async function TelaMensagens({ grupoId, lado }: { grupoId: string; lado: 
     <div className="tela-mensagens">
       <div className="wrap split">
         <section className="head">
-          <Link className="cap" href={rota.grupo(grupoId)}>Voltar para {grupo.nome}</Link>
+          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupo(grupoId)} aria-label={`Voltar para ${grupo.nome}`}><span aria-hidden="true">‹</span>&nbsp;{grupo.nome}</Link>
           <h1 className="slab h2" style={{ marginTop: 10 }}>Mensagens anônimas</h1>
           <p className="lead">Pergunte o tamanho, a cor, o que a pessoa já tem. Ninguém vê o seu nome, nem quem organiza.</p>
           <nav className="doors" aria-label="Conversas">

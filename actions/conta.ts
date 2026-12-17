@@ -1,4 +1,5 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 /** Login, cadastro, conta e saída. */
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -59,8 +60,10 @@ export async function concluirCadastro(_: Resultado | null, dados: FormData): Pr
   if (await lerCodigoPendente()) {
     const r = await executarEntrada(sessao.usuarioId);
     if ('erro' in r) return { erro: `Seu cadastro está pronto, mas não deu para entrar no grupo. ${r.erro}` };
+    revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
     redirect(rota.grupo(r.dados));
   }
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupos());
 }
 

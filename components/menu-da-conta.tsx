@@ -5,11 +5,12 @@ import { useEffect, useRef } from 'react';
 import { sair } from '@/actions/conta';
 import { rota } from '@/lib/rotas';
 import { BotaoEnviar } from './botao-enviar';
-import { IconeMenu, IconeSeta } from './icones';
+import { IconeSeta } from './icones';
 
 /**
- * Menu da conta no cabeçalho. Base sem JS: <details>/<summary> abre e fecha antes da
- * hidratação. O JS só fecha o menu ao navegar, com Escape (devolvendo o foco), ao tocar
+ * Menu da conta, sempre à direita, com o apelido à vista em todas as larguras: Minha conta,
+ * Denúncias (admin) e Sair. A navegação do site fica na gaveta (GavetaDeNavegacao).
+ * Base sem JS: <details>/<summary> abre e fecha antes da hidratação. O JS só fecha o menu ao navegar, com Escape (devolvendo o foco), ao tocar
  * fora e ao escolher um item. Navegação por divulgação: links comuns, sem role="menu".
  */
 export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin: boolean }) {
@@ -44,12 +45,10 @@ export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin:
     if (ref.current) ref.current.open = false;
   }
 
-  const atual = (alvo: string, prefixos: string[] = [alvo]) =>
-    prefixos.some((p) => caminho === p || caminho.startsWith(p + '/'));
-  const item = (href: string, texto: React.ReactNode, prefixos?: string[], classe = '') => {
-    const on = atual(href, prefixos);
+  const item = (href: string, texto: React.ReactNode) => {
+    const on = caminho === href || caminho.startsWith(href + '/');
     return (
-      <li className={classe}>
+      <li>
         <Link href={href} transitionTypes={['nav-fade']} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined} onClick={fechar}>
           {texto}
         </Link>
@@ -60,20 +59,12 @@ export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin:
   return (
     <details className="menu-conta" ref={ref}>
       <summary>
-        <span className="so-celular">
-          <IconeMenu />
-          Menu
-        </span>
-        <span className="so-desktop">
-          <span className="apelido">{apelido ?? 'Conta'}</span>
-          <IconeSeta className="seta" />
-          <span className="sr-only">, menu da conta</span>
-        </span>
+        <span className="apelido">{apelido ?? 'Conta'}</span>
+        <IconeSeta className="seta" />
+        <span className="sr-only">, sua conta e seu perfil</span>
       </summary>
       <div className="painel">
-        {apelido && <p className="quem">Você entrou como <b>{apelido}</b></p>}
         <ul>
-          {item(rota.grupos(), 'Meus grupos', [rota.grupos(), rota.criarGrupo()], 'so-celular')}
           {item(
             rota.minhaConta(),
             <span>
@@ -81,7 +72,6 @@ export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin:
               <small>Nome, apelido e seus dados</small>
             </span>,
           )}
-          {item(rota.ajuda(), 'Ajuda', undefined, 'so-celular')}
           {admin && (
             <>
               <li role="separator" className="divisa" />

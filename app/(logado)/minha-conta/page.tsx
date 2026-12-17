@@ -17,7 +17,7 @@ export default async function MinhaConta() {
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
-        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()}>Voltar para Meus grupos</Link>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
         <h1 className="slab h2">Minha conta</h1>
         {sessao.email && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
       </div>

@@ -63,8 +63,16 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   await carla.getByRole('button', { name: 'Adicionar à lista' }).click();
   await expect(carla.getByText('Desejo adicionado. Quer incluir mais um?')).toBeVisible();
   await expect(carla.locator('main')).toContainText('Na sua lista (1 de 20)');
+  // A lista também está na gaveta do menu, na seção do grupo.
   await carla.goto(`/grupos/${grupoId}`);
-  await expect(carla.getByRole('link', { name: /Minha lista de desejos\s*, 1 desejo/ })).toBeVisible();
+  await carla.locator('.botao-menu').click();
+  const gaveta = carla.locator('dialog.gaveta');
+  await expect(gaveta).toBeVisible();
+  await expect(gaveta.getByRole('link', { name: 'Página do grupo' })).toHaveAttribute('aria-current', 'page');
+  await expect(gaveta.getByRole('link', { name: /Organizar o grupo/ })).toHaveCount(0);
+  await gaveta.getByRole('link', { name: 'Minha lista de desejos' }).click();
+  await carla.waitForURL(/\/lista-de-desejos$/);
+  await expect(gaveta).toBeHidden();
 
   // Mural em página própria.
   await carla.goto(`/grupos/${grupoId}/mural`);
@@ -123,7 +131,9 @@ test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
   await ana.locator('main button[type=submit]').click();
   await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
   const id = ana.url().split('/').pop()!;
-  await ana.getByRole('link', { name: /Organizar o grupo/ }).click();
+  await ana.locator('.botao-menu').click();
+  await ana.locator('dialog.gaveta').getByRole('link', { name: /Organizar o grupo/ }).click();
+  await ana.waitForURL(/\/organizacao$/);
   await ana.getByRole('button', { name: 'Excluir o grupo' }).click();
   const confirmar = ana.getByRole('button', { name: 'Excluir para sempre' });
   await expect(confirmar).toBeDisabled();
@@ -150,6 +160,16 @@ test('menu da conta: abre, fecha com Escape e só mostra Denúncias ao admin', a
   await ana.getByRole('link', { name: /Minha conta/ }).click();
   await ana.waitForURL(/\/minha-conta$/);
   await expect(ana.locator('.menu-conta')).not.toHaveAttribute('open', '');
+  // O nome fica sempre à direita, visível no celular.
+  await expect(gatilho).toContainText('Ana');
+
+  // Gaveta à esquerda: Escape fecha e o foco volta ao botão.
+  const botao = ana.locator('.botao-menu');
+  await botao.click();
+  await expect(ana.locator('dialog.gaveta')).toBeVisible();
+  await ana.keyboard.press('Escape');
+  await expect(ana.locator('dialog.gaveta')).toBeHidden();
+  await expect(botao).toBeFocused();
   await ana.context().close();
 
   const admin = await entrar(browser, 'admin@example.com');

@@ -4,6 +4,7 @@
  */
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import { cache } from 'react';
 import { sql, type Transacao } from '@/lib/db';
 import { gerarCodigo } from '@/lib/servicos/codigo-convite';
 import type { Arte } from '@/components/porta';
@@ -71,7 +72,11 @@ export type ItemMeusGrupos = {
   sorteadoEm: Date | null;
 };
 
-export async function listarMeusGrupos(usuarioId: string): Promise<ItemMeusGrupos[]> {
+/**
+ * Grupos de quem está na sessão, na ordem de Meus grupos. Memorizado por requisição
+ * (cache do React): o cabeçalho e a página de Meus grupos fazem uma consulta só.
+ */
+export const listarMeusGrupos = cache(async function listarMeusGrupos(usuarioId: string): Promise<ItemMeusGrupos[]> {
   const linhas = await sql<{
     id: string; nome: string; capa_arte: Arte; capa_tipo: string; capa_caminho: string | null; status: StatusGrupo;
     total_membros: number; limite: number; data_troca: string | null; papel: string; participa_sorteio: boolean;
@@ -109,7 +114,7 @@ export async function listarMeusGrupos(usuarioId: string): Promise<ItemMeusGrupo
     tirei: l.tirei,
     sorteadoEm: l.sorteado_em,
   }));
-}
+});
 
 export const MAX_ORGANIZANDO = 10;
 

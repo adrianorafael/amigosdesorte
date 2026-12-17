@@ -35,6 +35,7 @@ async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ n
     return { erro: ERRO_INESPERADO };
   }
   if (!r.ok) return { erro: textoDoErro(r) };
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
   return { ok: true, dados: { numero: r.numero } };
@@ -58,6 +59,7 @@ export async function desfazerSorteio(_: unknown, dados: FormData): Promise<Resu
   if (!(await consumir(`desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };
   const ok = await desfazerNoBanco(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Não há sorteio para desfazer.' };
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
   return { ok: true };

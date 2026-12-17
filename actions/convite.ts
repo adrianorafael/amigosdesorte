@@ -1,4 +1,5 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 /** Ações do convite: abrir pelo código, guardar o convite pendente e entrar no grupo. */
 import { redirect } from 'next/navigation';
 import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
@@ -38,6 +39,7 @@ export async function guardarConvite(_: Resultado | null, dados: FormData): Prom
   if (!perfil.cadastroCompleto) redirect(rota.concluirCadastro());
   const r = await executarEntrada(sessao.usuarioId);
   if ('erro' in r) return r;
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupo(r.dados));
 }
 
@@ -46,6 +48,7 @@ export async function entrarNoGrupo(): Promise<Resultado> {
   const sessao = await exigirSessao();
   const r = await executarEntrada(sessao.usuarioId);
   if ('erro' in r) return r;
+  revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupo(r.dados));
 }
 

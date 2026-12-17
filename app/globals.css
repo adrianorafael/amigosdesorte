@@ -26,43 +26,48 @@ ul, ol { list-style: none; }
 .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 22px; }
 @media (min-width: 900px) { .wrap { padding: 0 40px; } }
 
-/* Cabeçalho */
-.topbar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { font-family: var(--slab); font-size: 20px; color: var(--gold); }
-.topbar .right { display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: 16px; }
+/* Cabeçalho: menu (gaveta) e logo à esquerda; sino e apelido à direita, em todas as larguras */
+.topbar { position: relative; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 68px; }
+.topbar .left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.topbar .right { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 16px; flex: 0 0 auto; }
+.topbar:not(.logada) .right { gap: 22px; }
+.logo { font-family: var(--slab); font-size: 20px; color: var(--gold); display: inline-flex; align-items: center; min-height: 44px; line-height: 1.05; }
+.topbar.logada .left > .logo { font-size: 17px; max-width: 6.2em; }
+@media (min-width: 480px) { .topbar.logada .left > .logo { font-size: 20px; max-width: none; white-space: nowrap; } }
+@media (min-width: 900px) { .logo, .topbar.logada .left > .logo { font-size: 23px; } .topbar .left { gap: 14px; } .topbar .right { gap: 12px; } }
+/* Deslogado: Como funciona e Ajuda só no desktop */
 .topbar .links { display: none; gap: 26px; color: var(--g-text); font-weight: 600; }
-.topbar .links .on { color: var(--paper); }
-@media (min-width: 900px) { .topbar .links { display: flex; } .logo { font-size: 23px; } }
-.topbar { position: relative; }
+@media (min-width: 900px) { .topbar .links { display: flex; } }
 .topbar .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .topbar .links a.on { color: var(--paper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.so-desktop { display: none; }
-@media (min-width: 900px) { .so-desktop { display: inline-flex; } .so-celular { display: none !important; } }
 
-/* Sino: no celular o rótulo fica só para leitor de tela; no desktop aparece */
-.sino { gap: 6px; }
-.sino .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.sino.on { color: var(--paper); }
-@media (min-width: 900px) {
-  .sino { display: inline-flex; align-items: center; padding: 0 4px; }
-  .sino .rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; color: var(--g-text); font-weight: 600; }
-  .sino.on .rotulo { color: var(--paper); }
-  .sino .n { top: 0; right: auto; left: 14px; }
+/* Botão do menu: no celular só o ícone (rótulo para leitor de tela); a partir de 600 px, com o nome */
+.botao-menu { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; margin-left: -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; flex: 0 0 auto; }
+.botao-menu .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+@media (min-width: 600px) {
+  .botao-menu { margin-left: 0; padding: 0 14px; box-shadow: inset 0 0 0 1.5px var(--g-line); }
+  .botao-menu .rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
+.botao-menu[aria-expanded='true'] { background: var(--g2); }
 
-/* Menu da conta */
+/* Sino: só o ícone em todas as larguras; o rótulo fica para leitor de tela */
+.sino { position: relative; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 10px; }
+.sino .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.sino .n { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--red); color: var(--paper); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.sino.on { background: var(--g2); }
+
+/* Menu da conta: o apelido abre a conta e o perfil */
 .menu-conta { position: static; }
-.menu-conta > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--g-line); font-weight: 700; }
+.menu-conta > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 8px; margin-right: -4px; border-radius: 10px; font-weight: 700; }
 .menu-conta > summary::-webkit-details-marker { display: none; }
-.menu-conta > summary > span { align-items: center; gap: 8px; }
-.menu-conta > summary .so-celular { display: inline-flex; }
-.menu-conta > summary .apelido { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menu-conta[open] > summary { background: var(--g2); }
+.menu-conta > summary .apelido { max-width: 8ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 400px) { .menu-conta > summary .apelido { max-width: 12ch; } }
+@media (min-width: 900px) { .menu-conta > summary .apelido { max-width: 18ch; } }
+.menu-conta > summary .seta { flex: 0 0 auto; }
+.menu-conta[open] > summary { background: none; }
 .menu-conta[open] .seta { transform: rotate(180deg); }
-.menu-conta .painel { position: absolute; top: 100%; left: 22px; right: 22px; z-index: 20; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 0; box-shadow: 0 12px 32px rgb(0 0 0 / .25); font-weight: 600; }
-@media (min-width: 900px) { .menu-conta .painel { left: auto; right: 40px; min-width: 280px; } }
-.menu-conta .quem { padding: 10px 16px 12px; color: var(--ink-2); font-weight: 500; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.menu-conta .quem b { color: var(--ink); }
+.menu-conta .painel { position: absolute; top: calc(100% - 6px); right: 22px; left: auto; z-index: 1; width: min(300px, calc(100vw - 44px)); background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 0; box-shadow: 0 12px 32px rgb(0 0 0 / .25); font-weight: 600; }
+@media (min-width: 900px) { .menu-conta .painel { right: 40px; } }
 .menu-conta .painel a, .menu-conta .item-sair { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 8px 16px; color: var(--ink); background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .menu-conta .painel a small { display: block; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .menu-conta .painel a:hover, .menu-conta .item-sair:hover { background: oklch(96% 0.01 165); }
@@ -71,6 +76,27 @@ ul, ol { list-style: none; }
 .menu-conta .divisa { border-top: 1px solid var(--line); margin: 6px 0; }
 .menu-conta .grupo { padding: 6px 16px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .menu-conta .item-sair { color: var(--red); }
+
+/* Gaveta de navegação: <dialog> modal que entra pela esquerda */
+.gaveta { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(320px, 86vw); max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0 20px 20px 0; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left); box-shadow: 0 0 40px rgb(0 0 0 / .35); transform: translateX(-100%); transition: transform 220ms cubic-bezier(.2,.8,.2,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+.gaveta[open] { transform: none; }
+@starting-style { .gaveta[open] { transform: translateX(-100%); } }
+.gaveta::backdrop { background: rgb(0 0 0 / .45); }
+html:has(.gaveta[open]) { overflow: hidden; }
+.gaveta-topo { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 8px 20px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.gaveta-topo .logo { color: var(--g); font-size: 18px; }
+.gaveta-fechar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
+.gaveta-fechar:hover { background: oklch(96% 0.01 165); }
+.gaveta nav a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 20px; font-weight: 600; color: var(--ink); }
+.gaveta nav a:hover { background: oklch(96% 0.01 165); }
+.gaveta nav a.on { color: var(--g); font-weight: 700; background: var(--mint); box-shadow: inset 4px 0 0 var(--g); }
+.gaveta nav a small { margin-left: auto; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.gaveta nav a .n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--red); color: var(--paper); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.gaveta nav a .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gaveta-secao { margin: 14px 20px 4px; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--text); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gaveta-secao ~ .gaveta-fim { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.gaveta-divisa { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+.gaveta :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
 
 /* Voltar */
 .voltar { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
@@ -177,8 +203,6 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .cartao { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; }
 .esqueleto { background: linear-gradient(90deg, var(--line), var(--mint), var(--line)); background-size: 200% 100%; animation: brilho 1.4s infinite linear; border-radius: 10px; }
 @keyframes brilho { to { background-position: -200% 0; } }
-.sino { position: relative; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
-.sino .n { position: absolute; top: 2px; right: 0; background: var(--red); color: var(--paper); font-size: 12px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 5px; }
 .rodape { margin-top: 40px; padding: 18px 0 30px; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .rodape .logo { font-size: 16px; color: var(--g); margin-right: auto; }
 .pilha > * + * { margin-top: 16px; }
@@ -529,7 +553,7 @@ a, button, summary, label, [role='button'] { -webkit-tap-highlight-color: transp
 .btn, .btn-link, a, summary { transition: transform .12s ease, opacity .12s ease, background-color .15s ease, box-shadow .15s ease; }
 .btn:active:not(:disabled):not([aria-disabled='true']) { transform: scale(.97); opacity: .9; }
 a:not(.btn):active, .btn-link:active, summary:active { opacity: .55; }
-.atalhos a:active, .menu-conta [role='menu'] a:active, .menu-conta a:active { background-color: color-mix(in oklab, currentColor 8%, transparent); opacity: 1; }
+.atalhos a:active, .menu-conta a:active, .gaveta nav a:active { background-color: color-mix(in oklab, currentColor 8%, transparent); opacity: 1; }
 .door:active, a.door:active { transform: scale(.98); }
 
 /* A barra do topo fica parada enquanto a página desliza. */
@@ -565,3 +589,29 @@ a:not(.btn):active, .btn-link:active, summary:active { opacity: .55; }
 .codigo .row .input { min-width: 0; }
 .codigo .row .btn { flex: 0 0 auto; min-width: 9.5em; white-space: nowrap; }
 .codigo .erro:empty { display: none; }
+
+/* ---- Ajustes de navegação: telas ---- */
+/* Página do grupo no celular: o lembrete não cola no título "Neste grupo". */
+@media (max-width: 899px) { .tela-grupo .sheet .inner > nav { margin-top: 34px; } }
+
+/* Meus grupos: o nome do grupo fica com o espaço, a coluna da direita encolhe. */
+.tela-grupos .g { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.tela-grupos .g > div { min-width: 0; }
+.tela-grupos .g .nm { overflow-wrap: anywhere; }
+@media (max-width: 479px) {
+  .tela-grupos .g .v { max-width: 8.5em; font-size: 15px; }
+  .tela-grupos .g .v b { font-size: 19px; }
+}
+
+/* Alvos de toque com 44 px. */
+.rodape a { display: inline-flex; align-items: center; min-height: 44px; }
+.tela-grupos .sheet .rows a.btn-outline { min-height: 44px; }
+a.ver-na-loja { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+
+/* Sem faixa verde abaixo da folha branca no fim das páginas logadas. */
+.pagina { padding-bottom: 0; }
+.pagina > .sheet:last-child, .pagina > :last-child > .sheet:last-child { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  .pagina > .sheet:last-child, .pagina > :last-child > .sheet:last-child { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+.pagina:not(:has(> .sheet:last-child, > :last-child > .sheet:last-child)) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }

@@ -27,8 +27,9 @@ const pessoas = (n: number) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
 
 /**
  * Página do grupo: o hero, um cartão "Seu próximo passo" com uma única ação principal
- * (conforme o estado do grupo e o papel) e a lista de atalhos "Neste grupo". O resto mora
- * nas subpáginas: lista de desejos, participantes, mural, chamar a turma e organização.
+ * (conforme o estado do grupo e o papel) e a lista "Neste grupo", que fica só com o mural e
+ * quem está no grupo. Lista de desejos, minha porta, mensagens, chamar a turma e organização
+ * moram no menu de navegação, na seção do grupo.
  */
 export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,7 +52,6 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   const semLista = participantes.filter((p) => p.participa && !p.listaPronta);
   const noSorteio = participantes.filter((p) => p.participa);
   const organizadora = participantes.find((p) => p.organizador);
-  const aberto = grupo.status === 'aberto';
   const sorteado = grupo.status === 'sorteado';
   const encerrado = grupo.status === 'encerrado';
   const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
@@ -62,7 +62,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     <div className="tela-grupo">
       <section className="wrap hero">
         <div>
-          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()}>Voltar para Meus grupos</Link>
+          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
           {!encerrado && dias !== null && dias >= 0 && (
             <p className="count"><b>{dias === 0 ? 'Hoje' : textoDias(dias)}</b>{dias === 0 ? 'é o dia da troca' : `até a troca, ${formatarData(grupo.dataTroca!, 'dia-da-semana')}`}</p>
           )}
@@ -106,16 +106,9 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
           <nav aria-labelledby="t-atalhos">
             <h2 className="slab h3" id="t-atalhos">Neste grupo</h2>
             <ul className="rows atalhos">
-              {participa && (
-                <Atalho href={rota.listaDeDesejos(id)} nome="Minha lista de desejos"
-                  estado={desejos.length === 0 ? 'vazia' : desejos.length === 1 ? '1 desejo' : `${desejos.length} desejos`} alerta={desejos.length === 0} />
-              )}
-              <Atalho href={rota.participantes(id)} nome="Quem está no grupo" estado={`${grupo.totalMembros} de ${grupo.limite}`} />
               <Atalho href={rota.mural(id)} nome="Mural do grupo"
                 estado={recadosNovos === 0 ? 'sem novidade' : recadosNovos === 1 ? '1 recado novo' : `${recadosNovos} recados novos`} alerta={recadosNovos > 0} />
-              {sorteado && participa && <Atalho href={rota.mensagens(id)} nome="Mensagens anônimas" />}
-              {aberto && <Atalho href={rota.chamarATurma(id)} nome="Chame a turma" estado="convite aberto" />}
-              {souOrg && <Atalho href={rota.organizacao(id)} nome="Organizar o grupo" estado="só você vê" />}
+              <Atalho href={rota.participantes(id)} nome="Quem está no grupo" estado={`${grupo.totalMembros} de ${grupo.limite}`} />
             </ul>
             {!souOrg && !sorteado && (
               <div style={{ marginTop: 28 }}>

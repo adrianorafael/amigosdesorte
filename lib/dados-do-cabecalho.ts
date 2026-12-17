@@ -1,12 +1,23 @@
 import 'server-only';
 import { lerPerfil, type Sessao } from '@/lib/acesso';
 import { contarNaoLidos } from '@/lib/dados/avisos';
+import { listarMeusGrupos } from '@/lib/dados/grupos';
 import type { Logado } from '@/components/cabecalho';
 
-/** O que o cabeçalho mostra para quem está logado. Sem cadastro completo, nada. */
+/**
+ * O que o cabeçalho mostra para quem está logado. Sem cadastro completo, nada.
+ * Dos grupos vão só id, nome, status e os dois papéis: nada do sorteio chega ao
+ * navegador por aqui (regra 2).
+ */
 export async function dadosDoCabecalho(sessao: Sessao | null): Promise<Logado | null> {
   if (!sessao) return null;
   const perfil = await lerPerfil(sessao.usuarioId);
   if (!perfil?.cadastroCompleto) return null;
-  return { apelido: perfil.apelido ?? null, naoLidos: await contarNaoLidos(sessao.usuarioId), admin: sessao.papel === 'admin' };
+  const [naoLidos, meus] = await Promise.all([contarNaoLidos(sessao.usuarioId), listarMeusGrupos(sessao.usuarioId)]);
+  return {
+    apelido: perfil.apelido ?? null,
+    naoLidos,
+    admin: sessao.papel === 'admin',
+    grupos: meus.map((g) => ({ id: g.id, nome: g.nome, status: g.status, organizo: g.souOrganizador, participo: g.participo })),
+  };
 }
