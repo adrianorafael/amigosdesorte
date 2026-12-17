@@ -23,6 +23,8 @@ export default function ComoFunciona() {
       <p>Na hora que quiser. Ninguém tira o próprio nome, e dá para marcar casais que não se tiram. Nem quem organiza vê quem tirou quem.</p>
       <h2>5. Cada um descobre quem tirou</h2>
       <p>Toque em &ldquo;Ver quem eu tirei&rdquo; e descubra o nome. Ficou na dúvida do presente? Mande uma mensagem anônima para a pessoa. Ela responde sem saber que é você.</p>
+      <h2>E as crianças?</h2>
+      <p>Quem organiza pode ligar o Amigos Kids. Os responsáveis cadastram as crianças da casa, só com o primeiro nome e a idade, e as crianças são sorteadas entre si, à parte dos adultos. Irmãos não se tiram, e só os responsáveis de cada criança veem quem ela tirou.</p>
       <p style={{ marginTop: 24 }}>
         Dúvidas? Veja a <Link href={rota.ajuda()}>ajuda</Link>.
       </p>

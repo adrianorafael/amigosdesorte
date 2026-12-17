@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: 'Criança do Amigos Kids' };
 export default async function PerfilDaCrianca({ params }: { params: Promise<{ id: string; criancaId: string }> }) {
   const { id, criancaId } = await params;
   if (!ehUuid(id) || !ehUuid(criancaId)) notFound();
-  const { sessao } = await exigirKidsAtivo(id);
+  const { sessao, roda } = await exigirKidsAtivo(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const crianca = await lerCrianca(id, criancaId, sessao.usuarioId);
@@ -59,7 +59,14 @@ export default async function PerfilDaCrianca({ params }: { params: Promise<{ id
                   <div><span>Idade</span><span className="v">{formatarIdade(crianca.idadeValor, crianca.idadeUnidade)}</span></div>
                   <div><span>Responsável</span><span className="v">{responsaveis.join(' e ')}</span></div>
                 </div>
-                <p className="hint" style={{ marginTop: 14 }}>O sorteio das crianças chega em breve. Enquanto isso, confira se o nome e a idade de {crianca.nome} estão certos.</p>
+                {roda.status === 'sorteado' ? (
+                  <div className="pilha" style={{ marginTop: 14 }}>
+                    <Link className="btn btn-gold" href={rota.quemACriancaTirou(id, criancaId)}>Ver quem {crianca.nome} tirou</Link>
+                    <span className="hint">Só os responsáveis por {crianca.nome} veem quem {crianca.nome} tirou. Nem quem organiza vê.</span>
+                  </div>
+                ) : (
+                  <p className="hint" style={{ marginTop: 14 }}>O sorteio das crianças ainda não foi feito. Enquanto isso, confira se o nome e a idade de {crianca.nome} estão certos.</p>
+                )}
               </section>
               {!encerrado && (
                 <section aria-labelledby="t-avatar-crianca">

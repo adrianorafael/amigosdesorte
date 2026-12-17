@@ -117,12 +117,17 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                       <div><span>Sorteio das crianças</span><span className="v">{kids.status === 'sorteado' ? 'feito' : 'ainda não feito'}</span></div>
                     </div>
                     <ul className="rows atalhos" style={{ marginTop: 12 }}>
+                      <li><Link href={rota.organizacaoKids(id)}><span className="nm">Organizar o Amigos Kids</span><span className="seta" aria-hidden="true">›</span></Link></li>
                       <li><Link href={rota.amigosKids(id)}><span className="nm">Ver as crianças do Amigos Kids</span><span className="seta" aria-hidden="true">›</span></Link></li>
                     </ul>
                     <div className="pilha" style={{ marginTop: 16 }}>
+                      {kids.status === 'sorteado' ? (
+                        <p className="hint">O sorteio das crianças já foi feito. Desfaça o sorteio antes de desligar.</p>
+                      ) : (
                       <BotaoDeAcao acao={desligarAmigosKids} campos={{ grupoId: id }} rotulo="Desligar o Amigos Kids" enviando="Desligando" className="btn btn-outline"
                         digitarParaConfirmar={{ rotulo: 'Digite desligar para confirmar', esperado: 'desligar' }}
                         confirmar={{ botao: 'Desligar o Amigos Kids', texto: <p>{kids.totalCriancas === 0 ? 'Ainda não há criança cadastrada. O Amigos Kids some para o grupo.' : `Desligar o Amigos Kids apaga ${kids.totalCriancas === 1 ? 'a criança cadastrada' : `as ${criancas(kids.totalCriancas)} cadastradas`} e tudo o que é delas neste grupo. Não dá para desfazer.`}</p> }} />
+                      )}
                     </div>
                   </>
                 ) : (

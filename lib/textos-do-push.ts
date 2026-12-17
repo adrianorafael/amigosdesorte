@@ -76,6 +76,10 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   atendimento_respondido: 'fale-conosco',
   kids_ligado: rota.amigosKids,
   kids_desligado: rota.grupo,
+  kids_sorteio_feito: rota.amigosKids,
+  kids_sorteio_refeito: rota.amigosKids,
+  kids_sorteio_desfeito: rota.amigosKids,
+  kids_crianca_removida: rota.amigosKids,
   todos_entraram: rota.grupo,
 };
 

@@ -2,6 +2,7 @@
 import 'server-only';
 import { sql, type Transacao } from '@/lib/db';
 import { cancelarSorteioAtivo } from '@/lib/dados/sorteio';
+import { desfazerKidsSeACriancaSair } from '@/lib/dados/kids-sorteio';
 import { transferirOrganizacao, excluirGrupo } from '@/lib/dados/membresia';
 import { mensagensQueEscrevi } from '@/lib/dados/mensagens-anonimas';
 import { mensagensPrivadasQueEscrevi } from '@/lib/dados/mensagens-privadas';
@@ -94,6 +95,8 @@ export async function sairDeTodosOsGrupos(tx: Transacao, usuarioId: string, esco
       `;
       if (noSorteio) await cancelarSorteioAtivo(tx, m.grupo_id, 'conta_excluida', true);
     }
+    // RN-56: a criança de que só a pessoa cuidava sai junto; o sorteio das crianças é desfeito com aviso.
+    await desfazerKidsSeACriancaSair(tx, m.grupo_id, usuarioId, 'conta_excluida');
     const apagados = await tx`delete from public.membros where grupo_id = ${m.grupo_id} and usuario_id = ${usuarioId} returning id`;
     if (apagados.length) {
       await tx`update public.grupos set total_membros = greatest(total_membros - 1, 0) where id = ${m.grupo_id}`;

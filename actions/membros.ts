@@ -18,6 +18,7 @@ export async function sairDoGrupo(_: Resultado | null, dados: FormData): Promise
   const { sessao } = await exigirMembro(grupoId);
   const r = await m.sairDoGrupo(grupoId, sessao.usuarioId);
   if (r === 'sorteado') return { erro: 'O sorteio já foi feito. Fale com quem organiza para sair.' };
+  if (r === 'kids_sorteado') return { erro: 'O sorteio das crianças já foi feito. Fale com quem organiza para sair.' };
   if (r === 'organizador') return { erro: 'Você organiza este grupo. Passe a organização para outra pessoa ou exclua o grupo antes de sair.' };
   revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   redirect(rota.grupos());

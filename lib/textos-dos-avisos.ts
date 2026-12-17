@@ -64,7 +64,18 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `${g} agora tem Amigos Kids. Cadastre as crianças da sua casa.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'kids_desligado':
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
+    case 'kids_sorteio_feito':
+      return { texto: `O sorteio do Amigos Kids de ${g} saiu. Veja quem cada criança sua tirou.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_sorteio_refeito':
+      return { texto: `O sorteio do Amigos Kids de ${g} foi feito de novo (sorteio ${a.dados.numero}). O nome que cada criança tirou antes não vale mais: veja quem ela tirou agora.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_sorteio_desfeito':
+      return { texto: `O sorteio número ${a.dados.numero} do Amigos Kids de ${g} foi desfeito. O nome que cada criança tirou não vale mais. Espere o próximo sorteio.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_crianca_removida':
+      return { texto: `Quem organiza ${g} tirou uma criança sua do Amigos Kids.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
   }
+  // Tipo gravado por uma versão mais nova do código (a migração amplia o check antes do
+  // deploy): frase genérica, para a tela de avisos não quebrar durante a troca de versão.
+  return { texto: `Tem novidade em ${g}.`, link };
 }

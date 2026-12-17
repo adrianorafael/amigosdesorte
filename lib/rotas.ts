@@ -44,6 +44,10 @@ export const rota = {
   cadastrarCrianca: (id: string) => `/grupos/${id}/amigos-kids/cadastrar-crianca`,
   crianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}`,
   editarCrianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}/editar`,
+  /** Spec 0002, RF-090: quem a criança tirou, só para os responsáveis dela. */
+  quemACriancaTirou: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}/quem-tirou`,
+  kidsQuemNaoSeTira: (id: string) => `/grupos/${id}/amigos-kids/quem-nao-se-tira`,
+  organizacaoKids: (id: string) => `/grupos/${id}/amigos-kids/organizacao`,
   avisos: () => '/avisos',
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',

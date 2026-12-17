@@ -26,8 +26,9 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
   bloqueio e denúncia. Para quem a pessoa tirou, a conversa abre anônima por padrão.
 - Amigos Kids: quem organiza liga um amigo secreto só das crianças dentro do grupo, e cada
-  responsável cadastra as crianças da casa (primeiro nome e idade, com aceite). O sorteio das
-  crianças chega nas próximas versões.
+  responsável cadastra as crianças da casa (primeiro nome e idade, com aceite). As crianças
+  são sorteadas entre si, à parte dos adultos; irmãos não se tiram (salvo se quem organiza
+  ligar "Irmãos podem se tirar"), e só os responsáveis de cada criança veem quem ela tirou.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
 - Avisos no navegador (Web Push), só para quem liga: um convite discreto aparece depois de
   abrir os avisos, as mensagens ou de entrar num grupo, e Minha conta tem o interruptor por
@@ -64,6 +65,9 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/grupos/{id}/amigos-kids/cadastrar-crianca` | Cadastro de uma criança, com o aceite do responsável | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/{criancaId}` | Perfil da criança: avatar, nome, idade e "Filho(a) de"; para os responsáveis, também a ficha e o avatar | Membros, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/{criancaId}/editar` | Editar e tirar a criança | Responsáveis pela criança |
+| `/grupos/{id}/amigos-kids/{criancaId}/quem-tirou` | Quem a criança tirou, revelado no toque | Responsáveis pela criança (os demais recebem 404) |
+| `/grupos/{id}/amigos-kids/quem-nao-se-tira` | Irmãos ("da mesma casa") e pares marcados que não se tiram; quem organiza marca e tira pares antes do sorteio | Membro, com o Amigos Kids ligado |
+| `/grupos/{id}/amigos-kids/organizacao` | Sortear as crianças, desfazer, sortear de novo, "Irmãos podem se tirar" e tirar criança | Quem organiza o Amigos Kids ou o grupo (os demais recebem 404) |
 
 ### Entrar pelo celular (spec 0004)
 

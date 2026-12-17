@@ -7,6 +7,23 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Amigos Kids, fatia 3: sorteio das crianças e "Quem tirou" (spec 0002, RF-086 a RF-090,
+  RF-096 e os avisos do RF-097). "Quem não se tira" (`/grupos/[id]/amigos-kids/quem-nao-se-tira`)
+  mostra a todo o grupo os irmãos ("da mesma casa") e os pares marcados por quem organiza o
+  Amigos Kids, que marca e tira pares antes do sorteio. Em "Organizar o Amigos Kids"
+  (`/grupos/[id]/amigos-kids/organizacao`), quem organiza sorteia as crianças com pelo menos 3,
+  desfaz e sorteia de novo (5 por dia, à parte dos adultos), avisa as famílias no WhatsApp e
+  tira criança (com o sorteio feito, isso desfaz o sorteio); quem organiza o grupo liga ou
+  desliga "Irmãos podem se tirar" antes do sorteio. Sorteio impossível é explicado e nada é
+  gravado. O responsável vê quem a criança tirou em `/grupos/[id]/amigos-kids/[criancaId]/quem-tirou`,
+  só no toque; ninguém mais vê, nem quem organiza. A leitura do par fica só em
+  `lib/dados/kids-segredo.ts`. Remover ou excluir a conta da única responsável por uma criança
+  desfaz o sorteio das crianças e avisa os outros responsáveis; ela não sai sozinha do grupo
+  com o sorteio das crianças feito. Desligar o Amigos Kids fica travado até desfazer o sorteio.
+  Avisos novos: sorteio das crianças feito, refeito, desfeito e criança tirada por quem
+  organiza, sem nome de criança. A exportação de dados inclui quem cada criança tirou. Sai a
+  frase "O sorteio das crianças chega em breve.". A tela de avisos mostra uma frase genérica
+  para um tipo de aviso que a versão em uso ainda não conhece, em vez de quebrar.
 - Amigos Kids, fatia 3 (banco): migração `20261218000100_cria_kids_exclusoes_sorteios_e_atribuicoes`
   (expandir), com `kids_exclusoes`, `kids_sorteios` e `kids_atribuicoes`, RLS e grants só de
   leitura (o par só para os responsáveis de quem tira), as funções `privado.cuido_de` e

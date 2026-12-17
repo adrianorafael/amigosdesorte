@@ -487,6 +487,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-porta .leaf { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; background: var(--red); border-radius: 14px 4px 4px 14px; transform: perspective(600px) rotateY(-28deg); transform-origin: left; box-shadow: 10px 0 24px -10px oklch(10% 0.05 165 / .7); font-family: var(--slab); color: var(--paper); font-size: 34px; padding: 14px; }
 .tela-porta .wl { margin-top: 26px; }
 .tela-porta .wl h2 { font-size: 16px; font-weight: 700; color: var(--g-text); margin-bottom: 6px; }
+.tela-porta .revelacao-kids-quem { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
 .tela-porta .wl .rows > div { color: var(--g-text); }
 .tela-porta .wl .v { color: var(--gold); }
 .tela-porta .foot { display: grid; gap: 10px; padding: 24px 0 32px; }
