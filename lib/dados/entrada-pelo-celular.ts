@@ -136,3 +136,28 @@ export async function marcarQuemEntrou(grupoId: string, numero: string, usuarioI
      where grupo_id = ${grupoId} and numero = ${numero} and usuario_id is null
   `;
 }
+
+/**
+ * Spec 0004, RF-241: a conta de convidado que ligou o Google vira conta completa. O número
+ * fica, o PIN sai (quem tem Google entra pelo Google) e o nome completo vem do Google quando
+ * a pessoa ainda não tinha um. Grupos, listas, porta, pares e mensagens não mudam: a conta é
+ * a mesma, com o mesmo id.
+ *
+ * @param usuarioId conta de convidado da sessão, conferida pelo chamador
+ * @param nomeDoGoogle nome que o Google devolveu, ou null
+ * @returns true se a conta era de convidado e virou completa
+ */
+export async function completarContaDeConvidado(usuarioId: string, nomeDoGoogle: string | null): Promise<boolean> {
+  const nome = nomeDoGoogle && nomeDoGoogle.trim().length >= 3 ? nomeDoGoogle.trim().slice(0, 80) : null;
+  return sql.begin(async (tx) => {
+    const r = await tx`
+      update public.perfis
+         set conta_de_convidado = false, nome_completo = coalesce(nome_completo, ${nome})
+       where id = ${usuarioId} and conta_de_convidado
+    `;
+    if (r.count === 0) return false;
+    await tx`update public.celulares set pin_hash = null, pin_erros = 0, bloqueado_ate = null where usuario_id = ${usuarioId}`;
+    await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'conta.completada_com_google', null)`;
+    return true;
+  });
+}

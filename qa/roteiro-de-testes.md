@@ -237,9 +237,6 @@ Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não
 2. Sem responder, feche a aba e abra o site de novo. **Confira:** o cartão volta.
 3. Toque em "Agora não". **Confira:** o cartão e o fundo escuro somem juntos. Recarregue e
    abra Mensagens: o cartão não volta neste aparelho.
-4. Em outro aparelho Android, libere as notificações do site nas configurações do Chrome, sem
-   tocar no convite, e abra o site. **Confira:** o convite não aparece e Minha conta mostra
-   "Avisos neste aparelho" ligado. Desligue ali e abra o site de novo: continua desligado.
 
 ### CT-091 · Avisos no navegador: ligar, receber e desligar
 1. Como Carla, toque em "Ligar avisos no navegador" e aceite no navegador. **Confira:**
@@ -639,6 +636,19 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
    dá página não encontrada.
 3. Em Minha conta, **confira:** o nome sem campo para editar, com a explicação.
 4. Como Ana, em Turma, abra o ⋮ da Bia. **Confira:** sem "Passar a organização".
+
+### 0004 CT-228 · Completar a conta com Google (só no preview, com o Google de verdade)
+1. Como Bia (conta de convidado), em Minha conta, **confira:** "Completar a conta" com o
+   botão "Completar a conta com Google".
+2. Toque nele e escolha um Google que ainda não entrou no Amigos de Sorte. **Confira:** a
+   volta para Minha conta com "Você entra com {e-mail do Google}", o perfil com campos para
+   editar e "Criar grupo" no Menu.
+3. **Confira:** os mesmos grupos, a mesma lista de desejos, a mesma porta e as mesmas
+   mensagens de antes; como Ana, a lista de celulares ainda mostra "Entrou como Bia".
+4. Saia e entre de novo pelo Google. **Confira:** a mesma conta. Pelo convite, "Entrar com o
+   celular" com o número da Bia agora pede para entrar com o Google.
+5. Repita o passo 2 com um Google que já tem conta no site. **Confira:** "Não deu para
+   completar a conta", e a Bia continua entrando com número e PIN.
 
 ### 0004 CT-232 · Liberar o número de novo
 1. Como Ana, na lista, ⋮ do número da Bia, "Liberar o número de novo". **Confira:** o

@@ -34,6 +34,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   PIN" explica que quem organiza zera o PIN. A conta de convidado não vê Criar grupo, vê o
   nome sem edição em Minha conta e não aparece como opção para receber a organização.
   Política de privacidade com o celular, o PIN e a lista do grupo.
+- Entrar pelo celular, fatia 4: em Minha conta, a conta de convidado tem "Completar a conta
+  com Google", que liga o Google à mesma conta (`linkIdentity`). Na volta, a conta vira
+  completa: fica com o mesmo número, os mesmos grupos, listas, porta e mensagens, o PIN
+  deixa de valer, o nome completo vem do Google quando faltava e o e-mail interno dá lugar ao
+  do Google. Se o Google recusa ou já é de outra conta, `/minha-conta/nao-deu-certo` explica
+  e a conta continua como estava.
 
 - Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
   pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",
@@ -251,9 +257,6 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Corrigido
 
-- Avisos no navegador: com a notificação já liberada nas configurações do navegador, o aparelho não
-  era registrado e os avisos não chegavam. Agora o site registra o aparelho sozinho ao abrir, sem
-  convite. Se a pessoa desligou em Minha conta, ele não religa.
 - Menu da conta não fica mais por baixo das portinhas; apelido visível no celular; logo em
   320 px; contador do sino no desktop; respiro do lembrete; nomes de grupo em Meus grupos
   no celular; "1 pessoa"; alvos de toque de 44 px; faixa verde no fim das páginas.

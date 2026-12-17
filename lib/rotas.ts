@@ -49,6 +49,8 @@ export const rota = {
   /** Spec 0004, RN-243: celular obrigatório na conta completa, e a troca de número. */
   meuCelular: () => '/meu-celular',
   exportarDados: () => '/minha-conta/exportar-dados',
+  /** Spec 0004, RF-241: o Google não ligou na conta de convidado. */
+  completarContaFalhou: () => '/minha-conta/nao-deu-certo',
   contaExcluida: () => '/conta-excluida',
   denuncias: () => '/administracao/denuncias',
   // Administração (spec 0003). E-mail e código de convite nunca entram na URL.

@@ -10,7 +10,10 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
+import type { User } from '@supabase/supabase-js';
 import { criarClienteAdmin, criarClienteServidor } from '@/lib/supabase/server';
+import { env } from '@/lib/env';
+import { rota } from '@/lib/rotas';
 
 const DOMINIO_INTERNO = 'celular.invalid';
 
@@ -80,7 +83,74 @@ export async function lerCelularPendente(codigo: string): Promise<string | null>
   return cod === codigo && numero && /^\d{11}$/.test(numero) ? numero : null;
 }
 
+/** Esquece o número do convite: a entrada terminou ou a pessoa desistiu. */
 export async function apagarCelularPendente(): Promise<void> {
   const loja = await cookies();
   loja.delete(COOKIE);
+}
+
+// ── Completar a conta com o Google (RF-241) ──────────────────────────────────────
+
+const COOKIE_COMPLETANDO = 'completando_conta';
+
+/**
+ * Pede ao Supabase o endereço do Google para ligar a identidade à conta da sessão
+ * (`linkIdentity`, que exige "manual linking" ligado). Marca num cookie que a volta é de uma
+ * ligação, para o retorno saber explicar quando o Google recusa.
+ *
+ * @returns o endereço do Google, ou null se o Supabase recusou
+ */
+export async function comecarLigacaoDoGoogle(): Promise<string | null> {
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.auth.linkIdentity({
+    provider: 'google',
+    options: { redirectTo: `${env.NEXT_PUBLIC_SITE_URL}${rota.retornoDoLogin()}` },
+  });
+  if (error || !data.url) {
+    console.error('[comecarLigacaoDoGoogle]', error?.message ?? 'sem endereço');
+    return null;
+  }
+  const loja = await cookies();
+  loja.set(COOKIE_COMPLETANDO, '1', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 10 * 60,
+  });
+  return data.url;
+}
+
+/** Lê e apaga a marca de ligação com o Google. True se a volta é de uma ligação. */
+export async function consumirMarcaDeLigacao(): Promise<boolean> {
+  const loja = await cookies();
+  const tinha = loja.get(COOKIE_COMPLETANDO)?.value === '1';
+  if (tinha) loja.delete(COOKIE_COMPLETANDO);
+  return tinha;
+}
+
+/** A identidade do Google ligada ao usuário, com o e-mail e o nome que o Google deu. */
+export function identidadeDoGoogle(usuario: User): { email: string | null; nome: string | null } | null {
+  const i = usuario.identities?.find((x) => x.provider === 'google');
+  if (!i) return null;
+  const d = i.identity_data ?? {};
+  const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  return { email: texto(d.email), nome: texto(d.full_name) ?? texto(d.name) };
+}
+
+/**
+ * Depois de completar a conta: troca o e-mail interno pelo do Google, quando ele não é de
+ * outra conta, e tira a marca de convidado do Auth. Renova a sessão para o cookie levar o
+ * e-mail novo. Falhar aqui não desfaz nada: a conta já é completa no banco.
+ */
+export async function trocarEmailInternoPeloDoGoogle(usuarioId: string, email: string | null): Promise<void> {
+  const admin = criarClienteAdmin().auth.admin;
+  const metadados = { app_metadata: { conta_de_convidado: false } };
+  const r = email ? await admin.updateUserById(usuarioId, { ...metadados, email, email_confirm: true }) : null;
+  if (!r || r.error) {
+    if (r?.error) console.error('[trocarEmailInternoPeloDoGoogle]', r.error.message);
+    await admin.updateUserById(usuarioId, metadados);
+  }
+  const supabase = await criarClienteServidor();
+  await supabase.auth.refreshSession();
 }

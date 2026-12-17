@@ -216,6 +216,13 @@ test('CT-226: segundo acesso em outro navegador entra na mesma conta com o PIN',
   await p.goto('/minha-conta');
   await expect(p.getByText(`Você entra pelo celular ${formatar(NUMERO_A)}`)).toBeVisible();
   await expect(p.getByText('@celular.invalid')).toHaveCount(0);
+  // CT-228 (parte local): a conta de convidado vê "Completar a conta com Google". O Google
+  // de verdade só existe no preview; aqui o Supabase local recusa, e a conta fica como estava.
+  await expect(p.getByRole('heading', { name: 'Completar a conta' })).toBeVisible();
+  await p.getByRole('button', { name: 'Completar a conta com Google' }).click();
+  await expect(p.getByRole('status').filter({ hasText: 'Não conseguimos abrir o Google agora.' })).toBeVisible();
+  await p.goto('/minha-conta/nao-deu-certo');
+  await expect(p.getByRole('heading', { name: 'Não deu para completar a conta' })).toBeVisible();
   await p.context().close();
 });
 

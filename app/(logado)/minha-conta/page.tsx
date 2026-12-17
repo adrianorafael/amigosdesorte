@@ -14,6 +14,7 @@ import { SecaoAvisosNoNavegador } from '@/components/avisos-no-navegador/secao-d
 import { lerCelularDaConta } from '@/lib/dados/celulares';
 import { formatarCelular } from '@/lib/celular';
 import { ehEmailInterno } from '@/lib/sessao-pelo-celular';
+import { BotaoCompletarComGoogle } from '@/components/botoes-de-login';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
@@ -34,6 +35,14 @@ export default async function MinhaConta() {
       </div>
       <div className="sheet tela-conta">
         <div className="wrap miolo secoes">
+          {convidado && (
+            <section aria-labelledby="t-completar">
+              <h2 className="slab h3" id="t-completar">Completar a conta</h2>
+              <p>Ligue o seu Google a esta conta para criar e organizar grupos e mudar o seu nome. Você continua nos mesmos grupos, com a mesma lista de desejos, a mesma porta e as mesmas mensagens. Depois disso, você entra pelo Google, e o PIN deixa de valer.</p>
+              <BotaoCompletarComGoogle />
+            </section>
+          )}
+
           <section aria-labelledby="t-dados">
             <h2 className="slab h3" id="t-dados">Seu perfil</h2>
             {convidado ? (

@@ -68,6 +68,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/convite/{codigo}/celular` | O número do celular | Quem não está logado, só no convite de um grupo com a opção ligada (os outros recebem 404) |
 | `/convite/{codigo}/celular/primeiro-acesso` | Nome, PIN e aceite; ou só o PIN novo, depois de zerado | Quem passou pelo número |
 | `/convite/{codigo}/celular/pin` | O PIN e "Esqueci meu PIN" | Quem passou pelo número |
+| `/minha-conta/nao-deu-certo` | O Google não ligou na conta de convidado, e a conta continua como estava | Quem está logado |
 
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 

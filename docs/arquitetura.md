@@ -100,6 +100,17 @@ a organização (`transferirOrganizacao` e a exclusão de conta pulam convidados
 nome (`salvarConta` e a política `perfis_update_dono`). A interface também esconde esses
 caminhos.
 
+Completar a conta (RF-241): `completarContaComGoogle` (`actions/conta.ts`) chama
+`auth.linkIdentity({ provider: 'google' })` no cliente de servidor (exige "manual linking"
+ligado no Supabase), marca o cookie `completando_conta` (10 minutos, `HttpOnly`) e manda a
+pessoa ao Google. A volta é a mesma de todo login (`/autenticacao/retorno`): troca o código
+pela sessão e, se a conta é de convidado e já tem a identidade do Google,
+`completarContaDeConvidado` tira a marca de convidado, apaga o PIN e preenche o nome completo
+vazio, numa transação; depois o e-mail interno é trocado pelo do Google, quando ele não é de
+outra conta, e a sessão é renovada. O id da conta não muda, então grupos, listas, porta,
+pares e mensagens ficam onde estavam. Recusa do Google com a marca no cookie leva a
+`/minha-conta/nao-deu-certo`.
+
 ## Fluxo do sorteio
 
 `lib/servicos/sorteio.ts` monta um ciclo aleatório com `crypto.randomInt`, respeitando

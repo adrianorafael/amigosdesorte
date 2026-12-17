@@ -17,6 +17,7 @@ import { VERSAO_DOS_TERMOS } from '@/lib/termos';
 import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { executarEntrada } from '@/lib/fluxo-convite';
 import { errosPorCampo, ERRO_INESPERADO, type Resultado } from '@/lib/resultado';
+import { comecarLigacaoDoGoogle } from '@/lib/sessao-pelo-celular';
 
 const PROVEDORES = { google: 'Google', facebook: 'Facebook', azure: 'Microsoft' } as const;
 type Provedor = keyof typeof PROVEDORES;
@@ -37,6 +38,18 @@ export async function entrarCom(_: Resultado | null, dados: FormData): Promise<R
     return { erro: `Não conseguimos concluir a entrada com o ${PROVEDORES[provedor]}. Tente de novo ou use outra conta.` };
   }
   redirect(data.url);
+}
+
+/**
+ * Spec 0004, RF-241: a conta de convidado liga o Google e vira conta completa. A conta é a
+ * mesma; o retorno do login confere a identidade nova e tira a marca de convidado.
+ */
+export async function completarContaComGoogle(): Promise<Resultado> {
+  const sessao = await exigirSessao();
+  if (!(await ehContaDeConvidado(sessao))) redirect(rota.minhaConta());
+  const url = await comecarLigacaoDoGoogle();
+  if (!url) return { erro: 'Não conseguimos abrir o Google agora. Tente de novo daqui a pouco.' };
+  redirect(url);
 }
 
 const esquemaCadastro = z.object({

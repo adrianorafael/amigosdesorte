@@ -1,6 +1,6 @@
 'use client';
 import { useActionState } from 'react';
-import { entrarCom } from '@/actions/conta';
+import { completarContaComGoogle, entrarCom } from '@/actions/conta';
 import { BotaoEnviar } from './botao-enviar';
 import { MensagemDoFormulario } from './mensagem-do-formulario';
 
@@ -29,6 +29,19 @@ export function BotoesDeLogin() {
           {icone}Continuar com {nome}
         </BotaoEnviar>
       ))}
+    </form>
+  );
+}
+
+/** Spec 0004, RF-241: na conta de convidado, liga o Google à mesma conta. */
+export function BotaoCompletarComGoogle() {
+  const [estado, acao] = useActionState(completarContaComGoogle, null);
+  return (
+    <form action={acao}>
+      <MensagemDoFormulario estado={estado} />
+      <BotaoEnviar className="prov" enviando="Abrindo o Google">
+        <Google />Completar a conta com Google
+      </BotaoEnviar>
     </form>
   );
 }
