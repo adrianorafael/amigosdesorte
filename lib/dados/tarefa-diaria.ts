@@ -93,6 +93,11 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
     delete from public.kids_criancas c using public.grupos g
      where g.id = c.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '24 months' returning c.id
   `).length;
+  // Entrar pelo celular (spec 0004, seção 6): a lista de números sai com as conversas.
+  r.listasDeCelularApagadas = (await sql`
+    delete from public.grupo_celulares c using public.grupos g
+     where g.id = c.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '90 days' returning 1
+  `).length;
   r.avisosApagados = (await sql`delete from public.notificacoes where criado_em < now() - interval '90 days' returning id`).length;
   r.denunciasApagadas = (await sql`delete from public.denuncias where criado_em < now() - interval '12 months' returning id`).length;
   // A auditoria comum fica 12 meses; a da administração, 24 (spec 0003, seção 7).

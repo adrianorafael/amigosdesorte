@@ -7,6 +7,15 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Entrar pelo celular (spec 0004, aprovada em 17/12/2026), fatia 1: `lib/celular.ts` com
+  a validação do celular do Brasil (11 dígitos, os 67 DDDs da Anatel, nono dígito, `+55`
+  tirado do começo), a máscara `(DD) 9XXXX-XXXX` e a regra do PIN de 6 números, com testes
+  unitários; migração `20261218000010_celulares` (expandir) com as tabelas `celulares` e
+  `grupo_celulares` (RLS ligada, sem grant para anon e authenticated), `privado.ddd_valido`,
+  `grupos.entrar_pelo_celular` e `perfis.conta_de_convidado`; a conta de convidado não troca
+  o nome pela API; a lista de números sai 90 dias depois do encerramento do grupo. Testes de
+  RLS em `tests/rls/celulares.test.ts`. `enable_manual_linking` ligado no Supabase local.
+
 - Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
   pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",
   lembrado no aparelho) aparece depois de abrir os avisos, as mensagens ou o painel de

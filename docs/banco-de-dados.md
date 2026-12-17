@@ -8,7 +8,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 
 | Tabela | O que guarda | Quem lê pela API | Quem escreve |
 | --- | --- | --- | --- |
-| `perfis` | Nome completo, apelido, aceite dos termos | A própria pessoa e quem divide grupo com ela | A pessoa (só nome e apelido); o resto pela via 2 |
+| `perfis` | Nome completo, apelido, aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome e apelido, e nunca na conta de convidado); o resto pela via 2 |
 | `grupos` | Dados do grupo, limite, total, status | Membros | Via 2 |
 | `membros` | Quem está em qual grupo e com que papel | Membros do grupo | Via 2 (a pessoa só marca `mural_visto_em`) |
 | `convites` | Código ativo e revogados | Membros (sem `revogado_em`) | Via 2 |
@@ -31,6 +31,8 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `identidades_banidas` | Só o HMAC-SHA-256 do e-mail e de cada provedor de quem foi banido, por 24 meses | Ninguém | Via 2 |
 | `atendimentos` | Fale conosco: assunto, pedido da LGPD, texto, prazo, resposta; e-mail de contato só de quem escreveu sem login | A própria pessoa, sem `email_contato` e `respondido_por` | Via 2 |
 | `inscricoes_push` | Avisos no navegador: uma linha por aparelho (endereço do serviço de push, chaves públicas `p256dh` e `auth`, resumo curto do navegador, `criado_em`, `ultimo_uso_em`). No máximo 10 por pessoa; sai com a conta (cascata em `perfis`) e quando o serviço de push responde 404 ou 410 | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/inscricoes-push.ts`) |
+| `celulares` | Entrar pelo celular (spec 0004): o celular de cada conta, com 11 dígitos (`DD9XXXXXXXX`, DDD da lista da Anatel conferido por `privado.ddd_valido`), um por conta e um dono por número. Na conta de convidado, também o hash bcrypt do PIN (`extensions.crypt`, custo 10), os erros seguidos e o bloqueio de 15 minutos. Sai com a conta (cascata) | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/celulares.ts`) |
+| `grupo_celulares` | A lista de números de um grupo com "Entrar pelo celular" e quem entrou com cada um. Sai com o grupo, com a conta de quem entrou (RF-246) e 90 dias depois do encerramento | Ninguém pela API; quem organiza vê pela via 2 | Via 2 (`lib/dados/celulares.ts`) |
 | `eventos_limite` | Limites de taxa (IP só como hash) | Ninguém | Via 2 |
 
 As funções `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` devolvem falso para
@@ -75,6 +77,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261217000020_cria_administracao_fundacao` | Administração, fatia 1: `sancoes` (com o gatilho `privado.conferir_sancao`), `identidades_banidas`, colunas `motivo`, `alvo_tipo` e `detalhes` em `auditoria`, `privado.conta_liberada` e as três funções de membresia reescritas, `privado.ampliar_check`, avisos `conta_restrita` e `alerta_administracao`, e a contração da RN-226 (saem as políticas `denuncias_select_admin` e `auditoria_select_admin` e o `grant select`) |
 | `20261217000021_cria_atendimentos` | Fale conosco: `atendimentos` (protocolo a partir de 1000), colunas `alvo_id` e `denunciado_id` em `denuncias`, tipos `desejo`, `apelido` e `capa`, os `check` `denuncias_sem_autor_anonimo` e `denuncias_desejo_sem_denunciante`, e o aviso `atendimento_respondido` |
 | `20261217000040_cria_inscricoes_push` | Avisos no navegador: `inscricoes_push` (endereço único em https, RLS ligada, nenhum grant para anon e authenticated). Rollback: `drop table public.inscricoes_push;` |
+| `20261218000010_celulares` | Entrar pelo celular (spec 0004, expandir): `celulares` e `grupo_celulares` (RLS ligada, nenhum grant), `privado.ddd_valido`, `grupos.entrar_pelo_celular`, `perfis.conta_de_convidado`, a política `perfis_update_dono` que recusa a troca de nome na conta de convidado. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).
