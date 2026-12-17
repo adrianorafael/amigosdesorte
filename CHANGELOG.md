@@ -7,6 +7,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
+  qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
   coroa, flor, vidro de esmalte e espelho de mão (32 no total). Migração
   `20261218000055_mais_avatares` (expandir).

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { SeletorDeEmoji } from '@/components/seletor-de-emoji';
 import { MenuDeOpcoes, type ItemDoMenu, type Resultado as ResultadoDoMenu } from '@/components/menu-de-opcoes';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { IconeBandeira } from '@/components/icones';
@@ -290,6 +291,7 @@ export function Conversa({
         {conversa.podeEscrever && (
           <form className="chat-escrever" onSubmit={enviar} noValidate>
             <label className="sr-only" htmlFor={idDoCampo}>{conversa.placeholder}</label>
+            <SeletorDeEmoji alvo={campo} />
             <input
               ref={campo}
               id={idDoCampo}

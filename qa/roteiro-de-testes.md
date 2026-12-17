@@ -796,3 +796,12 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 ## Defeitos encontrados
 
 Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu · captura`.
+
+### CT-251 · Emoji no chat
+1. Como Carla, abra uma conversa com nome e escreva "Vai ter chocolate? ". Toque no botão de
+   emoji à esquerda do campo. **Confira:** a grade abre acima do campo, com desenhos coloridos
+   (nenhum quadradinho vazio).
+2. Toque no presente. **Confira:** o 🎁 entra no fim do texto e o cursor continua no campo.
+3. Aperte Esc (ou toque fora). **Confira:** a grade fecha. Envie. **Confira:** o balão mostra
+   o texto com o 🎁, e no celular de quem recebe também.
+

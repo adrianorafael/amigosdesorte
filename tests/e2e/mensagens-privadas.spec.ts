@@ -73,9 +73,15 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   await carla.waitForURL('/mensagens/nova');
   await carla.locator('main section', { has: carla.getByRole('heading', { name: nomeDoGrupo }) }).getByRole('link', { name: /^Bruno/ }).click();
   await carla.waitForURL(/\/mensagens\/com\/[0-9a-f-]{36}$/);
-  await carla.fill('#mensagem', 'Vai ter chocolate na troca?');
+  await carla.fill('#mensagem', 'Vai ter chocolate na troca? ');
+  // O menu de emoji põe o emoji onde está o cursor, e Esc fecha a grade.
+  await carla.getByRole('button', { name: 'Emojis' }).click();
+  await carla.getByRole('group', { name: 'Escolha um emoji' }).getByRole('button', { name: 'presente' }).click();
+  await expect(carla.locator('#mensagem')).toHaveValue('Vai ter chocolate na troca? 🎁');
+  await carla.keyboard.press('Escape');
+  await expect(carla.getByRole('group', { name: 'Escolha um emoji' })).toHaveCount(0);
   await carla.getByRole('button', { name: 'Enviar mensagem' }).click();
-  await expect(carla.locator('.msg')).toContainText('chocolate');
+  await expect(carla.locator('.msg')).toContainText('chocolate na troca? 🎁');
   await expect(carla.locator('.msg.pendente')).toHaveCount(0);
   await expect(carla.locator('.chat-rodape .erro')).toBeEmpty();
   // Na tela da conversa o botão flutuante some, para não haver duas conversas iguais.

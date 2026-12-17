@@ -27,6 +27,8 @@ const cabecalhosDeSeguranca = [
 const naoIndexar = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 
 const nextConfig: NextConfig = {
+  // O selo do modo dev fica no canto de baixo e cobre botões no celular (e nos testes E2E).
+  devIndicators: false,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   // O AGENTS.md do projeto é escrito à mão (R13).
