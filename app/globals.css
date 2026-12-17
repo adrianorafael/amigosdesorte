@@ -1305,3 +1305,31 @@ a.mencao:hover { text-decoration: underline; text-underline-offset: 3px; }
 .esq-linhas span:last-child { width: 70%; }
 @media (prefers-reduced-motion: no-preference) { .esqueleto-post span { animation: esq-pulsa 1.2s ease-in-out infinite alternate; } }
 @keyframes esq-pulsa { from { opacity: 1; } to { opacity: .55; } }
+
+/* Curtir e comentar (spec 0006, RF-262 a RF-264). */
+.curtidas { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.botao-curtir { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.botao-curtir:hover { background: oklch(94% 0.015 165); }
+.botao-curtir.curtido { color: var(--red); }
+.botao-curtir:disabled { cursor: default; opacity: .6; }
+@media (prefers-reduced-motion: no-preference) { .botao-curtir.curtido svg { animation: curtir-pulsa .25s ease-out; } }
+@keyframes curtir-pulsa { 50% { transform: scale(1.25); } }
+.total-curtidas { min-height: 44px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); cursor: pointer; }
+button.total-curtidas:hover { text-decoration: underline; text-underline-offset: 3px; }
+.total-curtidas.vazio { display: inline-flex; align-items: center; color: var(--ink-2); font-weight: 400; cursor: default; }
+.quem-curtiu { flex-basis: 100%; padding: 8px 12px; border-radius: 12px; background: oklch(97% 0.01 165); }
+.quem-curtiu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.quem-curtiu li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sheet .quem-curtiu p { margin: 0; }
+.curtidas .erro, .comentarios > .erro { flex-basis: 100%; }
+.comentarios { margin-top: 4px; }
+.ver-comentarios { font-size: 15px; color: var(--ink-2); }
+.lista-comentarios { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.comentario { display: flex; align-items: flex-start; gap: 8px; }
+.comentario-corpo { flex: 1 1 auto; min-width: 0; padding: 6px 12px; border-radius: 14px; background: oklch(97% 0.01 165); }
+.sheet .comentario-texto { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.comentario-corpo time { font-size: 13px; color: var(--ink-2); }
+.form-comentario { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.form-comentario .editor-mural textarea.input { min-height: 44px; }
+.form-comentario .btn { align-self: flex-end; }
+.form-comentario .erro:empty { display: none; }

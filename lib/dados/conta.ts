@@ -119,6 +119,10 @@ export async function exportarDados(usuarioId: string, email: string | null) {
     select g.nome, r.texto, r.criado_em from public.mural_recados r join public.grupos g on g.id = r.grupo_id
      where r.autor_id = ${usuarioId} order by r.criado_em
   `;
+  const comentarios = await sql<{ nome: string; texto: string; criado_em: Date }[]>`
+    select g.nome, c.texto, c.criado_em from public.mural_comentarios c join public.grupos g on g.id = c.grupo_id
+     where c.autor_id = ${usuarioId} order by c.criado_em
+  `;
   const tirei = await sql<{ grupo_id: string; apelido: string | null; nome_completo: string | null }[]>`
     select a.grupo_id, p.apelido, p.nome_completo from public.atribuicoes a
       join public.sorteios s on s.id = a.sorteio_id and s.status = 'ativo'
@@ -153,6 +157,7 @@ export async function exportarDados(usuarioId: string, email: string | null) {
       };
     }),
     recadosNoMural: recados.map((r) => ({ grupo: r.nome, texto: r.texto, criadoEm: r.criado_em })),
+    comentariosNoMural: comentarios.map((c) => ({ grupo: c.nome, texto: c.texto, criadoEm: c.criado_em })),
     mensagensAnonimasQueVoceEscreveu: await mensagensQueEscrevi(usuarioId),
     mensagensComNomeQueVoceEscreveu: await mensagensPrivadasQueEscrevi(usuarioId),
     criancasDeQueVoceCuidaNoAmigosKids: await criancasParaExportar(usuarioId),

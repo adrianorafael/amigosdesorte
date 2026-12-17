@@ -1,6 +1,7 @@
 /**
  * Mural como feed e escolha dos avisos (spec 0006, seção 5). Só contra o Supabase local.
  * CT-SEC-218: ninguém lê nem muda as escolhas de avisos de outra pessoa.
+ * CT-SEC-217: comentários e curtidas só para quem é do grupo; escrita só pelo servidor.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -30,6 +31,9 @@ type Pessoa = (typeof PESSOAS)[number];
 const id = {} as Record<Pessoa, string>;
 const cliente = {} as Record<Pessoa, SupabaseClient>;
 let grupo = '';
+let post = 0;
+let comentarioDaColega = 0;
+let comentarioDaAutora = 0;
 
 beforeAll(async () => {
   for (const n of PESSOAS) {
@@ -48,6 +52,13 @@ beforeAll(async () => {
   await sql`insert into public.membros (grupo_id, usuario_id, papel) values
     (${grupo}, ${id.org}, 'organizador'), (${grupo}, ${id.autora}, 'participante'), (${grupo}, ${id.colega}, 'participante')`;
   await sql`insert into public.preferencias_avisos (usuario_id, categoria, no_site, no_navegador) values (${id.colega}, 'mural_post', false, true)`;
+  const [r] = await sql<{ id: number }[]>`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupo}, ${id.autora}, 'Post do teste') returning id`;
+  post = Number(r!.id);
+  const [c1] = await sql<{ id: number }[]>`insert into public.mural_comentarios (recado_id, autor_id, texto) values (${post}, ${id.colega}, 'Da colega') returning id`;
+  const [c2] = await sql<{ id: number }[]>`insert into public.mural_comentarios (recado_id, autor_id, texto) values (${post}, ${id.autora}, 'Da autora') returning id`;
+  comentarioDaColega = Number(c1!.id);
+  comentarioDaAutora = Number(c2!.id);
+  await sql`insert into public.mural_curtidas (recado_id, usuario_id) values (${post}, ${id.colega})`;
 });
 
 afterAll(async () => {
@@ -85,5 +96,67 @@ describe('preferencias_avisos (CT-SEC-218)', () => {
       select relrowsecurity as rls, has_table_privilege('anon', 'public.preferencias_avisos', 'select') as anon
         from pg_class where oid = 'public.preferencias_avisos'::regclass`;
     expect(t).toEqual({ rls: true, anon: false });
+  });
+});
+
+describe('mural_comentarios e mural_curtidas (CT-SEC-217)', () => {
+  it('o grupo do comentário e da curtida vem do post, e os totais andam juntos', async () => {
+    const [c] = await sql<{ grupo_id: string }[]>`select grupo_id from public.mural_comentarios where id = ${comentarioDaColega}`;
+    expect(c!.grupo_id).toBe(grupo);
+    const [r] = await sql<{ total_curtidas: number; total_comentarios: number }[]>`select total_curtidas, total_comentarios from public.mural_recados where id = ${post}`;
+    expect(r).toEqual({ total_curtidas: 1, total_comentarios: 2 });
+  });
+
+  it('quem é do grupo lê; quem é de fora e anon não', async () => {
+    expect((await cliente.org.from('mural_comentarios').select('id').eq('recado_id', post)).data).toHaveLength(2);
+    expect((await cliente.autora.from('mural_curtidas').select('usuario_id').eq('recado_id', post)).data).toEqual([{ usuario_id: id.colega }]);
+    expect((await cliente.fora.from('mural_comentarios').select('id').eq('recado_id', post)).data).toEqual([]);
+    expect((await cliente.fora.from('mural_curtidas').select('usuario_id').eq('recado_id', post)).data).toEqual([]);
+    expect((await anonimo.from('mural_comentarios').select('id')).data ?? []).toEqual([]);
+    expect((await anonimo.from('mural_curtidas').select('usuario_id')).data ?? []).toEqual([]);
+  });
+
+  it('ninguém comenta, curte ou edita pela API', async () => {
+    const com = await cliente.colega.from('mural_comentarios').insert({ recado_id: post, autor_id: id.colega, texto: 'direto' });
+    expect(com.error).not.toBeNull();
+    const cur = await cliente.autora.from('mural_curtidas').insert({ recado_id: post, usuario_id: id.autora });
+    expect(cur.error).not.toBeNull();
+    const ed = await cliente.colega.from('mural_comentarios').update({ texto: 'mudado' }).eq('id', comentarioDaColega);
+    expect(ed.error).not.toBeNull();
+    const tira = await cliente.colega.from('mural_curtidas').delete().eq('recado_id', post);
+    expect(tira.error).not.toBeNull();
+    const [r] = await sql<{ total_curtidas: number }[]>`select total_curtidas from public.mural_recados where id = ${post}`;
+    expect(r!.total_curtidas).toBe(1);
+  });
+
+  it('apagar comentário alheio não pega; quem organiza apaga', async () => {
+    const alheio = await cliente.autora.from('mural_comentarios').delete().eq('id', comentarioDaColega).select('id');
+    expect(alheio.data ?? []).toEqual([]);
+    const fora = await cliente.fora.from('mural_comentarios').delete().eq('id', comentarioDaColega).select('id');
+    expect(fora.data ?? []).toEqual([]);
+    const org = await cliente.org.from('mural_comentarios').delete().eq('id', comentarioDaColega).select('id');
+    expect(org.data).toEqual([{ id: comentarioDaColega }]);
+    const meu = await cliente.autora.from('mural_comentarios').delete().eq('id', comentarioDaAutora).select('id');
+    expect(meu.data).toEqual([{ id: comentarioDaAutora }]);
+    const [r] = await sql<{ total_comentarios: number }[]>`select total_comentarios from public.mural_recados where id = ${post}`;
+    expect(r!.total_comentarios).toBe(0);
+  });
+
+  it('apagar o post leva os comentários e as curtidas', async () => {
+    const [x] = await sql<{ id: number }[]>`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupo}, ${id.colega}, 'Outro') returning id`;
+    await sql`insert into public.mural_comentarios (recado_id, autor_id, texto) values (${x!.id}, ${id.org}, 'oi')`;
+    await sql`insert into public.mural_curtidas (recado_id, usuario_id) values (${x!.id}, ${id.org})`;
+    await sql`delete from public.mural_recados where id = ${x!.id}`;
+    const [n] = await sql<{ c: number; k: number }[]>`
+      select (select count(*)::int from public.mural_comentarios where recado_id = ${x!.id}) as c,
+             (select count(*)::int from public.mural_curtidas where recado_id = ${x!.id}) as k`;
+    expect(n).toEqual({ c: 0, k: 0 });
+  });
+
+  it('RLS ligada e nada para anon', async () => {
+    const t = await sql<{ rls: boolean; anon: boolean }[]>`
+      select relrowsecurity as rls, has_table_privilege('anon', c.oid, 'select') as anon
+        from pg_class c where c.oid in ('public.mural_comentarios'::regclass, 'public.mural_curtidas'::regclass)`;
+    expect(t).toEqual([{ rls: true, anon: false }, { rls: true, anon: false }]);
   });
 });

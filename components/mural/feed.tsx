@@ -13,6 +13,7 @@ import { rota } from '@/lib/rotas';
 import type { Resultado } from '@/lib/resultado';
 import { EditorDoMural } from './editor';
 import { TextoDoMural } from './texto-do-mural';
+import { ComentariosDoPost, CurtirDoPost } from './interacoes';
 
 export type ContextoDoMural = {
   grupoId: string;
@@ -78,7 +79,7 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
       <p className="hint">Para falar sem se identificar, use as mensagens anônimas depois do sorteio.</p>
       {fixado && (
         <section aria-label="Post fixado" className="post-fixado">
-          <CartaoDoPost post={fixado} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} />
+          <CartaoDoPost key={versao(fixado)} post={fixado} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} />
         </section>
       )}
       {vazio ? (
@@ -86,7 +87,7 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
       ) : (
         <ol className="lista-posts" aria-label="Posts do mural">
           {lista.map((p) => (
-            <li key={p.id}><CartaoDoPost post={p} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} /></li>
+            <li key={p.id}><CartaoDoPost key={versao(p)} post={p} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} /></li>
           ))}
         </ol>
       )}
@@ -98,6 +99,11 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
       <p className="erro" role="status" aria-live="polite">{erro}</p>
     </div>
   );
+}
+
+/** Muda quando o servidor manda o post com outros números: o cartão recomeça com eles. */
+function versao(p: PostDoMural): string {
+  return `${p.id}:${p.totalCurtidas}:${p.totalComentarios}:${p.euCurti}:${p.ultimosComentarios.map((c) => c.id).join(',')}`;
 }
 
 function FormDoPost({ grupoId }: { grupoId: string }) {
@@ -169,6 +175,9 @@ function CartaoDoPost({ post, contexto, apelidos, aoApagar }: {
       </header>
       {post.fixado && <p className="selo-fixado">Fixado por quem organiza</p>}
       <p className="post-texto"><TextoDoMural texto={post.texto} pessoas={apelidos} grupoId={grupoId} /></p>
+      <CurtirDoPost contexto={contexto} postId={post.id} autor={nome} curtidoNoInicio={post.euCurti} totalNoInicio={post.totalCurtidas} />
+      <ComentariosDoPost contexto={contexto} postId={post.id} autor={nome} apelidos={apelidos}
+        ultimos={post.ultimosComentarios} totalNoInicio={post.totalComentarios} />
     </article>
   );
 }

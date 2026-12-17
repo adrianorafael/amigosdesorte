@@ -50,6 +50,7 @@ export async function gravarMeuCelular(usuarioId: string, numero: string, trocan
 /**
  * Spec 0006: o que a função do banco ainda não conhece passa aqui, na mesma transação. A
  * escolha dos avisos do destino vale; a da origem só entra onde o destino não escolheu.
+ * Comentários e curtidas da origem passam ao destino (a curtida repetida no mesmo post fica uma).
  */
 async function moverDadosDaSpec0006(tx: Transacao, origem: string, destino: string): Promise<void> {
   await tx`
@@ -57,6 +58,13 @@ async function moverDadosDaSpec0006(tx: Transacao, origem: string, destino: stri
     select ${destino}, categoria, no_site, no_navegador, atualizado_em from public.preferencias_avisos where usuario_id = ${origem}
     on conflict (usuario_id, categoria) do nothing
   `;
+  await tx`update public.mural_comentarios set autor_id = ${destino} where autor_id = ${origem}`;
+  await tx`
+    delete from public.mural_curtidas o
+     where o.usuario_id = ${origem}
+       and exists (select 1 from public.mural_curtidas d where d.recado_id = o.recado_id and d.usuario_id = ${destino})
+  `;
+  await tx`update public.mural_curtidas set usuario_id = ${destino} where usuario_id = ${origem}`;
 }
 
 /**

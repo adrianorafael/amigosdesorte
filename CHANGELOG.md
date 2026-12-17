@@ -7,6 +7,22 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Mural como feed, fatia 3: cada post tem o coração de curtir (`aria-pressed`, liga e desliga
+  na hora e volta como estava se o servidor recusa) e o total, que abre quem curtiu (RF-262).
+  Os 2 comentários mais recentes aparecem embaixo do post, com "Ver os N comentários" para
+  abrir todos, e um campo de comentar de até 500 caracteres com **B**, *I* e emoji (RF-263).
+  Quem escreveu apaga o próprio comentário, quem organiza apaga qualquer um, e os outros
+  denunciam pela bandeirinha (tipo de denúncia `comentario`, RF-264). Curtir avisa quem postou
+  uma vez só por pessoa (`mural_curtida`, chave única), comentar avisa quem postou
+  (`mural_comentario`), e quem for marcado num comentário recebe a marcação no lugar
+  (RF-269, RF-270, RN-260). Limites de 60 comentários e 300 curtidas por hora por pessoa em cada
+  grupo (RN-258). Ações novas em `actions/mural.ts`: `curtir`, `verQuemCurtiu`,
+  `verComentarios`, `comentar` e `apagarComentario`. Os comentários entram na exportação dos
+  dados e, ao juntar a conta de convidado, comentários e curtidas passam para a conta completa.
+  Migração `20261218000080_curtidas_e_comentarios` (expandir): tabelas `mural_comentarios` e
+  `mural_curtidas` com RLS (membros leem; apagar comentário só autora ou quem organiza; escrita
+  só pelo servidor), os totais `mural_recados.total_curtidas` e `total_comentarios` mantidos
+  por gatilho, e o tipo `comentario` no `check` de `denuncias.tipo`.
 - Mural como feed, fatia 2: o mural mostra os posts do mais novo para o mais antigo, 20 por
   vez, com "Ver posts anteriores" (ação `carregarPostsAnteriores`, cursor pelo id, sem query
   string), avatar, apelido com link para o perfil e há quanto tempo (RF-257). O campo de

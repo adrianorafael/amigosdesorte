@@ -842,6 +842,38 @@ no aparelho em Minha conta, "Avisos no navegador".
 1. Num grupo com 45 posts, abra o Mural. **Confira:** 20 posts e "Ver posts anteriores".
 2. Toque duas vezes. **Confira:** 40 e depois 45 posts, nenhum repetido, e o botão some.
 
+### 0006 CT-244 · Curtir
+1. Como Carla, toque no coração de um post do Bruno. **Confira:** o coração cheio e "1
+   curtida". Toque de novo: o coração vazio e "Curtir". Toque mais uma vez: "1 curtida".
+   **Confira:** o Bruno tem um aviso só, "Carla curtiu o seu post no mural de {grupo}.".
+2. Como Ana, curta o mesmo post e toque em "2 curtidas". **Confira:** a lista com a Ana e a
+   Carla. Curtir o próprio post não avisa ninguém.
+3. Com o leitor de tela, confira que o coração diz "Curtir o post de Bruno" e se está marcado.
+
+### 0006 CT-245 · Comentar
+1. Como Carla, num post do Bruno, escreva `Eu **levo** o refri` em "Escreva um comentário" e
+   toque em "Comentar". **Confira:** o comentário embaixo do post com "levo" em negrito, e o
+   campo vazio. O Bruno recebe "Carla comentou o seu post no mural de {grupo}.".
+2. Com mais de 2 comentários no post, recarregue. **Confira:** só os 2 mais recentes e "Ver os
+   N comentários"; ao tocar, todos aparecem, do mais antigo para o mais novo.
+
+### 0006 CT-249 · Apagar comentário e post
+1. Como Ana (organiza), toque na lixeira do comentário da Carla e confirme "Apagar
+   comentário". **Confira:** ele some.
+2. Como Carla, num comentário da Ana. **Confira:** só a bandeirinha de denunciar, sem lixeira.
+3. Como Bruno, apague o próprio post no ⋮. **Confira:** o post some, e com ele os comentários
+   e as curtidas.
+
+### 0006 CT-SEC-217 · Comentários e curtidas só no grupo
+1. Rode `npm run test:rls -- mural-e-avisos`. **Confira:** quem é de fora e anon não leem
+   comentários nem curtidas; ninguém comenta, curte ou edita pela API; apagar comentário alheio
+   não pega e quem organiza apaga.
+
+### 0006 CT-SEC-219 · Limites do mural
+1. Como Carla, faça mais de 60 comentários numa hora no mesmo grupo (ou preencha os limites no
+   banco local). **Confira:** "Muitas tentativas. Espere alguns minutos e tente de novo." e
+   nada gravado. O mesmo para curtidas, acima de 300 por hora; o coração volta como estava.
+
 ### 0006 RN-259 · Grupo encerrado
 1. Encerre o grupo e abra o Mural. **Confira:** "O mural fica só para leitura.", sem campo de
    escrever, sem ⋮, e os posts continuam aparecendo.
@@ -851,8 +883,9 @@ no aparelho em Minha conta, "Avisos no navegador".
    marcas aninhadas, `@[id]` válido, inválido e de quem saiu, HTML e `javascript:` passam.
 
 ### 0006 CT-MIG-015 · A migração com o código anterior
-1. Em homologação, aplique `20261218000060_preferencias_avisos` e
-   `20261218000070_mural_feed` com a versão anterior do site no ar. **Confira:** o mural antigo
+1. Em homologação, aplique `20261218000060_preferencias_avisos`,
+   `20261218000070_mural_feed` e `20261218000080_curtidas_e_comentarios` com a versão
+   anterior do site no ar. **Confira:** o mural antigo
    lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
 
 ## Acessibilidade e desempenho (a cada release)
