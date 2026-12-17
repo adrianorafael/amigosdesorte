@@ -1,15 +1,14 @@
 import { Cabecalho } from '@/components/cabecalho';
-import { exigirSessao, lerPerfil } from '@/lib/acesso';
-import { contarNaoLidos } from '@/lib/dados/avisos';
+import { exigirSessao } from '@/lib/acesso';
+import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 
 /** Área logada: exige sessão e cadastro completo (RN-05). */
 export default async function LayoutLogado({ children }: { children: React.ReactNode }) {
   const sessao = await exigirSessao();
-  const perfil = await lerPerfil(sessao.usuarioId);
-  const naoLidos = await contarNaoLidos(sessao.usuarioId);
+  const logado = await dadosDoCabecalho(sessao);
   return (
     <>
-      <Cabecalho logado={{ apelido: perfil.apelido ?? 'Minha conta', naoLidos }} ativo="grupos" />
+      <Cabecalho logado={logado} />
       <main id="conteudo" className="pagina">{children}</main>
     </>
   );

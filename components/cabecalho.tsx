@@ -1,42 +1,47 @@
 import Link from 'next/link';
 import { rota } from '@/lib/rotas';
 import { IconeSino } from './icones';
+import { LinkDoCabecalho } from './link-do-cabecalho';
+import { MenuDaConta } from './menu-da-conta';
 
-/** Cabeçalho do protótipo. Na área logada mostra Meus grupos, o sino e o apelido. */
-export function Cabecalho({
-  logado,
-  ativo,
-}: {
-  logado?: { apelido: string; naoLidos: number } | null;
-  ativo?: 'grupos' | 'ajuda' | 'como-funciona';
-}) {
+export type Logado = { apelido: string | null; naoLidos: number; admin: boolean };
+
+/**
+ * Cabeçalho. Logado: Meus grupos e Ajuda na barra (desktop), o sino de avisos e o menu da
+ * conta, que no celular também leva a Meus grupos e Ajuda. Deslogado: Como funciona, Ajuda
+ * e Entrar. O item atual sai da rota (aria-current), não de prop.
+ */
+export function Cabecalho({ logado }: { logado?: Logado | null }) {
+  const n = logado?.naoLidos ?? 0;
   return (
-    <header className="wrap topbar">
-      <Link className="logo" href={logado ? rota.grupos() : rota.inicio()}>
+    <header className="wrap topbar" style={{ viewTransitionName: 'site-header' }}>
+      <Link className="logo" transitionTypes={['nav-fade']} href={logado ? rota.grupos() : rota.inicio()}>
         Amigos de Sorte
       </Link>
       <nav className="right" aria-label="Principal">
         <span className="links">
           {logado ? (
-            <Link className={ativo === 'grupos' ? 'on' : ''} href={rota.grupos()} aria-current={ativo === 'grupos' ? 'page' : undefined}>
+            <LinkDoCabecalho href={rota.grupos()} prefixos={[rota.grupos(), rota.criarGrupo()]}>
               Meus grupos
-            </Link>
+            </LinkDoCabecalho>
           ) : (
-            <Link className={ativo === 'como-funciona' ? 'on' : ''} href={rota.comoFunciona()}>
-              Como funciona
-            </Link>
+            <LinkDoCabecalho href={rota.comoFunciona()}>Como funciona</LinkDoCabecalho>
           )}
-          <Link className={ativo === 'ajuda' ? 'on' : ''} href={rota.ajuda()}>
-            Ajuda
-          </Link>
+          <LinkDoCabecalho href={rota.ajuda()}>Ajuda</LinkDoCabecalho>
         </span>
         {logado ? (
           <>
-            <Link className="sino" href={rota.avisos()} aria-label={logado.naoLidos ? `Avisos, ${logado.naoLidos} sem ler` : 'Avisos'}>
+            <LinkDoCabecalho className="sino" href={rota.avisos()}>
               <IconeSino />
-              {logado.naoLidos > 0 && <span className="n" aria-hidden="true">{logado.naoLidos > 9 ? '9+' : logado.naoLidos}</span>}
-            </Link>
-            <Link href={rota.minhaConta()}>{logado.apelido}</Link>
+              <span className="rotulo">Avisos</span>
+              {n > 0 && (
+                <>
+                  <span className="n" aria-hidden="true">{n > 9 ? '9+' : n}</span>
+                  <span className="sr-only">, {n} sem ler</span>
+                </>
+              )}
+            </LinkDoCabecalho>
+            <MenuDaConta apelido={logado.apelido} admin={logado.admin} />
           </>
         ) : (
           <Link href={rota.entrar()}>Entrar</Link>

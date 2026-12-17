@@ -70,3 +70,23 @@ transação com o grupo travado. A resposta da ação traz só o número do sort
 O visual é o do protótipo `prototipo/` (direção "Calendário do Advento"): fundo verde,
 portinhas numeradas, folha branca que sobe. As classes do protótipo estão em
 `app/globals.css`. Fontes Alfa Slab One e Albert Sans servidas pelo próprio site.
+
+Navegação:
+
+- **Cabeçalho** (`components/cabecalho.tsx`): logo, Meus grupos e Ajuda (desktop), o sino
+  de Avisos e o menu da conta (`components/menu-da-conta.tsx`, `<details>` com JS mínimo
+  para fechar ao navegar, com Escape e ao tocar fora). No celular, o menu também leva a
+  Meus grupos e Ajuda. Denúncias aparece só para admin. O item atual sai da rota.
+- **Página do grupo**: o hero, um cartão "Seu próximo passo" com uma única ação principal
+  (conforme o estado do grupo e o papel) e a lista "Neste grupo". O resto mora em
+  subpáginas: `lista-de-desejos`, `participantes`, `mural`, `chamar-a-turma`, `mensagens`,
+  `minha-porta` e `organizacao` (só quem organiza: sorteio, dados do grupo, encerrar e
+  excluir).
+- Telas de primeiro nível têm "Voltar para Meus grupos"; subpáginas do grupo, "Voltar para
+  {nome}".
+- **Transições** (`components/transicao-de-pagina.tsx`, no layout raiz): `<ViewTransition>`
+  do React com chave pela rota. Avançar desliza da direita (padrão), links de voltar levam
+  `transitionTypes={['nav-back']}` e os itens do topo e do menu, `nav-fade`. O cabeçalho tem
+  `viewTransitionName: 'site-header'` e fica parado. `loading.tsx` em `(logado)` e em
+  `grupos/[id]` mostra um esqueleto no instante do toque. O CSS fica no fim de
+  `app/globals.css` e respeita `prefers-reduced-motion`.

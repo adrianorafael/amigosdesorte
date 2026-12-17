@@ -112,5 +112,6 @@ export async function gerarCodigoNovo(_: Resultado | null, dados: FormData): Pro
     await auditar(sessao.usuarioId, 'convite.novo_codigo', grupoId, tx);
   });
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.chamarATurma(grupoId));
   return { ok: true };
 }

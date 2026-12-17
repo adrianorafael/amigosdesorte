@@ -8,6 +8,7 @@ import { lerSessao, lerMembro } from '@/lib/acesso';
 import { consumir, hashDoIp, MINUTO } from '@/lib/limite';
 import { codigoErradoEstourou, registrarCodigoErrado } from '@/lib/fluxo-convite';
 import { Cabecalho } from '@/components/cabecalho';
+import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Lembrete } from '@/components/lembrete';
 import { IconeCadeado } from '@/components/icones';
 import { DenunciarGrupo } from '@/components/denunciar-grupo';
@@ -68,7 +69,7 @@ export default async function Convite({ params }: Props) {
 
   return (
     <div className="tela-convite">
-      <Cabecalho />
+      <Cabecalho logado={await dadosDoCabecalho(sessao)} />
       <main id="conteudo">
         <section className="wrap split">
           <div className={`capa ${grupo.temFoto ? '' : `art-${grupo.capaArte}`}`} style={fundoFoto} aria-hidden="true">

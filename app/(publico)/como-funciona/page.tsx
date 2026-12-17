@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ComoFunciona() {
   return (
-    <PaginaInstitucional ativo="como-funciona" titulo="Como funciona" chamada="Do convite à troca de presentes, em cinco passos. Tudo de graça.">
+    <PaginaInstitucional titulo="Como funciona" chamada="Do convite à troca de presentes, em cinco passos. Tudo de graça.">
       <h2>1. Quem organiza cria o grupo</h2>
       <p>Dá um nome, escolhe a capa, diz quantas pessoas cabem (de 3 a 200) e, se quiser, o dia da troca, o valor do presente e o lugar.</p>
       <h2>2. A turma entra pelo link</h2>

@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Cabecalho } from '@/components/cabecalho';
+import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Rodape } from '@/components/rodape';
 import { Lembrete } from '@/components/lembrete';
 import { CampoCodigo } from '@/components/campo-codigo';
-import { lerSessao, lerPerfil } from '@/lib/acesso';
-import { contarNaoLidos } from '@/lib/dados/avisos';
+import { lerSessao } from '@/lib/acesso';
 import { rota } from '@/lib/rotas';
 import { hojeEmSaoPaulo } from '@/lib/servicos/datas';
 
@@ -43,8 +43,7 @@ function Calendario() {
 
 export default async function PaginaInicial() {
   const sessao = await lerSessao();
-  const perfil = sessao ? await lerPerfil(sessao.usuarioId) : null;
-  const logado = sessao && perfil?.apelido ? { apelido: perfil.apelido, naoLidos: await contarNaoLidos(sessao.usuarioId) } : null;
+  const logado = await dadosDoCabecalho(sessao);
   return (
     <div className="tela-inicio">
       <Cabecalho logado={logado} />

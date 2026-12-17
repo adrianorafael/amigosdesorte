@@ -5,7 +5,23 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Adicionado
+
+- Navegação com resposta ao toque e transição entre páginas: avançar desliza da direita,
+  voltar desliza da esquerda, as abas do topo esmaecem e a barra fica parada. Esqueleto de
+  carregamento no instante do toque. Tudo desligado com "reduzir movimento".
+- Menu da conta no cabeçalho, com Minha conta, Sair e, para admin, Denúncias; no celular,
+  também Meus grupos e Ajuda. Fecha ao navegar, com Escape e ao tocar fora.
+- Páginas do grupo `mural`, `chamar-a-turma` e `organizacao`.
+
 ### Alterado
+
+- A página do grupo mostra só "Seu próximo passo" (uma ação principal por estado e papel) e
+  a lista "Neste grupo"; sorteio, edição e exclusão foram para "Organizar o grupo".
+- Lista de desejos: o formulário vem primeiro, com só o título visível e os detalhes num
+  bloco opcional; estado vazio com chamada para ação.
+- "Voltar para Meus grupos" nas telas de primeiro nível; item atual do cabeçalho pela rota;
+  sino com rótulo "Avisos" no desktop; Minha conta agrupada, com "Excluir conta" por último.
 
 - `SAL_DO_IP` e `CHAVE_CIFRA_MENSAGENS` ficaram opcionais: sem elas, o app deriva as duas da
   `SUPABASE_SECRET_KEY` com HKDF-SHA256 (ADR 0005). `CRON_SECRET` ficou opcional: sem ela, a

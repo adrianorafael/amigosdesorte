@@ -5,17 +5,15 @@ import { Rodape } from './rodape';
 export function PaginaInstitucional({
   titulo,
   chamada,
-  ativo,
   children,
 }: {
   titulo: string;
   chamada: string;
-  ativo?: 'ajuda' | 'como-funciona';
   children: React.ReactNode;
 }) {
   return (
     <>
-      <Cabecalho ativo={ativo} />
+      <Cabecalho />
       <main id="conteudo">
         <div className="wrap" style={{ padding: '16px 22px 32px' }}>
           <h1 className="slab h1" style={{ maxWidth: '18ch' }}>{titulo}</h1>

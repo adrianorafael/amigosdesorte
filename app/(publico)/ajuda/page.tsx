@@ -23,7 +23,7 @@ const perguntas: [string, string][] = [
 
 export default function Ajuda() {
   return (
-    <PaginaInstitucional ativo="ajuda" titulo="Ajuda" chamada="As dúvidas que mais aparecem em dezembro.">
+    <PaginaInstitucional titulo="Ajuda" chamada="As dúvidas que mais aparecem em dezembro.">
       {perguntas.map(([p, r]) => (
         <div key={p}>
           <h2>{p}</h2>

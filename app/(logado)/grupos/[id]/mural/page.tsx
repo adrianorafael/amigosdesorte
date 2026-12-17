@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { exigirMembro, ehUuid } from '@/lib/acesso';
+import { lerGrupo } from '@/lib/dados/grupos';
+import { listarRecados, marcarMuralVisto } from '@/lib/dados/membros';
+import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { FormRecado } from '@/components/form-recado';
+import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { apagarRecado } from '@/actions/conteudo';
+
+export const metadata: Metadata = { title: 'Mural do grupo' };
+
+function quando(data: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(data);
+}
+
+export default async function Mural({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!ehUuid(id)) notFound();
+  const { sessao, membro } = await exigirMembro(id);
+  const grupo = await lerGrupo(id);
+  if (!grupo) notFound();
+  const souOrg = membro.papel === 'organizador';
+  const encerrado = grupo.status === 'encerrado';
+  const mural = await listarRecados(id);
+  await marcarMuralVisto(id, sessao.usuarioId);
+  return (
+    <div className="tela-grupo">
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Mural do grupo" quemVe="Recado para todo mundo do grupo, com o seu nome." />
+      <div className="sheet">
+        <div className="wrap miolo">
+          <div className="mural" style={{ marginTop: 0 }}>
+            {!encerrado && <FormRecado grupoId={id} />}
+            <span className="hint">Para falar sem se identificar, use as mensagens anônimas depois do sorteio.</span>
+            {mural.recados.length ? (
+              <div className="rows">
+                {mural.recados.map((r) => (
+                  <div key={r.id}>
+                    <p><b>{r.apelido}</b>{r.texto} <small>{quando(r.criadoEm)}</small></p>
+                    {(souOrg || r.autorId === sessao.usuarioId) && !encerrado && (
+                      <BotaoDeAcao acao={apagarRecado} campos={{ grupoId: id, id: String(r.id) }} rotulo="Apagar" enviando="Apagando" className="btn-link"
+                        confirmar={{ botao: 'Apagar recado', texto: <p>O recado some para todo mundo.</p> }} />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ marginTop: 12 }}>Ninguém escreveu ainda. Combine o lugar e a hora por aqui.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

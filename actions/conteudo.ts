@@ -113,6 +113,7 @@ export async function publicarRecado(_: Resultado | null, dados: FormData): Prom
   if (!(await consumir(`recado:${sessao.usuarioId}`, 10, MINUTO))) return { erro: ERRO_LIMITE };
   await sql`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupoId}, ${sessao.usuarioId}, ${recado})`;
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.mural(grupoId));
   return { ok: true };
 }
 
@@ -126,6 +127,7 @@ export async function apagarRecado(_: Resultado | null, dados: FormData): Promis
   const { error } = await supabase.from('mural_recados').delete().eq('id', id).eq('grupo_id', grupoId);
   if (error) return { erro: ERRO_INESPERADO };
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.mural(grupoId));
   return { ok: true };
 }
 

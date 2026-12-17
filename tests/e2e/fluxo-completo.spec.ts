@@ -24,7 +24,7 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   await ana.goto('/criar-grupo');
   await ana.fill('#nome', `Teste E2E ${Date.now() % 100000}`);
   await ana.fill('#limite', '5');
-  await ana.click('button[type=submit]');
+  await ana.locator('main button[type=submit]').click();
   await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
   grupoId = ana.url().split('/').pop()!;
   const [c] = await sql<{ codigo: string }[]>`select codigo from public.convites where grupo_id = ${grupoId} and revogado_em is null`;
@@ -52,8 +52,29 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   const resposta = await eva.goto(`/grupos/${grupoId}`);
   expect(resposta?.status()).toBe(404);
 
-  // Sorteio.
-  await ana.reload();
+  // Participante não abre a organização.
+  const carla = await entrar(browser, 'carla@example.com');
+  expect((await carla.goto(`/grupos/${grupoId}/organizacao`))?.status()).toBe(404);
+
+  // Lista de desejos a partir do próximo passo, em dois toques.
+  await carla.goto(`/grupos/${grupoId}`);
+  await carla.getByRole('link', { name: 'Criar minha lista de desejos' }).click();
+  await carla.getByLabel('O que você quer ganhar').fill('Caneca térmica');
+  await carla.getByRole('button', { name: 'Adicionar à lista' }).click();
+  await expect(carla.getByText('Desejo adicionado. Quer incluir mais um?')).toBeVisible();
+  await expect(carla.locator('main')).toContainText('Na sua lista (1 de 20)');
+  await carla.goto(`/grupos/${grupoId}`);
+  await expect(carla.getByRole('link', { name: /Minha lista de desejos\s*, 1 desejo/ })).toBeVisible();
+
+  // Mural em página própria.
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  await carla.getByLabel('Escrever no mural').fill('Troca no sábado?');
+  await carla.getByRole('button', { name: 'Enviar recado' }).click();
+  await expect(carla.locator('.mural .rows')).toContainText('Troca no sábado?');
+  await carla.context().close();
+
+  // Sorteio, na página da organização.
+  await ana.goto(`/grupos/${grupoId}/organizacao`);
   await ana.getByRole('button', { name: /Fazer o sorteio agora/ }).click();
   await ana.getByRole('button', { name: /Sortear agora para/ }).click();
   await expect(ana.locator('.sucesso')).toContainText('Sorteio número 1');
@@ -99,9 +120,10 @@ test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
   const nome = `Descartável ${Date.now() % 100000}`;
   await ana.goto('/criar-grupo');
   await ana.fill('#nome', nome);
-  await ana.click('button[type=submit]');
+  await ana.locator('main button[type=submit]').click();
   await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
   const id = ana.url().split('/').pop()!;
+  await ana.getByRole('link', { name: /Organizar o grupo/ }).click();
   await ana.getByRole('button', { name: 'Excluir o grupo' }).click();
   const confirmar = ana.getByRole('button', { name: 'Excluir para sempre' });
   await expect(confirmar).toBeDisabled();
@@ -110,6 +132,31 @@ test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
   await ana.waitForURL(/\/grupos$/);
   const [g] = await sql`select 1 from public.grupos where id = ${id}`;
   expect(g).toBeUndefined();
+});
+
+test('menu da conta: abre, fecha com Escape e só mostra Denúncias ao admin', async ({ browser }) => {
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.setViewportSize({ width: 390, height: 800 });
+  await ana.goto('/grupos');
+  const gatilho = ana.locator('.menu-conta > summary');
+  await gatilho.focus();
+  await ana.keyboard.press('Enter');
+  await expect(ana.getByRole('link', { name: /Minha conta/ })).toBeVisible();
+  await expect(ana.locator('.menu-conta')).not.toContainText('Denúncias');
+  await ana.keyboard.press('Escape');
+  await expect(ana.locator('.menu-conta')).not.toHaveAttribute('open', '');
+  await expect(gatilho).toBeFocused();
+  await gatilho.click();
+  await ana.getByRole('link', { name: /Minha conta/ }).click();
+  await ana.waitForURL(/\/minha-conta$/);
+  await expect(ana.locator('.menu-conta')).not.toHaveAttribute('open', '');
+  await ana.context().close();
+
+  const admin = await entrar(browser, 'admin@example.com');
+  await admin.goto('/grupos');
+  await admin.locator('.menu-conta > summary').click();
+  await expect(admin.getByRole('link', { name: /Denúncias/ })).toBeVisible();
+  await admin.context().close();
 });
 
 test('área logada exige login', async ({ page }) => {

@@ -76,14 +76,19 @@ Automatizados que cobrem parte disto: `npm test` (23 unitários), `npm run test:
 ## Participantes
 
 ### CT-020 · Lista de desejos
-1. Como Bruno, abra "Lista de desejos" e adicione `Livro de receitas`, preço `80`, link
-   `https://example.com/livro`.
-2. **Confira:** o item aparece; na página do grupo, a linha de Bruno indica lista pronta.
+1. Como Bruno, na página do grupo, toque em "Criar minha lista de desejos" (o próximo passo).
+   Digite `Livro de receitas`, abra "Colocar detalhes, preço ou link (opcional)" e preencha
+   preço `80` e link `https://example.com/livro`. Toque em "Adicionar à lista".
+2. **Confira:** aparece "Desejo adicionado. Quer incluir mais um?", o foco volta ao campo
+   e o item aparece em "Na sua lista (1 de 20)". Na página do grupo, "Minha lista de
+   desejos" mostra "1 desejo".
 3. Como Carla, tente abrir a lista de Bruno pela página de participantes. **Confira:** ela
    vê só o número de itens, nunca os títulos.
 
 ### CT-021 · Mural
-1. Como Carla, publique o recado `Troca no sábado?`. **Confira:** aparece com "Carla".
+1. Como Carla, em "Neste grupo", abra "Mural do grupo" e publique `Troca no sábado?`.
+   **Confira:** aparece com "Carla". Como Bruno, a página do grupo mostra "1 recado novo"
+   até ele abrir o mural.
 2. Como Ana (organizadora), apague o recado. **Confira:** some para todos.
 
 ### CT-010 · Sair, remover, transferir
@@ -96,7 +101,7 @@ Automatizados que cobrem parte disto: `npm test` (23 unitários), `npm run test:
 5. Transfira de volta para Ana (como Bruno).
 
 ### CT-012 · Excluir grupo
-1. Como Ana, crie um grupo `Descartável`, toque em "Excluir o grupo".
+1. Como Ana, crie um grupo `Descartável`, abra "Organizar o grupo" e toque em "Excluir o grupo".
 2. Digite um nome diferente. **Confira:** o botão fica desabilitado.
 3. Digite `Descartável` e confirme. **Confira:** volta para Meus grupos sem o grupo.
 
@@ -105,8 +110,9 @@ Automatizados que cobrem parte disto: `npm test` (23 unitários), `npm run test:
 Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisar).
 
 ### CT-040 · Casal e sorteio
-1. Como Ana, em "Casais que não se tiram", marque Bruno e Carla.
-2. Toque em "Fazer o sorteio agora" e confirme.
+1. Como Ana, abra "Organizar o grupo", depois "Casais que não se tiram", e marque Bruno e
+   Carla.
+2. Volte a "Organizar o grupo", toque em "Fazer o sorteio agora" e confirme.
 3. **Confira:** aparece "Sorteio número 1 feito" e o botão de avisar no WhatsApp.
 4. Entre como cada um dos quatro e abra a própria porta.
 5. **Confira:** ninguém tirou a si mesmo; Bruno não tirou Carla e Carla não tirou Bruno;
@@ -162,7 +168,7 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
    aviso com o convite.
 
 ### CT-062 · Exportar e excluir conta
-1. Como `fabio@example.com`, entre num grupo e abra "Minha conta".
+1. Como `fabio@example.com`, entre num grupo, abra o menu da conta e toque em "Minha conta".
 2. Toque em "Baixar meus dados". **Confira:** baixa um JSON com cadastro, grupos e lista;
    não há nenhum campo com quem tirou Fábio.
 3. Toque em "Excluir minha conta", digite `EXCLUIR` e confirme.
@@ -179,6 +185,16 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 1. Abra `/robots.txt` e `/sitemap.xml`. **Confira:** o sitemap só lista início, como
    funciona, ajuda, amigo oculto, termos e privacidade.
 2. Abra um convite e veja os cabeçalhos da resposta. **Confira:** `X-Robots-Tag: noindex`.
+
+### CT-073 · Menu da conta e navegação
+1. No celular, toque em "Menu". **Confira:** aparecem "Você entrou como {apelido}", Meus
+   grupos, Minha conta, Ajuda e Sair da conta. Como `admin@example.com`, aparece também
+   "Denúncias"; como Bruno, não aparece.
+2. Pelo teclado, abra o menu com Enter e feche com Escape. **Confira:** o foco volta ao
+   botão do menu. Toque fora do menu aberto: ele fecha.
+3. Escolha Minha conta. **Confira:** a página abre e o menu já está fechado.
+4. Em Avisos, Minha conta e Denúncias, **confira** o link "Voltar para Meus grupos".
+5. Como Bruno, abra `/grupos/{id}/organizacao` de um grupo que Ana organiza. **Confira:** 404.
 
 ### CT-072 · Tarefa diária protegida
 1. Abra `/api/tarefas/diaria` no navegador. **Confira:** 503 se `CRON_SECRET` não estiver na

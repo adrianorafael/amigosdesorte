@@ -19,3 +19,13 @@ export const IconeOlho = ({ className }: P) => (
     <circle cx="11" cy="11" r="3" />
   </svg>
 );
+export const IconeMenu = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M4 6h14M4 11h14M4 16h14" />
+  </svg>
+);
+export const IconeSeta = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="18" height="18" className={className} {...base}>
+    <path d="M6 9l5 5 5-5" />
+  </svg>
+);

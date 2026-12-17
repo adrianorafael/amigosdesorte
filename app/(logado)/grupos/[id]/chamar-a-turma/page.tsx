@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { exigirMembro, ehUuid } from '@/lib/acesso';
+import { lerGrupo } from '@/lib/dados/grupos';
+import { codigoAtivoDoGrupo } from '@/lib/dados/convites';
+import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { ChameATurma } from '@/components/chame-a-turma';
+import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { gerarCodigoNovo } from '@/actions/grupo';
+import { env } from '@/lib/env';
+import { rota } from '@/lib/rotas';
+
+export const metadata: Metadata = { title: 'Chame a turma' };
+
+export default async function ChamarATurma({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!ehUuid(id)) notFound();
+  const { membro } = await exigirMembro(id);
+  const grupo = await lerGrupo(id);
+  if (!grupo) notFound();
+  const souOrg = membro.papel === 'organizador';
+  const codigo = grupo.status === 'aberto' ? await codigoAtivoDoGrupo(id) : null;
+  return (
+    <div className="tela-grupo">
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Chame a turma" quemVe="Quem abre o link e faz o cadastro já entra no grupo." />
+      <div className="sheet">
+        <div className="wrap miolo">
+          {codigo ? (
+            <section>
+              <ChameATurma codigo={codigo} url={`${env.NEXT_PUBLIC_SITE_URL}${rota.convite(codigo)}`} nomeDoGrupo={grupo.nome} />
+              {souOrg && (
+                <BotaoDeAcao
+                  acao={gerarCodigoNovo}
+                  campos={{ grupoId: id }}
+                  rotulo="Gerar código novo"
+                  enviando="Gerando"
+                  className="btn-link renew"
+                  confirmar={{ botao: 'Gerar código novo', className: 'btn btn-green', texto: <p>O link e o código antigos param de funcionar. Quem já entrou continua no grupo.</p> }}
+                />
+              )}
+            </section>
+          ) : (
+            <p>O sorteio já foi feito, então o convite está fechado.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

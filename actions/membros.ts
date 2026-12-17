@@ -81,5 +81,6 @@ export async function encerrarGrupo(_: Resultado | null, dados: FormData): Promi
   const ok = await m.encerrarGrupo(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Só dá para encerrar depois do sorteio.' };
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.organizacao(grupoId));
   return { ok: true };
 }

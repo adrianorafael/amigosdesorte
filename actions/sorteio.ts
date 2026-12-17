@@ -36,6 +36,7 @@ async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ n
   }
   if (!r.ok) return { erro: textoDoErro(r) };
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.organizacao(grupoId));
   return {
     ok: true,
     dados: {
@@ -64,5 +65,6 @@ export async function desfazerSorteio(_: unknown, dados: FormData): Promise<Resu
   const ok = await desfazerNoBanco(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Não há sorteio para desfazer.' };
   revalidatePath(rota.grupo(grupoId));
+  revalidatePath(rota.organizacao(grupoId));
   return { ok: true };
 }

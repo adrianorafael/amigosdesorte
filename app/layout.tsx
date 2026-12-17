@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Albert_Sans, Alfa_Slab_One } from 'next/font/google';
 import './globals.css';
+import { TransicaoDePagina } from '@/components/transicao-de-pagina';
 
 const slab = Alfa_Slab_One({ weight: '400', subsets: ['latin'], variable: '--fonte-slab', display: 'swap' });
 const texto = Albert_Sans({ weight: ['400', '500', '600', '700'], subsets: ['latin'], variable: '--fonte-texto', display: 'swap' });
@@ -20,7 +21,7 @@ export default function LayoutRaiz({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${slab.variable} ${texto.variable}`}>
       <body>
         <a className="pular" href="#conteudo">Pular para o conteúdo</a>
-        {children}
+        <TransicaoDePagina>{children}</TransicaoDePagina>
       </body>
     </html>
   );

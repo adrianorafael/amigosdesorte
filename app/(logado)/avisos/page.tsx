@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { rota } from '@/lib/rotas';
 import { exigirSessao } from '@/lib/acesso';
 import { listarAvisos } from '@/lib/dados/avisos';
 import { textoDoAviso } from '@/lib/textos-dos-avisos';
@@ -19,6 +20,7 @@ export default async function Avisos() {
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()}>Voltar para Meus grupos</Link>
         <h1 className="slab h2">Avisos</h1>
         <p className="cap" style={{ marginTop: 8 }}>{naoLidos ? (naoLidos === 1 ? '1 aviso novo.' : `${naoLidos} avisos novos.`) : 'Tudo lido.'} Os avisos somem depois de 90 dias.</p>
       </div>

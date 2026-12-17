@@ -1,0 +1,127 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { exigirOrganizador, ehUuid } from '@/lib/acesso';
+import { lerGrupo } from '@/lib/dados/grupos';
+import { listarParticipantes, listarCasais, sorteioAtivo } from '@/lib/dados/membros';
+import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { BotaoWhatsApp } from '@/components/botao-whatsapp';
+import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { fazerSorteio, sortearDeNovo, desfazerSorteio } from '@/actions/sorteio';
+import { encerrarGrupo, excluirGrupo } from '@/actions/membros';
+import { mandarLembrete } from '@/actions/avisos';
+import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
+import { env } from '@/lib/env';
+import { rota } from '@/lib/rotas';
+
+export const metadata: Metadata = { title: 'Organizar o grupo' };
+
+const pessoas = (n: number) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
+const pares = (n: number) => (n === 1 ? '1 par' : `${n} pares`);
+
+/** Tudo o que só a organizadora faz. Nem aqui aparece quem tirou quem. */
+export default async function Organizacao({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!ehUuid(id)) notFound();
+  await exigirOrganizador(id);
+  const grupo = await lerGrupo(id);
+  if (!grupo) notFound();
+  const [participantes, casais, sorteio] = await Promise.all([listarParticipantes(id), listarCasais(id), sorteioAtivo(id)]);
+  const noSorteio = participantes.filter((p) => p.participa);
+  const semLista = noSorteio.filter((p) => !p.listaPronta);
+  const aberto = grupo.status === 'aberto';
+  const encerrado = grupo.status === 'encerrado';
+  const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
+
+  return (
+    <div className="tela-grupo">
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Organizar o grupo"
+        quemVe="Só você, que organiza, vê esta página. Nem você vê quem tirou quem." />
+      <div className="sheet">
+        <div className="wrap miolo secoes">
+          {encerrado ? (
+            <section aria-labelledby="t-copiar">
+              <h2 className="slab h3" id="t-copiar">Ano que vem</h2>
+              <p>O grupo encerrado fica só para leitura. Copie para começar o próximo com a mesma turma.</p>
+              <Link className="btn btn-gold" href={rota.copiarGrupo(id)}>Copiar o grupo para o ano que vem</Link>
+            </section>
+          ) : (
+            <>
+              <section aria-labelledby="t-sorteio" className="sortear">
+                <h2 className="slab h3" id="t-sorteio">Sorteio</h2>
+                <div className="rows">
+                  <div><span>Pessoas no sorteio</span><span className="v">{noSorteio.length}</span></div>
+                  <div><span>Casais que não se tiram</span><span className="v">{pares(casais.length)}</span></div>
+                  <div><span>Sem lista de desejos</span><span className={`v ${semLista.length ? 'no' : ''}`}>{pessoas(semLista.length)}</span></div>
+                  <div><span>Sorteio</span><span className="v">{sorteio ? `feito em ${formatarData(hojeEmSaoPaulo(sorteio.criadoEm))}` : 'ainda não feito'}</span></div>
+                </div>
+                <div className="pilha" style={{ marginTop: 16 }}>
+                  {aberto ? (
+                    <>
+                      <BotaoDeAcao
+                        acao={fazerSorteio}
+                        campos={{ grupoId: id }}
+                        rotulo="Fazer o sorteio agora"
+                        enviando="Sorteando"
+                        confirmar={{
+                          botao: `Sortear agora para ${pessoas(noSorteio.length)}`,
+                          className: 'btn btn-green',
+                          texto: (
+                            <p>
+                              {pessoas(noSorteio.length)} no sorteio, {pares(casais.length)} que não se tiram
+                              {semLista.length ? ` e ${pessoas(semLista.length)} sem lista ainda` : ''}. Depois do sorteio, o convite fecha e ninguém mais entra.
+                            </p>
+                          ),
+                        }}
+                      />
+                      <span className="hint">Cada um recebe um aviso e abre a própria porta. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
+                    </>
+                  ) : (
+                    <>
+                      <p className="sucesso">Sorteio número {sorteio?.numero} feito. Avise a turma para abrir a porta.</p>
+                      <BotaoWhatsApp texto={`O sorteio do ${grupo.nome} saiu. Abra a sua porta: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+                      <BotaoDeAcao acao={sortearDeNovo} campos={{ grupoId: id }} rotulo="Sortear de novo" enviando="Sorteando" className="btn btn-outline"
+                        confirmar={{ botao: 'Sortear de novo', texto: <p>O sorteio atual deixa de valer, as mensagens anônimas são apagadas e todo mundo é avisado de que o nome anterior não vale mais.</p> }} />
+                      <BotaoDeAcao acao={desfazerSorteio} campos={{ grupoId: id }} rotulo="Desfazer o sorteio" enviando="Desfazendo" className="btn btn-outline"
+                        confirmar={{ botao: 'Desfazer o sorteio', texto: <p>Os nomes sorteados e as mensagens anônimas são apagados, o convite reabre e todo mundo é avisado.</p> }} />
+                    </>
+                  )}
+                  {semLista.length > 0 && (
+                    <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn-link edit"
+                      sucesso="Lembrete enviado para quem está sem lista." />
+                  )}
+                </div>
+              </section>
+
+              <section aria-labelledby="t-dados">
+                <h2 className="slab h3" id="t-dados">Dados do grupo</h2>
+                <ul className="rows atalhos">
+                  <li><Link href={rota.editarGrupo(id)}><span className="nm">Editar nome, data, valor e regras</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.casais(id)}><span className="nm">Casais que não se tiram</span><span className="v"><span className="sr-only">, </span>{pares(casais.length)}</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.participantes(id)}><span className="nm">Ver participantes e remover alguém</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                </ul>
+              </section>
+
+              {grupo.status === 'sorteado' && (
+                <section aria-labelledby="t-encerrar">
+                  <h2 className="slab h3" id="t-encerrar">Encerrar</h2>
+                  <p>A troca já aconteceu? O grupo fica só para leitura e, ano que vem, você copia.</p>
+                  <BotaoDeAcao acao={encerrarGrupo} campos={{ grupoId: id }} rotulo="Encerrar o grupo" enviando="Encerrando" className="btn btn-outline"
+                    confirmar={{ botao: 'Encerrar o grupo', texto: <p>A troca já aconteceu? O grupo fica só para leitura e não dá para reabrir. Ano que vem você copia o grupo.</p> }} />
+                </section>
+              )}
+            </>
+          )}
+
+          <section aria-labelledby="t-excluir" className="zona-perigo">
+            <h2 className="slab h3" id="t-excluir">Excluir o grupo</h2>
+            <p>Não dá para desfazer.</p>
+            <BotaoDeAcao acao={excluirGrupo} campos={{ grupoId: id }} rotulo="Excluir o grupo" enviando="Excluindo" className="btn btn-outline"
+              digitarParaConfirmar={{ rotulo: `Digite ${grupo.nome} para confirmar`, esperado: grupo.nome }}
+              confirmar={{ botao: 'Excluir para sempre', texto: <p>O grupo some para todo mundo, com sorteio, listas, mural e mensagens. Os membros recebem um aviso. Não dá para desfazer.</p> }} />
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

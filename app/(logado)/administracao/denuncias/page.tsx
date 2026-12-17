@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { rota } from '@/lib/rotas';
 import type { Metadata } from 'next';
 import { exigirPapel } from '@/lib/acesso';
 import { listarDenunciasAbertas } from '@/lib/dados/denuncias';
@@ -18,6 +20,7 @@ export default async function Denuncias() {
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()}>Voltar para Meus grupos</Link>
         <h1 className="slab h2">Denúncias</h1>
         <p className="cap" style={{ marginTop: 8 }}>Aqui não aparecem participantes, pares do sorteio nem conversas.</p>
       </div>
