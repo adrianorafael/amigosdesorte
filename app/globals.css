@@ -44,10 +44,6 @@ ul, ol { list-style: none; }
 /* Botão do menu: no celular só o ícone (rótulo para leitor de tela); a partir de 600 px, com o nome */
 .botao-menu { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; margin-left: -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; flex: 0 0 auto; }
 .botao-menu .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-@media (min-width: 600px) {
-  .botao-menu { margin-left: 0; padding: 0 14px; box-shadow: inset 0 0 0 1.5px var(--g-line); }
-  .botao-menu .rotulo { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-}
 .botao-menu[aria-expanded='true'] { background: var(--g2); }
 
 /* Sino: só o ícone em todas as larguras; o rótulo fica para leitor de tela */
