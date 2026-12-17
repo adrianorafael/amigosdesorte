@@ -135,9 +135,18 @@ Em Supabase, projeto `amigos-de-sorte`, **Authentication**:
 
 1. Abra `https://console.cloud.google.com`, crie o projeto "Amigos de Sorte".
 2. **Google Auth Platform** (ou "OAuth consent screen"): app externo, nome "Amigos de
-   Sorte", e-mail de suporte do dono, domínio autorizado `vercel.app`. Escopos: `openid`,
-   `email` e `profile`, nada além. Publique o app ("In production"), senão só contas de
-   teste entram.
+   Sorte", e-mail de suporte escolhido pelo dono (ele aparece para todo mundo na tela de
+   login do Google). Em **Branding**:
+   - Página inicial: `https://amigos-de-sorte.vercel.app`
+   - Política de privacidade: `https://amigos-de-sorte.vercel.app/politica-de-privacidade`
+   - Termos de serviço: `https://amigos-de-sorte.vercel.app/termos-de-uso`
+   - Domínios autorizados: `amigos-de-sorte.vercel.app` e `kzqlmuptzmcjcgthxfzw.supabase.co`.
+     Nunca só `vercel.app` ou `supabase.co`: são sufixos públicos e o Google recusa.
+   - Sem logotipo: com logotipo, o Google exige verificação do app.
+
+   Escopos: `openid`, `email` e `profile`, nada além. Publique o app ("In production"),
+   senão só contas de teste entram. Se "Publicar app" continuar desabilitado, a página de
+   Branding diz qual campo falta: pare e avise o dono.
 3. **Clients, Create client**: tipo "Web application", nome "Amigos de Sorte".
    - Authorized JavaScript origins: `https://amigos-de-sorte.vercel.app`
    - Authorized redirect URIs: `https://kzqlmuptzmcjcgthxfzw.supabase.co/auth/v1/callback`
