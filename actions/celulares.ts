@@ -35,7 +35,9 @@ export async function adicionarCelulares(_: Resultado<string> | null, dados: For
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
-  const bruto = texto(dados, 'celulares').slice(0, 10000);
+  // Uma linha por celular (`celular`, repetido); `celulares` é o campo único da versão anterior.
+  const linhas = dados.getAll('celular').filter((v): v is string => typeof v === 'string');
+  const bruto = [...linhas, texto(dados, 'celulares')].join('\n').slice(0, 10000);
   const { validos, invalidos } = separarCelulares(bruto);
   if (!validos.length && !invalidos.length) return { erro: 'Digite pelo menos um celular.', campos: { celulares: 'Digite um celular' } };
   if (!(await consumir(`celulares:grupo:${grupoId}`, 60, HORA))) return { erro: ERRO_LIMITE };

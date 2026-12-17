@@ -2,6 +2,7 @@
 import 'server-only';
 import { sql, type Transacao } from '@/lib/db';
 import { agendarPushDosAvisos } from '@/lib/push';
+import { TIPOS_DE_AVISO } from '@/lib/textos-do-push';
 
 export type TipoAviso =
   | 'membro_entrou' | 'grupo_cheio' | 'sorteio_feito' | 'sorteio_refeito' | 'sorteio_desfeito'
@@ -48,17 +49,23 @@ export type AvisoLido = {
   criadoEm: Date;
 };
 
+/**
+ * Só os tipos que esta versão sabe escrever: depois de um rollback, um aviso de tipo mais
+ * novo fica guardado e volta a aparecer quando o código que o conhece voltar.
+ */
 export async function listarAvisos(usuarioId: string): Promise<AvisoLido[]> {
   const linhas = await sql<{ id: number; grupo_id: string | null; tipo: TipoAviso; dados: Record<string, string | number | null>; lida_em: Date | null; criado_em: Date }[]>`
     select id, grupo_id, tipo, dados, lida_em, criado_em from public.notificacoes
-     where usuario_id = ${usuarioId} order by criado_em desc limit 100
+     where usuario_id = ${usuarioId} and tipo in ${sql(TIPOS_DE_AVISO)}
+     order by criado_em desc limit 100
   `;
   return linhas.map((l) => ({ id: Number(l.id), grupoId: l.grupo_id, tipo: l.tipo, dados: l.dados, lido: Boolean(l.lida_em), criadoEm: l.criado_em }));
 }
 
 export async function contarNaoLidos(usuarioId: string): Promise<number> {
   const [l] = await sql<{ n: number }[]>`
-    select count(*)::int as n from public.notificacoes where usuario_id = ${usuarioId} and lida_em is null
+    select count(*)::int as n from public.notificacoes
+     where usuario_id = ${usuarioId} and lida_em is null and tipo in ${sql(TIPOS_DE_AVISO)}
   `;
   return l?.n ?? 0;
 }

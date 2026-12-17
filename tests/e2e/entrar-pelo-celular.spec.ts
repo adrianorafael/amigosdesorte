@@ -81,18 +81,26 @@ test('CT-222: quem organiza liga a opção e cola 3 números, um inválido', asy
 
   const a = NUMERO_A;
   const b = numero('21', '0000');
-  await ana.getByLabel('Celulares').fill(`${formatar(a)}\n${b}\n20900001234`);
+  // Um celular por linha: "Mais um celular" e Enter abrem a próxima linha, já com a máscara.
+  await ana.getByLabel('Celular 1', { exact: true }).fill(a);
+  await expect(ana.getByLabel('Celular 1', { exact: true })).toHaveValue(formatar(a));
+  await ana.getByRole('button', { name: 'Mais um celular' }).click();
+  await expect(ana.getByLabel('Celular 2', { exact: true })).toBeFocused();
+  await ana.keyboard.type(b);
+  await ana.keyboard.press('Enter');
+  await ana.getByLabel('Celular 3', { exact: true }).fill('20900001234');
   await ana.getByRole('button', { name: 'Adicionar à lista' }).click();
   await expect(ana.getByRole('status').filter({ hasText: '2 números entraram na lista.' })).toBeVisible();
   await expect(ana.getByRole('status').filter({ hasText: 'Esse DDD não existe.' })).toBeVisible();
-  await expect(ana.getByLabel('Celulares')).toHaveValue('20900001234');
+  await expect(ana.getByLabel(/^Celular \d$/)).toHaveCount(1);
+  await expect(ana.getByLabel('Celular 1', { exact: true })).toHaveValue('(20) 90000-1234'); // scan-secrets:allow DDD 20 não existe
   const lista = ana.locator('.lista-celulares');
   await expect(lista.locator('li')).toHaveCount(2);
   await expect(lista).toContainText(formatar(a));
   await expect(lista).toContainText('Ainda não entrou');
 
   // Repetido é ignorado com o aviso (RN-232).
-  await ana.getByLabel('Celulares').fill(b);
+  await ana.getByLabel('Celular 1', { exact: true }).fill(b);
   await ana.getByRole('button', { name: 'Adicionar à lista' }).click();
   await expect(ana.getByRole('status').filter({ hasText: 'Esse número já está na lista.' })).toBeVisible();
   await expect(lista.locator('li')).toHaveCount(2);

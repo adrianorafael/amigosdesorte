@@ -7,6 +7,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Adicionar números (entrar pelo celular): um celular por linha, cada um com a máscara
+  `(00) 00000-0000`, e o botão "Mais um celular" (ou Enter) abre a próxima linha. Colar vários
+  números num campo espalha cada um na sua linha; os que têm problema voltam, cada um na sua.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
@@ -326,6 +329,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   página do grupo. Links de voltar no formato "‹ Meus grupos".
 
 ### Corrigido
+
+- Avisos: a lista e o contador ignoram tipos de aviso que esta versão não conhece. Antes, um
+  aviso de tipo mais novo (num rollback, por exemplo) derrubava a página de avisos.
 
 - `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
   conta (spec 0004).

@@ -1263,3 +1263,12 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .cartao-kids-botao { margin-top: 14px; width: 100%; background: var(--red); color: #fff; border-radius: 999px; }
 @keyframes balao-kids { 50% { transform: translateY(-6px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .cartao-kids-balao { animation: none; } }
+
+/* Adicionar celulares: um por linha, com "Mais um celular" embaixo. */
+.celulares-linhas { border: 0; margin: 0; padding: 0; min-width: 0; }
+.celulares-linhas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.celulares-linha { display: flex; align-items: center; gap: 6px; }
+.celulares-linha .input { flex: 1 1 auto; min-width: 0; max-width: 320px; }
+.celulares-linha-tirar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
+.celulares-linha-tirar:hover, .celulares-linha-tirar:focus-visible { background: var(--mint); color: var(--g); }
+.celulares-mais { justify-self: start; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; }

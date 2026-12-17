@@ -805,3 +805,13 @@ Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu ·
 3. Aperte Esc (ou toque fora). **Confira:** a grade fecha. Envie. **Confira:** o balão mostra
    o texto com o 🎁, e no celular de quem recebe também.
 
+### CT-252 · Um celular por linha
+1. Como organizadora, em Celulares do grupo, digite um número no campo "Celular 1". **Confira:**
+   a máscara `(00) 00000-0000` aparece enquanto digita.
+2. Toque em "Mais um celular". **Confira:** uma linha nova, com o cursor nela. Digite outro e
+   aperte Enter. **Confira:** mais uma linha. Cada linha tem um X para tirar.
+3. Na última linha, digite um número com DDD 20 e toque em "Adicionar à lista". **Confira:** os
+   dois bons entram na lista e só o de DDD 20 volta, sozinho na primeira linha, com o motivo.
+4. Copie três números separados por quebra de linha e cole na linha vazia. **Confira:** cada
+   número vai para a sua linha.
+
