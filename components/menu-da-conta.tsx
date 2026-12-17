@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { sair } from '@/actions/conta';
 import { rota } from '@/lib/rotas';
 import { BotaoEnviar } from './botao-enviar';
-import { IconeSeta } from './icones';
+import { IconeSair, IconeSeta } from './icones';
 import { Avatar, type PessoaDoAvatar } from './avatar';
 
 /**
@@ -85,7 +85,7 @@ export function MenuDaConta({ apelido, admin, eu }: { apelido: string | null; ad
           <li role="separator" className="divisa" />
           <li>
             <form action={sair}>
-              <BotaoEnviar className="item-sair" enviando="Saindo">Sair da conta</BotaoEnviar>
+              <BotaoEnviar className="item-sair" enviando="Saindo"><IconeSair />Sair da conta</BotaoEnviar>
             </form>
           </li>
         </ul>

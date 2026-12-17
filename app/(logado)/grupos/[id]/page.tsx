@@ -5,7 +5,6 @@ import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { listarParticipantes, listarMeusDesejos, sorteioAtivo, jaAbriuAPorta } from '@/lib/dados/membros';
 import { BotaoDeAcao } from '@/components/botao-de-acao';
-import { BotaoDenunciar } from '@/components/botao-denunciar';
 import { IconeMensagem, IconeSino } from '@/components/icones';
 import { CapaPorta } from '@/components/porta';
 import { BotaoWhatsApp } from '@/components/botao-whatsapp';
@@ -74,30 +73,31 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
 
   return (
     <div className="tela-grupo">
-      <section className="wrap hero">
+      <section className="wrap hero hero-compacto">
         <div>
           {!encerrado && dias !== null && dias >= 0 && (
-            <p className="count"><b>{dias === 0 ? 'Hoje' : textoDias(dias)}</b>{dias === 0 ? 'é o dia da troca' : `até a troca, ${formatarData(grupo.dataTroca!, 'dia-da-semana')}`}</p>
+            <p className="count contagem">
+              <b>{dias === 0 ? 'Hoje' : textoDias(dias)}</b> {dias === 0 ? 'é o dia da troca' : `até a troca · ${formatarData(grupo.dataTroca!, 'dia-da-semana')}`}
+            </p>
           )}
           {encerrado && <p className="count"><span className="selo-encerrado">Encerrado</span>Este amigo secreto já aconteceu.</p>}
           {grupo.descricao && <p className="lead">{grupo.descricao}</p>}
+          <p className="meta-linha">
+            {[grupo.valorCentavos !== null ? `até ${formatarReais(grupo.valorCentavos)}` : null, grupo.localTroca].filter(Boolean).join(' · ')}
+            {souOrg
+              ? <span className="selo-org">você organiza</span>
+              : organizadora ? <span className="quem-organiza">organiza: {organizadora.apelido}</span> : null}
+          </p>
         </div>
-        <div>
-          {tira !== null && dias !== null && dias >= 0 && dias <= 30 ? (
-            <div className="strip" aria-hidden="true">
-              <div className="door today">{diaHoje}</div>
-              {[1, 2].map((k) => (dias > k ? <div key={k} className="door">{Number((somarDias(hoje, k)).slice(8, 10))}</div> : null))}
-              <div className="door big"><span>troca</span><b>{tira}</b></div>
-            </div>
-          ) : (
-            <div className="strip" aria-hidden="true"><CapaPorta arte={grupo.capaArte} fotoUrl={grupo.capaTipo === 'foto' ? rota.capaDoGrupo(id) : null} /></div>
-          )}
-          <div className="rows meta">
-            {grupo.valorCentavos !== null && <div><span>Valor</span><span className="v">até {formatarReais(grupo.valorCentavos)}</span></div>}
-            {grupo.localTroca && <div><span>Local</span><span className="v">{grupo.localTroca}</span></div>}
-            <div><span>Organização</span><span className="v">{souOrg ? 'você' : organizadora?.apelido}</span></div>
+        {tira !== null && dias !== null && dias >= 0 && dias <= 30 ? (
+          <div className="strip" aria-hidden="true">
+            <div className="door today">{diaHoje}</div>
+            {[1, 2].map((k) => (dias > k ? <div key={k} className="door">{Number((somarDias(hoje, k)).slice(8, 10))}</div> : null))}
+            <div className="door big"><span>troca</span><b>{tira}</b></div>
           </div>
-        </div>
+        ) : (
+          <div className="strip strip-capa" aria-hidden="true"><CapaPorta arte={grupo.capaArte} fotoUrl={grupo.capaTipo === 'foto' ? rota.capaDoGrupo(id) : null} /></div>
+        )}
       </section>
 
       <div className="sheet">
@@ -131,12 +131,6 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
                 ativar={<BotaoDeAcao acao={ligarAmigosKids} campos={{ grupoId: id }} rotulo="Ativar Amigos Kids" enviando="Ativando"
                   className="btn cartao-kids-botao" sucesso="Amigos Kids ativado. A turma já foi avisada." />} />
             ) : null}
-            {!souOrg && (
-              <div className="denunciar-no-grupo">
-                <BotaoDenunciar tipo="grupo" oQue="este grupo" campos={{ grupoId: id }} comTexto />
-                {grupo.capaTipo === 'foto' && <BotaoDenunciar tipo="capa" oQue="a capa" campos={{ grupoId: id }} comTexto />}
-              </div>
-            )}
           </section>
         </div>
       </div>
@@ -207,7 +201,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
     }
     if (sorteado && !abri) {
       return (
-        <Passo titulo="O sorteio saiu" frase="O sorteio saiu. Descubra quem você tirou.">
+        <Passo titulo="O sorteio saiu" frase="Descubra quem você tirou.">
           <Link className="btn btn-gold" href={rota.quemTirei(id)}>Ver quem eu tirei</Link>
         </Passo>
       );

@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { reaisParaCentavos } from '@/lib/esquemas/grupo';
+import { completarLink } from '@/lib/mascaras';
 
 export const esquemaDesejo = z.object({
   titulo: z.string().trim().min(1, 'Escreva o que você quer ganhar.').max(80, 'Use até 80 caracteres.'),
@@ -21,7 +22,7 @@ export const esquemaDesejo = z.object({
     .string()
     .trim()
     .max(500, 'O link é longo demais.')
-    .refine((v) => v === '' || /^https:\/\/[^\s]+$/i.test(v), 'Cole um link que comece com https://')
+    .refine((v) => v === '' || /^https:\/\/[^\s]+$/i.test(v), 'Use um link seguro, que comece com https://')
     .transform((v) => v || null),
 });
 
@@ -30,5 +31,5 @@ export type DadosDesejo = z.infer<typeof esquemaDesejo>;
 /** Lê os quatro campos do formulário do desejo. */
 export function lerDesejo(dados: FormData) {
   const t = (c: string) => String(dados.get(c) ?? '');
-  return esquemaDesejo.safeParse({ titulo: t('titulo'), observacao: t('observacao'), preco: t('preco'), link: t('link') });
+  return esquemaDesejo.safeParse({ titulo: t('titulo'), observacao: t('observacao'), preco: t('preco'), link: completarLink(t('link')) });
 }

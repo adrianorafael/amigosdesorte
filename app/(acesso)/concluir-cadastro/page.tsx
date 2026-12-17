@@ -24,20 +24,28 @@ export default async function ConcluirCadastro() {
   const grupo = codigo ? await buscarGrupoPorCodigo(codigo) : null;
   return (
     <div className="tela-cadastro">
-      <header className="wrap topbar"><span className="logo">Amigos de Sorte</span><span className="cap">Passo 2 de 2</span></header>
+      <header className="wrap topbar"><span className="logo">Amigos de Sorte</span><Progresso /></header>
       <main id="conteudo" className="wrap split">
         <section className="intro">
           <h1 className="slab h2">Falta pouco para entrar no amigo secreto</h1>
           <p className="lead">
-            Confira como a turma vai ver o seu nome.
+            {provedor ? `Você entrou pelo ${provedor}. ` : ''}Confira como a turma vai ver o seu nome.
             {grupo ? <> Ao concluir, você entra direto em <b style={{ color: 'var(--paper)' }}>{grupo.nome}</b>.</> : null}
           </p>
-          {provedor && <p className="who">Conectado pelo {provedor}</p>}
         </section>
         <section className="sheet">
           <FormCadastro nome={perfil.nomeCompleto ?? nome} apelido={perfil.apelido ?? nome.split(' ')[0] ?? ''} comGrupo={Boolean(grupo)} />
         </section>
       </main>
     </div>
+  );
+}
+
+/** Passo 2 de 2 em barra de dois segmentos, com o texto para leitor de tela. */
+function Progresso() {
+  return (
+    <span className="progresso-passos" role="img" aria-label="Passo 2 de 2">
+      <span className="feito" /><span className="feito atual" />
+    </span>
   );
 }
