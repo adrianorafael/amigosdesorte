@@ -1366,3 +1366,16 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
   .grupo-topo + .tela-grupo .hero-compacto { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding-top: 28px; }
   .tela-grupo .hero-compacto .contagem b, .grupo-topo + .tela-grupo .hero-compacto .contagem b { font-size: 30px; }
 }
+
+/* Turma: "sem lista" só para quem organiza, em tom de alerta; fio antes de Denunciar no ⋮. */
+.pilula.alerta { background: var(--gold); color: var(--gold-ink); }
+.opcoes-menu .opcoes-fio { height: 0; margin: 4px 0; border-top: 1px solid var(--line); }
+.lista-pessoas .estado-largo:empty { display: none; }
+/* Fora do grupo, recolhido. */
+.fora-do-grupo { margin-top: 34px; }
+.fora-do-grupo > summary { display: flex; align-items: center; min-height: 48px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.fora-do-grupo > .hint { display: block; margin-bottom: 8px; }
+/* Linha de privacidade com cadeado, no fim da folha. */
+.linha-privada { display: flex; gap: 10px; align-items: flex-start; margin-top: 32px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.sheet .linha-privada { color: var(--ink-2); }
+.linha-privada svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }

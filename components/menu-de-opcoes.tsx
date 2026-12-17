@@ -23,7 +23,8 @@ export type Confirmacao = {
   sucesso?: string;
 };
 
-export type ItemDoMenu = { rotulo: string; perigo?: boolean; confirmar: Confirmacao };
+/** `separar` põe um fio antes do item (por exemplo, antes de Denunciar). */
+export type ItemDoMenu = { rotulo: string; perigo?: boolean; separar?: boolean; confirmar: Confirmacao };
 
 /**
  * Botão de mais opções (⋮) com um menu pequeno ancorado a ele. Escape fecha e devolve o
@@ -94,14 +95,15 @@ export function MenuDeOpcoes({ rotulo, itens }: { rotulo: string; itens: ItemDoM
       </button>
       {aberto && (
         <ul id={idMenu} ref={menu} role="menu" aria-label={rotulo} className="opcoes-menu" onKeyDown={teclaNoMenu}>
-          {itens.map((it, i) => (
+          {itens.map((it, i) => [
+            it.separar && i > 0 ? <li role="separator" key={`${it.rotulo}-fio`} className="opcoes-fio" /> : null,
             <li role="none" key={it.rotulo}>
               <button type="button" role="menuitem" tabIndex={-1} className={it.perigo ? 'perigo' : undefined}
                 onClick={() => { setAberto(false); setEscolha(i); }}>
                 {it.rotulo}
               </button>
-            </li>
-          ))}
+            </li>,
+          ])}
         </ul>
       )}
       {item && (

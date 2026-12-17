@@ -194,6 +194,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Turma: o selo de lista aparece só para quem organiza e só quando falta
+  ("sem lista", em dourado); quem participa não vê selo de lista de ninguém. A bandeirinha
+  solta ao lado do nome sai: "Denunciar o apelido ..." vira o último item do ⋮ de cada
+  pessoa, depois de um fio (para quem organiza, depois de "Passar a organização" e "Remover do
+  grupo"); quem participa também ganha o ⋮. As pessoas removidas ficam numa seção recolhida
+  "Fora do grupo (N)", e o aviso de quem vê a lista vira uma linha com cadeado no fim da folha.
+  `MenuDeOpcoes` aceita `separar` no item.
+
 - Usabilidade, início do grupo: o topo fica curto. A contagem vira uma linha ("7 dias até a
   troca · quinta-feira, 24"), as portinhas encolhem para 56 px numa fileira, valor e local
   numa linha só ("até R$ 100 · Casa da vó Cida") e "Organização: você" vira o selo "você

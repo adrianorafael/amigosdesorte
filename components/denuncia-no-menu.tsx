@@ -16,9 +16,10 @@ export const MOTIVOS_DA_DENUNCIA = [
  * confirmação dos outros itens, com o motivo opcional, e agradece no próprio diálogo.
  * Quem é denunciado nunca sabe quem denunciou.
  */
-export function itemDeDenuncia({ tipo, oQue, campos }: { tipo: TipoDeDenuncia; oQue: string; campos: Record<string, string> }): ItemDoMenu {
+export function itemDeDenuncia({ tipo, oQue, campos, separar }: { tipo: TipoDeDenuncia; oQue: string; campos: Record<string, string>; separar?: boolean }): ItemDoMenu {
   return {
     rotulo: `Denunciar ${oQue}`,
+    separar,
     confirmar: {
       acao: denunciarItem,
       campos: { tipo, ...campos },

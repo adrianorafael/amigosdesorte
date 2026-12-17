@@ -475,6 +475,15 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 3. Num grupo ainda aberto, como participante, **confira** que "Sair do grupo" é o último item
    do ⋮, em vermelho.
 
+### CT-097 · Ajustes de usabilidade em Turma
+1. Como Ana (organiza), abra Turma. **Confira:** "sem lista" em dourado só em quem não tem
+   lista, nenhum "lista pronta"; o ⋮ de Bruno tem "Passar a organização", "Remover do grupo"
+   (vermelho), um fio e "Denunciar o apelido Bruno".
+2. Como Carla (participa), abra Turma. **Confira:** nenhum selo de lista; cada outra pessoa
+   tem o balão e o ⋮ só com "Denunciar o apelido ..."; nenhuma bandeirinha ao lado do nome.
+3. Com alguém removido, **confira** a seção recolhida "Fora do grupo (1)", que abre com
+   "Liberar". No fim da folha, a linha com cadeado sobre quem vê a lista.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.
