@@ -25,6 +25,8 @@ export const rota = {
   grupo: (id: string) => `/grupos/${id}`,
   editarGrupo: (id: string) => `/grupos/${id}/editar`,
   participantes: (id: string) => `/grupos/${id}/participantes`,
+  /** Spec 0005, RF-247: o perfil de uma pessoa na turma do grupo. */
+  perfilNoGrupo: (id: string, pessoa: string) => `/grupos/${id}/participantes/${pessoa}`,
   casais: (id: string) => `/grupos/${id}/casais`,
   listaDeDesejos: (id: string) => `/grupos/${id}/lista-de-desejos`,
   minhaPorta: (id: string) => `/grupos/${id}/minha-porta`,
@@ -46,6 +48,8 @@ export const rota = {
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',
   minhaConta: () => '/minha-conta',
+  /** Spec 0005, RF-254: a âncora leva direto à grade de avatares (sem query string). */
+  avatarDaConta: () => '/minha-conta#avatar',
   /** Spec 0004, RN-243: celular obrigatório na conta completa, e a troca de número. */
   meuCelular: () => '/meu-celular',
   exportarDados: () => '/minha-conta/exportar-dados',

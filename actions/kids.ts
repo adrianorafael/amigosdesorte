@@ -1,6 +1,7 @@
 'use server';
 /**
- * Amigos Kids, fatia 1 (spec 0002): ligar, desligar, cadastrar, editar e tirar criança.
+ * Amigos Kids, fatia 1 (spec 0002): ligar, desligar, cadastrar, editar e tirar criança; e o
+ * avatar da criança (spec 0005, RF-255).
  * Só ações; as auxiliares ficam em `lib/dados/kids.ts` e `lib/acesso-kids.ts`. Quem age vem
  * sempre da sessão; `criancaId` vem do formulário e é conferido contra a sessão. Nenhum
  * log guarda nome de criança.
@@ -13,6 +14,7 @@ import {
   cadastrarCrianca as cadastrar,
   desligarKids,
   editarCrianca as editar,
+  escolherAvatarDaCrianca as gravarAvatar,
   ligarKids,
   tirarCrianca as tirar,
 } from '@/lib/dados/kids';
@@ -20,6 +22,7 @@ import { esquemaCrianca } from '@/lib/esquemas/kids';
 import { consumir, HORA } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
+import { ehAvatar } from '@/lib/avatares';
 import { ERRO_INESPERADO, ERRO_LIMITE, errosPorCampo, type Resultado } from '@/lib/resultado';
 
 const ENCERRADO = 'Este grupo já foi encerrado. O Amigos Kids fica só para leitura.';
@@ -95,6 +98,23 @@ export async function editarCrianca(_: Resultado | null, dados: FormData): Promi
   const v = lerCrianca(dados);
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   const r = await editar(grupoId, criancaId, sessao.usuarioId, v.data);
+  if (r === 'encerrado') return { erro: ENCERRADO };
+  if (r === 'nao_encontrada') return { erro: ERRO_INESPERADO };
+  revalidarKids(grupoId);
+  revalidatePath(rota.crianca(grupoId, criancaId));
+  return { ok: true };
+}
+
+/** RF-255: qualquer responsável aceito escolhe o avatar da criança, na mesma grade da conta. */
+export async function escolherAvatarDaCrianca(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  const criancaId = uuidDe(dados, 'criancaId');
+  if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
+  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const valor = texto(dados, 'avatar');
+  if (valor !== '' && !ehAvatar(valor)) return { erro: 'Escolha um dos desenhos da lista ou a inicial.' };
+  if (!(await consumir(`avatar:${sessao.usuarioId}`, 60, HORA))) return { erro: ERRO_LIMITE };
+  const r = await gravarAvatar(grupoId, criancaId, sessao.usuarioId, valor === '' ? null : valor);
   if (r === 'encerrado') return { erro: ENCERRADO };
   if (r === 'nao_encontrada') return { erro: ERRO_INESPERADO };
   revalidarKids(grupoId);

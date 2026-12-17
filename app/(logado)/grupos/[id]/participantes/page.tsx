@@ -12,6 +12,7 @@ import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { liberarParticipante, removerParticipante, transferirOrganizacao } from '@/actions/membros';
 import { BotaoDenunciar } from '@/components/botao-denunciar';
+import { Avatar } from '@/components/avatar';
 
 export const metadata: Metadata = { title: 'Turma' };
 
@@ -48,10 +49,10 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                 : <span className="pilula fora">fora do sorteio</span>;
               return (
                 <li key={p.usuarioId}>
-                  <span className="avatar" aria-hidden="true">{p.apelido.trim().charAt(0).toLocaleUpperCase('pt-BR')}</span>
+                  <Avatar id={p.usuarioId} nome={p.nomeCompleto} apelido={p.apelido} avatar={p.avatar} />
                   <span className="quem">
                     <span className="nm">
-                      {p.apelido}
+                      <Link className="nome-perfil" href={rota.perfilNoGrupo(id, p.usuarioId)}>{p.apelido}</Link>
                       {eu ? <span className="voce"> (você)</span> : null}
                       {!eu && <BotaoDenunciar tipo="apelido" oQue={`o apelido ${p.apelido}`} campos={{ grupoId: id, id: p.usuarioId }} />}
                       {p.organizador ? <span className="pilula organiza">organiza</span> : null}

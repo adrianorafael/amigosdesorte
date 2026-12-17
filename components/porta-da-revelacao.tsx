@@ -29,7 +29,7 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
             {aberta ? (
               <>
                 <small>Atrás da porta {numero} você tirou</small>
-                <div className="nm">{aberta.apelido}</div>
+                <div className="nm"><Link className="nome-perfil" href={rota.perfilNoGrupo(grupoId, aberta.pessoaId)}>{aberta.apelido}</Link></div>
                 <p>{aberta.nomeCompleto}</p>
               </>
             ) : (

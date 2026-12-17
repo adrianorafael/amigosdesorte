@@ -7,6 +7,37 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Perfil e avatar, fatia 4: a criança do Amigos Kids tem perfil em
+  `/grupos/[id]/amigos-kids/[criancaId]` para todo o grupo, com avatar, primeiro nome, idade e
+  "Filho(a) de" com os responsáveis aceitos (RF-252); na lista, cada nome leva ao perfil. Os
+  responsáveis veem, na mesma página, a ficha e a grade para escolher o avatar da criança
+  (RF-255, ação `escolherAvatarDaCrianca`). Editar continua só para os responsáveis.
+- Perfil e avatar, fatia 3: em Minha conta, a seção "Avatar" (`/minha-conta#avatar`) com 24
+  desenhos de objetos de Natal, comida e brinquedos, em SVG do próprio site, e "Usar as
+  iniciais" (RF-254). O avatar escolhido aparece em Turma, no perfil, no menu da conta, no
+  mural e nas conversas com nome; a conversa anônima continua com o selo anônimo. No próprio
+  perfil, "Trocar o avatar" leva para a grade. A conta de convidado também escolhe o avatar,
+  pela ação `escolherAvatar` (até 60 por hora), e continua sem trocar o nome. Migração
+  `20261218000050_perfil_e_avatar` (expandir): `perfis.avatar` e `kids_criancas.avatar`, os
+  dois com a lista fechada das 24 chaves no banco, grant só da coluna `avatar`, e o gatilho
+  `perfis_convidado_trava`, que recusa troca de nome, apelido ou termos de conta de convidado
+  mesmo vinda do servidor. A exportação de dados inclui o avatar.
+- Perfil e avatar, fatia 2: cada pessoa tem um perfil no grupo,
+  `/grupos/[id]/participantes/[pessoa]`, com avatar, apelido, nome completo, "organiza" e a
+  situação da lista ("Lista pronta, com N desejos" ou "Ainda sem lista"), "Mandar mensagem" e
+  "Denunciar o apelido" (RF-247, RF-250). Em Turma, cada nome leva ao perfil (RF-251), e na
+  porta, depois de abrir, o nome de quem você tirou também (RF-248). Quem tirou a pessoa e já
+  abriu a porta vê a lista inteira no perfil dela; a própria pessoa vê a sua, com "Editar a
+  minha lista" (RF-249). Para os outros, a página é igual com ou sem sorteio (RN-253). Quem
+  não é do grupo, saiu ou foi removido recebe 404 (RN-254).
+- Perfil na turma e avatar (spec 0005, aprovada em 18/12/2026), fatia 1: o avatar padrão são
+  as iniciais (`lib/iniciais.ts`), uma letra para quem tem um nome só e duas para quem tem dois
+  ou mais, sem contar "da", "de", "do", "das", "dos" e "e", com o acento mantido e "?" sem
+  letra nenhuma (RN-249). O fundo é uma de 6 cores do tema, sempre a mesma para a pessoa, com
+  contraste acima de 5:1 em cada par (RN-250). O componente `Avatar` aparece em Turma, no menu
+  da conta, nas conversas com nome (caixa, nova mensagem e topo da conversa), no mural e na
+  lista de crianças do Amigos Kids. A conversa anônima continua com o selo anônimo, nunca com
+  o avatar de alguém.
 - Entrar pelo celular: quando todo número da lista já entrou, quem organiza recebe o aviso
   "Todo mundo da sua lista de celulares já entrou em {grupo}. Está na hora de fazer o
   sorteio." (RN-248), uma vez por tamanho da lista, também na notificação do navegador.
@@ -162,6 +193,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   um balão que flutua (parado para quem pede menos movimento), "Kids" e o botão em vermelho.
   Sem crianças, chama para "Cadastrar as crianças da casa"; com crianças, diz quantas e quais.
   Desligado, quem organiza vê o mesmo cartão com "Ativar Amigos Kids", que liga ali mesmo.
+- Amigos Kids: o endereço da criança, que dava 404 para quem não é responsável, agora mostra o
+  perfil dela a todo o grupo, com os mesmos dados da lista (spec 0005, RF-252).
 - Página inicial: o título vira "Amigo secreto sem papelzinho e sem confusão", o texto de
   apoio vira "Monte o amigo secreto, convide sua turma pelo link e divirtam-se!" e "Feito
   para dezembro" vira "Feito para o Natal".

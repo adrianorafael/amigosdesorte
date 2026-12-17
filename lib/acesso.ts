@@ -31,6 +31,8 @@ export type Perfil = {
   contaDeConvidado: boolean;
   /** Tem celular cadastrado (spec 0004, RN-243). */
   temCelular: boolean;
+  /** Chave do desenho escolhido; null usa as iniciais (spec 0005, RN-251). */
+  avatar: string | null;
 };
 
 export type Membro = {
@@ -65,9 +67,9 @@ export const lerPerfil = cache(async (usuarioId: string): Promise<Perfil> => {
   const [linha] = await sql<{
     nome_completo: string | null; apelido: string | null; cadastro_completo_em: Date | null;
     medida_tipo: MedidaAtiva['tipo'] | null; medida_ate: Date | null; saida_forcada_em: Date | null;
-    conta_de_convidado: boolean; tem_celular: boolean;
+    conta_de_convidado: boolean; tem_celular: boolean; avatar: string | null;
   }[]>`
-    select p.nome_completo, p.apelido, p.cadastro_completo_em, m.tipo as medida_tipo, m.ate as medida_ate,
+    select p.nome_completo, p.apelido, p.avatar, p.cadastro_completo_em, m.tipo as medida_tipo, m.ate as medida_ate,
            p.conta_de_convidado, exists (select 1 from public.celulares c where c.usuario_id = p.id) as tem_celular,
            (select max(f.inicio) from public.sancoes f
              where f.usuario_id = p.id and f.tipo = 'saida_forcada' and f.desfeita_em is null) as saida_forcada_em
@@ -89,6 +91,7 @@ export const lerPerfil = cache(async (usuarioId: string): Promise<Perfil> => {
     saidaForcadaEm: linha?.saida_forcada_em ?? null,
     contaDeConvidado: linha?.conta_de_convidado ?? false,
     temCelular: linha?.tem_celular ?? false,
+    avatar: linha?.avatar ?? null,
   };
 });
 

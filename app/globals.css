@@ -72,6 +72,47 @@ ul, ol { list-style: none; }
 .menu-conta .divisa { border-top: 1px solid var(--line); margin: 6px 0; }
 .menu-conta .grupo { padding: 6px 16px 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
 .menu-conta .item-sair { color: var(--red); }
+.menu-conta > summary .avatar-pessoa { box-shadow: 0 0 0 2px var(--g-rule); }
+
+/* Avatar (spec 0005): as iniciais sobre uma de 6 cores do tema (RN-250, contraste AA em cada par,
+   todos acima de 5:1). Nenhum repete o selo anônimo (verde com dourado) do chat. Redondo, nunca encolhe. */
+.avatar-pessoa { flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; font-family: var(--text); font-weight: 700; line-height: 1; letter-spacing: .01em; user-select: none; }
+.avatar-pessoa svg { width: 100%; height: 100%; display: block; }
+.av-p { width: 30px; height: 30px; font-size: 12px; }
+.av-m { width: 40px; height: 40px; font-size: 15px; }
+.av-g { width: 88px; height: 88px; font-size: 32px; }
+.av-cor-0 { background: var(--mint); color: var(--g); }
+.av-cor-1 { background: var(--gold); color: var(--gold-ink); }
+.av-cor-2 { background: var(--line); color: var(--g); }
+.av-cor-3 { background: var(--red); color: var(--paper); }
+.av-cor-4 { background: var(--g2); color: var(--paper); }
+.av-cor-5 { background: var(--ink-2); color: var(--mint); }
+.av-com-desenho { background: var(--mint); }
+/* Os desenhos do site (lib/avatares.ts): a linha verde e os preenchimentos do tema */
+.av-desenho { fill: none; stroke: var(--g); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.av-desenho .av-ouro { fill: var(--gold); }
+.av-desenho .av-vermelho { fill: var(--red); }
+.av-desenho .av-papel { fill: var(--paper); }
+.av-desenho .av-verde { fill: var(--g); }
+.av-desenho .av-verde2 { fill: var(--g2); }
+.av-desenho .av-linha-vermelha { stroke: var(--red); }
+.av-desenho .av-linha-papel { stroke: var(--paper); }
+.av-desenho .av-fino { stroke-width: 1.6; }
+.av-desenho .av-sem-traco { stroke: none; }
+.av-desenho .av-contorno { stroke-width: 11; }
+.av-desenho .av-miolo { stroke: var(--paper); stroke-width: 6; stroke-linecap: butt; }
+.av-desenho .av-listra { stroke: var(--red); stroke-width: 6; stroke-dasharray: 4 4; stroke-linecap: butt; }
+
+/* A grade de avatares (Minha conta e ficha da criança): botões de 64 px, o escolhido com anel dourado */
+.grade-avatares ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px; justify-items: center; margin-top: 14px; }
+.grade-avatar-botao { position: relative; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; font: inherit; font-weight: 700; font-size: 22px; box-shadow: 0 0 0 1.5px var(--line); transition: transform .12s ease, box-shadow .15s ease; }
+.grade-avatar-botao svg { width: 100%; height: 100%; }
+.grade-avatar-botao:hover { transform: scale(1.06); }
+.grade-avatar-botao:active { transform: scale(.94); }
+.grade-avatar-botao:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
+.grade-avatar-botao[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold), 0 0 0 6px var(--g); }
+.grade-avatares-aviso { min-height: 1.5em; margin-top: 12px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .grade-avatar-botao { transition: none; } .grade-avatar-botao:hover, .grade-avatar-botao:active { transform: none; } }
 
 /* Gaveta de navegação: <dialog> modal que entra pela esquerda */
 .gaveta { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(320px, 86vw); max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0 20px 20px 0; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left); box-shadow: 0 0 40px rgb(0 0 0 / .35); transform: translateX(-100%); transition: transform 220ms cubic-bezier(.2,.8,.2,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }
@@ -414,6 +455,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-grupo .sortear .v.no { color: var(--red); }
 .tela-grupo .mural { margin-top: 34px; }
 .tela-grupo .mural .rows > div p { margin: 0; color: var(--ink); }
+.tela-grupo .mural .rows > .recado { justify-content: flex-start; align-items: flex-start; gap: 12px; }
+.tela-grupo .mural .rows > .recado > p { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .tela-grupo .mural .rows b { margin-right: 6px; }
 .tela-grupo .mural small { display: block; color: var(--ink-2); font-size: 16px; margin-top: 2px; }
 .tela-grupo .post { display: flex; gap: 8px; margin-top: 14px; }
@@ -437,6 +480,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-porta .inside { position: absolute; inset: 0; background: var(--paper); border-radius: 14px; color: var(--ink); padding: 26px 20px 22px 124px; display: flex; flex-direction: column; justify-content: center; }
 .tela-porta .inside small { font-size: 16px; color: var(--ink-2); }
 .tela-porta .inside .nm { font-family: var(--slab); font-size: 32px; line-height: 1.05; color: var(--red); margin: 6px 0 10px; }
+.tela-porta .inside .nm .nome-perfil { color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .tela-porta .inside p { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 .tela-porta .leaf { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; background: var(--red); border-radius: 14px 4px 4px 14px; transform: perspective(600px) rotateY(-28deg); transform-origin: left; box-shadow: 10px 0 24px -10px oklch(10% 0.05 165 / .7); font-family: var(--slab); color: var(--paper); font-size: 34px; padding: 14px; }
 .tela-porta .wl { margin-top: 26px; }
@@ -675,15 +719,29 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 /* ---- Participantes e cabeçalho ---- */
 .lista-pessoas { list-style: none; margin: 0; padding: 0; }
 .tela-grupo .lista-pessoas > li { justify-content: flex-start; gap: 12px; padding: 10px 0; }
-.lista-pessoas .avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--g); font-weight: 700; font-size: 18px; }
 .lista-pessoas .quem { flex: 1 1 auto; min-width: 0; }
 .lista-pessoas .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .lista-pessoas .voce { font-weight: 500; color: var(--ink-2); margin-left: -4px; }
+.lista-pessoas .nome-perfil { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lista-pessoas .nome-perfil:hover { text-decoration-color: var(--g); }
+.amigos-kids .lista-criancas .nome-perfil { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.amigos-kids .lista-criancas .nome-perfil:hover { text-decoration-color: var(--g); }
 .sheet .lista-pessoas .sub { font-size: 14px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
 .pilula { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; background: oklch(95% 0.01 165); color: var(--ink-2); }
 .pilula.ok { background: oklch(93% 0.05 160); color: oklch(36% 0.09 160); }
 .pilula.no { background: oklch(95% 0.03 27); color: oklch(45% 0.14 27); }
 .pilula.organiza { background: var(--mint); color: var(--g); min-height: 22px; font-size: 12px; }
+
+/* Perfil na turma (spec 0005): avatar grande, nome e selos; as ações logo abaixo */
+.perfil .perfil-cabeca { display: flex; align-items: center; gap: 18px; }
+.perfil .perfil-dados { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.perfil .perfil-nome { font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.perfil .perfil-nome .voce { font-weight: 500; color: var(--ink-2); }
+.perfil .perfil-sub { color: var(--ink-2); overflow-wrap: anywhere; }
+.perfil .perfil-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.perfil .perfil-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.perfil .perfil-acoes .btn svg { width: 20px; height: 20px; margin-right: 8px; }
+.perfil .ld-lista { margin: 14px 0 18px; }
 .lista-pessoas .estado-largo { flex: 0 0 auto; display: flex; }
 .lista-pessoas .estado-estreito { display: none; }
 @media (max-width: 520px) { .lista-pessoas .estado-largo { display: none; } .lista-pessoas .estado-estreito { display: flex; margin-top: 4px; } }
@@ -719,7 +777,8 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .form-crianca .linha-idade .caixa { align-items: center; min-height: 44px; }
 .form-crianca .check-row { font-size: 16px; color: var(--ink-2); }
 .amigos-kids .lista-criancas > li { align-items: flex-start; }
-.amigos-kids .lista-criancas > li > span { min-width: 0; overflow-wrap: anywhere; }
+.amigos-kids .lista-criancas > li { justify-content: flex-start; gap: 12px; }
+.amigos-kids .lista-criancas > li > .crianca-quem { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
 /* ---- Ações por ícone ---- */
 /* Ação de linha vira botão de ícone (44px, nome acessível e dica no title); várias viram um ⋮. */
@@ -802,7 +861,8 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .chat-icone { flex: 0 0 44px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--g); cursor: pointer; transition: background-color .15s ease, transform .12s ease; }
 .chat-icone:hover, .chat-icone[aria-expanded='true'] { background: var(--mint); }
 .chat-icone:active { transform: scale(.92); }
-.chat-avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--g); font-weight: 700; font-size: 18px; }
+.chat-avatar { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.chat-avatar:not(.avatar-pessoa) { background: var(--mint); color: var(--g); font-weight: 700; font-size: 18px; }
 .chat-avatar.anonimo { background: var(--g); color: var(--gold); font-family: var(--slab); font-weight: 400; }
 .chat-quem { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .chat-titulo { font-family: var(--text); font-size: 17px; font-weight: 700; line-height: 1.25; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

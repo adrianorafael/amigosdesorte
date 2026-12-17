@@ -16,7 +16,7 @@ import { consumir, HORA } from '@/lib/limite';
 /** Mensagens com nome por hora por pessoa, somando todas as conversas (RN-45). */
 export const LIMITE_POR_HORA = 30;
 
-export type Contato = { usuarioId: string; apelido: string; novas: number };
+export type Contato = { usuarioId: string; apelido: string; nomeCompleto: string | null; avatar: string | null; novas: number };
 export type MensagemPrivada = { id: number; texto: string; criadoEm: Date; minha: boolean };
 
 function abrir(cifrado: string): string {
@@ -32,15 +32,17 @@ function abrir(cifrado: string): string {
  *
  * @returns null em qualquer outro caso (a página responde 404).
  */
-export async function outraPessoaDoGrupo(grupoId: string, usuarioId: string, outroId: string): Promise<{ usuarioId: string; apelido: string } | null> {
+export async function outraPessoaDoGrupo(
+  grupoId: string, usuarioId: string, outroId: string,
+): Promise<{ usuarioId: string; apelido: string; nomeCompleto: string | null; avatar: string | null } | null> {
   if (outroId === usuarioId) return null;
-  const [l] = await sql<{ usuario_id: string; apelido: string | null }[]>`
-    select m.usuario_id, p.apelido
+  const [l] = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; avatar: string | null }[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, p.avatar
       from public.membros m join public.perfis p on p.id = m.usuario_id
      where m.grupo_id = ${grupoId} and m.usuario_id = ${outroId}
        and exists (select 1 from public.membros eu where eu.grupo_id = ${grupoId} and eu.usuario_id = ${usuarioId})
   `;
-  return l ? { usuarioId: l.usuario_id, apelido: l.apelido ?? 'Sem nome' } : null;
+  return l ? { usuarioId: l.usuario_id, apelido: l.apelido ?? 'Sem nome', nomeCompleto: l.nome_completo, avatar: l.avatar } : null;
 }
 
 /**
@@ -48,8 +50,8 @@ export async function outraPessoaDoGrupo(grupoId: string, usuarioId: string, out
  * mesma para todo mundo (apelido, depois a entrada no grupo), para não dar pista de nada.
  */
 export async function listarContatos(grupoId: string, usuarioId: string): Promise<Contato[]> {
-  const linhas = await sql<{ usuario_id: string; apelido: string | null; novas: number }[]>`
-    select m.usuario_id, p.apelido,
+  const linhas = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; avatar: string | null; novas: number }[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, p.avatar,
            (select count(*)::int from public.mensagens_privadas x
              where x.grupo_id = m.grupo_id and x.remetente_id = m.usuario_id
                and x.destinatario_id = ${usuarioId} and x.lida_em is null) as novas
@@ -57,7 +59,7 @@ export async function listarContatos(grupoId: string, usuarioId: string): Promis
      where m.grupo_id = ${grupoId} and m.usuario_id <> ${usuarioId}
      order by lower(p.apelido), m.entrou_em, m.usuario_id
   `;
-  return linhas.map((l) => ({ usuarioId: l.usuario_id, apelido: l.apelido ?? 'Sem nome', novas: l.novas }));
+  return linhas.map((l) => ({ usuarioId: l.usuario_id, apelido: l.apelido ?? 'Sem nome', nomeCompleto: l.nome_completo, avatar: l.avatar, novas: l.novas }));
 }
 
 /**
@@ -196,6 +198,8 @@ export type UltimaPrivada = {
   grupoNome: string;
   outroId: string;
   apelido: string;
+  nomeCompleto: string | null;
+  avatar: string | null;
   texto: string;
   criadoEm: Date;
   minha: boolean;
@@ -209,7 +213,7 @@ export type UltimaPrivada = {
  */
 export async function ultimasConversasPrivadas(usuarioId: string): Promise<UltimaPrivada[]> {
   const linhas = await sql<{
-    grupo_id: string; grupo_nome: string; outro: string; apelido: string | null;
+    grupo_id: string; grupo_nome: string; outro: string; apelido: string | null; nome_completo: string | null; avatar: string | null;
     texto_cifrado: string; criado_em: Date; minha: boolean; novas: number;
   }[]>`
     with minhas as (
@@ -222,7 +226,7 @@ export async function ultimasConversasPrivadas(usuarioId: string): Promise<Ultim
         from minhas
        order by grupo_id, outro, criado_em desc, id desc
     )
-    select u.grupo_id, g.nome as grupo_nome, u.outro, p.apelido, u.texto_cifrado, u.criado_em, u.minha,
+    select u.grupo_id, g.nome as grupo_nome, u.outro, p.apelido, p.nome_completo, p.avatar, u.texto_cifrado, u.criado_em, u.minha,
            (select count(*)::int from public.mensagens_privadas n
              where n.grupo_id = u.grupo_id and n.remetente_id = u.outro
                and n.destinatario_id = ${usuarioId} and n.lida_em is null) as novas
@@ -237,6 +241,8 @@ export async function ultimasConversasPrivadas(usuarioId: string): Promise<Ultim
     grupoNome: l.grupo_nome,
     outroId: l.outro,
     apelido: l.apelido ?? 'Sem nome',
+    nomeCompleto: l.nome_completo,
+    avatar: l.avatar,
     texto: abrir(l.texto_cifrado),
     criadoEm: l.criado_em,
     minha: l.minha,

@@ -8,6 +8,8 @@ import { criarClienteServidor } from '@/lib/supabase/server';
 import type { Resultado } from '@/lib/resultado';
 
 export type Revelacao = {
+  /** Para o link do perfil (spec 0005, RF-248). Só vai para quem tirou, depois de abrir a porta. */
+  pessoaId: string;
   apelido: string;
   nomeCompleto: string;
   desejos: { id: number; titulo: string; observacao: string | null; precoCentavos: number | null; link: string | null }[];
@@ -37,6 +39,7 @@ export async function abrirPorta(grupoId: string): Promise<Resultado<Revelacao>>
   return {
     ok: true,
     dados: {
+      pessoaId: par.quem_recebe_id,
       apelido: perfil.apelido ?? 'Sem nome',
       nomeCompleto: perfil.nome_completo ?? '',
       desejos: (desejos ?? []).map((d) => ({ id: Number(d.id), titulo: d.titulo, observacao: d.observacao, precoCentavos: d.preco_centavos, link: d.link })),

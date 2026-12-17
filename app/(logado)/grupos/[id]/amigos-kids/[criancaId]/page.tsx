@@ -2,48 +2,81 @@ import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { ehUuid } from '@/lib/acesso';
-import { exigirResponsavel } from '@/lib/acesso-kids';
+import { exigirKidsAtivo } from '@/lib/acesso-kids';
 import { lerGrupo } from '@/lib/dados/grupos';
-import { listarCriancas } from '@/lib/dados/kids';
+import { lerCrianca } from '@/lib/dados/kids';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
-import { formatarIdade } from '@/lib/servicos/kids';
+import { Avatar } from '@/components/avatar';
+import { GradeDeAvatares } from '@/components/grade-de-avatares';
+import { escolherAvatarDaCrianca } from '@/actions/kids';
+import { filhoDe, formatarIdade } from '@/lib/servicos/kids';
 import { rota } from '@/lib/rotas';
 
-export const metadata: Metadata = { title: 'Ficha da criança' };
+export const metadata: Metadata = { title: 'Criança do Amigos Kids' };
 
 /**
- * Ficha da criança, só para os responsáveis aceitos (404 para os outros). Na fatia 1 mostra
- * nome, idade e responsáveis; porta, lista e conversas chegam nas fatias seguintes.
+ * Perfil da criança (spec 0005, RF-252): para todo o grupo, o avatar, o primeiro nome, a
+ * idade e "Filho(a) de", os mesmos dados da lista do Amigos Kids. Os responsáveis aceitos
+ * veem, na mesma página, a ficha: editar os dados e o avatar da criança (RF-255). Criança de
+ * outro grupo, apagada ou com o Amigos Kids desligado: 404.
  */
-export default async function FichaDaCrianca({ params }: { params: Promise<{ id: string; criancaId: string }> }) {
+export default async function PerfilDaCrianca({ params }: { params: Promise<{ id: string; criancaId: string }> }) {
   const { id, criancaId } = await params;
   if (!ehUuid(id) || !ehUuid(criancaId)) notFound();
-  const { sessao, crianca } = await exigirResponsavel(id, criancaId);
+  const { sessao } = await exigirKidsAtivo(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
-  const daLista = (await listarCriancas(id, sessao.usuarioId)).find((c) => c.id === criancaId);
-  const responsaveis = (daLista?.responsaveis ?? []).map((r) => (r.usuarioId === sessao.usuarioId ? 'você' : r.apelido));
+  const crianca = await lerCrianca(id, criancaId, sessao.usuarioId);
+  if (!crianca) notFound();
+  const deQuem = filhoDe(crianca.responsaveis.map((r) => r.apelido));
+  const responsaveis = crianca.responsaveis.map((r) => (r.usuarioId === sessao.usuarioId ? 'você' : r.apelido));
+  const encerrado = grupo.status === 'encerrado';
+  const pessoa = { id: crianca.id, nome: crianca.nome, apelido: null, avatar: crianca.avatar };
 
   return (
     <div className="tela-grupo">
-      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo={crianca.nome}
-        quemVe="O nome e a idade aparecem para o grupo. Só os responsáveis abrem esta ficha." />
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo={crianca.nome} voltar={{ href: rota.amigosKids(id), rotulo: 'Amigos Kids' }}
+        quemVe={crianca.minha
+          ? 'O avatar, o nome e a idade aparecem para o grupo. Só os responsáveis veem a ficha.'
+          : 'Só quem está no grupo vê esta página.'} />
       <div className="sheet">
-        <div className="wrap miolo secoes">
-          <section aria-labelledby="t-ficha">
-            <h2 className="sr-only" id="t-ficha">Dados</h2>
-            <div className="rows">
-              <div><span>Idade</span><span className="v">{formatarIdade(crianca.idadeValor, crianca.idadeUnidade)}</span></div>
-              <div><span>Responsável</span><span className="v">{responsaveis.join(' e ')}</span></div>
+        <div className="wrap miolo secoes perfil">
+          <section aria-labelledby="t-quem" className="perfil-cabeca">
+            <h2 className="sr-only" id="t-quem">Quem é</h2>
+            <Avatar {...pessoa} tamanho="g" />
+            <div className="perfil-dados">
+              <p className="perfil-nome">{crianca.nome}</p>
+              <p className="perfil-sub">{formatarIdade(crianca.idadeValor, crianca.idadeUnidade)}</p>
+              {deQuem && <p className="perfil-sub">{deQuem}</p>}
             </div>
-            <p className="hint" style={{ marginTop: 14 }}>O sorteio das crianças chega em breve. Enquanto isso, confira se o nome e a idade de {crianca.nome} estão certos.</p>
           </section>
-          <nav aria-label={`Atalhos de ${crianca.nome}`}>
-            <ul className="rows atalhos">
-              <li><Link href={rota.editarCrianca(id, criancaId)}><span className="nm">Editar dados de {crianca.nome}</span><span className="seta" aria-hidden="true">›</span></Link></li>
-              <li><Link href={rota.amigosKids(id)}><span className="nm">Ver todas as crianças</span><span className="seta" aria-hidden="true">›</span></Link></li>
-            </ul>
-          </nav>
+
+          {crianca.minha && (
+            <>
+              <section aria-labelledby="t-ficha">
+                <h2 className="slab h3" id="t-ficha">Ficha</h2>
+                <div className="rows">
+                  <div><span>Idade</span><span className="v">{formatarIdade(crianca.idadeValor, crianca.idadeUnidade)}</span></div>
+                  <div><span>Responsável</span><span className="v">{responsaveis.join(' e ')}</span></div>
+                </div>
+                <p className="hint" style={{ marginTop: 14 }}>O sorteio das crianças chega em breve. Enquanto isso, confira se o nome e a idade de {crianca.nome} estão certos.</p>
+              </section>
+              {!encerrado && (
+                <section aria-labelledby="t-avatar-crianca">
+                  <h2 className="slab h3" id="t-avatar-crianca">Avatar de {crianca.nome}</h2>
+                  <p className="hint">Um desenho para {crianca.nome} na lista de crianças. Nada de foto.</p>
+                  <GradeDeAvatares acao={escolherAvatarDaCrianca} pessoa={pessoa} campos={{ grupoId: id, criancaId }}
+                    rotulo={`Escolha o avatar de ${crianca.nome}`} rotuloDasIniciais="Usar a inicial" />
+                </section>
+              )}
+              <nav aria-label={`Atalhos de ${crianca.nome}`}>
+                <ul className="rows atalhos">
+                  <li><Link href={rota.editarCrianca(id, criancaId)}><span className="nm">Editar dados de {crianca.nome}</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.amigosKids(id)}><span className="nm">Ver todas as crianças</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                </ul>
+              </nav>
+            </>
+          )}
         </div>
       </div>
     </div>

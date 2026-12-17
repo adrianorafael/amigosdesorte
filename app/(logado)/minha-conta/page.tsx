@@ -15,6 +15,8 @@ import { lerCelularDaConta } from '@/lib/dados/celulares';
 import { formatarCelular } from '@/lib/celular';
 import { ehEmailInterno } from '@/lib/sessao-pelo-celular';
 import { BotaoCompletarComGoogle } from '@/components/botoes-de-login';
+import { GradeDeAvatares } from '@/components/grade-de-avatares';
+import { escolherAvatar } from '@/actions/conta';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
@@ -58,6 +60,13 @@ export default async function MinhaConta() {
                 <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
               </>
             )}
+          </section>
+
+          <section aria-labelledby="t-avatar" id="avatar">
+            <h2 className="slab h3" id="t-avatar">Avatar</h2>
+            <p>Aparece ao lado do seu apelido nos grupos. Fique com as suas iniciais ou escolha um dos desenhos. Um toque escolhe e salva.</p>
+            <GradeDeAvatares acao={escolherAvatar} rotulo="Escolha o seu avatar"
+              pessoa={{ id: sessao.usuarioId, nome: perfil.nomeCompleto, apelido: perfil.apelido, avatar: perfil.avatar }} />
           </section>
 
           {!convidado && celular && (

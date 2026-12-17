@@ -478,8 +478,8 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 1. Como Bruno, cadastre `Lia`, 4 anos. Como Carla, que não tem criança, abra o Amigos Kids.
    **Confira:** "Lia, 4 anos" e "Responsável: Bruno", sem sobrenome, data ou foto; a linha
    "Só as pessoas deste grupo veem esta lista. Fora do grupo, ninguém."
-2. Como Carla, abra o endereço da ficha da Lia (copie do Bruno) e o de editar. **Confira:**
-   404 nos dois.
+2. Como Carla, abra o endereço da Lia (copie do Bruno). **Confira:** o perfil da Lia, sem a
+   ficha (veja o 0005 CT-238). Abra o de editar. **Confira:** 404.
 3. Sem login, abra a página do convite. **Confira:** nenhuma palavra sobre Amigos Kids ou
    criança, nem no título nem na prévia do WhatsApp.
 4. Como Ana, na lista, toque na lixeira "Tirar Lia" e confirme. **Confira:** a Lia sai da lista.
@@ -712,6 +712,77 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
    certo entra por 15 minutos.
 2. De um mesmo IP, passe de 30 tentativas em uma hora (número e PIN somados). **Confira:**
    "Muitas tentativas. Espere alguns minutos e tente de novo."
+
+## Perfil na turma e avatar (spec 0005)
+
+A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nomes ou mais.
+
+### 0005 CT-INT-019 · Iniciais no lugar da foto
+1. Como Ana, abra Turma. **Confira:** cada pessoa com as iniciais do primeiro e do segundo
+   nome ("Maria da Silva" aparece como MS), sempre com a mesma cor de fundo ao recarregar.
+2. Em Minha conta, troque o nome para um nome só, sem sobrenome. **Confira:** uma letra só no
+   menu da conta, ao lado do apelido. Volte o nome.
+3. Abra o mural, a caixa de mensagens e Nova mensagem. **Confira:** as iniciais de quem
+   escreveu e das pessoas; as conversas anônimas continuam com o "?" ou a letra no selo verde,
+   nunca com as iniciais coloridas de alguém.
+
+### 0005 CT-235 · Perfil de outra pessoa
+1. Como Bruno, em Turma, toque no nome da Carla. **Confira:** o perfil com o avatar grande, o
+   apelido, o nome completo, "Lista pronta, com N desejos" (ou "Ainda sem lista"), "Mandar
+   mensagem" e "Denunciar o apelido Carla"; nenhum desejo aparece.
+2. Toque em "Turma", no topo. **Confira:** a volta para a lista.
+
+### 0005 CT-236 · Quem tirou vê a lista no perfil
+1. Depois do sorteio, como a pessoa que tirou a Carla, abra o perfil dela antes de abrir a
+   porta. **Confira:** igual ao do passo 1 do CT-235, sem a lista.
+2. Abra a porta e toque no nome da Carla. **Confira:** o perfil dela com "A lista de Carla",
+   os desejos com os links das lojas e o botão de denunciar cada desejo.
+
+### 0005 CT-237 · O próprio perfil
+1. Como Carla, abra o próprio perfil em Turma. **Confira:** "(você)", "A sua lista" com os
+   desejos e "Editar a minha lista"; sem "Mandar mensagem" nem denúncia.
+
+### 0005 CT-SEC-213 · Perfil fora do grupo
+1. Copie o endereço do perfil da Carla. Como Eva, que não é do grupo, abra o endereço.
+   **Confira:** página não encontrada, sem o nome da Carla.
+2. Como Ana, troque no endereço o id da Carla pelo id de alguém de outro grupo, e depois por
+   um id inventado. **Confira:** página não encontrada nos dois casos.
+3. Remova o Bruno do grupo e abra o perfil dele. **Confira:** página não encontrada.
+
+### 0005 CT-SEC-214 · O perfil não dá pista do sorteio
+1. Antes do sorteio, como Bruno, abra o perfil da Carla e salve o HTML da página (Ctrl+S).
+2. Sorteie e, como Bruno (que não tirou a Carla), salve de novo. **Confira:** o miolo da
+   página é igual nos dois arquivos; nada diz se a Carla tirou alguém nem quem a tirou.
+
+### 0005 CT-239 · Escolher o avatar
+1. Como Ana, abra Minha conta, seção "Avatar", e toque no "Gorro de Natal". **Confira:**
+   "Avatar salvo." e o gorro no menu da conta.
+2. Abra Turma, o próprio perfil e uma conversa com nome com a Carla. **Confira:** o gorro nos
+   três lugares; no próprio perfil, "Trocar o avatar" leva de volta à grade.
+3. Como Carla, abra a conversa anônima com quem ela tirou. **Confira:** o selo anônimo, sem o
+   desenho de ninguém.
+4. Como Ana, toque em "Usar as iniciais". **Confira:** as iniciais de volta em todo lugar.
+
+### 0005 CT-240 · Conta de convidado escolhe o avatar
+1. Entre com uma conta de convidado (pelo celular) e escolha a "Fatia de pizza" em Minha
+   conta. **Confira:** "Avatar salvo." e o nome continua o mesmo, sem campo para trocar.
+
+### 0005 CT-238 · Perfil da criança
+1. Com o Amigos Kids ligado, como Bruno, cadastre `Lia`, 4 anos, e na ficha dela toque no
+   "Foguete", em "Avatar de Lia". **Confira:** "Avatar salvo." e o foguete na lista de crianças.
+2. Como Carla, que não é responsável, toque no nome da Lia na lista. **Confira:** o foguete, "Lia",
+   "4 anos" e "Filho(a) de Bruno"; sem "Ficha", sem a grade de avatares e sem "Editar dados".
+
+### 0005 CT-SEC-215 · Avatar fora da lista
+1. Pelas ferramentas do navegador, mande a ação com `avatar` igual a um endereço de imagem ou
+   a uma palavra que não está na lista. **Confira:** "Escolha um dos desenhos da lista ou as
+   suas iniciais." e nada muda.
+2. Pela API do Supabase, com a chave pública e a sessão da Ana, grave `avatar` com um valor
+   fora da lista. **Confira:** recusado pelo banco.
+
+### 0005 CT-MIG-014 · A migração com o código anterior
+1. Em homologação, aplique `20261218000050_perfil_e_avatar` com a versão anterior do site no
+   ar. **Confira:** entrar, Turma, mural, mensagens, Minha conta e Amigos Kids seguem iguais.
 
 ## Acessibilidade e desempenho (a cada release)
 

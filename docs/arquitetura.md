@@ -129,6 +129,28 @@ casais e, se pedido, os pares do ano anterior. `lib/dados/sorteio.ts` grava tudo
 transação com o grupo travado. A resposta da ação traz só o número do sorteio. A porta
 (`actions/porta.ts`) lê o par pela via 1, então só quem tirou consegue ler.
 
+## Perfil na turma e avatar (spec 0005)
+
+`/grupos/[id]/participantes/[pessoa]` mostra o que Turma já mostra de uma pessoa (avatar,
+apelido, nome completo, "organiza", quantos desejos a lista tem) e as ações "Mandar mensagem"
+e "Denunciar apelido". O acesso vem de `exigirMembro`; `[pessoa]` é só o alvo e passa por
+`lerParticipante`, que devolve null para quem não é membro do mesmo grupo (404 igual para
+todos os casos). A lista de desejos aparece para a própria pessoa e, pela
+`listaDeQuemEuTirei` de `lib/dados/segredo.ts`, para quem a tirou e já abriu a porta, lida
+pela API com a RLS de `desejos` como segunda camada. Para todos os outros, o HTML é o mesmo
+com ou sem sorteio (RN-253, `tests/e2e/perfil-e-avatar.spec.ts`). Sem `loading.tsx`, pelo
+mesmo motivo do layout do grupo: o 404 precisa sair como 404.
+
+O avatar (`components/avatar.tsx`) mostra as iniciais de `lib/iniciais.ts` sobre uma de 6
+cores do tema escolhida pelo id, ou o desenho escolhido. Os 24 desenhos são SVG do próprio
+site (`components/avatares/desenhos.tsx`), com a lista de chaves em `lib/avatares.ts`; o banco
+guarda só a chave, com a mesma lista no `check` (nada de URL nem imagem enviada). A grade de
+escolha é `components/grade-de-avatares.tsx`, um formulário de botões que funciona sem
+JavaScript. A pessoa grava o próprio avatar pela ação `escolherAvatar` (via 2, só a coluna); a
+conta de convidado também, e o gatilho `perfis_convidado_trava` segura o nome. A conversa
+anônima nunca usa o componente: o selo dela (`components/chat/selo-da-conversa.tsx`) continua
+o mesmo, e `lib/dados/chat.ts` devolve `pessoa: null` em toda conversa anônima.
+
 ## Mensagens
 
 Dois canais, separados de propósito:
@@ -187,8 +209,11 @@ crianças. Tudo é gravado pela via 2 (`lib/dados/kids.ts`), com a roda travada
 (`FOR UPDATE`) no cadastro para não estourar os limites. A regra pura (idade, aceite)
 fica em `lib/servicos/kids.ts` e a validação em `lib/esquemas/kids.ts`. O Início do grupo mostra
 a linha "Amigos Kids" só com ele ligado. Rotas: `/grupos/[id]/amigos-kids`, `.../cadastrar-crianca`,
-`.../[criancaId]` e `.../[criancaId]/editar`; `[criancaId]` é sempre uma criança da própria
-pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
+`.../[criancaId]` e `.../[criancaId]/editar`. `.../[criancaId]` é o perfil da criança para todo
+o grupo (spec 0005, RF-252), lido por `lerCrianca` depois de `exigirKidsAtivo` (criança de outro
+grupo dá 404); a ficha e a grade do avatar aparecem só para os responsáveis aceitos. Em
+`.../editar` e nas ações da ficha (`editarCrianca`, `escolherAvatarDaCrianca`), `[criancaId]` é
+sempre uma criança da própria pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
 nas fatias seguintes.
 
 ## Interface
@@ -217,8 +242,9 @@ Navegação:
   Minha lista e Quem tirei só para quem participa do sorteio. Das portas, as abas só sabem
   se a própria pessoa já abriu a dela (regra 2). Layout não renderiza de novo ao trocar de
   aba; a contagem do mural some no cliente depois de passar por ele. Subpáginas (`organizacao`,
-  `editar`, `copiar`, `casais`, `chamar-a-turma`, `mensagens`, `amigos-kids`) não mostram
-  as abas e têm o próprio topo com Voltar (`components/voltar-ao-grupo.tsx`).
+  `editar`, `copiar`, `casais`, `chamar-a-turma`, `mensagens`, `amigos-kids`, o perfil em
+  `participantes/[pessoa]`) não mostram as abas e têm o próprio topo com Voltar
+  (`components/voltar-ao-grupo.tsx`; o perfil volta para Turma).
 - **Início do grupo**: contagem e dados da troca, um cartão "Seu próximo passo" com uma
   única ação principal (para quem organiza, o passo da organização vem antes e o pessoal
   vira linha clicável) e o resumo do grupo.

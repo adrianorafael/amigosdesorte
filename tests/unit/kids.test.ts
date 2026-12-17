@@ -1,6 +1,6 @@
 /** Amigos Kids, fatia 1 (spec 0002, RN-51 e RN-52): idade, ficha da criança e aceite. */
 import { describe, expect, it } from 'vitest';
-import { criancas, formatarIdade, TEXTO_ACEITE_KIDS, VERSAO_ACEITE_KIDS } from '@/lib/servicos/kids';
+import { criancas, filhoDe, formatarIdade, TEXTO_ACEITE_KIDS, VERSAO_ACEITE_KIDS } from '@/lib/servicos/kids';
 import { esquemaCrianca } from '@/lib/esquemas/kids';
 import { textoDoAviso } from '@/lib/textos-dos-avisos';
 import { rota } from '@/lib/rotas';
@@ -80,5 +80,18 @@ describe('avisos do Amigos Kids (RN-69)', () => {
     for (const r of [rota.amigosKids(G), rota.cadastrarCrianca(G), rota.crianca(G, C), rota.editarCrianca(G, C)]) {
       expect(r).toMatch(/^\/grupos\/[0-9a-f-]+\/amigos-kids(\/[a-z0-9-]+)*$/);
     }
+  });
+});
+
+describe('perfil da criança (spec 0005, RF-252)', () => {
+  it('junta os responsáveis aceitos com vírgula e "e"', () => {
+    expect(filhoDe(['Ana'])).toBe('Filho(a) de Ana');
+    expect(filhoDe(['Ana', 'Bruno'])).toBe('Filho(a) de Ana e Bruno');
+    expect(filhoDe(['Ana', 'Bruno', 'Carla'])).toBe('Filho(a) de Ana, Bruno e Carla');
+  });
+
+  it('sem responsável, nenhuma linha', () => {
+    expect(filhoDe([])).toBeNull();
+    expect(filhoDe(['  '])).toBeNull();
   });
 });

@@ -67,6 +67,7 @@ export async function listarConversas(usuarioId: string): Promise<ItemDaCaixa[]>
       minha: p.minha,
       quando: p.criadoEm.toISOString(),
       novas: p.novas,
+      pessoa: { id: p.outroId, nome: p.nomeCompleto, apelido: p.apelido, avatar: p.avatar },
     };
   });
   const anonimas = await Promise.all(
@@ -86,6 +87,7 @@ export async function listarConversas(usuarioId: string): Promise<ItemDaCaixa[]>
           minha: r.ultima?.minha ?? false,
           quando: r.ultima ? r.ultima.criadoEm.toISOString() : null,
           novas: r.novas,
+          pessoa: null,
         };
       }),
     ),
@@ -153,6 +155,7 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
           : null,
       placeholder: `Escrever para ${outro.apelido}`,
       acoes: { bloquear: !encerrado && !bloqueei, desbloquear: !encerrado && bloqueei, silenciar: false, denunciar: conversa.some((m) => !m.minha) },
+      pessoa: { id: outro.usuarioId, nome: outro.nomeCompleto, apelido: outro.apelido, avatar: outro.avatar },
     };
   }
 
@@ -177,6 +180,7 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
       aviso: 'As conversas anônimas abrem depois do sorteio.',
       placeholder: '',
       acoes: semAcoes,
+      pessoa: null,
     };
   }
   let apelidoTirado: string | null = null;
@@ -212,6 +216,8 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
     aviso: encerrado ? SO_LEITURA : silenciada ? 'Você silenciou esta conversa. Seu amigo secreto não consegue mais te escrever.' : null,
     placeholder: paraQuem ? `Escrever para ${apelidoTirado ?? 'quem você tirou'}` : 'Responder ao seu amigo secreto',
     acoes: { ...semAcoes, silenciar: !paraQuem && !silenciada && !encerrado, denunciar: !paraQuem && mensagens.some((m) => !m.minha) },
+    // A conversa anônima nunca leva o avatar de ninguém (RF-256), nem depois de abrir a porta.
+    pessoa: null,
   };
 }
 
@@ -230,11 +236,15 @@ export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNo
           alvo: { tipo: 'anonima', grupoId: g.id, lado: 'para-quem-tirei' },
           titulo: g.revelei && g.tirei ? g.tirei : QUEM_VOCE_TIROU,
           detalhe: g.revelei ? 'Você aparece como Seu amigo secreto' : 'Abra a sua porta para saber quem é',
+          pessoa: null,
         });
-        opcoes.push({ alvo: { tipo: 'anonima', grupoId: g.id, lado: 'de-quem-me-tirou' }, titulo: SEU_AMIGO_SECRETO, detalhe: 'Quem tirou você' });
+        opcoes.push({ alvo: { tipo: 'anonima', grupoId: g.id, lado: 'de-quem-me-tirou' }, titulo: SEU_AMIGO_SECRETO, detalhe: 'Quem tirou você', pessoa: null });
       }
       for (const c of contatos) {
-        opcoes.push({ alvo: { tipo: 'privada', grupoId: g.id, membroId: c.usuarioId }, titulo: c.apelido, detalhe: null });
+        opcoes.push({
+          alvo: { tipo: 'privada', grupoId: g.id, membroId: c.usuarioId }, titulo: c.apelido, detalhe: null,
+          pessoa: { id: c.usuarioId, nome: c.nomeCompleto, apelido: c.apelido, avatar: c.avatar },
+        });
       }
       return { grupoId: g.id, nome: g.nome, opcoes };
     }),

@@ -8,6 +8,7 @@ import { listarCriancas, type Crianca } from '@/lib/dados/kids';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { IconeLixeira } from '@/components/icones';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { Avatar } from '@/components/avatar';
 import { tirarCrianca } from '@/actions/kids';
 import { criancas, formatarIdade } from '@/lib/servicos/kids';
 import { rota } from '@/lib/rotas';
@@ -19,7 +20,7 @@ const nomes = (c: Crianca) => c.responsaveis.map((r) => r.apelido).join(' e ') |
 /**
  * Início do Amigos Kids (spec 0002, RF-085): minhas crianças no topo, depois a lista de
  * todas, com primeiro nome, idade e responsáveis. Todo o grupo vê a lista (decisão do
- * dono); fora do grupo, 404. Nada aqui fala de sorteio, que chega na fatia 3.
+ * dono); fora do grupo, 404. Cada nome leva ao perfil da criança (spec 0005, RF-252). Nada aqui fala de sorteio, que chega na fatia 3.
  */
 export default async function AmigosKids({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -65,6 +66,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                     {minhas.map((c) => (
                       <li key={c.id}>
                         <Link href={rota.crianca(id, c.id)}>
+                          <Avatar id={c.id} nome={c.nome} apelido={null} avatar={c.avatar} />
                           <span className="nm">{c.nome}</span>
                           <span className="v"><span className="sr-only">, </span>{formatarIdade(c.idadeValor, c.idadeUnidade)}</span>
                           <span className="seta" aria-hidden="true">›</span>
@@ -80,8 +82,9 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                   <ul className="rows lista-criancas">
                     {outras.map((c) => (
                       <li key={c.id}>
-                        <span>
-                          <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
+                        <Avatar id={c.id} nome={c.nome} apelido={null} avatar={c.avatar} />
+                        <span className="crianca-quem">
+                          <Link className="nome-perfil" href={rota.crianca(id, c.id)}><b>{c.nome}</b></Link>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
                           <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
                         </span>
                         {souOrg && !encerrado && roda.status === 'aberto' && (

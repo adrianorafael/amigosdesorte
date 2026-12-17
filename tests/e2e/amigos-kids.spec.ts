@@ -2,6 +2,8 @@
  * Amigos Kids, fatia 1 (spec 0002, CT-080, CT-081, CT-083 e CT-SEC-131): ligar, linha no
  * Início do grupo; cadastrar com e sem aceite; a lista vista por todo o grupo; editar e tirar a
  * criança; 404 fora do grupo e com o Amigos Kids desligado; desligar com confirmação.
+ * Spec 0005 (CT-238 e RF-255): o perfil da criança para todo o grupo e o avatar dela,
+ * escolhido só pelo responsável.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { conectar, entrar } from './ajuda';
@@ -102,12 +104,33 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
   const aud = await sql<{ alvo: string | null }[]>`select alvo from public.auditoria where acao like 'kids.%' and alvo is not null order by id desc limit 5`;
   expect(aud.map((a) => a.alvo ?? '').join(' ')).not.toContain('Pedro');
 
-  // CT-083: Carla, sem criança, vê a lista com nome, idade e responsável; a ficha dá 404.
+  // Spec 0005, RF-255: Bruno, responsável, escolhe o avatar de Pedro na ficha.
+  await expect(bruno.getByRole('heading', { name: 'Ficha' })).toBeVisible();
+  const grade = bruno.getByRole('list', { name: 'Escolha o avatar de Pedro' });
+  await expect(grade.getByRole('button', { name: 'Usar a inicial' })).toHaveAttribute('aria-pressed', 'true');
+  await grade.getByRole('button', { name: 'Foguete' }).click();
+  await expect(bruno.locator('main')).toContainText('Avatar salvo.');
+  await expect.poll(async () => (await sql<{ avatar: string | null }[]>`select avatar from public.kids_criancas where grupo_id = ${grupoId}`)[0]?.avatar).toBe('foguete');
+
+  // CT-083: Carla, sem criança, vê a lista com nome, idade e responsável, e o desenho de Pedro.
   await carla.goto(`/grupos/${grupoId}/amigos-kids`);
   await expect(carla.locator('main')).toContainText('Pedro, 7 anos');
   await expect(carla.locator('main')).toContainText('Responsável: Bruno');
-  expect(await status(carla, criancaUrl)).toBe(404);
+  await expect(carla.locator('main .lista-criancas .avatar-pessoa.av-com-desenho svg')).toHaveCount(1);
+
+  // Spec 0005, CT-238: o nome leva ao perfil de Pedro, com avatar, idade e "Filho(a) de",
+  // sem a ficha, sem a grade e sem editar. Editar continua 404 para quem não é responsável.
+  await carla.locator('main .lista-criancas').getByRole('link', { name: 'Pedro', exact: true }).click();
+  await carla.waitForURL(criancaUrl);
+  const perfil = carla.locator('main');
+  await expect(perfil).toContainText('7 anos');
+  await expect(perfil).toContainText('Filho(a) de Bruno');
+  await expect(perfil.locator('.perfil-cabeca .avatar-pessoa.av-com-desenho')).toHaveCount(1);
+  await expect(perfil.getByRole('heading', { name: 'Ficha' })).toHaveCount(0);
+  await expect(perfil.getByRole('list', { name: /Escolha o avatar/ })).toHaveCount(0);
+  await expect(perfil.getByRole('link', { name: /Editar dados/ })).toHaveCount(0);
   expect(await status(carla, `${criancaUrl}/editar`)).toBe(404);
+  expect(await status(carla, `/grupos/${grupoId}/amigos-kids/00000000-0000-4000-8000-000000000000`)).toBe(404);
 
   // A página pública do convite não fala de criança.
   const publica = await browser.newPage();

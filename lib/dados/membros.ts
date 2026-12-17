@@ -9,28 +9,60 @@ export type Participante = {
   organizador: boolean;
   participa: boolean;
   listaPronta: boolean;
+  /** Quantos desejos a lista tem. Todo o grupo vê o número, nunca os itens (RF-031). */
+  totalDesejos: number;
   entrouEm: Date;
   /** Conta de convidado (spec 0004): não recebe a organização. */
   convidado: boolean;
+  /** Chave do desenho escolhido; null usa as iniciais (spec 0005). */
+  avatar: string | null;
 };
 
-export async function listarParticipantes(grupoId: string): Promise<Participante[]> {
-  const linhas = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean; total_desejos: number; entrou_em: Date; conta_de_convidado: boolean }[]>`
-    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado
-      from public.membros m join public.perfis p on p.id = m.usuario_id
-     where m.grupo_id = ${grupoId}
-     order by m.papel = 'organizador' desc, lower(p.apelido), m.entrou_em
-  `;
-  return linhas.map((l) => ({
+type LinhaDoParticipante = {
+  usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean;
+  total_desejos: number; entrou_em: Date; conta_de_convidado: boolean; avatar: string | null;
+};
+
+function paraParticipante(l: LinhaDoParticipante): Participante {
+  return {
     usuarioId: l.usuario_id,
     apelido: l.apelido ?? 'Sem nome',
     nomeCompleto: l.nome_completo ?? '',
     organizador: l.papel === 'organizador',
     participa: l.participa_sorteio,
     listaPronta: l.total_desejos > 0,
+    totalDesejos: l.total_desejos,
     entrouEm: l.entrou_em,
     convidado: l.conta_de_convidado,
-  }));
+    avatar: l.avatar,
+  };
+}
+
+/** Turma do grupo: quem organiza primeiro, depois por apelido. Chame depois de `exigirMembro`. */
+export async function listarParticipantes(grupoId: string): Promise<Participante[]> {
+  const linhas = await sql<LinhaDoParticipante[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado, p.avatar
+      from public.membros m join public.perfis p on p.id = m.usuario_id
+     where m.grupo_id = ${grupoId}
+     order by m.papel = 'organizador' desc, lower(p.apelido), m.entrou_em
+  `;
+  return linhas.map(paraParticipante);
+}
+
+/**
+ * Uma pessoa do grupo, para o perfil na turma (spec 0005, RF-247). Só o que Turma já mostra.
+ * Chame depois de `exigirMembro(grupoId)`: o id da URL é só o alvo.
+ *
+ * @returns null quando a pessoa não é membro deste grupo (saiu, foi removida, é de outro grupo
+ * ou o id não existe): a página responde 404 do mesmo jeito em todos os casos (RN-254).
+ */
+export async function lerParticipante(grupoId: string, pessoaId: string): Promise<Participante | null> {
+  const [l] = await sql<LinhaDoParticipante[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado, p.avatar
+      from public.membros m join public.perfis p on p.id = m.usuario_id
+     where m.grupo_id = ${grupoId} and m.usuario_id = ${pessoaId}
+  `;
+  return l ? paraParticipante(l) : null;
 }
 
 export type Desejo = { id: number; titulo: string; observacao: string | null; precoCentavos: number | null; link: string | null; ordem: number };
@@ -44,14 +76,14 @@ export async function listarMeusDesejos(grupoId: string, usuarioId: string): Pro
   return linhas.map((l) => ({ id: Number(l.id), titulo: l.titulo, observacao: l.observacao, precoCentavos: l.preco_centavos, link: l.link, ordem: l.ordem }));
 }
 
-export type Recado = { id: number; autorId: string | null; apelido: string; texto: string; criadoEm: Date };
+export type Recado = { id: number; autorId: string | null; apelido: string; nomeCompleto: string | null; avatar: string | null; texto: string; criadoEm: Date };
 
 export const RECADOS_POR_PAGINA = 30;
 
 export async function listarRecados(grupoId: string, pagina = 1): Promise<{ recados: Recado[]; temMais: boolean }> {
   const inicio = (Math.max(1, Math.min(200, pagina)) - 1) * RECADOS_POR_PAGINA;
-  const linhas = await sql<{ id: string; autor_id: string | null; apelido: string | null; texto: string; criado_em: Date }[]>`
-    select r.id, r.autor_id, p.apelido, r.texto, r.criado_em
+  const linhas = await sql<{ id: string; autor_id: string | null; apelido: string | null; nome_completo: string | null; avatar: string | null; texto: string; criado_em: Date }[]>`
+    select r.id, r.autor_id, p.apelido, p.nome_completo, p.avatar, r.texto, r.criado_em
       from public.mural_recados r left join public.perfis p on p.id = r.autor_id
      where r.grupo_id = ${grupoId}
      order by r.criado_em desc, r.id desc
@@ -59,7 +91,7 @@ export async function listarRecados(grupoId: string, pagina = 1): Promise<{ reca
   `;
   return {
     recados: linhas.slice(0, RECADOS_POR_PAGINA).map((l) => ({
-      id: Number(l.id), autorId: l.autor_id, apelido: l.apelido ?? 'Alguém que saiu', texto: l.texto, criadoEm: l.criado_em,
+      id: Number(l.id), autorId: l.autor_id, apelido: l.apelido ?? 'Alguém que saiu', nomeCompleto: l.nome_completo, avatar: l.avatar, texto: l.texto, criadoEm: l.criado_em,
     })),
     temMais: linhas.length > RECADOS_POR_PAGINA,
   };
