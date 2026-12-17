@@ -78,8 +78,8 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   const extras: { href: string; nome: string; estado?: string; alerta?: boolean }[] = [];
   if (participa && !encerrado) {
     if (souOrg && sorteado && !abri) extras.push({ href: rota.quemTirei(id), nome: 'O sorteio saiu: veja quem você tirou' });
-    if (souOrg && !sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Escreva a sua lista de desejos' });
-    if (sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Sua lista está vazia: quem tirou você está sem dica' });
+    if (souOrg && !sorteado && !suspenso && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Escreva a sua lista de desejos' });
+    if (sorteado && !suspenso && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Sua lista está vazia: quem tirou você está sem dica' });
   }
 
   return (
@@ -235,7 +235,14 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
       return (
         <Passo titulo="Você já sabe quem tirou" frase="Dá para abrir de novo quando quiser.">
           <Link className="btn btn-outline" href={rota.quemTirei(id)}>Ver quem eu tirei</Link>
-          <Link className="btn btn-outline btn-com-icone" href={rota.paraQuemTirei(id)}><IconeMensagem />Mandar mensagem anônima</Link>
+          {suspenso ? null : <Link className="btn btn-outline btn-com-icone" href={rota.paraQuemTirei(id)}><IconeMensagem />Mandar mensagem anônima</Link>}
+        </Passo>
+      );
+    }
+    if (suspenso) {
+      return (
+        <Passo titulo="Grupo suspenso pela administração" frase="Por enquanto o grupo fica só para leitura. Sua lista e o sorteio continuam guardados.">
+          <Link className="btn btn-outline" href={rota.faleConosco()}>Fale conosco</Link>
         </Passo>
       );
     }

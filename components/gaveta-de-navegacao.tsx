@@ -11,7 +11,8 @@ import { IconeAjuda, IconeCodigo, IconeCriar, IconeEnvelope, IconeGrupos } from 
  * O que o menu sabe de cada grupo: só id, nome e status, para trocar de grupo. Nada do
  * sorteio (regra 2). O que é de cada grupo mora nas abas do grupo (AbasDoGrupo).
  */
-export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo };
+/** `bloqueado`: grupo bloqueado pela administração; o link vai para a página do aviso. */
+export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo; bloqueado?: boolean };
 
 const MAX_GRUPOS = 6;
 const nada = () => () => {};
@@ -74,7 +75,7 @@ export function GavetaDeNavegacao({ grupos, podeCriar = true }: { grupos: GrupoD
             const atual = g.id === idAtual;
             return (
               <li key={g.id}>
-                <Link href={rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}
+                <Link href={g.bloqueado ? rota.avisoDoGrupo(g.id) : rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}
                   className={atual ? 'on' : undefined}
                   aria-current={caminho === rota.grupo(g.id) ? 'page' : atual ? 'true' : undefined}>
                   <span className="nome">{g.nome}</span>

@@ -17,8 +17,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   de mensagem anônima, texto do mural, desejo, nome de criança nem quem denunciou.
 - Grupo bloqueado e grupo suspenso (RN-271 a RN-273). Bloqueado: ninguém entra (páginas,
   convite, capa e chat), o grupo fica em Meus grupos com o selo "Bloqueado" e leva a
-  `/aviso-do-grupo/[id]`, com o Fale conosco. Suspenso: todos leem e ninguém grava, com faixa
-  fixa em todas as telas do grupo e selo em Meus grupos. Avisos novos, sempre ligados:
+  `/aviso-do-grupo/[id]`, com o Fale conosco (no menu, também). Suspenso: todos leem e ninguém
+  grava, com faixa fixa em todas as telas do grupo, selo em Meus grupos e, no Início, o passo
+  "Grupo suspenso pela administração" no lugar do que pediria para gravar. Avisos novos, sempre ligados:
   `grupo_bloqueado`, `grupo_desbloqueado`, `grupo_suspenso` e `grupo_reativado`.
 - Migração `20261218000150_grupos_bloqueio_suspensao_e_eventos` (expandir): `grupos.bloqueado_em`
   e `grupos.suspenso_em`, `privado.grupo_liberado` e `privado.grupo_editavel` com políticas
