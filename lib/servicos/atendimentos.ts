@@ -7,7 +7,7 @@ import { z } from 'zod';
 export const ASSUNTOS = {
   conta: 'Problema na minha conta',
   lgpd: 'Meus dados (LGPD)',
-  denuncia: 'Denunciar um grupo, recado ou mensagem',
+  denuncia: 'Denunciar um grupo, post do mural ou mensagem',
   outro: 'Sugestão ou outro assunto',
 } as const;
 export type Assunto = keyof typeof ASSUNTOS;

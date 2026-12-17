@@ -76,27 +76,6 @@ export async function listarMeusDesejos(grupoId: string, usuarioId: string): Pro
   return linhas.map((l) => ({ id: Number(l.id), titulo: l.titulo, observacao: l.observacao, precoCentavos: l.preco_centavos, link: l.link, ordem: l.ordem }));
 }
 
-export type Recado = { id: number; autorId: string | null; apelido: string; nomeCompleto: string | null; avatar: string | null; texto: string; criadoEm: Date };
-
-export const RECADOS_POR_PAGINA = 30;
-
-export async function listarRecados(grupoId: string, pagina = 1): Promise<{ recados: Recado[]; temMais: boolean }> {
-  const inicio = (Math.max(1, Math.min(200, pagina)) - 1) * RECADOS_POR_PAGINA;
-  const linhas = await sql<{ id: string; autor_id: string | null; apelido: string | null; nome_completo: string | null; avatar: string | null; texto: string; criado_em: Date }[]>`
-    select r.id, r.autor_id, p.apelido, p.nome_completo, p.avatar, r.texto, r.criado_em
-      from public.mural_recados r left join public.perfis p on p.id = r.autor_id
-     where r.grupo_id = ${grupoId}
-     order by r.criado_em desc, r.id desc
-     limit ${RECADOS_POR_PAGINA + 1} offset ${inicio}
-  `;
-  return {
-    recados: linhas.slice(0, RECADOS_POR_PAGINA).map((l) => ({
-      id: Number(l.id), autorId: l.autor_id, apelido: l.apelido ?? 'Alguém que saiu', nomeCompleto: l.nome_completo, avatar: l.avatar, texto: l.texto, criadoEm: l.criado_em,
-    })),
-    temMais: linhas.length > RECADOS_POR_PAGINA,
-  };
-}
-
 export async function contarRecadosNovos(grupoId: string, usuarioId: string): Promise<number> {
   const [l] = await sql<{ n: number }[]>`
     select count(*)::int as n from public.mural_recados r

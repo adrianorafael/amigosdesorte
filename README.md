@@ -20,7 +20,8 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Convite por código de 8 caracteres, aleatório e não sequencial. Ninguém pesquisa grupos:
   só entra quem tem o link ou o código.
 - Fora do grupo, só aparecem nome, capa, descrição e número de participantes.
-- Lista de desejos, mural do grupo e casais que não se tiram.
+- Lista de desejos, mural do grupo como feed (post fixado, negrito, itálico e emoji) e casais
+  que não se tiram.
 - Sorteio feito pela organizadora, que pode refazer ou desfazer.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
@@ -36,13 +37,15 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
   início.
 - Fale conosco: pedidos sobre a conta, pedidos da LGPD (com prazo de 15 dias), denúncias e
   outros assuntos, cada um com número de atendimento. Sem login, só conta e LGPD.
-- Bandeira de denunciar ao lado de recados, grupo, desejos, apelidos e capa.
+- Bandeira de denunciar ao lado de posts, grupo, desejos, apelidos e capa.
 - Administração para uma equipe de até 3 pessoas além do dono: painel, busca de uma conta
   só por e-mail exato ou id (com motivo e auditoria), restringir, suspender, banir e
   encerrar sessões, e a fila de atendimentos. Ninguém da administração vê quem tirou quem
   nem quem escreveu uma mensagem anônima.
 - Perfil de cada pessoa na turma, com a lista só para quem a tirou e já viu quem tirou, e
   avatar com as iniciais ou um de 32 desenhos de objetos, nunca foto.
+- "O que avisar": para cada tipo de aviso, uma caixa para o sino do site e outra para a
+  notificação no celular ou no computador.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
 - Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para
   chamar a turma e, para a organizadora, para organizar o grupo.
@@ -55,7 +58,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | Rota | O que mostra | Quem abre |
 | --- | --- | --- |
 | `/grupos/{id}` | Início: contagem, dados da troca, seu próximo passo e o resumo. Abas: Início, Minha lista, Quem tirei, Mural, Turma | Membro |
-| `/grupos/{id}/mural` | Recados do grupo | Membro |
+| `/grupos/{id}/mural` | Feed do grupo: posts com negrito, itálico e emoji, 20 por vez, e o post fixado por quem organiza no topo | Membro |
 | `/grupos/{id}/participantes/{pessoa}` | Perfil na turma: avatar, apelido, nome, situação da lista, mandar mensagem e denunciar o apelido. A lista de desejos só para a própria pessoa e para quem a tirou, depois de abrir a porta | Membro (pessoa de fora do grupo, ou que saiu, dá 404) |
 | `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
 | `/grupos/{id}/organizacao` | Sorteio, dados do grupo, Amigos Kids, encerrar e excluir | Organizadora (os demais recebem 404) |

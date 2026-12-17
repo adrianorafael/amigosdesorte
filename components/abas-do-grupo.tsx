@@ -62,7 +62,7 @@ export function AbasDoGrupo({ grupoId, status, participo, recadosNovos, portaFec
       rotulo: 'Mural',
       icone: <IconeMural />,
       extra: recados > 0 ? (
-        <span className="aba-n"><span aria-hidden="true">{recados > 9 ? '9+' : recados}</span><span className="sr-only">, {recados === 1 ? '1 recado novo' : `${recados} recados novos`}</span></span>
+        <span className="aba-n"><span aria-hidden="true">{recados > 9 ? '9+' : recados}</span><span className="sr-only">, {recados === 1 ? '1 post novo' : `${recados} posts novos`}</span></span>
       ) : null,
     },
     { href: rota.participantes(grupoId), rotulo: 'Turma', icone: <IconePessoas /> },

@@ -23,6 +23,7 @@ export default async function Avisos() {
         <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
         <h1 className="slab h2">Avisos</h1>
         <p className="cap" style={{ marginTop: 8 }}>{naoLidos ? (naoLidos === 1 ? '1 aviso novo.' : `${naoLidos} avisos novos.`) : 'Tudo lido.'} Os avisos somem depois de 90 dias.</p>
+        <p className="cap" style={{ marginTop: 4 }}><Link className="link" href={rota.avisosDaConta()}>Escolher o que avisar</Link></p>
       </div>
       <div className="sheet">
         <div className="wrap miolo">

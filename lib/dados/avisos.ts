@@ -1,7 +1,9 @@
 /** Avisos dentro do site (spec 2.8). Gravados na mesma transação do evento. */
 import 'server-only';
 import { sql, type Transacao } from '@/lib/db';
-import { agendarPushDosAvisos } from '@/lib/push';
+import { agendarPushDosAvisos, agendarPushSemAviso } from '@/lib/push';
+import { lerEscolhasDe } from '@/lib/dados/preferencias-avisos';
+import { escolhaDoTipo } from '@/lib/preferencias-de-avisos';
 import { TIPOS_DE_AVISO } from '@/lib/textos-do-push';
 
 export type TipoAviso =
@@ -11,7 +13,8 @@ export type TipoAviso =
   | 'mensagem_privada'
   | 'conta_restrita' | 'alerta_administracao' | 'atendimento_respondido'
   | 'kids_ligado' | 'kids_desligado'
-  | 'todos_entraram';
+  | 'todos_entraram'
+  | 'mural_post' | 'mural_mencao' | 'mural_comentario' | 'mural_curtida' | 'mural_fixado';
 
 export type Aviso = {
   usuarioId: string;
@@ -22,22 +25,48 @@ export type Aviso = {
 };
 
 /**
- * Grava os avisos na transação do evento e agenda a notificação no navegador para depois
- * da resposta (lib/push.ts). Os avisos de mensagem ficam de fora: a notificação da
- * mensagem sai a cada mensagem, pelo envio dela.
+ * Grava os avisos na transação do evento, numa inserção só, e agenda a notificação no
+ * navegador para depois da resposta (lib/push.ts).
+ *
+ * Respeita a escolha de cada pessoa (spec 0006, RN-262): "No site" desligado não grava o
+ * aviso; "No navegador" desligado grava, mas não manda notificação. Sem escolha gravada,
+ * vale o padrão de lib/preferencias-de-avisos.ts. Os avisos sempre ligados ignoram a escolha.
+ * Os avisos de mensagem ficam fora do push daqui: a notificação da mensagem sai a cada
+ * mensagem, pelo envio dela, que confere a mesma escolha (`escolhaDaPessoa`).
  */
 export async function criarAvisos(tx: Transacao, avisos: Aviso[]): Promise<void> {
-  const novos: number[] = [];
+  if (!avisos.length) return;
+  const escolhas = await lerEscolhasDe(tx, avisos.map((a) => a.usuarioId));
+  const gravar: Aviso[] = [];
+  const pushSemAviso: Aviso[] = [];
+  const querPush = new Set<string>();
   for (const a of avisos) {
-    const [linha] = await tx<{ id: string }[]>`
-      insert into public.notificacoes (usuario_id, grupo_id, tipo, dados, chave_unica)
-      values (${a.usuarioId}, ${a.grupoId}, ${a.tipo}, ${tx.json(a.dados ?? {})}, ${a.chaveUnica ?? null})
-      on conflict (chave_unica) do nothing
-      returning id
-    `;
-    if (linha && a.tipo !== 'mensagem_anonima' && a.tipo !== 'mensagem_privada') novos.push(Number(linha.id));
+    const e = escolhaDoTipo(a.tipo, escolhas.get(a.usuarioId) ?? {});
+    const deMensagem = a.tipo === 'mensagem_anonima' || a.tipo === 'mensagem_privada';
+    if (e.no_site) gravar.push(a);
+    else if (e.no_navegador && !deMensagem) pushSemAviso.push(a);
+    if (e.no_site && e.no_navegador && !deMensagem) querPush.add(`${a.usuarioId}|${a.tipo}`);
   }
-  agendarPushDosAvisos(novos);
+  if (gravar.length) {
+    const linhas = gravar.map((a) => ({
+      usuario_id: a.usuarioId,
+      grupo_id: a.grupoId,
+      tipo: a.tipo,
+      // Objeto: o driver manda como json, e a coluna guarda um objeto (não um texto).
+      dados: a.dados ?? {},
+      chave_unica: a.chaveUnica ?? null,
+    }));
+    const novos = await tx<{ id: string; usuario_id: string; tipo: TipoAviso }[]>`
+      insert into public.notificacoes ${tx(linhas)}
+      on conflict (chave_unica) do nothing
+      returning id, usuario_id, tipo
+    `;
+    agendarPushDosAvisos(novos.filter((n) => querPush.has(`${n.usuario_id}|${n.tipo}`)).map((n) => Number(n.id)));
+  }
+  // "No site" desligado e "No navegador" ligado: sem aviso no sino, só a notificação.
+  if (pushSemAviso.length) {
+    agendarPushSemAviso(pushSemAviso.map((a) => ({ usuarioId: a.usuarioId, tipo: a.tipo, grupoId: a.grupoId, dados: a.dados ?? {}, chaveUnica: a.chaveUnica ?? null })));
+  }
 }
 
 export type AvisoLido = {

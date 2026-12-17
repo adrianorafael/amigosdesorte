@@ -77,10 +77,23 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   kids_ligado: rota.amigosKids,
   kids_desligado: rota.grupo,
   todos_entraram: rota.grupo,
+  mural_post: rota.mural,
+  mural_mencao: rota.mural,
+  mural_comentario: rota.mural,
+  mural_curtida: rota.mural,
+  mural_fixado: rota.mural,
 };
 
 /** Todos os tipos de aviso, para os testes conferirem um a um. */
 export const TIPOS_DE_AVISO = Object.keys(DESTINO) as TipoAviso[];
+
+/**
+ * Mural (spec 0006, RN-261): genérico, sem nome de quem postou e sem o texto do post.
+ */
+function corpoDoMural(tipo: TipoAviso, g: string | null): string {
+  if (tipo === 'mural_mencao') return g ? `Marcaram você no mural de ${g}.` : 'Marcaram você no mural.';
+  return g ? `Novidade no mural de ${g}.` : 'Novidade no mural.';
+}
 
 /**
  * A notificação de um aviso gravado em `notificacoes`.
@@ -97,7 +110,9 @@ export function notificacaoDoAviso(a: AvisoParaPush): NotificacaoPush | null {
   else url = a.grupoId ? destino(a.grupoId) : rota.avisos();
 
   const g = nomeDoGrupo(a.dados.grupo);
-  const corpo = a.tipo === 'atendimento_respondido'
+  const corpo = a.tipo.startsWith('mural_')
+    ? corpoDoMural(a.tipo, g)
+    : a.tipo === 'atendimento_respondido'
     ? 'Tem resposta para o seu atendimento.'
     : a.tipo === 'conta_restrita'
       ? 'Novidade na sua conta.'
