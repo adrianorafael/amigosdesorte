@@ -237,6 +237,20 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Chat sem tela própria: tudo acontece na janela do balão (painel do canto no computador, tela
+  cheia pelo botão flutuante no celular). A lista de conversas, a Nova mensagem (de todos os
+  grupos ou só de um, com "Convidar" quando o grupo só tem a pessoa e o aviso de que as
+  conversas anônimas abrem depois do sorteio), a conversa com nome, as duas conversas anônimas,
+  bloquear, silenciar e denunciar ficam na janela. As páginas `/mensagens`, `/mensagens/nova`,
+  `/grupos/[id]/mensagens`, `.../mensagens/com/[membroId]`, `.../para-quem-tirei` e
+  `.../de-quem-me-tirou` viraram rotas que só redirecionam (para o início do grupo, ou para Meus
+  grupos) e deixam a intenção num cookie de um minuto, ligado à página de destino; lá a janela
+  lê, apaga e abre na conversa certa (`lib/abrir-chat.ts`). Links salvos, avisos antigos e
+  notificações do navegador continuam valendo. Com JS, todo link para esses endereços (avisos,
+  perfil "Mandar mensagem", Turma, Quem eu tirei, início do grupo) abre a janela sem trocar de
+  página e sem pré-carregamento (`components/link.tsx`). No celular, cada página começa com a
+  janela recolhida. Na Nova mensagem, a conversa com nome mostra quantas mensagens novas tem.
+
 - O site para de falar em "porta" e "portinha": "Ver quem eu tirei", "O sorteio saiu", "Falta
   ver quem tirou", "Revelar quem você tirou" e "Página não encontrada", também nos avisos, nas
   conversas e nas dicas dos formulários. O endereço `/grupos/{id}/minha-porta` vira

@@ -2,18 +2,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { abrirConversa, carregarCaixa, carregarNovaMensagem } from '@/actions/chat';
-import { alvoValido, chaveDoAlvo, conversasComNovas, textoDeNovas, type Alvo, type ConversaDoChat, type GrupoDaNovaMensagem, type ItemDaCaixa } from '@/lib/chat';
+import { alvoValido, chaveDoAlvo, conversasComNovas, grupoValido, textoDeNovas, type Alvo, type ConversaDoChat, type GrupoDaNovaMensagem, type Intencao, type ItemDaCaixa } from '@/lib/chat';
 import { Conversa } from './conversa';
 import { EscolherConversa, ListaDeConversas } from './lista-de-conversas';
 import { IconeBalao, IconeFechar, IconeNovaMensagem, IconeRecolher, IconeVoltar } from './icones-do-chat';
-import { avisarNovas, EVENTO_ABRIR, useAtualizacao } from './sinais';
+import { avisarNovas, EVENTO_ABRIR, tomarIntencaoDoCookie, useAtualizacao } from './sinais';
 import { pedirConviteDeAvisos } from '@/components/avisos-no-navegador/aparelho';
 
 const LARGO = '(min-width: 900px)';
 const CHAVE = 'amigos-de-sorte:chat';
 const EVENTO_ESTADO = 'amigos:chat-estado';
 
-type Guardado = { aberto: boolean; alvo: Alvo | null };
+/** O estado da janela: aberta ou não, e o que mostra (conversa, nova mensagem de um grupo ou de todos, ou a lista). */
+type Guardado = { aberto: boolean; alvo: Alvo | null; nova: boolean; grupo: string | null };
 
 function assinarLargura(avisar: () => void) {
   const m = window.matchMedia(LARGO);
@@ -45,38 +46,46 @@ function guardar(g: Guardado) {
 }
 function interpretar(bruto: string): Guardado {
   try {
-    const o = JSON.parse(bruto) as { aberto?: unknown; alvo?: unknown };
-    return { aberto: o.aberto === true, alvo: alvoValido(o.alvo) };
+    const o = JSON.parse(bruto) as { aberto?: unknown; alvo?: unknown; nova?: unknown; grupo?: unknown };
+    return { aberto: o.aberto === true, alvo: alvoValido(o.alvo), nova: o.nova === true, grupo: grupoValido(o.grupo) ? o.grupo : null };
   } catch {
-    return { aberto: false, alvo: null };
+    return { aberto: false, alvo: null, nova: false, grupo: null };
   }
 }
 
-/** Telas que já são o chat: nelas o painel some, para não haver duas conversas iguais. */
-function telaDoChat(caminho: string): boolean {
-  return caminho === '/mensagens' || caminho.startsWith('/mensagens/') || /^\/grupos\/[^/]+\/mensagens\/(com\/|para-quem-tirei|de-quem-me-tirou)/.test(caminho);
+/** O estado guardado depois de atender uma intenção (sem intenção, só abre onde estava). */
+function estadoDa(intencao: Intencao | null, atual: Guardado): Guardado {
+  if (!intencao) return { ...atual, aberto: true };
+  if (intencao.tipo === 'lista') return { aberto: true, alvo: null, nova: false, grupo: null };
+  if (intencao.tipo === 'nova') return { aberto: true, alvo: null, nova: true, grupo: intencao.grupoId };
+  return { aberto: true, alvo: intencao, nova: false, grupo: null };
 }
 
 /**
- * Painel de mensagens no canto inferior direito, só para quem está logado (fica no layout da
- * área logada). No computador (a partir de 900 px), recolhido é uma barra com o contador; no
- * celular, um botão redondo flutuante, que abre o chat na tela toda com um X para fechar.
- * Aberto, mostra a lista, a conversa ou a nova mensagem, sem sair da página.
- * Lembra se estava aberto e qual conversa (localStorage). Busca de novo a cada 15 s só
- * aberto e com a aba visível. Esc recolhe e devolve o foco à barra.
+ * A janela do chat, só para quem está logado (fica no layout da área logada). O chat não tem
+ * tela própria: lista de conversas, nova mensagem (de todos os grupos ou de um só), conversa
+ * com nome, conversas anônimas, bloquear, silenciar e denunciar acontecem aqui, sem sair da
+ * página. No computador (a partir de 900 px), recolhida é uma barra com o contador no canto;
+ * no celular, um botão redondo flutuante, que abre o chat na tela toda com um X para fechar.
+ *
+ * Abre pelo balão do topo, pelo botão do canto, por qualquer link para um endereço do chat
+ * (`pedirJanelaDoChat`) e pelos endereços antigos das telas de mensagens, que redirecionam
+ * e deixam a intenção num cookie de um minuto (lib/abrir-chat.ts). Lembra se estava aberta
+ * e o que mostrava (localStorage). Busca de novo a cada 15 s só aberta e com a aba visível.
+ * Esc recolhe e devolve o foco à barra. No celular, cada página começa com a janela recolhida.
  */
 export function PainelDeMensagens({ novas }: { novas: number }) {
   const largo = useSyncExternalStore(assinarLargura, () => window.matchMedia(LARGO).matches, () => false);
   const montado = useSyncExternalStore(assinarLargura, () => true, () => false);
   const bruto = useSyncExternalStore(assinarGuardado, lerGuardado, () => '');
-  const { aberto, alvo } = useMemo(() => interpretar(bruto), [bruto]);
+  const guardado = useMemo(() => interpretar(bruto), [bruto]);
+  const { aberto, alvo, nova, grupo } = guardado;
   const caminho = usePathname();
-  const visivel = montado && !telaDoChat(caminho);
+  const visivel = montado;
 
   const [itens, setItens] = useState<ItemDaCaixa[] | null>(null);
   const [conversa, setConversa] = useState<ConversaDoChat | null>(null);
   const [grupos, setGrupos] = useState<GrupoDaNovaMensagem[] | null>(null);
-  const [nova, setNova] = useState(false);
   const [aviso, setAviso] = useState('');
   const [contagem, setContagem] = useState<number | null>(null);
   const [doServidor, setDoServidor] = useState(novas);
@@ -132,7 +141,7 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
         if (r.ok) setConversa(r.dados);
         else {
           setAviso(r.erro);
-          guardar({ aberto: true, alvo: null });
+          guardar({ aberto: true, alvo: null, nova: false, grupo: null });
         }
       })
       .catch(() => {
@@ -167,46 +176,69 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
     el?.focus();
   }, [vista, itens]);
 
-  const abrir = useCallback(() => {
-    guardar({ aberto: true, alvo });
+  /** Abre a janela no que a intenção pede. Lê o estado guardado na hora, para servir a eventos e efeitos. */
+  const abrir = useCallback((intencao: Intencao | null) => {
+    guardar(estadoDa(intencao, interpretar(lerGuardado())));
     pedirConviteDeAvisos();
-    requestAnimationFrame(() => corpo.current?.focus({ preventScroll: true }));
-  }, [alvo]);
+    // A conversa põe o foco no campo dela; nas outras vistas, o foco vai para o corpo.
+    if (!intencao || intencao.tipo === 'lista' || intencao.tipo === 'nova') {
+      requestAnimationFrame(() => corpo.current?.focus({ preventScroll: true }));
+    }
+  }, []);
 
-  // O balão do topo abre o painel (e o painel avisa que atendeu).
+  // Balão do topo e links para endereços do chat pedem a janela (e ela avisa que atendeu).
   useEffect(() => {
     if (!visivel) return;
     function pedido(e: Event) {
       e.preventDefault();
-      abrir();
+      abrir((e as CustomEvent<Intencao | null>).detail ?? null);
     }
     window.addEventListener(EVENTO_ABRIR, pedido);
     return () => window.removeEventListener(EVENTO_ABRIR, pedido);
   }, [visivel, abrir]);
 
+  // A cada página: um endereço antigo do chat pode ter deixado a intenção no cookie. Sem
+  // ela, no celular, a janela começa recolhida (ela ocupa a tela toda e cobriria a página
+  // nova, inclusive depois de um link de dentro dela); o toque no botão volta onde estava.
+  useEffect(() => {
+    if (!visivel) return;
+    const intencao = tomarIntencaoDoCookie();
+    if (intencao) {
+      abrir(intencao);
+      return;
+    }
+    const atual = interpretar(lerGuardado());
+    if (atual.aberto && !window.matchMedia(LARGO).matches) guardar({ ...atual, aberto: false });
+  }, [visivel, caminho, abrir]);
+
   if (!visivel) return null;
 
   function alternar() {
-    guardar({ aberto: !aberto, alvo });
+    guardar({ ...guardado, aberto: !aberto });
     // Abrir o chat é um bom momento para o convite dos avisos no navegador.
     if (!aberto) pedirConviteDeAvisos();
   }
   function recolher() {
-    guardar({ aberto: false, alvo });
+    guardar({ ...guardado, aberto: false });
     barra.current?.focus();
   }
   function abrirConversaNoPainel(a: Alvo) {
     setConversa(null);
     setAviso('');
-    setNova(false);
-    guardar({ aberto: true, alvo: a });
+    guardar({ aberto: true, alvo: a, nova: false, grupo: null });
+  }
+  function abrirNova(grupoId: string | null) {
+    setAviso('');
+    guardar({ aberto: true, alvo: null, nova: true, grupo: grupoId });
   }
   function voltarParaLista() {
     ultimaChave.current = chave;
     setConversa(null);
-    guardar({ aberto: true, alvo: null });
+    guardar({ aberto: true, alvo: null, nova: false, grupo: null });
     void atualizarLista();
   }
+  const doGrupo = grupo && grupos ? grupos.filter((g) => g.grupoId === grupo) : [];
+  const gruposDaNova = doGrupo.length > 0 ? doGrupo : grupos;
 
   return (
     <section
@@ -231,7 +263,7 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
           </button>
         </h2>
         {aberto && vista === 'lista' && (
-          <button type="button" className="chat-icone" aria-label="Nova mensagem" onClick={() => setNova(true)}>
+          <button type="button" className="chat-icone" aria-label="Nova mensagem" onClick={() => abrirNova(null)}>
             <IconeNovaMensagem />
           </button>
         )}
@@ -251,19 +283,28 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
         {aberto && vista === 'nova' && (
           <div className="chat-nova">
             <div className="chat-topo">
-              <button type="button" className="chat-icone" aria-label="Voltar para as conversas" onClick={() => setNova(false)}>
+              <button type="button" className="chat-icone" aria-label="Voltar para as conversas" onClick={voltarParaLista}>
                 <IconeVoltar />
               </button>
               <h3 className="chat-titulo">Nova mensagem</h3>
             </div>
             <div className="chat-rolagem">
-              {grupos ? <EscolherConversa grupos={grupos} aoEscolher={abrirConversaNoPainel} nivel={3} /> : <p className="chat-carregando">Carregando os grupos</p>}
+              {gruposDaNova ? (
+                <>
+                  <EscolherConversa grupos={gruposDaNova} aoEscolher={abrirConversaNoPainel} />
+                  {doGrupo.length > 0 && grupos && grupos.length > 1 && (
+                    <button type="button" className="btn btn-outline btn-small chat-trocar" onClick={() => abrirNova(null)}>Ver todos os grupos</button>
+                  )}
+                </>
+              ) : (
+                <p className="chat-carregando">Carregando os grupos</p>
+              )}
             </div>
           </div>
         )}
         {aberto && vista === 'conversa' && (
           conversa && chave && chaveDoAlvo(conversa.alvo) === chave ? (
-            <Conversa key={chave} inicial={conversa} modo="painel" idDoCampo="chat-painel-texto" voltar={{ aoVoltar: voltarParaLista }} aoTrocar={abrirConversaNoPainel} focarAoAbrir />
+            <Conversa key={chave} inicial={conversa} idDoCampo="chat-painel-texto" aoVoltar={voltarParaLista} aoTrocar={abrirConversaNoPainel} focarAoAbrir />
           ) : (
             <p className="chat-carregando">Abrindo a conversa</p>
           )

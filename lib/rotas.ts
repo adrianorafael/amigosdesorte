@@ -30,6 +30,9 @@ export const rota = {
   casais: (id: string) => `/grupos/${id}/casais`,
   listaDeDesejos: (id: string) => `/grupos/${id}/lista-de-desejos`,
   quemTirei: (id: string) => `/grupos/${id}/quem-tirei`,
+  // O chat não tem tela própria (vive na janela do balão). Estes endereços só redirecionam
+  // para o início do grupo e abrem a janela na conversa certa (lib/abrir-chat.ts); um link
+  // para eles, com JS, abre a janela sem navegar (components/link.tsx).
   mensagens: (id: string) => `/grupos/${id}/mensagens`,
   paraQuemTirei: (id: string) => `/grupos/${id}/mensagens/para-quem-tirei`,
   deQuemMeTirou: (id: string) => `/grupos/${id}/mensagens/de-quem-me-tirou`,
@@ -45,6 +48,7 @@ export const rota = {
   crianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}`,
   editarCrianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}/editar`,
   avisos: () => '/avisos',
+  // Também só redirecionam (para Meus grupos) e abrem a janela do chat na lista ou na nova mensagem.
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',
   minhaConta: () => '/minha-conta',

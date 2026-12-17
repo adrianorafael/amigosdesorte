@@ -1,6 +1,8 @@
 'use client';
 import NextLink, { useLinkStatus } from 'next/link';
 import type { ComponentProps } from 'react';
+import { intencaoDoCaminho } from '@/lib/chat';
+import { pedirJanelaDoChat } from '@/components/chat/sinais';
 
 /** Barra fina no topo enquanto o link espera a próxima página (só aparece se demorar). */
 function Progresso() {
@@ -8,10 +10,26 @@ function Progresso() {
   return pending ? <span className="link-progresso" aria-hidden="true" /> : null;
 }
 
-/** O `Link` do Next com resposta visual enquanto a navegação não termina. */
-export default function Link({ children, ...props }: ComponentProps<typeof NextLink>) {
+/**
+ * O `Link` do Next com resposta visual enquanto a navegação não termina.
+ *
+ * Link para um endereço do chat (avisos, perfil, Quem eu tirei, a porta) não navega: abre a
+ * janela do chat na conversa certa, sem sair da página. Sem pré-carregamento, porque o
+ * endereço só redireciona. Com Ctrl, Cmd, Shift, botão do meio, ou sem a janela na página,
+ * segue o endereço, que redireciona e abre a janela do mesmo jeito.
+ */
+export default function Link({ children, onClick, prefetch, ...props }: ComponentProps<typeof NextLink>) {
+  const intencao = typeof props.href === 'string' ? intencaoDoCaminho(props.href) : null;
   return (
-    <NextLink {...props}>
+    <NextLink
+      {...props}
+      prefetch={intencao ? false : prefetch}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!intencao || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (pedirJanelaDoChat(intencao)) e.preventDefault();
+      }}
+    >
       {children}
       <Progresso />
     </NextLink>

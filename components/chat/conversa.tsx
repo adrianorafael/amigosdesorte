@@ -9,7 +9,7 @@ import { abrirConversa } from '@/actions/chat';
 import { enviarMensagemPrivada, bloquearNasMensagens, desbloquearNasMensagens } from '@/actions/mensagens-privadas';
 import { enviarMensagemAnonima, silenciarConversa } from '@/actions/mensagens';
 import { denunciarMensagem, denunciarMensagemPrivada } from '@/actions/denuncias';
-import { horaDaMensagem, rotaDoAlvo, type Alvo, type ConversaDoChat, type MensagemDoChat } from '@/lib/chat';
+import { horaDaMensagem, type Alvo, type ConversaDoChat, type MensagemDoChat } from '@/lib/chat';
 import { IconeEnviar, IconeVoltar } from './icones-do-chat';
 import { useAtualizacao } from './sinais';
 import { SeloDaConversa } from './selo-da-conversa';
@@ -32,26 +32,24 @@ function campos(alvo: Alvo, extra: Record<string, string> = {}): FormData {
 }
 
 /**
- * Uma conversa no formato de chat: topo com voltar, nome e o menu ⋮ (bloquear, desbloquear,
- * silenciar, com confirmação), balões com bandeira de denúncia nos recebidos, balões (os seus à direita, os da outra pessoa à esquerda) e o campo fixo no
- * rodapé. Serve à tela do celular e ao painel do computador. Envia pelas ações de sempre e
- * busca de novo a cada 15 s com a aba visível; mensagem nova da outra pessoa é anunciada
- * para leitor de tela. Na conversa anônima, nada aqui sabe quem é o outro lado.
+ * Uma conversa no formato de chat, dentro da janela do balão: topo com voltar, nome e o menu ⋮
+ * (bloquear, desbloquear, silenciar, com confirmação), balões (os seus à direita, os da outra
+ * pessoa à esquerda) com bandeira de denúncia nos recebidos, e o campo fixo no rodapé. Envia
+ * pelas ações de sempre e busca de novo a cada 15 s com a aba visível; mensagem nova da outra
+ * pessoa é anunciada para leitor de tela. Na conversa anônima, nada aqui sabe quem é o outro lado.
  */
 export function Conversa({
   inicial,
-  modo,
   idDoCampo,
-  voltar,
+  aoVoltar,
   aoTrocar,
   focarAoAbrir = false,
 }: {
   inicial: ConversaDoChat;
-  modo: 'tela' | 'painel';
   idDoCampo: string;
-  voltar: { href: string } | { aoVoltar: () => void };
-  /** No painel, abre outra conversa sem sair dele. Sem isto, vira link para a tela da conversa. */
-  aoTrocar?: (alvo: Alvo) => void;
+  aoVoltar: () => void;
+  /** Abre outra conversa (a anônima ou a com nome com a mesma pessoa) sem sair da janela. */
+  aoTrocar: (alvo: Alvo) => void;
   focarAoAbrir?: boolean;
 }) {
   const [base, setBase] = useState(inicial);
@@ -74,7 +72,6 @@ export function Conversa({
   const campo = useRef<HTMLInputElement>(null);
   const idTitulo = useId();
   const { alvo } = conversa;
-  const Titulo = modo === 'tela' ? 'h1' : 'h3';
 
   async function recarregar() {
     try {
@@ -204,28 +201,19 @@ export function Conversa({
     });
   }
 
-  const linkDeTroca = (a: Alvo, texto: string) =>
-    aoTrocar ? (
-      <button type="button" className="btn btn-outline btn-small chat-trocar" onClick={() => aoTrocar(a)}>{texto}</button>
-    ) : (
-      <Link className="btn btn-outline btn-small chat-trocar" href={rotaDoAlvo(a)}>{texto}</Link>
-    );
+  const linkDeTroca = (a: Alvo, texto: string) => (
+    <button type="button" className="btn btn-outline btn-small chat-trocar" onClick={() => aoTrocar(a)}>{texto}</button>
+  );
 
   return (
-    <div className={`chat-conversa chat-modo-${modo}`} {...(modo === 'painel' ? { role: 'group', 'aria-labelledby': idTitulo } : {})}>
+    <div className="chat-conversa" role="group" aria-labelledby={idTitulo}>
       <div className="chat-topo">
-        {'href' in voltar ? (
-          <Link className="chat-icone" href={voltar.href} transitionTypes={['nav-back']} aria-label="Voltar para as conversas" title="Voltar para as conversas">
-            <IconeVoltar />
-          </Link>
-        ) : (
-          <button type="button" className="chat-icone" onClick={voltar.aoVoltar} aria-label="Voltar para as conversas" title="Voltar para as conversas">
-            <IconeVoltar />
-          </button>
-        )}
+        <button type="button" className="chat-icone" onClick={aoVoltar} aria-label="Voltar para as conversas" title="Voltar para as conversas">
+          <IconeVoltar />
+        </button>
         <SeloDaConversa titulo={nome} anonima={conversa.anonima} pessoa={conversa.pessoa} />
         <div className="chat-quem">
-          <Titulo className="chat-titulo" id={idTitulo}>{nome}</Titulo>
+          <h3 className="chat-titulo" id={idTitulo}>{nome}</h3>
           <span className="chat-sub">{conversa.anonima ? 'Anônimo · ' : ''}{conversa.grupoNome}</span>
         </div>
         {itensDoMenu.length > 0 && (

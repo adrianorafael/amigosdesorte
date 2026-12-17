@@ -158,14 +158,28 @@ Dois canais, separados de propósito:
 - **Anônimo** (`lib/dados/mensagens-anonimas.ts`, `actions/mensagens.ts`): as duas conversas
   do sorteio, resolvidas pela sessão, sem autor na tabela.
 - **Com nome** (`lib/dados/mensagens-privadas.ts`, `actions/mensagens-privadas.ts`): entre
-  duas pessoas do mesmo grupo, em `/grupos/[id]/mensagens/com/[membroId]`, com bloqueio
-  (`bloqueios_mensagens`) e denúncia. Este canal não lê `atribuicoes` em nenhuma consulta.
+  duas pessoas do mesmo grupo, com bloqueio (`bloqueios_mensagens`) e denúncia. Este canal
+  não lê `atribuicoes` em nenhuma consulta.
 
-A central `/grupos/[id]/mensagens` junta os dois. Só a página consulta o par
-(`lib/dados/segredo.ts`), e só para mudar a linha de quem a pessoa tirou depois de abrir a
-porta: a linha passa a levar ao canal anônimo, com "Mandar com meu nome" ao lado. Para
-qualquer outra pessoa, a lista é igual e na mesma ordem. As conversas ficam no balão do
-topo (chat), não no menu.
+O chat não tem tela própria: os dois canais vivem na janela do balão
+(`components/chat/painel-de-mensagens.tsx`, no layout da área logada), com a lista, a nova
+mensagem (de todos os grupos ou de um só), a conversa, bloquear, silenciar e denunciar. Os
+dados saem de `lib/dados/chat.ts` pelas ações de `actions/chat.ts`. Na nova mensagem, só quem
+tirou alguém e já abriu a porta vê a opção anônima com o nome da pessoa; a lista das pessoas
+com nome é igual e na mesma ordem para todo mundo.
+
+Os endereços antigos (`/mensagens`, `/mensagens/nova`, `/grupos/[id]/mensagens`,
+`/grupos/[id]/mensagens/com/[membroId]`, `.../para-quem-tirei`, `.../de-quem-me-tirou`) são
+rotas (`route.ts`) que só redirecionam: para o início do grupo, ou para Meus grupos. Elas
+gravam a intenção (lista, nova mensagem, conversa) num cookie `abrir-chat` de 60 segundos,
+legível pelo navegador, com a página de destino; só a janela dessa página lê o cookie, apaga
+e abre na conversa certa (`lib/abrir-chat.ts`, `tomarIntencaoDoCookie` em
+`components/chat/sinais.ts`). Cookie e não sessionStorage porque o redirecionamento sai do
+servidor; nada de query string (R15). O cookie leva só o que já estava no endereço, e o
+servidor confere de novo, ao abrir, se a conversa é da pessoa. Pré-carregamento não grava o
+cookie. Com JS, o `Link` do site (`components/link.tsx`) reconhece esses endereços
+(`intencaoDoCaminho` em `lib/chat.ts`) e abre a janela sem navegar; avisos, notificações do
+navegador e quem navega sem JS seguem o endereço.
 
 ## Avisos no navegador (Web Push)
 
@@ -242,7 +256,7 @@ Navegação:
   Minha lista e Quem tirei só para quem participa do sorteio. Das portas, as abas só sabem
   se a própria pessoa já abriu a dela (regra 2). Layout não renderiza de novo ao trocar de
   aba; a contagem do mural some no cliente depois de passar por ele. Subpáginas (`organizacao`,
-  `editar`, `copiar`, `casais`, `chamar-a-turma`, `mensagens`, `amigos-kids`, o perfil em
+  `editar`, `copiar`, `casais`, `chamar-a-turma`, `amigos-kids`, o perfil em
   `participantes/[pessoa]`) não mostram as abas e têm o próprio topo com Voltar
   (`components/voltar-ao-grupo.tsx`; o perfil volta para Turma).
 - **Início do grupo**: contagem e dados da troca, um cartão "Seu próximo passo" com uma

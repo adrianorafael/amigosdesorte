@@ -62,7 +62,7 @@ grupo; quem escreve vem sempre da sessão.
 
 ## Route Handlers
 
-Todos `GET`. Nenhum muda estado, menos os dois indicados.
+Todos `GET`. Nenhum muda estado, menos os dois indicados (os endereços antigos das mensagens só gravam um cookie de navegação).
 
 | Rota | O que faz | Proteção |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ Todos `GET`. Nenhum muda estado, menos os dois indicados.
 | `/grupos/[id]/capa` | Capa para os membros | Sessão e membro |
 | `/administracao/denuncias/[id]/capa` | Capa do grupo denunciado | Administrador |
 | `/minha-conta/exportar-dados` | JSON com os dados da pessoa | Sessão; 5 por dia |
+| `/mensagens`, `/mensagens/nova`, `/grupos/[id]/mensagens`, `/grupos/[id]/mensagens/com/[membroId]`, `/grupos/[id]/mensagens/para-quem-tirei`, `/grupos/[id]/mensagens/de-quem-me-tirou` | Endereços antigos das telas de mensagens (o chat agora só existe na janela do balão). Redirecionam para Meus grupos ou para o início do grupo e gravam o cookie `abrir-chat` (60 s, com a intenção e a página de destino), que a janela lê, apaga e usa para abrir na conversa certa (`lib/abrir-chat.ts`). Id fora do formato redireciona sem cookie | Sessão (proxy). Não leem dados: quem confere se a conversa é da pessoa é `abrirConversa`. Pré-carregamento não grava o cookie |
 | `/sessao-encerrada` | Encerra a sessão local de quem teve a saída forçada pela administração e leva para `/entrar` | Sessão; só limpa o cookie, não muda dados |
 
 Exemplo da tarefa diária no ambiente local:

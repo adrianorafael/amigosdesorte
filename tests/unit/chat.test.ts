@@ -5,7 +5,11 @@ import {
   conversasComNovas,
   horaCurta,
   horaDaMensagem,
+  intencaoDoCaminho,
+  intencaoValida,
   ordenarConversas,
+  rotaDaIntencao,
+  type Intencao,
   previa,
   rotaDoAlvo,
   textoDeNovas,
@@ -33,6 +37,38 @@ describe('chat', () => {
     expect(rotaDoAlvo({ tipo: 'privada', grupoId: G, membroId: P })).toBe(`/grupos/${G}/mensagens/com/${P}`);
     expect(rotaDoAlvo({ tipo: 'anonima', grupoId: G, lado: 'para-quem-tirei' })).toBe(`/grupos/${G}/mensagens/para-quem-tirei`);
     expect(rotaDoAlvo({ tipo: 'anonima', grupoId: G, lado: 'de-quem-me-tirou' })).toBe(`/grupos/${G}/mensagens/de-quem-me-tirou`);
+  });
+
+  it('cada endereço antigo do chat vira a intenção que abre a janela, e volta', () => {
+    const casos: [string, Intencao][] = [
+      ['/mensagens', { tipo: 'lista' }],
+      ['/mensagens/nova', { tipo: 'nova', grupoId: null }],
+      [`/grupos/${G}/mensagens`, { tipo: 'nova', grupoId: G }],
+      [`/grupos/${G}/mensagens/com/${P}`, { tipo: 'privada', grupoId: G, membroId: P }],
+      [`/grupos/${G}/mensagens/para-quem-tirei`, { tipo: 'anonima', grupoId: G, lado: 'para-quem-tirei' }],
+      [`/grupos/${G}/mensagens/de-quem-me-tirou`, { tipo: 'anonima', grupoId: G, lado: 'de-quem-me-tirou' }],
+    ];
+    for (const [caminho, intencao] of casos) {
+      expect(intencaoDoCaminho(caminho)).toEqual(intencao);
+      expect(rotaDaIntencao(intencao)).toBe(caminho);
+    }
+    // Outras páginas, ids fora do formato e lados inventados não abrem nada.
+    expect(intencaoDoCaminho(`/grupos/${G}`)).toBeNull();
+    expect(intencaoDoCaminho(`/grupos/${G}/quem-tirei`)).toBeNull();
+    expect(intencaoDoCaminho(`/grupos/x/mensagens/com/${P}`)).toBeNull();
+    expect(intencaoDoCaminho(`/grupos/${G}/mensagens/com/fulano`)).toBeNull();
+    expect(intencaoDoCaminho(`/grupos/${G}/mensagens/quem-tirou-fulano`)).toBeNull();
+    expect(intencaoDoCaminho('https://outro.site/mensagens')).toBeNull();
+  });
+
+  it('confere a intenção vinda do cookie', () => {
+    expect(intencaoValida({ tipo: 'lista' })).toEqual({ tipo: 'lista' });
+    expect(intencaoValida({ tipo: 'nova' })).toEqual({ tipo: 'nova', grupoId: null });
+    expect(intencaoValida({ tipo: 'nova', grupoId: G })).toEqual({ tipo: 'nova', grupoId: G });
+    expect(intencaoValida({ tipo: 'nova', grupoId: 'x' })).toBeNull();
+    expect(intencaoValida({ tipo: 'anonima', grupoId: G, lado: 'de-quem-me-tirou', membroId: P })).toEqual({ tipo: 'anonima', grupoId: G, lado: 'de-quem-me-tirou' });
+    expect(intencaoValida({ tipo: 'apagar' })).toBeNull();
+    expect(intencaoValida(null)).toBeNull();
   });
 
   it('corta a prévia', () => {
