@@ -7,6 +7,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Ícone do site: caixa de presente vermelha vista de frente, com laço dourado em pé.
 - Navegação refeita: botão Menu sempre à esquerda abre uma gaveta com Meus grupos, as
   funções do grupo (lista de desejos, minha porta, mensagens, chame a turma, organizar),
   outros grupos, criar grupo, Avisos e Ajuda. O apelido fica sempre à direita, sem moldura,
