@@ -719,20 +719,16 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 @media (min-width: 1100px) {
   .topbar.logada { max-width: none; padding-left: 28px; padding-right: 28px; }
   .topbar.logada .botao-menu { display: none; }
-  .barra-lateral { display: block; position: fixed; top: 68px; bottom: 0; left: 0; z-index: 20; width: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 24px; border-right: 1px solid oklch(100% 0 0 / .1); }
+  .barra-lateral { display: block; position: fixed; top: 68px; bottom: 0; left: 0; z-index: 20; width: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 0 24px; background: #fff; color: var(--ink); border-top-right-radius: 20px; }
   body:has(.barra-lateral) main.pagina { margin-left: 260px; }
-  .barra-lateral nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 12px; padding: 8px 14px; border-radius: 10px; font-weight: 600; color: var(--g-text); transition: background-color .15s ease, color .15s ease; }
-  .barra-lateral nav a:hover { background: var(--g2); color: var(--paper); }
-  .barra-lateral nav a.on { background: var(--g2); color: var(--paper); font-weight: 700; box-shadow: inset 3px 0 0 var(--gold); }
-  .barra-lateral nav a small { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--g-text); opacity: .8; }
+  .barra-lateral nav a { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; min-height: 44px; margin: 0 12px; padding: 8px 14px; border-radius: 10px; font-weight: 500; color: var(--ink-2); transition: background-color .15s ease, color .15s ease; }
+  .barra-lateral nav a:hover { background: oklch(96% 0.01 165); color: var(--ink); }
+  .barra-lateral nav a.on { font-weight: 800; color: var(--ink); background: none; }
+  .barra-lateral nav a small { flex-basis: 100%; font-size: 13px; font-weight: 500; color: var(--ink-2); }
   .barra-lateral nav a .n { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--red); color: var(--paper); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
   .barra-lateral nav a .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barra-lateral .gaveta-secao { margin: 14px 26px 4px; padding-top: 12px; border-top: 1px solid oklch(100% 0 0 / .1); color: var(--g-text); opacity: .75; }
-  .barra-lateral .gaveta-secao ~ .gaveta-fim { margin-top: 8px; padding-top: 4px; border-top: 1px solid oklch(100% 0 0 / .1); }
-  .barra-lateral .gaveta-divisa { border: 0; border-top: 1px solid oklch(100% 0 0 / .1); margin: 8px 26px; }
-  .barra-lateral :focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-}
-@media (min-width: 1100px) {
-  .barra-lateral nav a:has(small) { flex-wrap: wrap; row-gap: 0; }
-  .barra-lateral nav a small { flex-basis: 100%; margin-left: 0; }
+  .barra-lateral .gaveta-secao { margin: 14px 26px 4px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .barra-lateral .gaveta-secao ~ .gaveta-fim { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+  .barra-lateral .gaveta-divisa { border: 0; border-top: 1px solid var(--line); margin: 8px 26px; }
+  .barra-lateral :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
 }

@@ -34,7 +34,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   "Cancelar". Subir e descer na lista ficam dentro da folha de edição. Sem JavaScript, a
   folha aparece no fim da página.
 - Menu no computador: a partir de 1100px de largura, o menu fica aberto como barra lateral
-  fixa à esquerda e o botão de três linhas some; abaixo disso, continua a gaveta.
+  fixa à esquerda, branca, e o botão de três linhas some; a página atual aparece em negrito,
+  sem fundo nem contorno. Abaixo disso, continua a gaveta.
 - Quem está no grupo: cada pessoa aparece com a inicial num círculo, o apelido em negrito,
   o nome completo menor e, à direita, um selo "lista pronta" (verde) ou "sem lista ainda"
   (vermelho); no celular o selo desce para baixo do nome. "(você)" e "organiza" ficam junto
