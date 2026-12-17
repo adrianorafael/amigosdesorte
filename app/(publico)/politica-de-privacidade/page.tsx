@@ -20,7 +20,7 @@ const campos: [string, string, string][] = [
   ['Celulares cadastrados por quem organiza um grupo, e quem entrou com cada um', 'Saber quem pode entrar pelo celular naquele grupo. Só quem organiza vê', 'Até quem organiza tirar o número da lista, a pessoa excluir a conta, o grupo ser excluído ou 90 dias depois do fim do grupo'],
   ['Participação em grupos', 'Funcionamento do grupo', 'Até você sair, ser removido, o grupo ser excluído ou a conta ser excluída'],
   ['Lista de desejos', 'Orientar o presente', 'Apagada quando você sai do grupo ou exclui a conta'],
-  ['Recados do mural', 'Combinar a troca', 'Ficam no grupo; sem o seu nome depois da exclusão da conta'],
+  ['Posts, comentários e curtidas do mural', 'Combinar a troca', 'Ficam no grupo; sem o seu nome depois da exclusão da conta'],
   ['Quem você tirou no sorteio', 'Você saber quem tirou; evitar repetir o par no ano seguinte', '24 meses depois do fim do grupo, ou quando o sorteio é desfeito'],
   ['Mensagens anônimas (guardadas cifradas)', 'Tirar dúvidas sobre o presente', '90 dias depois do fim do grupo, ou quando o sorteio é desfeito'],
   ['Mensagens com nome entre pessoas do grupo (guardadas cifradas)', 'Conversar com alguém da turma', '90 dias depois do fim do grupo, ou quando você ou a outra pessoa exclui a conta'],

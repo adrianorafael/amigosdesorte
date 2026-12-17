@@ -1,17 +1,15 @@
 'use server';
-/** Lista de desejos, mural e casais que não se tiram. */
+/** Lista de desejos e casais que não se tiram. O mural fica em actions/mural.ts. */
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { sql } from '@/lib/db';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { reaisParaCentavos } from '@/lib/esquemas/grupo';
-import { consumir, MINUTO } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
-import { ERRO_INESPERADO, ERRO_LIMITE, errosPorCampo, type Resultado } from '@/lib/resultado';
+import { ERRO_INESPERADO, errosPorCampo, type Resultado } from '@/lib/resultado';
 
 const esquemaDesejo = z.object({
   titulo: z.string().trim().min(1, 'Escreva o que você quer ganhar.').max(80, 'Use até 80 caracteres.'),
@@ -98,39 +96,6 @@ export async function reordenarDesejos(_: Resultado | null, dados: FormData): Pr
     }
   });
   revalidatePath(rota.listaDeDesejos(grupoId));
-  return { ok: true };
-}
-
-/** Recado no mural (RN-24): texto puro, 1 a 500, 10 por minuto. */
-export async function publicarRecado(_: Resultado | null, dados: FormData): Promise<Resultado> {
-  const grupoId = uuidDe(dados, 'grupoId');
-  if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirMembro(grupoId);
-  const recado = texto(dados, 'texto').trim();
-  const recusa = await recusaDeEscrita(sessao.usuarioId);
-  if (recusa) return { erro: recusa };
-  if (recado.length < 1) return { erro: 'Escreva alguma coisa antes de enviar.' };
-  if (recado.length > 500) return { erro: 'O recado passou de 500 caracteres. Encurte um pouco.' };
-  const g = await lerGrupo(grupoId);
-  if (g?.status === 'encerrado') return { erro: 'Este grupo já foi encerrado. O mural fica só para leitura.' };
-  if (!(await consumir(`recado:${sessao.usuarioId}`, 10, MINUTO))) return { erro: ERRO_LIMITE };
-  await sql`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupoId}, ${sessao.usuarioId}, ${recado})`;
-  revalidatePath(rota.grupo(grupoId));
-  revalidatePath(rota.mural(grupoId));
-  return { ok: true };
-}
-
-/** Apaga o próprio recado; a organizadora apaga qualquer um (RLS também confere). */
-export async function apagarRecado(_: Resultado | null, dados: FormData): Promise<Resultado> {
-  const grupoId = uuidDe(dados, 'grupoId');
-  const id = Number(texto(dados, 'id'));
-  if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
-  await exigirMembro(grupoId);
-  const supabase = await criarClienteServidor();
-  const { error } = await supabase.from('mural_recados').delete().eq('id', id).eq('grupo_id', grupoId);
-  if (error) return { erro: ERRO_INESPERADO };
-  revalidatePath(rota.grupo(grupoId));
-  revalidatePath(rota.mural(grupoId));
   return { ok: true };
 }
 

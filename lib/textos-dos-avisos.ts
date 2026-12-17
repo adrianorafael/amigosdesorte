@@ -52,8 +52,8 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       const ate = typeof a.dados.ate === 'string' ? formatarData(hojeEmSaoPaulo(new Date(a.dados.ate))) : null;
       return {
         texto: ate
-          ? `O envio de recados e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e a sua porta.`
-          : 'O envio de recados e mensagens da sua conta está pausado. Você continua vendo seus grupos e a sua porta.',
+          ? `O envio de posts e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e a sua porta.`
+          : 'O envio de posts e mensagens da sua conta está pausado. Você continua vendo seus grupos e a sua porta.',
         link: null,
       };
     }

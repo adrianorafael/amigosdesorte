@@ -7,6 +7,23 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Mural como feed, fatia 2: o mural mostra os posts do mais novo para o mais antigo, 20 por
+  vez, com "Ver posts anteriores" (ação `carregarPostsAnteriores`, cursor pelo id, sem query
+  string), avatar, apelido com link para o perfil e há quanto tempo (RF-257). O campo de
+  escrever aceita até 1.000 caracteres, com contador, os botões **B** e *I*, Ctrl+B e Ctrl+I, e
+  uma grade de 64 emojis (RF-258 a RF-260). O texto é guardado como a pessoa escreveu e um
+  analisador próprio (`lib/texto-do-mural.ts`) monta negrito, itálico e quebra de linha em
+  elementos React; HTML, link e qualquer outra coisa ficam como texto (RN-255). Quem organiza
+  fixa um post de qualquer pessoa pelo ⋮ ("Fixar no topo"), um por grupo, com o selo "Fixado
+  por quem organiza", e desafixa (RF-266, RF-267). Post novo avisa os outros membros
+  (`mural_post`, numa só inserção com `insert ... select`, RF-268) e fixar avisa o grupo
+  (`mural_fixado`, RF-271). Limite de 20 posts por hora por pessoa em cada grupo (RN-258).
+  Esqueleto de três posts enquanto o feed carrega. Ações novas em `actions/mural.ts`
+  (`publicarPost`, `apagarPost`, `carregarPostsAnteriores`, `fixarNoTopo`, `desafixar`), no
+  lugar de `publicarRecado` e `apagarRecado`. Na tela, "recado" passa a ser "post". Migração
+  `20261218000070_mural_feed` (expandir): `mural_recados.fixado_em`, índice único de um fixado
+  por grupo e o `check` do texto de 1 a 1.400 caracteres (1.000 à vista, mais as marcações
+  `@[id]`).
 - Mural como feed e escolha dos avisos (spec 0006, aprovada em 18/12/2026), fatia 1: em
   `/minha-conta/avisos`, "O que avisar", uma linha por tipo de aviso (posts novos, marcações,
   comentários, curtidas e post fixado no mural, mensagens privadas e anônimas, sorteio,

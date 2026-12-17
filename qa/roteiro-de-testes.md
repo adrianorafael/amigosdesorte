@@ -802,6 +802,59 @@ no aparelho em Minha conta, "Avisos no navegador".
 5. Desligue a internet e toque numa caixa. **Confira:** a caixa volta como estava e aparece o
    motivo.
 
+### 0006 CT-241 · Post com formatação
+1. Como Ana, abra o Mural. **Confira:** "Ninguém postou ainda. Combine o lugar e a hora por
+   aqui." num grupo sem posts.
+2. Escreva `Troca no sábado`, selecione "sábado" e toque em **B**; depois escreva ` _às 20h_`,
+   pule uma linha, escreva `Tragam <b>doce</b>` e escolha a árvore de Natal no botão de emoji.
+   **Confira:** o contador "N de 1.000 caracteres".
+3. Toque em "Publicar". **Confira:** "sábado" em negrito, "às 20h" em itálico, a quebra de
+   linha, a árvore, e `<b>doce</b>` aparecendo como texto, sem negrito. O campo volta vazio.
+4. No computador, abra a grade de emojis e ande pelas setas; Escape fecha e volta ao botão.
+
+### 0006 CT-243 · Post novo avisa os outros
+1. Depois do CT-241, como Carla e como Bruno, abra o sino. **Confira:** "Ana postou no mural
+   de {grupo}.", que leva ao mural. Como Ana, nenhum aviso do próprio post.
+2. Com os avisos no navegador ligados, confira a notificação: "Novidade no mural de {grupo}.",
+   sem nome e sem o texto do post.
+
+### 0006 CT-248 · O que avisar com posts novos
+1. Como Bruno, em "O que avisar", desmarque "Posts novos no mural: no site". Como Carla,
+   publique um post. **Confira:** o Bruno não recebe aviso no sino; a Ana recebe.
+2. Como Bruno, marque de novo "no site" e desmarque "no navegador". Como Carla, publique
+   outro. **Confira:** o aviso aparece no sino do Bruno e nenhuma notificação chega no
+   aparelho dele.
+
+### 0006 CT-246 · Fixar no topo
+1. Como Ana (organiza), no ⋮ de um post da Carla, toque em "Fixar no topo" e confirme.
+   **Confira:** o post acima do feed com "Fixado por quem organiza", sem repetir na lista; a
+   Carla e o Bruno recebem "Quem organiza {grupo} fixou um post no topo do mural.".
+2. Fixe outro post. **Confira:** o novo fica no topo e o anterior volta para a lista.
+3. No ⋮ do fixado, toque em "Desafixar". **Confira:** nenhum post no topo.
+
+### 0006 CT-247 · Participante não fixa
+1. Como Carla, abra o ⋮ de um post dela. **Confira:** só "Apagar post", sem "Fixar no topo".
+   Num post do Bruno, a Carla não tem o ⋮.
+2. Pelas ferramentas do navegador, chame a ação de fixar com a sessão da Carla. **Confira:**
+   recusada (página não encontrada) e nada muda.
+
+### 0006 CT-250 · Ver posts anteriores
+1. Num grupo com 45 posts, abra o Mural. **Confira:** 20 posts e "Ver posts anteriores".
+2. Toque duas vezes. **Confira:** 40 e depois 45 posts, nenhum repetido, e o botão some.
+
+### 0006 RN-259 · Grupo encerrado
+1. Encerre o grupo e abra o Mural. **Confira:** "O mural fica só para leitura.", sem campo de
+   escrever, sem ⋮, e os posts continuam aparecendo.
+
+### 0006 CT-INT-020 · O analisador do texto
+1. Rode `npm test -- texto-do-mural`. **Confira:** os casos de `**a**`, `_a_`, marcas sem par,
+   marcas aninhadas, `@[id]` válido, inválido e de quem saiu, HTML e `javascript:` passam.
+
+### 0006 CT-MIG-015 · A migração com o código anterior
+1. Em homologação, aplique `20261218000060_preferencias_avisos` e
+   `20261218000070_mural_feed` com a versão anterior do site no ar. **Confira:** o mural antigo
+   lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

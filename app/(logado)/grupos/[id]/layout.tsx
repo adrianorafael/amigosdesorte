@@ -29,7 +29,7 @@ export default async function LayoutDoGrupo({ children, params }: { children: Re
       rotulo: 'Sair do grupo', perigo: true,
       confirmar: {
         acao: sairDoGrupo, campos: { grupoId: id }, titulo: 'Sair do grupo?', botao: 'Sair do grupo', enviando: 'Saindo',
-        texto: <p>Sua lista de desejos neste grupo é apagada. Seus recados ficam no mural.</p>,
+        texto: <p>Sua lista de desejos neste grupo é apagada. Seus posts ficam no mural.</p>,
       },
     }]} />
   ) : null;

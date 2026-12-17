@@ -82,7 +82,7 @@ test('RF-256: as iniciais aparecem em Turma, no menu da conta, no mural e no cha
   await expect(ana.locator('.menu-conta summary .avatar-pessoa')).toHaveText(daAna);
 
   await ana.goto(`/grupos/${grupoId}/mural`);
-  await expect(ana.locator('.recado').filter({ hasText: 'Eu levo o panetone' }).locator('.avatar-pessoa')).toHaveText(daCarla);
+  await expect(ana.locator('.post-mural').filter({ hasText: 'Eu levo o panetone' }).locator('.avatar-pessoa')).toHaveText(daCarla);
 
   await ana.goto('/mensagens/nova');
   const secao = ana.locator('section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
