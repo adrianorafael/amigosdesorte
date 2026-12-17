@@ -55,6 +55,31 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
   coroa, flor, vidro de esmalte e espelho de mão (32 no total). Migração
   `20261218000055_mais_avatares` (expandir).
+- Mural como feed, fatia 4: digitar `@` no campo do post ou do comentário abre a lista de
+  quem está no grupo, filtrada pelo que vem depois, sem diferença de acento e maiúscula; setas
+  andam, Enter, Tab ou toque escolhe e Escape fecha. A lista é um `listbox` ligado ao campo por
+  `aria-controls` e `aria-activedescendant`, com o total lido pelo leitor de tela (RF-261). O
+  servidor troca o "@Apelido" escolhido por `@[id]` só se a pessoa ainda é do grupo, até 10 por
+  texto (RN-256). O post mostra "@Apelido" com link para o perfil, e quem saiu aparece como
+  "@alguém que saiu", sem link (RN-257). Quem é marcado recebe `mural_mencao` no lugar do aviso
+  de post novo ou de comentário (RF-269, RN-260). Migração `20261218000090_mencoes`
+  (expandir): tabela `mural_mencoes`, só do servidor, com RLS ligada e sem grant.
+- Mural como feed, fatia 3: cada post tem o coração de curtir (`aria-pressed`, liga e desliga
+  na hora e volta como estava se o servidor recusa) e o total, que abre quem curtiu (RF-262).
+  Os 2 comentários mais recentes aparecem embaixo do post, com "Ver os N comentários" para
+  abrir todos, e um campo de comentar de até 500 caracteres com **B**, *I* e emoji (RF-263).
+  Quem escreveu apaga o próprio comentário, quem organiza apaga qualquer um, e os outros
+  denunciam pela bandeirinha (tipo de denúncia `comentario`, RF-264). Curtir avisa quem postou
+  uma vez só por pessoa (`mural_curtida`, chave única), comentar avisa quem postou
+  (`mural_comentario`), e quem for marcado num comentário recebe a marcação no lugar
+  (RF-269, RF-270, RN-260). Limites de 60 comentários e 300 curtidas por hora por pessoa em cada
+  grupo (RN-258). Ações novas em `actions/mural.ts`: `curtir`, `verQuemCurtiu`,
+  `verComentarios`, `comentar` e `apagarComentario`. Os comentários entram na exportação dos
+  dados e, ao juntar a conta de convidado, comentários e curtidas passam para a conta completa.
+  Migração `20261218000080_curtidas_e_comentarios` (expandir): tabelas `mural_comentarios` e
+  `mural_curtidas` com RLS (membros leem; apagar comentário só autora ou quem organiza; escrita
+  só pelo servidor), os totais `mural_recados.total_curtidas` e `total_comentarios` mantidos
+  por gatilho, e o tipo `comentario` no `check` de `denuncias.tipo`.
 - Mural como feed, fatia 2: o mural mostra os posts do mais novo para o mais antigo, 20 por
   vez, com "Ver posts anteriores" (ação `carregarPostsAnteriores`, cursor pelo id, sem query
   string), avatar, apelido com link para o perfil e há quanto tempo (RF-257). O campo de
@@ -416,6 +441,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 - Amigos Kids, dividir o cuidado: o aviso de convite já respondido ou cancelado diz isso e
   perde os botões; em "Dados de Alice", "Convite enviado para Carla." fica na tela até a
   resposta.
+- A página de avisos e o sino não quebram mais com um tipo de aviso que a versão no ar não
+  conhece (gravado por uma versão mais nova, antes de um rollback): aparece "Novidade em
+  {grupo}.".
 - `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
   conta (spec 0004).
 

@@ -4,7 +4,7 @@ import { sql } from '@/lib/db';
 
 export type DenunciaAberta = {
   id: number;
-  tipo: 'grupo' | 'mensagem_anonima' | 'recado' | 'mensagem_privada';
+  tipo: 'grupo' | 'mensagem_anonima' | 'recado' | 'comentario' | 'mensagem_privada';
   motivo: string;
   alvoTexto: string | null;
   criadoEm: Date;

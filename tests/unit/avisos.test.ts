@@ -28,3 +28,10 @@ describe('avisos de mensagem', () => {
     expect(rota.conversaPrivada(G, CARLA)).toMatch(/^\/grupos\/[0-9a-f-]{36}\/mensagens\/com\/[0-9a-f-]{36}$/);
   });
 });
+
+describe('aviso de tipo desconhecido', () => {
+  it('gravado por uma versão mais nova, vira um texto neutro em vez de quebrar a página', () => {
+    const t = textoDoAviso(aviso('tipo_de_outra_versao' as AvisoLido['tipo'], { grupo: 'Natal' }));
+    expect(t).toEqual({ texto: 'Tem novidade em Natal.', link: rota.grupo(G) });
+  });
+});

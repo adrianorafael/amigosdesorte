@@ -16,7 +16,7 @@ export default async function Mural({ params }: { params: Promise<{ id: string }
   const { sessao, membro } = await exigirMembro(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
-  const [pagina, fixado, pessoas] = await Promise.all([listarPosts(id), lerPostFixado(id), pessoasDoGrupo(id)]);
+  const [pagina, fixado, pessoas] = await Promise.all([listarPosts(id, sessao.usuarioId), lerPostFixado(id, sessao.usuarioId), pessoasDoGrupo(id)]);
   await marcarMuralVisto(id, sessao.usuarioId);
   return (
     <div className="tela-grupo">

@@ -96,12 +96,12 @@ function motivoDaDenuncia(dados: FormData): string {
   return [rotulo, livre].filter(Boolean).join(': ').slice(0, 500);
 }
 
-const TIPOS_DO_BOTAO = ['grupo', 'capa', 'recado', 'apelido', 'desejo', 'mensagem_anonima', 'mensagem_privada'] as const;
+const TIPOS_DO_BOTAO = ['grupo', 'capa', 'recado', 'comentario', 'apelido', 'desejo', 'mensagem_anonima', 'mensagem_privada'] as const;
 type TipoDoBotao = (typeof TIPOS_DO_BOTAO)[number];
 
 /**
  * O botão de denunciar ao lado de tudo que pode ser denunciado (BotaoDenunciar). Quem é
- * denunciado nunca sabe quem denunciou. Denúncia de desejo não guarda quem denunciou nem de
+ * denunciado nunca sabe quem denunciou. Post e comentário do mural copiam o texto. Denúncia de desejo não guarda quem denunciou nem de
  * quem é a lista (as duas pontas juntas seriam o par); denúncia de mensagem anônima nunca
  * guarda o autor. Mesma resposta neutra em todos os casos.
  */
@@ -144,6 +144,19 @@ export async function denunciarItem(estado: Resultado | null, dados: FormData): 
     await sql`
       insert into public.denuncias (tipo, grupo_id, alvo_id, alvo_texto, motivo, denunciante_id, denunciado_id)
       values ('recado', ${grupoId}, ${id}, ${r.texto.slice(0, 500)}, ${motivo}, ${sessao.usuarioId}, ${r.autor_id})
+    `;
+    return { ok: true };
+  }
+  if (tipo === 'comentario') {
+    // Spec 0006, RF-265: como o post, copia o texto e guarda quem escreveu.
+    if (!Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
+    const [c] = await sql<{ texto: string; autor_id: string | null }[]>`
+      select texto, autor_id from public.mural_comentarios where id = ${id} and grupo_id = ${grupoId}
+    `;
+    if (!c) return { ok: true };
+    await sql`
+      insert into public.denuncias (tipo, grupo_id, alvo_id, alvo_texto, motivo, denunciante_id, denunciado_id)
+      values ('comentario', ${grupoId}, ${id}, ${c.texto.slice(0, 500)}, ${motivo}, ${sessao.usuarioId}, ${c.autor_id})
     `;
     return { ok: true };
   }

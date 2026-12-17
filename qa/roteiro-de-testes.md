@@ -892,6 +892,57 @@ no aparelho em Minha conta, "Avisos no navegador".
 1. Num grupo com 45 posts, abra o Mural. **Confira:** 20 posts e "Ver posts anteriores".
 2. Toque duas vezes. **Confira:** 40 e depois 45 posts, nenhum repetido, e o botão some.
 
+### 0006 CT-242 · Marcar com @
+1. Como Ana, no campo do mural, digite `Oi @br`. **Confira:** a lista abre com o Bruno; a
+   própria Ana não aparece. Toque Enter. **Confira:** o campo fica `Oi @Bruno `.
+2. Digite `e @` e depois Escape. **Confira:** a lista fecha sem escolher ninguém. Apague o `@`,
+   termine o texto e publique. **Confira:** "@Bruno" em destaque, que leva ao perfil dele.
+3. Como Bruno, abra o sino. **Confira:** "Ana marcou você no mural de {grupo}." e nenhum aviso
+   de post novo por esse post. A Carla recebe o de post novo.
+4. Como Carla, comente nesse post `Valeu @an` e escolha a Ana com Tab. **Confira:** a Ana
+   recebe a marcação, e não o aviso de comentário.
+5. Com o leitor de tela, ande pela lista com as setas. **Confira:** ele lê o nome da pessoa
+   em destaque e quantas pessoas estão na lista.
+
+### 0006 CT-SEC-216 · @ de quem não é do grupo
+1. Como Carla, publique `Forjado @[{id de alguém de fora do grupo}]`, e pelas ferramentas do
+   navegador troque o campo escondido `marcacoes` pelo id de fora com o apelido "Bruno".
+   **Confira:** o post mostra o id como texto, sem destaque, e ninguém recebe aviso.
+2. Num post antigo que marcou alguém que depois saiu do grupo. **Confira:** "@alguém que
+   saiu", sem link.
+
+### 0006 CT-244 · Curtir
+1. Como Carla, toque no coração de um post do Bruno. **Confira:** o coração cheio e "1
+   curtida". Toque de novo: o coração vazio e "Curtir". Toque mais uma vez: "1 curtida".
+   **Confira:** o Bruno tem um aviso só, "Carla curtiu o seu post no mural de {grupo}.".
+2. Como Ana, curta o mesmo post e toque em "2 curtidas". **Confira:** a lista com a Ana e a
+   Carla. Curtir o próprio post não avisa ninguém.
+3. Com o leitor de tela, confira que o coração diz "Curtir o post de Bruno" e se está marcado.
+
+### 0006 CT-245 · Comentar
+1. Como Carla, num post do Bruno, escreva `Eu **levo** o refri` em "Escreva um comentário" e
+   toque em "Comentar". **Confira:** o comentário embaixo do post com "levo" em negrito, e o
+   campo vazio. O Bruno recebe "Carla comentou o seu post no mural de {grupo}.".
+2. Com mais de 2 comentários no post, recarregue. **Confira:** só os 2 mais recentes e "Ver os
+   N comentários"; ao tocar, todos aparecem, do mais antigo para o mais novo.
+
+### 0006 CT-249 · Apagar comentário e post
+1. Como Ana (organiza), toque na lixeira do comentário da Carla e confirme "Apagar
+   comentário". **Confira:** ele some.
+2. Como Carla, num comentário da Ana. **Confira:** só a bandeirinha de denunciar, sem lixeira.
+3. Como Bruno, apague o próprio post no ⋮. **Confira:** o post some, e com ele os comentários
+   e as curtidas.
+
+### 0006 CT-SEC-217 · Comentários e curtidas só no grupo
+1. Rode `npm run test:rls -- mural-e-avisos`. **Confira:** quem é de fora e anon não leem
+   comentários nem curtidas; ninguém lê marcações pela API, nem quem foi marcado; ninguém comenta, curte ou edita pela API; apagar comentário alheio
+   não pega e quem organiza apaga.
+
+### 0006 CT-SEC-219 · Limites do mural
+1. Como Carla, faça mais de 60 comentários numa hora no mesmo grupo (ou preencha os limites no
+   banco local). **Confira:** "Muitas tentativas. Espere alguns minutos e tente de novo." e
+   nada gravado. O mesmo para curtidas, acima de 300 por hora; o coração volta como estava.
+
 ### 0006 RN-259 · Grupo encerrado
 1. Encerre o grupo e abra o Mural. **Confira:** "O mural fica só para leitura.", sem campo de
    escrever, sem ⋮, e os posts continuam aparecendo.
@@ -901,8 +952,9 @@ no aparelho em Minha conta, "Avisos no navegador".
    marcas aninhadas, `@[id]` válido, inválido e de quem saiu, HTML e `javascript:` passam.
 
 ### 0006 CT-MIG-015 · A migração com o código anterior
-1. Em homologação, aplique `20261218000060_preferencias_avisos` e
-   `20261218000070_mural_feed` com a versão anterior do site no ar. **Confira:** o mural antigo
+1. Em homologação, aplique `20261218000060_preferencias_avisos`,
+   `20261218000070_mural_feed`, `20261218000080_curtidas_e_comentarios` e
+   `20261218000090_mencoes` com a versão anterior do site no ar. **Confira:** o mural antigo
    lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
 
 ## Acessibilidade e desempenho (a cada release)

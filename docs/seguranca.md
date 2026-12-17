@@ -80,6 +80,14 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos), `tests/rl
   clicável no texto (golpe por link é o risco maior num grupo de família). Marcação de quem
   não é do grupo vira texto no servidor e não avisa ninguém. A notificação no navegador nunca
   leva o texto nem o nome de quem postou.
+- Comentários e curtidas (spec 0006): RLS deixa só quem é do grupo ler; ninguém grava pela
+  API (sem grant de `insert` nem `update`), o servidor grava pela via 2 conferindo a sessão e o
+  grupo. Apagar comentário pela via 1, e a política só deixa quem escreveu ou quem organiza.
+  Limites de 60 comentários e 300 curtidas por hora por pessoa em cada grupo.
+- Marcações com @ (spec 0006): o editor manda o "@Apelido" escolhido e o id num campo
+  escondido; o servidor só troca por `@[id]` quem é membro do grupo na hora, e `@[id]` digitado
+  ou forjado de quem não é vira texto, sem aviso (CT-SEC-216). `mural_mencoes` não é lida nem
+  gravada pela API.
 - Logs sem código de convite, par, texto de mensagem, e-mail ou IP cru.
 - Limites de taxa na tabela `eventos_limite`, com o IP só como hash com sal. Contar e gravar
   rodam numa transação com trava por chave (`pg_advisory_xact_lock`), sem corrida.

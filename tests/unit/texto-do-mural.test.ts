@@ -1,6 +1,6 @@
 /** CT-INT-020: o analisador do texto do mural (spec 0006, RN-255 e RN-256). */
 import { describe, expect, it } from 'vitest';
-import { analisarTexto, envolverSelecao, idsMarcados, marcarNoTexto, normalizarTexto, totalDeMarcacoes, type NoDoTexto } from '@/lib/texto-do-mural';
+import { analisarTexto, arrobaNoCursor, envolverSelecao, filtrarPorApelido, idsMarcados, marcarNoTexto, normalizarTexto, totalDeMarcacoes, type NoDoTexto } from '@/lib/texto-do-mural';
 
 const ANA = '11111111-1111-4111-8111-111111111111';
 const BIA = '22222222-2222-4222-8222-222222222222';
@@ -101,5 +101,24 @@ describe('editor', () => {
 
   it('normaliza quebras e linhas em branco', () => {
     expect(normalizarTexto('  a  \r\n\r\n\r\n\r\nb \n')).toBe('a\n\nb');
+  });
+});
+
+describe('lista do @ (RF-261)', () => {
+  it('acha o @ no começo ou depois de espaço, até o cursor', () => {
+    expect(arrobaNoCursor('@', 1)).toEqual({ inicio: 0, busca: '' });
+    expect(arrobaNoCursor('oi @Ca', 6)).toEqual({ inicio: 3, busca: 'Ca' });
+    expect(arrobaNoCursor('oi @Tia Lu', 10)).toEqual({ inicio: 3, busca: 'Tia Lu' });
+    expect(arrobaNoCursor('ana@example', 11)).toBeNull();
+    expect(arrobaNoCursor('oi @Ca\nmais', 11)).toBeNull();
+    expect(arrobaNoCursor('oi @Ca e', 3)).toBeNull();
+  });
+
+  it('filtra pelo apelido sem acento nem maiúscula, quem começa primeiro', () => {
+    const p = [{ apelido: 'Mariana' }, { apelido: 'Ana' }, { apelido: 'Álvaro' }, { apelido: 'Bruno' }];
+    expect(filtrarPorApelido(p, 'an').map((x) => x.apelido)).toEqual(['Ana', 'Mariana']);
+    expect(filtrarPorApelido(p, 'alv').map((x) => x.apelido)).toEqual(['Álvaro']);
+    expect(filtrarPorApelido(p, '')).toHaveLength(4);
+    expect(filtrarPorApelido(p, 'zz')).toEqual([]);
   });
 });

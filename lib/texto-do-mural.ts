@@ -178,3 +178,37 @@ export function envolverSelecao(texto: string, inicio: number, fim: number, marc
   const novo = texto.slice(0, a) + marca + texto.slice(a, b) + marca + texto.slice(b);
   return { texto: novo, inicio: a + marca.length, fim: b + marca.length };
 }
+
+/**
+ * O @ que a pessoa está digitando (RF-261): o `@` no começo do texto ou depois de espaço, com
+ * até 30 caracteres depois dele, sem quebra de linha, até o cursor.
+ *
+ * @returns onde o `@` está e o que vem depois dele, ou null se o cursor não está num @
+ */
+export function arrobaNoCursor(texto: string, cursor: number): { inicio: number; busca: string } | null {
+  const antes = texto.slice(0, cursor);
+  const m = /(^|\s)@([^\n@[\]]{0,30})$/u.exec(antes);
+  if (!m) return null;
+  return { inicio: m.index + m[1]!.length, busca: m[2]! };
+}
+
+function semAcento(s: string): string {
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+}
+
+/**
+ * Quem aparece na lista do @: apelido que começa com a busca primeiro, depois os que têm a
+ * busca no meio, sem diferença de acento e maiúscula. No máximo 8.
+ */
+export function filtrarPorApelido<T extends { apelido: string }>(pessoas: readonly T[], busca: string): T[] {
+  const b = semAcento(busca.trim());
+  if (!b) return pessoas.slice(0, 8);
+  const comeca: T[] = [];
+  const contem: T[] = [];
+  for (const p of pessoas) {
+    const a = semAcento(p.apelido);
+    if (a.startsWith(b)) comeca.push(p);
+    else if (a.includes(b)) contem.push(p);
+  }
+  return [...comeca, ...contem].slice(0, 8);
+}

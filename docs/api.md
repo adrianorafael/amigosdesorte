@@ -32,6 +32,10 @@ grupo; quem escreve vem sempre da sessão.
 | `apagarPost` | `mural.ts` | Autora ou quem organiza (RLS `mural_delete` confere de novo), grupo não encerrado | |
 | `carregarPostsAnteriores` | `mural.ts` | Membro, só leitura: 20 posts antes do id dado | 600/hora por pessoa (`mural-leitura:`) |
 | `fixarNoTopo`, `desafixar` | `mural.ts` | Quem organiza (`exigirOrganizador`), grupo não encerrado. Um fixado por grupo | Fixar: 30/hora por grupo |
+| `curtir` | `mural.ts` | Membro, grupo não encerrado, sem restrição na conta. Liga ou desliga a curtida e devolve o estado e o total; avisa quem postou uma vez só | 300/hora por pessoa em cada grupo (só curtida nova conta) |
+| `verQuemCurtiu`, `verComentarios` | `mural.ts` | Membro, só leitura, de um post do próprio grupo | 600/hora por pessoa (`mural-leitura:`) |
+| `comentar` | `mural.ts` | Membro, grupo não encerrado, sem restrição na conta. Até 500 caracteres à vista, com `**`, `_` e `@[id]` (de quem não é do grupo vira texto). Avisa quem postou e quem foi marcado | 60/hora por pessoa em cada grupo |
+| `apagarComentario` | `mural.ts` | Quem escreveu ou quem organiza (RLS `mural_comentarios_delete` confere), grupo não encerrado | |
 | `salvarCasal`, `apagarCasal` | `conteudo.ts` | Organizadora, antes do sorteio | 100 pares |
 | `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | Sortear: 5 a cada 24 h; desfazer: 10 a cada 24 h. A resposta traz só o número do sorteio, nunca se a regra do ano passado valeu |
 | `abrirPorta` | `porta.ts` | Quem tirou (via 1) | |
@@ -56,7 +60,7 @@ grupo; quem escreve vem sempre da sessão.
 | `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP; código que não existe soma nos códigos errados e recebe o mesmo sucesso, sem gravar nada |
 | `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
 | `denunciarMensagemPrivada` | `denuncias.ts` | Quem recebeu a mensagem com nome, ainda no grupo. Copia só o texto | 5/hora por IP |
-| `denunciarItem` | `denuncias.ts` | Logada, sobre um item que ela vê (post do mural, grupo, desejo de quem ela tirou, apelido, capa). Quem denuncia um desejo não fica gravado, nem a dona do desejo | 5/hora por IP e 10/hora por pessoa |
+| `denunciarItem` | `denuncias.ts` | Logada, sobre um item que ela vê (post ou comentário do mural, grupo, desejo de quem ela tirou, apelido, capa). Quem denuncia um desejo não fica gravado, nem a dona do desejo | 5/hora por IP e 10/hora por pessoa |
 | `resolverDenuncia` | `denuncias.ts` | Administrador, conferido no Supabase Auth a cada chamada | |
 | `enviarAtendimento` | `fale-conosco.ts` | Qualquer pessoa. Sem login, só os assuntos conta e LGPD, com e-mail de contato | Sem login: 3/hora e 10/dia por IP; logada: 5/hora e 20/dia por pessoa |
 | `consultarPessoa` | `admin-usuarios.ts` | Administrador. Busca por e-mail exato ou id, com motivo; toda consulta vai para a auditoria | 30/hora e 200/dia por administrador |

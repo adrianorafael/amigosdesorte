@@ -226,3 +226,235 @@ test('RN-259: grupo encerrado deixa o mural só de leitura', async ({ browser })
     await sql`update public.grupos set status = 'aberto' where id = ${grupoId}`;
   }
 });
+
+async function postDoBruno(texto: string): Promise<number> {
+  const [r] = await sql<{ id: string }[]>`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupoId}, ${ids.bruno}, ${texto}) returning id`;
+  return Number(r!.id);
+}
+
+test('CT-244: curtir, descurtir e curtir de novo deixa o total certo e um aviso só', async ({ browser }) => {
+  await postDoBruno('Post para curtir');
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const post = carla.locator('.post-mural').filter({ hasText: 'Post para curtir' });
+  const coracao = post.getByRole('button', { name: 'Curtir o post de Bruno' });
+  await expect(coracao).toHaveAttribute('aria-pressed', 'false');
+  await coracao.click();
+  await expect(coracao).toHaveAttribute('aria-pressed', 'true');
+  await expect(post.locator('.total-curtidas')).toHaveText('1 curtida');
+  await coracao.click();
+  await expect(coracao).toHaveAttribute('aria-pressed', 'false');
+  await expect(post.locator('.total-curtidas')).toHaveText('Curtir');
+  await coracao.click();
+  await expect(post.locator('.total-curtidas')).toHaveText('1 curtida');
+  // O coração fica desabilitado enquanto o servidor responde.
+  await expect(coracao).toBeEnabled();
+  expect(await avisos('bruno', 'mural_curtida')).toBe(1);
+  await carla.reload();
+  await expect(coracao).toHaveAttribute('aria-pressed', 'true');
+
+  // A Ana curte também; o total abre quem curtiu.
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/mural`);
+  const daAna = ana.locator('.post-mural').filter({ hasText: 'Post para curtir' });
+  await daAna.getByRole('button', { name: 'Curtir o post de Bruno' }).click();
+  await expect(daAna.locator('.total-curtidas')).toHaveText('2 curtidas');
+  await daAna.getByRole('button', { name: '2 curtidas' }).click();
+  await expect(daAna.getByRole('list', { name: 'Quem curtiu' }).getByRole('listitem')).toHaveCount(2);
+  expect(await avisos('bruno', 'mural_curtida')).toBe(2);
+  // Quem curte o próprio post não se avisa.
+  expect(await avisos('ana', 'mural_curtida')).toBe(0);
+});
+
+test('CT-245: comentar aparece embaixo, avisa quem postou, e "Ver os N comentários" abre todos', async ({ browser }) => {
+  const recado = await postDoBruno('Post para comentar');
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const post = carla.locator('.post-mural').filter({ hasText: 'Post para comentar' });
+  await post.getByLabel('Comentar o post de Bruno').fill('Eu **levo** o refri');
+  await post.getByRole('button', { name: 'Comentar' }).click();
+  const lista = post.getByRole('list', { name: 'Comentários do post de Bruno' });
+  await expect(lista.locator('.comentario')).toHaveCount(1);
+  await expect(lista.locator('.comentario-texto strong')).toHaveText('levo');
+  await expect(post.getByLabel('Comentar o post de Bruno')).toHaveValue('');
+  expect(await avisos('bruno', 'mural_comentario')).toBe(1);
+  expect(await avisos('carla', 'mural_comentario')).toBe(0);
+
+  for (const t of ['Segundo', 'Terceiro', 'Quarto']) {
+    await sql`insert into public.mural_comentarios (recado_id, autor_id, texto) values (${recado}, ${ids.ana}, ${t})`;
+  }
+  await carla.reload();
+  await expect(lista.locator('.comentario')).toHaveCount(2);
+  await expect(lista).toContainText('Quarto');
+  await post.getByRole('button', { name: 'Ver os 4 comentários' }).click();
+  await expect(lista.locator('.comentario')).toHaveCount(4);
+  await expect(lista.locator('.comentario').first()).toContainText('Eu levo o refri');
+  await expect(post.getByRole('button', { name: /^Ver os/ })).toHaveCount(0);
+});
+
+test('CT-249: quem organiza apaga comentário de outra pessoa; apagar o post leva comentários e curtidas', async ({ browser }) => {
+  const [r] = await sql<{ id: string }[]>`select id from public.mural_recados where grupo_id = ${grupoId} and texto = 'Post para comentar'`;
+  const recado = Number(r!.id);
+  await sql`insert into public.mural_curtidas (recado_id, usuario_id) values (${recado}, ${ids.carla})`;
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/mural`);
+  const post = ana.locator('.post-mural').filter({ hasText: 'Post para comentar' });
+  await post.getByRole('button', { name: 'Ver os 4 comentários' }).click();
+  await post.getByRole('button', { name: 'Apagar o comentário de Carla' }).click();
+  await ana.getByRole('dialog').getByRole('button', { name: 'Apagar comentário' }).click();
+  await expect(post.locator('.comentario')).toHaveCount(3);
+  await expect(post).not.toContainText('Eu levo o refri');
+
+  // A Carla não apaga comentário da Ana, só denuncia.
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const daCarla = carla.locator('.post-mural').filter({ hasText: 'Post para comentar' });
+  await expect(daCarla.getByRole('button', { name: /^Apagar o comentário de/ })).toHaveCount(0);
+  await expect(daCarla.getByRole('button', { name: /^Denunciar o comentário de Ana/ }).first()).toBeVisible();
+
+  const bruno = await entrar(browser, 'bruno@example.com');
+  await bruno.goto(`/grupos/${grupoId}/mural`);
+  const doBruno = bruno.locator('.post-mural').filter({ hasText: 'Post para comentar' });
+  const opcoes = doBruno.getByRole('button', { name: /^Opções do post de/ });
+  await expect(async () => {
+    if ((await opcoes.getAttribute('aria-expanded')) !== 'true') await opcoes.click();
+    await expect(bruno.getByRole('menuitem', { name: 'Apagar post' })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await bruno.getByRole('menuitem', { name: 'Apagar post' }).click();
+  await bruno.getByRole('dialog').getByRole('button', { name: 'Apagar post' }).click();
+  await expect(bruno.locator('.post-mural').filter({ hasText: 'Post para comentar' })).toHaveCount(0);
+  const [n] = await sql<{ c: number; k: number }[]>`
+    select (select count(*)::int from public.mural_comentarios where recado_id = ${recado}) as c,
+           (select count(*)::int from public.mural_curtidas where recado_id = ${recado}) as k`;
+  expect(n).toEqual({ c: 0, k: 0 });
+});
+
+test('CT-SEC-219: os limites de RN-258 recusam o excesso de comentários e curtidas', async ({ browser }) => {
+  await postDoBruno('Post do limite');
+  const chave = (tipo: string) => `${tipo}:${grupoId}:${ids.carla}`;
+  await sql`insert into public.eventos_limite (chave) select ${chave('comentario')} from generate_series(1, 60)`;
+  await sql`insert into public.eventos_limite (chave) select ${chave('curtida')} from generate_series(1, 300)`;
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const post = carla.locator('.post-mural').filter({ hasText: 'Post do limite' });
+  await post.getByLabel('Comentar o post de Bruno').fill('Mais um');
+  await post.getByRole('button', { name: 'Comentar' }).click();
+  await expect(post.locator('.form-comentario .erro')).toHaveText('Muitas tentativas. Espere alguns minutos e tente de novo.');
+  const coracao = post.getByRole('button', { name: 'Curtir o post de Bruno' });
+  await coracao.click();
+  await expect(post.locator('.curtidas [role="alert"]')).toHaveText('Muitas tentativas. Espere alguns minutos e tente de novo.');
+  await expect(coracao).toHaveAttribute('aria-pressed', 'false');
+  const [n] = await sql<{ c: number; k: number }[]>`
+    select (select count(*)::int from public.mural_comentarios c join public.mural_recados r on r.id = c.recado_id where r.texto = 'Post do limite' and r.grupo_id = ${grupoId}) as c,
+           (select count(*)::int from public.mural_curtidas k join public.mural_recados r on r.id = k.recado_id where r.texto = 'Post do limite' and r.grupo_id = ${grupoId}) as k`;
+  expect(n).toEqual({ c: 0, k: 0 });
+});
+
+/** Os nomes das opções da lista do @, como o leitor de tela lê (sem as iniciais do avatar). */
+async function opcoesDa(lista: import('@playwright/test').Locator): Promise<string[]> {
+  const opcoes = lista.getByRole('option');
+  await expect(opcoes.first()).toBeVisible();
+  return opcoes.evaluateAll((els) => els.map((e) => e.querySelector('span:last-child')?.textContent ?? ''));
+}
+
+/** Espera o editor ficar interativo (o botão de emoji abre a grade) antes de digitar. */
+async function esperarOEditor(onde: import('@playwright/test').Locator | import('@playwright/test').Page) {
+  const botao = onde.getByRole('button', { name: 'Emoji' }).first();
+  await expect(async () => {
+    if ((await botao.getAttribute('aria-expanded')) !== 'true') await botao.click();
+    await expect(botao).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+  }).toPass();
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+}
+
+async function mencoes(quem: 'ana' | 'carla' | 'bruno'): Promise<number> {
+  const [n] = await sql<{ n: number }[]>`select count(*)::int as n from public.mural_mencoes where grupo_id = ${grupoId} and usuario_id = ${ids[quem]}`;
+  return n!.n;
+}
+
+test('CT-242: o @ abre a lista, filtra e escolhe; o post mostra @Apelido com link e a pessoa recebe a marcação, não o post novo', async ({ browser }) => {
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/mural`);
+  const campo = ana.getByLabel('Escrever no mural');
+  await esperarOEditor(ana.locator('.form-post'));
+  await campo.pressSequentially('Oi @br');
+  const lista = ana.getByRole('listbox', { name: 'Marcar alguém do grupo' });
+  await expect(lista.getByRole('option')).toHaveCount(1);
+  expect(await opcoesDa(lista)).toEqual(['Bruno']);
+  const opcao = lista.getByRole('option', { name: 'Bruno' });
+  await expect(opcao).toHaveAttribute('aria-selected', 'true');
+  await expect(campo).toHaveAttribute('aria-activedescendant', (await opcao.getAttribute('id'))!);
+  await expect(campo).toHaveAttribute('aria-controls', (await lista.getAttribute('id'))!);
+  await campo.press('Enter');
+  await expect(lista).toHaveCount(0);
+  await expect(campo).toHaveValue('Oi @Bruno ');
+  // Escape fecha a lista sem escolher; a Ana não aparece para ela mesma.
+  await campo.pressSequentially('e @');
+  await expect(ana.getByRole('listbox').getByRole('option')).toHaveCount(2);
+  expect(await opcoesDa(ana.getByRole('listbox'))).toEqual(['Bruno', 'Carla']);
+  await campo.press('Escape');
+  await expect(ana.getByRole('listbox')).toHaveCount(0);
+  await campo.press('Backspace');
+  await campo.pressSequentially('tudo certo?');
+  const postsAntes = await avisos('bruno', 'mural_post');
+  const carlaAntes = await avisos('carla', 'mural_post');
+  await ana.getByRole('button', { name: 'Publicar' }).click();
+  const post = ana.locator('.lista-posts .post-mural').filter({ hasText: 'tudo certo?' });
+  await expect(post.getByRole('link', { name: '@Bruno' })).toHaveAttribute('href', `/grupos/${grupoId}/participantes/${ids.bruno}`);
+  const [r] = await sql<{ texto: string }[]>`select texto from public.mural_recados where grupo_id = ${grupoId} and texto like '%tudo certo?'`;
+  expect(r!.texto).toBe(`Oi @[${ids.bruno}] e tudo certo?`);
+  expect(await avisos('bruno', 'mural_mencao')).toBe(1);
+  expect(await avisos('bruno', 'mural_post')).toBe(postsAntes);
+  expect(await avisos('carla', 'mural_post')).toBe(carlaAntes + 1);
+  expect(await mencoes('bruno')).toBe(1);
+
+  // Num comentário: a Carla marca a Ana, que escreveu o post, com Tab. A Ana recebe a marcação
+  // no lugar do aviso de comentário.
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const doPost = carla.locator('.post-mural').filter({ hasText: 'tudo certo?' });
+  const comentario = doPost.getByLabel('Comentar o post de Ana');
+  await esperarOEditor(doPost.locator('.form-comentario'));
+  await comentario.pressSequentially('Valeu @an');
+  await expect(doPost.getByRole('listbox').getByRole('option')).toHaveCount(1);
+  expect(await opcoesDa(doPost.getByRole('listbox'))).toEqual(['Ana']);
+  await comentario.press('Tab');
+  await expect(comentario).toHaveValue('Valeu @Ana ');
+  await doPost.getByRole('button', { name: 'Comentar' }).click();
+  await expect(doPost.locator('.comentario').getByRole('link', { name: '@Ana' })).toBeVisible();
+  expect(await avisos('ana', 'mural_mencao')).toBe(1);
+  expect(await avisos('ana', 'mural_comentario')).toBe(0);
+  expect(await mencoes('ana')).toBe(1);
+});
+
+test('CT-SEC-216: @[id] de quem não é do grupo vira texto e não avisa ninguém; quem saiu aparece como "@alguém que saiu"', async ({ browser }) => {
+  const [fora] = await sql<{ id: string }[]>`
+    select p.id from public.perfis p where not exists (select 1 from public.membros m where m.grupo_id = ${grupoId} and m.usuario_id = p.id) limit 1`;
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mural`);
+  const campo = carla.getByLabel('Escrever no mural');
+  await campo.fill(`Forjado @[${fora!.id}] e @Bruno`);
+  // A lista escondida também é forjada: o id de fora com o apelido do Bruno.
+  await carla.locator('.form-post input[name="marcacoes"]').evaluate((i: HTMLInputElement, idFora) => {
+    i.value = JSON.stringify([{ id: idFora, apelido: 'Bruno' }]);
+  }, fora!.id);
+  const antes = await sql<{ n: number }[]>`select count(*)::int as n from public.notificacoes where usuario_id = ${fora!.id}`;
+  await carla.getByRole('button', { name: 'Publicar' }).click();
+  const post = carla.locator('.lista-posts .post-mural').filter({ hasText: 'Forjado' });
+  await expect(post.locator('.post-texto')).toHaveText(`Forjado @${fora!.id} e @Bruno`);
+  await expect(post.locator('.mencao')).toHaveCount(0);
+  const [r] = await sql<{ texto: string }[]>`select texto from public.mural_recados where grupo_id = ${grupoId} and texto like 'Forjado%'`;
+  expect(r!.texto).toBe(`Forjado @${fora!.id} e @Bruno`);
+  const depois = await sql<{ n: number }[]>`select count(*)::int as n from public.notificacoes where usuario_id = ${fora!.id}`;
+  expect(depois[0]!.n).toBe(antes[0]!.n);
+  const [m] = await sql<{ n: number }[]>`select count(*)::int as n from public.mural_mencoes where usuario_id = ${fora!.id}`;
+  expect(m!.n).toBe(0);
+
+  // RN-257: marcação gravada de quem depois saiu do grupo.
+  await sql`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupoId}, ${ids.bruno}, ${'Saudade de @[' + fora!.id + ']'})`;
+  await carla.reload();
+  const saiu = carla.locator('.post-mural').filter({ hasText: 'Saudade de' });
+  await expect(saiu.locator('.mencao.saiu')).toHaveText('@alguém que saiu');
+  await expect(saiu.getByRole('link', { name: '@alguém que saiu' })).toHaveCount(0);
+});

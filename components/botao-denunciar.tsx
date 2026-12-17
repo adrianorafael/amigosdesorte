@@ -3,7 +3,7 @@ import { useActionState, useId, useRef } from 'react';
 import { denunciarItem } from '@/actions/denuncias';
 import { BotaoEnviar } from './botao-enviar';
 
-type Tipo = 'grupo' | 'capa' | 'recado' | 'apelido' | 'desejo' | 'mensagem_anonima' | 'mensagem_privada';
+type Tipo = 'grupo' | 'capa' | 'recado' | 'comentario' | 'apelido' | 'desejo' | 'mensagem_anonima' | 'mensagem_privada';
 
 const MOTIVOS = [
   ['ofensivo', 'Ofensivo'],

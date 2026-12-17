@@ -13,6 +13,7 @@ import { rota } from '@/lib/rotas';
 import type { Resultado } from '@/lib/resultado';
 import { EditorDoMural } from './editor';
 import { TextoDoMural } from './texto-do-mural';
+import { ComentariosDoPost, CurtirDoPost } from './interacoes';
 
 export type ContextoDoMural = {
   grupoId: string;
@@ -37,6 +38,7 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
   const [erro, setErro] = useState('');
   const [carregando, iniciar] = useTransition();
   const apelidos = useMemo(() => new Map(contexto.pessoas.map((p) => [p.id, p.apelido])), [contexto.pessoas]);
+  const paraMarcar = useMemo(() => contexto.pessoas.filter((p) => p.id !== contexto.eu), [contexto.pessoas, contexto.eu]);
 
   // A primeira página vem do servidor a cada mudança; as anteriores ficam guardadas aqui.
   const lista = useMemo(() => {
@@ -74,11 +76,11 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
     <div className="feed-mural">
       {contexto.encerrado
         ? <p className="sucesso" role="note">Este grupo foi encerrado. O mural fica só para leitura.</p>
-        : <FormDoPost grupoId={contexto.grupoId} />}
+        : <FormDoPost grupoId={contexto.grupoId} pessoas={paraMarcar} />}
       <p className="hint">Para falar sem se identificar, use as mensagens anônimas depois do sorteio.</p>
       {fixado && (
         <section aria-label="Post fixado" className="post-fixado">
-          <CartaoDoPost post={fixado} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} />
+          <CartaoDoPost key={versao(fixado)} post={fixado} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} />
         </section>
       )}
       {vazio ? (
@@ -86,7 +88,7 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
       ) : (
         <ol className="lista-posts" aria-label="Posts do mural">
           {lista.map((p) => (
-            <li key={p.id}><CartaoDoPost post={p} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} /></li>
+            <li key={p.id}><CartaoDoPost key={versao(p)} post={p} contexto={contexto} apelidos={apelidos} aoApagar={aoApagar} /></li>
           ))}
         </ol>
       )}
@@ -100,7 +102,12 @@ export function FeedDoMural({ contexto, fixado, posts, proximo }: {
   );
 }
 
-function FormDoPost({ grupoId }: { grupoId: string }) {
+/** Muda quando o servidor manda o post com outros números: o cartão recomeça com eles. */
+function versao(p: PostDoMural): string {
+  return `${p.id}:${p.totalCurtidas}:${p.totalComentarios}:${p.euCurti}:${p.ultimosComentarios.map((c) => c.id).join(',')}`;
+}
+
+function FormDoPost({ grupoId, pessoas }: { grupoId: string; pessoas: readonly PessoaDoMural[] }) {
   const [envios, setEnvios] = useState(0);
   const [estado, acao] = useActionState(async (anterior: Resultado | null, dados: FormData) => {
     const r = await publicarPost(anterior, dados);
@@ -114,7 +121,7 @@ function FormDoPost({ grupoId }: { grupoId: string }) {
       <input type="hidden" name="grupoId" value={grupoId} />
       <label className="label" htmlFor="texto-do-post">Escrever no mural</label>
       <EditorDoMural key={envios} id="texto-do-post" maximo={MAXIMO_DO_POST}
-        placeholder="Conte uma novidade, combine a troca..." invalido={Boolean(erro)} descricao="erro-do-post" />
+        placeholder="Conte uma novidade, combine a troca..." pessoas={pessoas} invalido={Boolean(erro)} descricao="erro-do-post" />
       <p id="erro-do-post" className="erro" aria-live="polite">{erro}</p>
       <BotaoEnviar className="btn btn-green" enviando="Publicando">Publicar</BotaoEnviar>
     </form>
@@ -169,6 +176,9 @@ function CartaoDoPost({ post, contexto, apelidos, aoApagar }: {
       </header>
       {post.fixado && <p className="selo-fixado">Fixado por quem organiza</p>}
       <p className="post-texto"><TextoDoMural texto={post.texto} pessoas={apelidos} grupoId={grupoId} /></p>
+      <CurtirDoPost contexto={contexto} postId={post.id} autor={nome} curtidoNoInicio={post.euCurti} totalNoInicio={post.totalCurtidas} />
+      <ComentariosDoPost contexto={contexto} postId={post.id} autor={nome} apelidos={apelidos}
+        ultimos={post.ultimosComentarios} totalNoInicio={post.totalComentarios} />
     </article>
   );
 }
