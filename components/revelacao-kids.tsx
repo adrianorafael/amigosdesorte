@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react';
 import Link from '@/components/link';
 import { revelarQuemACriancaTirou, type RevelacaoKids } from '@/actions/kids';
 import { Avatar } from '@/components/avatar';
+import { ItemDeDesejo } from '@/components/item-de-desejo';
 import { rota } from '@/lib/rotas';
 
 /**
@@ -54,6 +55,14 @@ export function RevelacaoKids({ grupoId, criancaId, nome, numero }: { grupoId: s
               <span>{aberta.responsaveis.length ? `Responsável: ${aberta.responsaveis.join(' e ')}` : 'Sem responsável'}</span>
             </p>
             {aberta.mesmaCasa && <p className="cap">{nome} e {aberta.nome} são da mesma casa. Conversem por perto.</p>}
+            <h2>A lista de {aberta.nome}</h2>
+            {aberta.desejos.length ? (
+              <ul className="ld-lista">
+                {aberta.desejos.map((d) => <li key={d.id}><ItemDeDesejo d={d} /></li>)}
+              </ul>
+            ) : (
+              <p className="cap">{aberta.nome} ainda não tem lista de desejos. Vale perguntar aos responsáveis.</p>
+            )}
           </div>
         )}
         <div className="remind">

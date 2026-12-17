@@ -36,13 +36,15 @@ export const LINHAS_DE_AVISO: readonly LinhaDeAviso[] = [
   { chave: 'sorteio', rotulo: 'Sorteio', tipos: ['sorteio_feito', 'sorteio_refeito', 'sorteio_desfeito'], padrao: LIGADO },
   { chave: 'lembretes', rotulo: 'Lembretes', tipos: ['lembrete_lista', 'lembrete_porta', 'lembrete_troca', 'lembrete_sortear'], padrao: LIGADO },
   { chave: 'quem_entrou', rotulo: 'Quem entrou no meu grupo (quem organiza)', tipos: ['membro_entrou', 'grupo_cheio', 'todos_entraram'], padrao: LIGADO },
-  { chave: 'amigos_kids', rotulo: 'Amigos Kids', tipos: ['kids_ligado', 'kids_desligado', 'kids_sorteio_feito', 'kids_sorteio_refeito', 'kids_sorteio_desfeito', 'kids_crianca_removida'], padrao: LIGADO },
+  { chave: 'amigos_kids', rotulo: 'Amigos Kids', tipos: ['kids_ligado', 'kids_desligado', 'kids_convite_aceito', 'kids_convite_recusado', 'kids_sorteio_feito', 'kids_sorteio_refeito', 'kids_sorteio_desfeito', 'kids_crianca_removida'], padrao: LIGADO },
 ];
 
 /** Avisos que mudam o que a pessoa pode fazer: sempre saem, sem caixa. */
 export const TIPOS_SEMPRE_LIGADOS: readonly TipoAviso[] = [
   'removido', 'grupo_excluido', 'grupo_reaberto', 'organizacao_transferida', 'conta_restrita',
   'atendimento_respondido', 'alerta_administracao',
+  // O convite para cuidar de uma criança só se responde pelo aviso: não dá para desligar.
+  'kids_convite_responsavel',
 ];
 
 /** As chaves das linhas, na ordem da tela (a lista fechada do banco). */

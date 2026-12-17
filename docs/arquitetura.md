@@ -213,8 +213,16 @@ a linha "Amigos Kids" só com ele ligado. Rotas: `/grupos/[id]/amigos-kids`, `..
 o grupo (spec 0005, RF-252), lido por `lerCrianca` depois de `exigirKidsAtivo` (criança de outro
 grupo dá 404); a ficha e a grade do avatar aparecem só para os responsáveis aceitos. Em
 `.../editar` e nas ações da ficha (`editarCrianca`, `escolherAvatarDaCrianca`), `[criancaId]` é
-sempre uma criança da própria pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
-nas fatias seguintes.
+sempre uma criança da própria pessoa, conferida por `exigirResponsavel`.
+
+A fatia 2 divide o cuidado (`actions/kids-cuidado.ts`, `lib/dados/kids-cuidado.ts`): convite a
+outro membro em `.../editar`, resposta no próprio aviso em `/avisos` (ou em "Convites para
+você", no início do Amigos Kids) e "Deixar de cuidar". `listarAvisos` lê o nome da criança na
+hora de mostrar, a partir do `crianca_id` do aviso, e diz se o convite ainda está pendente.
+A fatia 4 é a lista de desejos da criança (`actions/kids-desejos.ts`, `lib/dados/kids-desejos.ts`,
+rota `.../[criancaId]/lista-de-desejos`), com os mesmos componentes da lista dos adultos.
+Para quem tirou a criança, `listaDaCriancaSorteada` lê pela via 1 e deixa a RLS decidir.
+Sorteio, porta, conversas e mural chegam nas outras fatias.
 
 ## Interface
 

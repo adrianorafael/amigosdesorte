@@ -23,7 +23,8 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `bloqueios_mensagens` | Quem bloqueou quem nas mensagens com nome | Só quem bloqueou | Via 2 |
 | `kids_rodas` | Amigos Kids ligado no grupo (a linha existir), estado, chave "Irmãos podem se tirar", total de crianças | Membros | Via 2 |
 | `kids_criancas` | Primeiro nome, idade e `avatar` da criança (mesma lista fechada, `kids_criancas_avatar_check`), aceite do responsável (versão e data) | Membros, sem `consentimento_*`, `cadastrada_por`, `origem_id` e `total_desejos` | Via 2, com gatilho de grupo encerrado e de contagem |
-| `kids_responsaveis` | Quem cuida de cada criança (aceito ou convite pendente) | A própria linha; as aceitas, para os membros (sem `convidado_por`) | Via 2, com gatilho de limites; FK em cascata para `membros` |
+| `kids_desejos` | Lista de desejos da criança: até 20 itens, os mesmos campos da lista dos adultos | Responsáveis aceitos da criança (`privado.cuido_de`) e, depois do sorteio kids, os responsáveis de quem a tirou (`privado.kids_tirei_no_grupo`) | Via 2, com gatilhos de limite, grupo encerrado e `kids_criancas.total_desejos` |
+| `kids_responsaveis` | Quem cuida de cada criança (aceito ou convite pendente), quem convidou e a versão do aceite de quem aceitou dividir o cuidado | A própria linha; as aceitas, para os membros (sem `convidado_por` e `consentimento_versao`) | Via 2, com gatilho de limites; FK em cascata para `membros` |
 | `kids_exclusoes` | Pares de crianças que não se tiram, marcados por quem organiza o Amigos Kids (até 50). Os irmãos não ficam aqui: saem dos responsáveis aceitos na hora do sorteio | Membros | Via 2, com gatilho que confere o grupo das duas crianças |
 | `kids_sorteios` | Sorteio das crianças: número, estado (`ativo`, `cancelado`), motivo do cancelamento (`refeito`, `desfeito`, `crianca_saiu`, `conta_excluida`) e a cópia da chave "Irmãos podem se tirar". Um ativo por grupo (`kids_sorteios_um_ativo`) | Responsáveis aceitos e quem organiza (`privado.eh_do_kids`), sem `feito_por`, `cancelado_em` e `motivo_cancelamento` | Via 2 (`lib/dados/kids-sorteio.ts`) |
 | `kids_atribuicoes` | **O par do sorteio das crianças** | **Só os responsáveis aceitos de quem tira** (`privado.cuido_de(quem_tira_id)`), sem `silenciada_em`. Nenhuma política para quem organiza, para o administrador nem para quem recebe | Via 2, com gatilho que recusa par de irmãos quando o sorteio foi feito com a chave desligada (RN-59) |
@@ -96,6 +97,8 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261218000070_mural_feed` | Mural como feed (spec 0006, fatia 2, expandir): `mural_recados.fixado_em`, o índice único parcial `mural_um_fixado_por_grupo` e o `check` do texto de 1 a 1.400. O código anterior continua gravando até 500. Rollback no cabeçalho do arquivo |
 | `20261218000060_preferencias_avisos` | Escolha dos avisos (spec 0006, fatia 1, expandir): `preferencias_avisos` (RLS: a dona lê, insere e muda a própria linha; nada para anon) e os tipos `mural_post`, `mural_mencao`, `mural_comentario`, `mural_curtida` e `mural_fixado` no `check` de `notificacoes.tipo`, ampliado a partir do que está no banco. O código anterior não lê a tabela. Rollback no cabeçalho do arquivo |
 | `20261218000050_perfil_e_avatar` | Perfil e avatar (spec 0005, expandir): `perfis.avatar` e `kids_criancas.avatar` (nulos, com `check` da lista de 24 chaves), grant de `select (avatar)` nas duas e de `update (avatar)` em `perfis` para authenticated, e `privado.perfis_convidado_trava` com o gatilho `perfis_convidado_trava`. O código anterior não lê a coluna nova e segue funcionando. Rollback no cabeçalho do arquivo |
+| `20261218000120_kids_dividir_o_cuidado` | Amigos Kids, fatia 2 (expandir): avisos `kids_convite_responsavel`, `kids_convite_aceito` e `kids_convite_recusado` (o `check` é ampliado a partir do que está no banco) e `kids_responsaveis.consentimento_versao` (nula, fora do grant). Rollback no cabeçalho do arquivo |
+| `20261218000121_cria_kids_desejos` | Amigos Kids, fatia 4 (expandir): `kids_desejos` com RLS e só grant de leitura, `privado.kids_desejos_antes` e `kids_desejos_contar`, `privado.cuido_de` e `privado.kids_tirei_no_grupo` (SQL dinâmico com parâmetro, só se `kids_atribuicoes` e `kids_sorteios` existirem; sem a fatia 3, devolve falso). Rollback no cabeçalho do arquivo |
 | `20261218000055_mais_avatares` | Mais 8 avatares (spec 0005, seção 4, expandir): os checks de `perfis.avatar` e `kids_criancas.avatar` ganham `batom`, `bolsa`, `salto`, `laco`, `coroa`, `flor`, `esmalte` e `espelho`. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
@@ -107,7 +110,8 @@ A tarefa diária apaga: mensagens anônimas, mensagens com nome e bloqueios 90 d
 encerramento do grupo; pares 24
 meses depois do encerramento; crianças do Amigos Kids (nome, idade e vínculo) 24 meses
 depois do encerramento, e com elas os pares do sorteio das crianças e os pares que não se
-tiram (cascata); avisos com mais de 90 dias; denúncias e auditoria com mais de
+tiram (cascata); a lista de desejos das crianças 90 dias depois do encerramento; avisos com
+mais de 90 dias; denúncias e auditoria com mais de
 12 meses (as linhas `admin.*` da auditoria, 24 meses); medidas 24 meses depois do fim;
 identidades banidas vencidas (24 meses); contas banidas há mais de 30 dias (apagadas no
 Supabase Auth, com cascata); o e-mail de contato dos atendimentos 24 meses depois de

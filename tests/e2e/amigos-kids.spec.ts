@@ -244,8 +244,8 @@ test('quem não se tira, sorteio das crianças, quem a criança tirou, sortear d
   await ana.getByRole('button', { name: 'Sortear 5 crianças' }).click();
   await expect(ana.locator('main')).toContainText('Sorteio feito. Avise as famílias.');
   await expect(ana.getByRole('link', { name: 'Avisar as famílias no WhatsApp' })).toBeVisible();
-  const pares = await sql<{ tira: string; recebe: string }[]>`
-    select t.nome as tira, r.nome as recebe from public.kids_atribuicoes a
+  const pares = await sql<{ tira: string; recebe: string; recebeId: string }[]>`
+    select t.nome as tira, r.nome as recebe, r.id as "recebeId" from public.kids_atribuicoes a
       join public.kids_sorteios s on s.id = a.sorteio_id and s.status = 'ativo'
       join public.kids_criancas t on t.id = a.quem_tira_id join public.kids_criancas r on r.id = a.quem_recebe_id
      where a.grupo_id = ${g}`;
@@ -253,6 +253,9 @@ test('quem não se tira, sorteio das crianças, quem a criança tirou, sortear d
   for (const p of pares) expect([p.tira, p.recebe].sort().join()).not.toBe('Alice,Theo');
   const dePedro = pares.find((p) => p.tira === 'Pedro')!.recebe;
   const deAlice = pares.find((p) => p.tira === 'Alice')!.recebe;
+  // A lista de quem Pedro tirou (fatia 4) aparece junto, no toque.
+  const idDePedro = pares.find((p) => p.tira === 'Pedro')!.recebeId;
+  await sql`insert into public.kids_desejos (grupo_id, crianca_id, titulo) values (${g}, ${idDePedro}, 'Quebra-cabeça de dinossauro')`;
 
   // CT-SEC-134: a organização não mostra par nenhum, nem o que as crianças de Ana tiraram.
   const htmlOrg = await ana.locator('main').innerText();
@@ -268,7 +271,9 @@ test('quem não se tira, sorteio das crianças, quem a criança tirou, sortear d
   const htmlInicial = await (await bruno.request.get(`/grupos/${g}/amigos-kids/${pedro}/quem-tirou`)).text();
   expect(htmlInicial).not.toContain(`>${dePedro}<`);
   await bruno.getByRole('button', { name: 'Ver quem Pedro tirou' }).click();
-  await expect(bruno.locator('.wl h2')).toContainText(`Pedro tirou ${dePedro}`);
+  await expect(bruno.locator('.wl h2').first()).toContainText(`Pedro tirou ${dePedro}`);
+  await expect(bruno.locator('.wl')).toContainText(`A lista de ${dePedro}`);
+  await expect(bruno.locator('.wl')).toContainText('Quebra-cabeça de dinossauro');
   await expect(bruno.locator('main')).toContainText('Nem quem organiza vê.');
   await bruno.getByRole('button', { name: 'Esconder de novo' }).click();
   await expect(bruno.getByRole('button', { name: 'Ver quem Pedro tirou' })).toBeEnabled();
@@ -281,7 +286,8 @@ test('quem não se tira, sorteio das crianças, quem a criança tirou, sortear d
   // Ana, responsável por Alice, vê quem Alice tirou.
   await ana.goto(`/grupos/${g}/amigos-kids/${alice}/quem-tirou`);
   await ana.getByRole('button', { name: 'Ver quem Alice tirou' }).click();
-  await expect(ana.locator('.wl h2')).toContainText(`Alice tirou ${deAlice}`);
+  await expect(ana.locator('.wl h2').first()).toContainText(`Alice tirou ${deAlice}`);
+  if (deAlice !== dePedro) await expect(ana.locator('.wl')).not.toContainText('Quebra-cabeça de dinossauro');
 
   // Depois do sorteio, cadastro e quem não se tira ficam travados; desligar também.
   await carla.goto(`/grupos/${g}/amigos-kids`);

@@ -815,6 +815,8 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .aviso-texto { flex: 1; min-width: 0; }
 .aviso-frase { display: block; color: var(--ink); }
 .aviso-frase.novo { font-weight: 700; }
+.aviso-convite .convite-cuidar { margin-top: 12px; }
+.convite-cuidar .check-row { font-size: 15px; color: var(--ink-2); }
 
 /* ---- Administração ---- */
 /* Spec 0003: faixa da restrição, área de administração, Fale conosco e botão de denunciar. */
@@ -1269,7 +1271,7 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .celulares-linha-mais:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
 .celulares-linha-erro { flex: 1 0 100%; font-size: 15px; }
 .celulares-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.celulares-linha .input { flex: 1 1 auto; min-width: 0; max-width: 320px; }
+.celulares-linha .input { flex: 1 1 0; min-width: 0; max-width: 320px; }
 .celulares-linha-tirar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
 .celulares-linha-tirar:hover, .celulares-linha-tirar:focus-visible { background: var(--mint); color: var(--g); }
 .celulares-mais { justify-self: start; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; }
@@ -1330,3 +1332,8 @@ a.mencao:hover { text-decoration: underline; text-underline-offset: 3px; }
 .esq-linhas span:last-child { width: 70%; }
 @media (prefers-reduced-motion: no-preference) { .esqueleto-post span { animation: esq-pulsa 1.2s ease-in-out infinite alternate; } }
 @keyframes esq-pulsa { from { opacity: 1; } to { opacity: .55; } }
+/* "Enviar arquivo" à esquerda e "Salvar" à direita, na mesma linha e da mesma altura, com folga
+   antes da linha que fecha a seção. */
+.form-celulares .celulares-acoes { align-items: center; flex-wrap: wrap; row-gap: 8px; width: min(320px, calc(100% - 50px)); margin: 6px 0 20px; }
+.form-celulares .celulares-acoes .btn { min-height: 48px; height: 48px; margin-top: 0; padding: 0 18px; font-size: 16px; white-space: nowrap; }
+.form-celulares .celulares-salvar { margin-left: auto; min-width: 110px; }

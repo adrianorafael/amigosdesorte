@@ -105,7 +105,7 @@ export function FormAdicionarCelulares({ grupoId }: { grupoId: string }) {
   }
 
   return (
-    <form action={acao} noValidate className="pilha">
+    <form action={acao} noValidate className="pilha form-celulares">
       <input type="hidden" name="grupoId" value={grupoId} />
       <fieldset className="field celulares-linhas">
         <legend className="label">Celulares</legend>
@@ -131,6 +131,8 @@ export function FormAdicionarCelulares({ grupoId }: { grupoId: string }) {
             </li>
           ))}
         </ul>
+        <span id={idDaDica} className="hint">Com DDD. O + abre mais uma linha. Pode colar vários de uma vez, que cada um vai para a sua linha. O arquivo (.txt ou .csv) traz um número por linha ou separados por vírgula ou ponto e vírgula.</span>
+        {erros.celulares ? <span className="erro">{erros.celulares}</span> : null}
         <div className="celulares-acoes">
           <input ref={arquivo} id={`${base}-arquivo`} type="file" className="sr-only" tabIndex={-1} aria-hidden="true"
             accept=".txt,.csv,text/plain,text/csv" onChange={abrirArquivo} />
@@ -138,17 +140,13 @@ export function FormAdicionarCelulares({ grupoId }: { grupoId: string }) {
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M4 13v3h12v-3" /></svg>
             Enviar arquivo
           </button>
+          <BotaoEnviar enviando="Salvando" className="btn btn-gold celulares-salvar">Salvar</BotaoEnviar>
         </div>
-        <span id={idDaDica} className="hint">Com DDD. O + abre mais uma linha. Pode colar vários de uma vez, que cada um vai para a sua linha. O arquivo (.txt ou .csv) traz um número por linha ou separados por vírgula ou ponto e vírgula.</span>
-        {erros.celulares ? <span className="erro">{erros.celulares}</span> : null}
       </fieldset>
       <div aria-live="polite" role="status">
         {lidoDoArquivo ? <p className={lidoDoArquivo.ok ? 'sucesso' : 'alerta'}>{lidoDoArquivo.texto}</p> : null}
         {estado && 'erro' in estado && estado.erro ? <p className="alerta">{estado.erro}</p> : null}
         {estado?.ok ? <p className="sucesso">{estado.dados}</p> : null}
-      </div>
-      <div className="acoes-form">
-        <BotaoEnviar enviando="Salvando">Salvar</BotaoEnviar>
       </div>
     </form>
   );

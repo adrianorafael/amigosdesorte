@@ -25,6 +25,8 @@ import {
 } from '@/lib/dados/kids';
 import { desfazerSorteioKids as desfazerNoBanco, executarSorteioKids, type ResultadoSorteioKids } from '@/lib/dados/kids-sorteio';
 import { quemACriancaTirou } from '@/lib/dados/kids-segredo';
+import { listaDaCriancaSorteada } from '@/lib/dados/kids-desejos';
+import type { Desejo } from '@/lib/dados/membros';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { esquemaCrianca } from '@/lib/esquemas/kids';
 import { formatarIdade, SORTEIOS_KIDS_POR_DIA, textoDoErroKids } from '@/lib/servicos/kids';
@@ -243,6 +245,8 @@ export type RevelacaoKids = {
   avatar: string | null;
   responsaveis: string[];
   mesmaCasa: boolean;
+  /** A lista da criança tirada, lida pela via 1: a RLS (`privado.kids_tirei_no_grupo`) decide. */
+  desejos: Desejo[];
 };
 
 const NAO_ABRIU = 'Não conseguimos mostrar quem a criança tirou. Tente de novo.';
@@ -265,6 +269,7 @@ export async function revelarQuemACriancaTirou(grupoId: string, criancaId: strin
       avatar: par.avatar,
       responsaveis: par.responsaveis,
       mesmaCasa: par.mesmaCasa,
+      desejos: await listaDaCriancaSorteada(par.criancaId),
     },
   };
 }

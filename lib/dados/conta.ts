@@ -7,6 +7,7 @@ import { transferirOrganizacao, excluirGrupo } from '@/lib/dados/membresia';
 import { mensagensQueEscrevi } from '@/lib/dados/mensagens-anonimas';
 import { mensagensPrivadasQueEscrevi } from '@/lib/dados/mensagens-privadas';
 import { criancasParaExportar } from '@/lib/dados/kids';
+import { desejosDasCriancasParaExportar } from '@/lib/dados/kids-desejos';
 import { apagarInscricoesDaPessoa, inscricoesParaExportar } from '@/lib/dados/inscricoes-push';
 
 export type GrupoQueOrganizo = {
@@ -159,6 +160,7 @@ export async function exportarDados(usuarioId: string, email: string | null) {
     mensagensAnonimasQueVoceEscreveu: await mensagensQueEscrevi(usuarioId),
     mensagensComNomeQueVoceEscreveu: await mensagensPrivadasQueEscrevi(usuarioId),
     criancasDeQueVoceCuidaNoAmigosKids: await criancasParaExportar(usuarioId),
+    listasDeDesejosDasCriancas: await desejosDasCriancasParaExportar(usuarioId),
     aparelhosComAvisosNoNavegador: await inscricoesParaExportar(usuarioId),
   };
 }
