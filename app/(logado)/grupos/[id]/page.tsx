@@ -14,7 +14,9 @@ import { ligarAmigosKids } from '@/actions/kids';
 import { diasEntre, formatarData, formatarReais, hojeEmSaoPaulo, somarDias, textoDias } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
-import { lerRodaKids } from '@/lib/acesso-kids';
+import { lerRodaKids, papelNoKids } from '@/lib/acesso-kids';
+import { kidsJuntoDoSorteio } from '@/lib/servicos/kids';
+import { CaixaKidsJunto } from '@/components/caixa-kids-junto';
 import { listarCriancas } from '@/lib/dados/kids';
 import { CartaoKids } from '@/components/cartao-kids';
 
@@ -51,6 +53,14 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   // Amigos Kids (spec 0002): o atalho só existe com ele ligado.
   const kids = await lerRodaKids(id);
   const todasAsCriancas = kids ? await listarCriancas(id, sessao.usuarioId) : [];
+  // A caixa "Sortear as crianças do Amigos Kids junto" e o lembrete depois do sorteio, só para
+  // quem organiza o Amigos Kids (RN-48).
+  const organizoOKids = kids ? papelNoKids(sessao, membro, kids).organizoOKids : false;
+  const kidsJunto = kidsJuntoDoSorteio({
+    ativo: !!kids, organizoOKids, sorteado: kids?.status === 'sorteado',
+    criancasProntas: todasAsCriancas.filter((c) => c.responsaveis.length > 0).length,
+  });
+  const criancasPorSortear = !!kids && organizoOKids && kids.status === 'aberto' && grupo.status !== 'encerrado';
 
   const hoje = hojeEmSaoPaulo();
   const dias = grupo.dataTroca ? diasEntre(hoje, grupo.dataTroca) : null;
@@ -151,6 +161,12 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
       return (
         <Passo titulo="Sorteio feito" frase="Avise a turma para ver quem tirou.">
           <BotaoWhatsApp texto={`O sorteio do ${grupo!.nome} saiu. Veja quem você tirou: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+          {criancasPorSortear && (
+            <>
+              <p className="hint">As crianças do Amigos Kids ainda não foram sorteadas.</p>
+              <Link className="btn btn-outline" href={rota.amigosKids(id)}>Sortear as crianças no Amigos Kids</Link>
+            </>
+          )}
         </Passo>
       );
     }
@@ -177,6 +193,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
               </p>
             ),
           }}
+          extra={kidsJunto ? <CaixaKidsJunto kids={kidsJunto} /> : undefined}
         />
         {semLista.length > 0 && (
           <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn btn-outline btn-com-icone" icone={<IconeSino />}

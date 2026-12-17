@@ -23,13 +23,14 @@ import {
   ligarKids,
   tirarCrianca as tirar,
 } from '@/lib/dados/kids';
-import { desfazerSorteioKids as desfazerNoBanco, executarSorteioKids, type ResultadoSorteioKids } from '@/lib/dados/kids-sorteio';
+import { desfazerSorteioKids as desfazerNoBanco } from '@/lib/dados/kids-sorteio';
+import { revalidarKids, sortearAsCriancas } from '@/lib/sortear-criancas';
 import { quemACriancaTirou } from '@/lib/dados/kids-segredo';
 import { listaDaCriancaSorteada } from '@/lib/dados/kids-desejos';
 import type { Desejo } from '@/lib/dados/membros';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { esquemaCrianca } from '@/lib/esquemas/kids';
-import { formatarIdade, SORTEIOS_KIDS_POR_DIA, textoDoErroKids } from '@/lib/servicos/kids';
+import { formatarIdade } from '@/lib/servicos/kids';
 import { consumir, DIA, HORA } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
@@ -38,14 +39,6 @@ import { ERRO_INESPERADO, ERRO_LIMITE, errosPorCampo, type Resultado } from '@/l
 
 const ENCERRADO = 'Este grupo já foi encerrado. O Amigos Kids fica só para leitura.';
 const SORTEADO_CADASTRO = 'O sorteio das crianças já foi feito. Peça a quem organiza para desfazer e cadastre de novo.';
-
-function revalidarKids(grupoId: string) {
-  revalidatePath(rota.grupo(grupoId));
-  revalidatePath(rota.amigosKids(grupoId));
-  revalidatePath(rota.organizacao(grupoId));
-  revalidatePath(rota.organizacaoKids(grupoId));
-  revalidatePath(rota.kidsQuemNaoSeTira(grupoId));
-}
 
 function lerCrianca(dados: FormData) {
   return esquemaCrianca.safeParse({
@@ -201,19 +194,7 @@ async function sortearKids(dados: FormData, refazer: boolean): Promise<Resultado
   const { sessao } = await exigirOrganizadorKids(grupoId);
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
-  if (!(await consumir(`kids-sorteio:${grupoId}`, SORTEIOS_KIDS_POR_DIA, DIA))) {
-    return { erro: 'As crianças deste grupo já foram sorteadas 5 vezes nas últimas 24 horas. Espere até amanhã para sortear de novo.' };
-  }
-  let r: ResultadoSorteioKids;
-  try {
-    r = await executarSorteioKids(grupoId, sessao.usuarioId, refazer);
-  } catch {
-    return { erro: ERRO_INESPERADO };
-  }
-  if (!r.ok) return { erro: textoDoErroKids(r) };
-  revalidarKids(grupoId);
-  revalidatePath('/', 'layout');
-  return { ok: true, dados: { numero: r.numero } };
+  return sortearAsCriancas(grupoId, sessao.usuarioId, refazer);
 }
 
 /** RF-087, RN-58: primeiro sorteio das crianças. */

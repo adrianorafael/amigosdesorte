@@ -7,12 +7,12 @@ import { lerGrupo } from '@/lib/dados/grupos';
 import { contarQuemNaoSeTira, listarCriancas } from '@/lib/dados/kids';
 import { lerSorteioKidsAtivo } from '@/lib/dados/kids-sorteio';
 import { BotaoDeAcao } from '@/components/botao-de-acao';
-import { BotaoWhatsApp } from '@/components/botao-whatsapp';
+import { SorteioKids } from '@/components/sorteio-kids';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { IconeLixeira } from '@/components/icones';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
-import { desfazerSorteioKids, fazerSorteioKids, mudarIrmaosKids, sortearDeNovoKids, tirarCrianca } from '@/actions/kids';
-import { criancas, formatarIdade, MINIMO_CRIANCAS } from '@/lib/servicos/kids';
+import { mudarIrmaosKids, tirarCrianca } from '@/actions/kids';
+import { formatarIdade } from '@/lib/servicos/kids';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
@@ -63,31 +63,8 @@ export default async function OrganizacaoKids({ params }: { params: Promise<{ id
               <p className="hint" style={{ marginTop: 16 }}>Quem sorteia as crianças agora é outra pessoa. Você continua vendo a lista e pode tirar uma criança.</p>
             ) : (
               <div className="pilha" style={{ marginTop: 16 }}>
-                {aberto ? (
-                  comResponsavel.length < MINIMO_CRIANCAS ? (
-                    <p>{criancas(comResponsavel.length)} até agora. Precisa de pelo menos 3 crianças para sortear. Chame mais uma família e tente de novo.</p>
-                  ) : (
-                    <>
-                      <BotaoDeAcao acao={fazerSorteioKids} campos={{ grupoId: id }} rotulo="Sortear as crianças agora" enviando="Sorteando"
-                        sucesso={<>Sorteio feito. Avise as famílias.</>}
-                        confirmar={{
-                          botao: `Sortear ${criancas(comResponsavel.length)}`,
-                          className: 'btn btn-green',
-                          texto: <p>{criancas(comResponsavel.length)} no sorteio e {pares(naoSeTiram)} que não se tiram. Depois do sorteio, ninguém cadastra criança nova até desfazer.</p>,
-                        }} />
-                      <span className="hint">Cada responsável recebe um aviso e vê quem a criança dele tirou. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
-                    </>
-                  )
-                ) : (
-                  <>
-                    <p className="sucesso">Sorteio feito. Avise as famílias.</p>
-                    <BotaoWhatsApp texto={`O sorteio do Amigos Kids do ${grupo.nome} saiu. Veja quem cada criança tirou: ${link}`} rotulo="Avisar as famílias no WhatsApp" />
-                    <BotaoDeAcao acao={sortearDeNovoKids} campos={{ grupoId: id }} rotulo="Sortear as crianças de novo" enviando="Sorteando" className="btn btn-outline"
-                      confirmar={{ botao: 'Sortear as crianças de novo', texto: <p>O sorteio atual das crianças deixa de valer e todos os responsáveis são avisados de que o nome anterior não vale mais.</p> }} />
-                    <BotaoDeAcao acao={desfazerSorteioKids} campos={{ grupoId: id }} rotulo="Desfazer o sorteio das crianças" enviando="Desfazendo" className="btn btn-outline"
-                      confirmar={{ botao: 'Desfazer o sorteio das crianças', texto: <p>Os nomes sorteados são apagados, o cadastro de crianças reabre e todos os responsáveis são avisados.</p> }} />
-                  </>
-                )}
+                <SorteioKids grupoId={id} nomeDoGrupo={grupo.nome} link={link} aberto={aberto} prontas={comResponsavel.length}
+                  naoSeTiram={naoSeTiram} rotulo="Sortear as crianças agora" />
               </div>
             )}
           </section>

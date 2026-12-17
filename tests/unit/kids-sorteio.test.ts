@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { randomInt } from 'node:crypto';
 import { sortear } from '@/lib/servicos/sorteio';
-import { paresDeIrmaos, textoDoErroKids, type VinculoAceito } from '@/lib/servicos/kids';
+import { kidsJuntoDoSorteio, paresDeIrmaos, textoDoErroKids, type VinculoAceito } from '@/lib/servicos/kids';
 import { textoDoAviso } from '@/lib/textos-dos-avisos';
 import { notificacaoDoAviso } from '@/lib/textos-do-push';
 import type { TipoAviso } from '@/lib/dados/avisos';
@@ -130,5 +130,32 @@ describe('avisos do sorteio das crianças (RN-69)', () => {
     expect(rota.quemACriancaTirou(G, C)).toBe(`/grupos/${G}/amigos-kids/${C}/quem-tirou`);
     expect(rota.kidsQuemNaoSeTira(G)).toBe(`/grupos/${G}/amigos-kids/quem-nao-se-tira`);
     expect(rota.organizacaoKids(G)).toBe(`/grupos/${G}/amigos-kids/organizacao`);
+  });
+});
+
+describe('kidsJuntoDoSorteio (caixa no sorteio dos adultos)', () => {
+  const base = { ativo: true, organizoOKids: true, sorteado: false, criancasProntas: 3 };
+
+  it('some com o Amigos Kids desligado ou para quem não organiza o Amigos Kids', () => {
+    expect(kidsJuntoDoSorteio({ ...base, ativo: false })).toBeNull();
+    expect(kidsJuntoDoSorteio({ ...base, organizoOKids: false })).toBeNull();
+  });
+
+  it('vem pronta com pelo menos 3 crianças e o sorteio das crianças por fazer', () => {
+    expect(kidsJuntoDoSorteio(base)).toEqual({ pronto: true });
+  });
+
+  it('trava com o motivo: poucas crianças ou sorteio das crianças já feito', () => {
+    expect(kidsJuntoDoSorteio({ ...base, criancasProntas: 2 })).toEqual({
+      pronto: false, motivo: '2 crianças até agora. Precisa de pelo menos 3 crianças para sortear.',
+    });
+    expect(kidsJuntoDoSorteio({ ...base, criancasProntas: 1 })).toMatchObject({ motivo: expect.stringMatching(/^1 criança até agora/) });
+    expect(kidsJuntoDoSorteio({ ...base, sorteado: true })).toEqual({ pronto: false, motivo: 'O sorteio das crianças já foi feito.' });
+  });
+
+  it('nenhum texto tem travessão', () => {
+    for (const r of [kidsJuntoDoSorteio({ ...base, criancasProntas: 0 }), kidsJuntoDoSorteio({ ...base, sorteado: true })]) {
+      expect(JSON.stringify(r)).not.toMatch(/[\u2013\u2014]/);
+    }
   });
 });

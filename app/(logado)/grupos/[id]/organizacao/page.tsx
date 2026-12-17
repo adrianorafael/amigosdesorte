@@ -13,8 +13,10 @@ import { fazerSorteio, sortearDeNovo, desfazerSorteio } from '@/actions/sorteio'
 import { encerrarGrupo, excluirGrupo } from '@/actions/membros';
 import { mandarLembrete } from '@/actions/avisos';
 import { ligarAmigosKids, desligarAmigosKids } from '@/actions/kids';
-import { lerRodaKids } from '@/lib/acesso-kids';
-import { criancas } from '@/lib/servicos/kids';
+import { lerRodaKids, papelNoKids } from '@/lib/acesso-kids';
+import { listarCriancas } from '@/lib/dados/kids';
+import { CaixaKidsJunto } from '@/components/caixa-kids-junto';
+import { criancas, kidsJuntoDoSorteio } from '@/lib/servicos/kids';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
@@ -28,7 +30,7 @@ const pares = (n: number) => (n === 1 ? '1 par' : `${n} pares`);
 export default async function Organizacao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!ehUuid(id)) notFound();
-  await exigirOrganizador(id);
+  const { sessao, membro } = await exigirOrganizador(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
   const [participantes, casais, sorteio, kids] = await Promise.all([listarParticipantes(id), listarCasais(id), sorteioAtivo(id), lerRodaKids(id)]);
@@ -37,6 +39,12 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
   const aberto = grupo.status === 'aberto';
   const encerrado = grupo.status === 'encerrado';
   const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
+  // A caixa "Sortear as crianças do Amigos Kids junto" e o lembrete depois do sorteio (RN-48).
+  const organizoOKids = kids ? papelNoKids(sessao, membro, kids).organizoOKids : false;
+  const prontas = kids && organizoOKids && kids.status === 'aberto' && aberto
+    ? (await listarCriancas(id, sessao.usuarioId)).filter((c) => c.responsaveis.length > 0).length : 0;
+  const kidsJunto = kidsJuntoDoSorteio({ ativo: !!kids, organizoOKids, sorteado: kids?.status === 'sorteado', criancasProntas: prontas });
+  const criancasPorSortear = !!kids && organizoOKids && kids.status === 'aberto';
 
   return (
     <div className="tela-grupo">
@@ -78,6 +86,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                             </p>
                           ),
                         }}
+                        extra={kidsJunto ? <CaixaKidsJunto kids={kidsJunto} /> : undefined}
                       />
                       <span className="hint">Cada um recebe um aviso e vê quem tirou. Se precisar, dá pra desfazer e sortear de novo, e todo mundo fica sabendo.</span>
                       {grupo.evitarParAnterior && grupo.grupoOrigemId ? <span className="hint">Quando dá, o sorteio evita repetir os pares do ano passado.</span> : null}
@@ -85,6 +94,9 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                   ) : (
                     <>
                       <p className="sucesso">Sorteio número {sorteio?.numero} feito. Avise a turma para ver quem tirou.</p>
+                      {criancasPorSortear && (
+                        <p className="hint">As crianças do Amigos Kids ainda não foram sorteadas. <Link href={rota.amigosKids(id)}>Sortear as crianças no Amigos Kids</Link>.</p>
+                      )}
                       <BotaoWhatsApp texto={`O sorteio do ${grupo.nome} saiu. Veja quem você tirou: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
                       <BotaoDeAcao acao={sortearDeNovo} campos={{ grupoId: id }} rotulo="Sortear de novo" enviando="Sorteando" className="btn btn-outline"
                         confirmar={{ botao: 'Sortear de novo', texto: <p>O sorteio atual deixa de valer, as mensagens anônimas são apagadas e todo mundo é avisado de que o nome anterior não vale mais.</p> }} />

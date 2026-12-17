@@ -1,7 +1,15 @@
 'use server';
-/** Sortear, desfazer e sortear de novo. A resposta nunca contém pares. */
+/**
+ * Sortear, desfazer e sortear de novo. A resposta nunca contém pares. No primeiro sorteio,
+ * a caixa "Sortear as crianças do Amigos Kids junto" sorteia as crianças logo depois, fora
+ * da transação dos adultos: se as crianças não fecharem, o sorteio dos adultos continua
+ * valendo e as crianças ficam para sortear no Amigos Kids.
+ */
 import { revalidatePath } from 'next/cache';
-import { exigirOrganizador } from '@/lib/acesso';
+import { exigirOrganizador, type Membro, type Sessao } from '@/lib/acesso';
+import { lerRodaKids, papelNoKids } from '@/lib/acesso-kids';
+import { sortearAsCriancas } from '@/lib/sortear-criancas';
+import { texto } from '@/lib/form';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { executarSorteio, desfazerSorteio as desfazerNoBanco, type ResultadoDoSorteio } from '@/lib/dados/sorteio';
 import { consumir, DIA } from '@/lib/limite';
@@ -22,10 +30,30 @@ function textoDoErro(r: Exclude<ResultadoDoSorteio, { ok: true }>): string {
   }
 }
 
-async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number }>> {
+/** O que aconteceu com as crianças quando a caixa veio marcada. */
+type KidsNoSorteio = { feito: true; numero: number } | { feito: false; aviso: string };
+
+/**
+ * Sorteia as crianças depois do sorteio dos adultos, com as mesmas regras e o mesmo limite
+ * de "Sortear as crianças". Nunca derruba o sorteio dos adultos: qualquer falha vira aviso.
+ */
+async function sortearCriancasJunto(grupoId: string, sessao: Sessao, membro: Membro): Promise<KidsNoSorteio> {
+  const ficou = (motivo: string): KidsNoSorteio => ({ feito: false, aviso: `O sorteio dos adultos foi feito, mas as crianças ficaram para sortear no Amigos Kids. ${motivo}`.trim() });
+  try {
+    const roda = await lerRodaKids(grupoId);
+    if (!roda || !papelNoKids(sessao, membro, roda).organizoOKids) return ficou('Só quem organiza o Amigos Kids sorteia as crianças.');
+    if (roda.status !== 'aberto') return ficou('O sorteio das crianças já tinha sido feito.');
+    const r = await sortearAsCriancas(grupoId, sessao.usuarioId, false);
+    return r.ok ? { feito: true, numero: r.dados.numero } : ficou(r.erro);
+  } catch {
+    return ficou('');
+  }
+}
+
+async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number; kids?: KidsNoSorteio }>> {
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
-  const { sessao } = await exigirOrganizador(grupoId);
+  const { sessao, membro } = await exigirOrganizador(grupoId);
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   if (!(await consumir(`sorteio:${grupoId}`, 5, DIA))) {
@@ -41,7 +69,8 @@ async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ n
   revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.organizacao(grupoId));
-  return { ok: true, dados: { numero: r.numero } };
+  const kids = !refazer && texto(dados, 'sortearKids') === 'sim' ? await sortearCriancasJunto(grupoId, sessao, membro) : undefined;
+  return { ok: true, dados: { numero: r.numero, ...(kids ? { kids } : {}) } };
 }
 
 /** Primeiro sorteio do grupo. */

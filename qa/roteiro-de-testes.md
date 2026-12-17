@@ -720,6 +720,27 @@ spec 0002. Em nenhuma tela deve aparecer a palavra "porta".
    **Confira:** "Tirar Lia desfaz o sorteio das crianças." e Carla recebe "Quem organiza
    <grupo> tirou uma criança sua do Amigos Kids.".
 
+### 0002 RN-61b · Sorteio das crianças mais à mão
+1. Num grupo aberto com o Amigos Kids ligado e só Alice e Pedro cadastrados, como Ana, no
+   Início do grupo, toque em "Fazer o sorteio agora". **Confira:** a caixa "Sortear as crianças
+   do Amigos Kids junto" aparece desmarcada e travada, com "2 crianças até agora. Precisa de
+   pelo menos 3 crianças para sortear.". Toque em "Voltar".
+2. Como Carla, cadastre `Lia`. Como Ana, toque de novo em "Fazer o sorteio agora". **Confira:**
+   a caixa vem marcada. Confirme. **Confira:** "Sorteio feito" no Início e, no Amigos Kids, "O
+   sorteio das crianças já foi feito."; Bruno recebe os dois avisos.
+3. Repita num grupo com Alice e Theo (irmãos) e Pedro, com a caixa marcada. **Confira:** o
+   sorteio dos adultos sai, e o Início e "Organizar" dizem "As crianças do Amigos Kids ainda
+   não foram sorteadas." com o atalho para o Amigos Kids.
+4. Como Bruno (não organiza), abra a confirmação do sorteio num grupo dele, se houver, e o
+   Amigos Kids de Ana. **Confira:** nenhuma caixa nem botão de sortear as crianças.
+5. Num grupo com 3 crianças sem sorteio, como Ana, abra o Amigos Kids. **Confira:** o botão
+   dourado "Sortear as crianças"; confirme com "Sortear 3 crianças". **Confira:** "Sorteio
+   feito. Avise as famílias.", "Sortear as crianças de novo" e "Desfazer o sorteio das
+   crianças" ali mesmo; desfazer volta o botão dourado. O sorteio dos adultos não muda.
+6. Em nenhum passo aparece "<criança> tirou <criança>" para Ana.
+Rodam em `tests/e2e/amigos-kids.spec.ts` (terceiro e quarto casos) e em
+`tests/unit/kids-sorteio.test.ts`.
+
 ### 0002 CT-SEC-133 · Par no banco
 Rodam em `npm run test:rls` (`tests/rls/kids-sorteio.test.ts`), em
 `tests/unit/kids-sorteio.test.ts` e no segundo caso de `tests/e2e/amigos-kids.spec.ts`.

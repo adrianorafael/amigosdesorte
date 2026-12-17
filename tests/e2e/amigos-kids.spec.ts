@@ -8,6 +8,8 @@
  * sorteio impossível explicado, sorteio com 5 crianças, quem a criança tirou só no toque e só
  * para o responsável, sortear de novo com o número no aviso, e remover a única responsável
  * por uma criança desfaz o sorteio das crianças.
+ * Sorteio das crianças mais à mão: a caixa "Sortear as crianças do Amigos Kids junto" no
+ * sorteio dos adultos, e o botão "Sortear as crianças" no início do Amigos Kids.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { conectar, entrar } from './ajuda';
@@ -17,6 +19,7 @@ const sql = conectar();
 let grupoId = '';
 let codigo = '';
 let grupo2Id = '';
+const outrosGrupos: string[] = [];
 
 test.beforeAll(async () => {
   await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'entrar:%' or chave like 'criar-grupo:%' or chave like 'kids-cadastro:%' or chave like 'kids-sorteio:%' or chave like 'kids-desfazer:%'`;
@@ -26,6 +29,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (grupoId) await sql`delete from public.grupos where id = ${grupoId}`;
   if (grupo2Id) await sql`delete from public.grupos where id = ${grupo2Id}`;
+  for (const g of outrosGrupos) await sql`delete from public.grupos where id = ${g}`;
   await sql.end();
 });
 
@@ -322,4 +326,89 @@ test('quem não se tira, sorteio das crianças, quem a criança tirou, sortear d
     select dados::text as t from public.notificacoes where grupo_id = ${g}
     union all select coalesce(alvo, '') from public.auditoria where acao like 'kids.%' and criado_em > now() - interval '1 hour'`;
   for (const nome of ['Alice', 'Theo', 'Pedro', 'Lia', 'Caio']) expect(textos.map((x) => x.t).join(' ')).not.toContain(nome);
+});
+
+/** Grupo novo de Ana com Bruno, Carla e Eva, o Amigos Kids ligado e uma criança de Ana e outra de Bruno. */
+async function grupoComKids(browser: import('@playwright/test').Browser, nome: string) {
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto('/criar-grupo');
+  await ana.fill('#nome', `Teste E2E Kids ${nome} ${Date.now() % 100000}`);
+  await ana.fill('#limite', '6');
+  await ana.locator('main button[type=submit]').click();
+  await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
+  const g = ana.url().split('/').pop()!;
+  outrosGrupos.push(g);
+  const [cv] = await sql<{ codigo: string }[]>`select codigo from public.convites where grupo_id = ${g} and revogado_em is null`;
+  const bruno = await entrar(browser, 'bruno@example.com');
+  await entrarNoGrupo(bruno, cv!.codigo, g);
+  const carla = await entrar(browser, 'carla@example.com');
+  await entrarNoGrupo(carla, cv!.codigo, g);
+  const eva = await entrar(browser, 'eva@example.com');
+  await entrarNoGrupo(eva, cv!.codigo, g);
+  await ana.goto(`/grupos/${g}/organizacao`);
+  await ana.getByRole('button', { name: 'Ligar o Amigos Kids', exact: true }).click();
+  await expect(ana.getByRole('link', { name: 'Organizar o Amigos Kids' })).toBeVisible();
+  await cadastrar(ana, g, 'Alice', '5');
+  await cadastrar(bruno, g, 'Pedro', '7');
+  return { g, ana, bruno, carla };
+}
+
+test('a caixa no sorteio dos adultos sorteia as crianças junto', async ({ browser }) => {
+  const { g, ana, carla } = await grupoComKids(browser, 'junto');
+  const caixa = ana.getByRole('checkbox', { name: 'Sortear as crianças do Amigos Kids junto' });
+
+  // Com 2 crianças, a caixa aparece desmarcada e travada, com o motivo.
+  await ana.goto(`/grupos/${g}`);
+  await ana.getByRole('button', { name: 'Fazer o sorteio agora' }).click();
+  await expect(caixa).toBeDisabled();
+  await expect(caixa).not.toBeChecked();
+  await expect(ana.locator('main')).toContainText('2 crianças até agora. Precisa de pelo menos 3 crianças para sortear.');
+  await ana.getByRole('button', { name: 'Voltar' }).click();
+
+  // Com 3 crianças de casas diferentes, vem marcada; os dois sorteios saem de uma vez.
+  await cadastrar(carla, g, 'Lia', '4');
+  await ana.goto(`/grupos/${g}`);
+  await ana.getByRole('button', { name: 'Fazer o sorteio agora' }).click();
+  await expect(caixa).toBeEnabled();
+  await expect(caixa).toBeChecked();
+  await ana.getByRole('button', { name: /^Sortear agora para/ }).click();
+  await expect(ana.locator('main')).toContainText('Sorteio feito');
+  await expect.poll(async () => (await sql<{ status: string }[]>`select status from public.kids_rodas where grupo_id = ${g}`)[0]?.status).toBe('sorteado');
+  const [grupo] = await sql<{ status: string }[]>`select status from public.grupos where id = ${g}`;
+  expect(grupo?.status).toBe('sorteado');
+  expect((await sql`select id from public.kids_atribuicoes where grupo_id = ${g}`).length).toBe(3);
+  await expect(ana.locator('main')).not.toContainText('As crianças do Amigos Kids ainda não foram sorteadas.');
+
+  // Sem par na tela de quem organiza.
+  expect(await ana.locator('main').innerText()).not.toMatch(/(Alice|Pedro|Lia) tirou/);
+});
+
+test('o botão Sortear as crianças no início do Amigos Kids', async ({ browser }) => {
+  const { g, ana, bruno, carla } = await grupoComKids(browser, 'botao');
+  await cadastrar(carla, g, 'Lia', '4');
+  const sortear = ana.getByRole('button', { name: 'Sortear as crianças', exact: true });
+
+  // Quem não organiza o Amigos Kids não vê o botão.
+  await bruno.goto(`/grupos/${g}/amigos-kids`);
+  await expect(bruno.getByRole('button', { name: 'Sortear as crianças', exact: true })).toHaveCount(0);
+  await expect(bruno.getByRole('button', { name: 'Desfazer o sorteio das crianças' })).toHaveCount(0);
+
+  await ana.goto(`/grupos/${g}/amigos-kids`);
+  await expect(sortear).toHaveClass(/btn-gold/);
+  await sortear.click();
+  await ana.getByRole('button', { name: 'Sortear 3 crianças' }).click();
+  await expect(ana.locator('main')).toContainText('Sorteio feito. Avise as famílias.');
+  await expect.poll(async () => (await sql<{ status: string }[]>`select status from public.kids_rodas where grupo_id = ${g}`)[0]?.status).toBe('sorteado');
+  // O sorteio dos adultos não foi tocado.
+  const [grupo] = await sql<{ status: string }[]>`select status from public.grupos where id = ${g}`;
+  expect(grupo?.status).toBe('aberto');
+
+  // Depois do sorteio: sortear de novo e desfazer, ali mesmo.
+  await ana.goto(`/grupos/${g}/amigos-kids`);
+  await expect(ana.getByRole('button', { name: 'Sortear as crianças de novo' })).toBeVisible();
+  await ana.getByRole('button', { name: 'Desfazer o sorteio das crianças' }).click();
+  await ana.getByRole('button', { name: 'Desfazer o sorteio das crianças' }).click();
+  await expect.poll(async () => (await sql<{ status: string }[]>`select status from public.kids_rodas where grupo_id = ${g}`)[0]?.status).toBe('aberto');
+  await ana.goto(`/grupos/${g}/amigos-kids`);
+  await expect(sortear).toBeVisible();
 });

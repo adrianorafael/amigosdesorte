@@ -96,3 +96,26 @@ export function textoDoErroKids(e: ErroSorteioKids): string {
       return 'O Amigos Kids mudou enquanto você olhava. Atualize a página e tente de novo.';
   }
 }
+
+/** A caixa "Sortear as crianças do Amigos Kids junto" no sorteio dos adultos. */
+export type KidsJunto = { pronto: true } | { pronto: false; motivo: string };
+
+/**
+ * Se o sorteio dos adultos mostra a caixa de sortear as crianças junto, e marcada ou não.
+ * Null esconde a caixa: Amigos Kids desligado, ou quem sorteia não organiza o Amigos Kids
+ * (a mesma regra do sorteio das crianças, RN-48). Sem crianças prontas ou com o sorteio
+ * das crianças já feito, a caixa aparece desmarcada e travada, com o motivo.
+ */
+export function kidsJuntoDoSorteio(kids: {
+  ativo: boolean;
+  organizoOKids: boolean;
+  sorteado: boolean;
+  criancasProntas: number;
+}): KidsJunto | null {
+  if (!kids.ativo || !kids.organizoOKids) return null;
+  if (kids.sorteado) return { pronto: false, motivo: 'O sorteio das crianças já foi feito.' };
+  if (kids.criancasProntas < MINIMO_CRIANCAS) {
+    return { pronto: false, motivo: `${criancas(kids.criancasProntas)} até agora. Precisa de pelo menos 3 crianças para sortear.` };
+  }
+  return { pronto: true };
+}

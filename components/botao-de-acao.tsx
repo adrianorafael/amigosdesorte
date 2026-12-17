@@ -18,6 +18,7 @@ export function BotaoDeAcao<E extends Estado>({
   sucesso,
   digitarParaConfirmar,
   icone,
+  extra,
 }: {
   acao: (estado: E | null, dados: FormData) => Promise<E>;
   campos: Record<string, string>;
@@ -29,6 +30,8 @@ export function BotaoDeAcao<E extends Estado>({
   digitarParaConfirmar?: { rotulo: string; esperado: string };
   /** Ícone decorativo antes do rótulo, para ação secundária com texto (classe btn-com-icone). */
   icone?: React.ReactNode;
+  /** Campos a mais dentro da confirmação, enviados com o formulário (por exemplo, uma caixa de marcar). */
+  extra?: React.ReactNode;
 }) {
   const [estado, executar] = useActionState<E | null, FormData>(acao, null);
   const [aberto, setAberto] = useState(false);
@@ -54,6 +57,7 @@ export function BotaoDeAcao<E extends Estado>({
       {confirmar && (
         <div className="cartao pilha" style={{ marginBottom: 12 }}>
           <div>{confirmar.texto}</div>
+          {extra}
           {digitarParaConfirmar && (
             <div className="field">
               <label className="label" htmlFor={`confirmar-${rotulo}`}>{digitarParaConfirmar.rotulo}</label>

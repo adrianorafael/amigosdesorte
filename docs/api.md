@@ -37,7 +37,7 @@ grupo; quem escreve vem sempre da sessão.
 | `comentar` | `mural.ts` | Membro, grupo não encerrado, sem restrição na conta. Até 500 caracteres à vista, com `**`, `_` e `@[id]` (de quem não é do grupo vira texto). Avisa quem postou e quem foi marcado | 60/hora por pessoa em cada grupo |
 | `apagarComentario` | `mural.ts` | Quem escreveu ou quem organiza (RLS `mural_comentarios_delete` confere), grupo não encerrado | |
 | `salvarCasal`, `apagarCasal` | `conteudo.ts` | Organizadora, antes do sorteio | 100 pares |
-| `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | Sortear: 5 a cada 24 h; desfazer: 10 a cada 24 h. A resposta traz só o número do sorteio, nunca se a regra do ano passado valeu |
+| `fazerSorteio`, `sortearDeNovo`, `desfazerSorteio` | `sorteio.ts` | Organizadora | Sortear: 5 a cada 24 h; desfazer: 10 a cada 24 h. A resposta traz só o número do sorteio, nunca se a regra do ano passado valeu. Com `sortearKids=sim`, `fazerSorteio` sorteia as crianças depois, fora da transação dos adultos, se quem sorteia organiza o Amigos Kids (limite e regras de `fazerSorteioKids`); a resposta traz só o número do sorteio das crianças ou o aviso de que ficaram para depois |
 | `abrirPorta` | `porta.ts` | Quem tirou (via 1) | |
 | `enviarMensagemAnonima` | `mensagens.ts` | Os dois lados da conversa | 30/dia por lado |
 | `silenciarConversa` | `mensagens.ts` | Quem foi tirado | |

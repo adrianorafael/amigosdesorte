@@ -7,6 +7,17 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Sorteio das crianças mais à mão (spec 0002, RN-61b). Na confirmação do sorteio dos adultos
+  (no Início do grupo e em "Organizar"), quem organiza o Amigos Kids vê a caixa "Sortear as
+  crianças do Amigos Kids junto", marcada quando há pelo menos 3 crianças e o sorteio delas
+  ainda não foi feito, e travada com o motivo nos outros casos. Marcada, as crianças são
+  sorteadas logo depois dos adultos, com as mesmas regras e o mesmo limite; se não fecharem, o
+  sorteio dos adultos vale do mesmo jeito e a tela lembra que as crianças ficaram para sortear
+  no Amigos Kids. No início do Amigos Kids (`/grupos/[id]/amigos-kids`), quem organiza o
+  Amigos Kids tem o botão dourado "Sortear as crianças" e, depois do sorteio, "Sortear as
+  crianças de novo" e "Desfazer o sorteio das crianças". Para os outros, nada muda. Sem
+  migração.
+
 - Amigos Kids, fatia 3: sorteio das crianças e "Quem tirou" (spec 0002, RF-086 a RF-090,
   RF-096 e os avisos do RF-097). "Quem não se tira" (`/grupos/[id]/amigos-kids/quem-nao-se-tira`)
   mostra a todo o grupo os irmãos ("da mesma casa") e os pares marcados por quem organiza o

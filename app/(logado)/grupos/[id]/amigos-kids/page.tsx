@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { ehUuid } from '@/lib/acesso';
 import { exigirKidsAtivo, papelNoKids } from '@/lib/acesso-kids';
 import { lerGrupo } from '@/lib/dados/grupos';
-import { listarCriancas, type Crianca } from '@/lib/dados/kids';
+import { contarQuemNaoSeTira, listarCriancas, type Crianca } from '@/lib/dados/kids';
+import { SorteioKids } from '@/components/sorteio-kids';
+import { env } from '@/lib/env';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
 import { IconeLixeira } from '@/components/icones';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
@@ -25,6 +27,8 @@ const nomes = (c: Crianca) => c.responsaveis.map((r) => r.apelido).join(' e ') |
  * dono); fora do grupo, 404. Cada nome leva ao perfil da criança (spec 0005, RF-252).
  * Depois do sorteio das crianças, cada criança minha ganha o atalho "Ver quem ela tirou".
  * Nada aqui mostra par: o nome sorteado só aparece na página de quem tirou, no toque.
+ * Quem organiza o Amigos Kids tem aqui o botão "Sortear as crianças", com sortear de novo e
+ * desfazer depois do sorteio; para os outros, nada muda.
  */
 export default async function AmigosKids({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -42,6 +46,10 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
   const souOrg = membro.papel === 'organizador';
   const { organizoOKids } = papelNoKids(sessao, membro, roda);
   const sorteado = roda.status === 'sorteado';
+  // Quem organiza o Amigos Kids sorteia as crianças daqui mesmo (RF-087), sem ir à organização.
+  const sorteiaAqui = organizoOKids && !encerrado;
+  const naoSeTiram = sorteiaAqui ? await contarQuemNaoSeTira(id, roda.irmaosPodemSeTirar) : 0;
+  const prontas = lista.filter((c) => c.responsaveis.length > 0).length;
 
   return (
     <div className="tela-grupo">
@@ -69,6 +77,16 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
             </ul>
             <p className="hint" style={{ marginTop: 10 }}>Com poucas crianças, sobra pouco mistério. Quanto mais famílias, melhor o segredo.</p>
           </section>
+
+          {sorteiaAqui && (
+            <section aria-labelledby="t-sorteio-kids" className="sortear">
+              <h2 className="slab h3" id="t-sorteio-kids">Sorteio das crianças</h2>
+              <div className="pilha">
+                <SorteioKids grupoId={id} nomeDoGrupo={grupo.nome} link={`${env.NEXT_PUBLIC_SITE_URL}${rota.amigosKids(id)}`} aberto={!sorteado}
+                  prontas={prontas} naoSeTiram={naoSeTiram} rotulo="Sortear as crianças" className="btn btn-gold" />
+              </div>
+            </section>
+          )}
 
           {convites.length > 0 && (
             <section aria-labelledby="t-convites">
