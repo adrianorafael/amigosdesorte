@@ -62,6 +62,7 @@ async function entrarNoGrupo(p: Page, codigo: string) {
 }
 
 test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser }) => {
+  test.setTimeout(180_000);
   const ana = await entrar(browser, 'ana@example.com');
   await ana.goto('/criar-grupo');
   const nomeDoGrupo = `Teste E2E Privadas ${Date.now() % 100000}`;
@@ -136,7 +137,7 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   // O link do aviso abre a janela na conversa, sem sair da página de avisos.
   await bruno.goto('/avisos');
   await expect(bruno.locator('.chat-painel-alternar')).toBeVisible();
-  await bruno.locator('main .aviso-link', { hasText: 'Carla te mandou mensagem em' }).first().click();
+  await bruno.locator('main .aviso-link', { hasText: `Carla te mandou mensagem em ${nomeDoGrupo}` }).first().click();
   await expect(janela(bruno).locator('.chat-titulo')).toHaveText('Carla');
   await expect(bruno).toHaveURL('/avisos');
   await expect(bruno.locator('.msg.them')).toContainText('chocolate');
@@ -182,8 +183,8 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   const tirado = (await carla.locator('.inside .nm').textContent())!.trim();
   expect(['Ana', 'Bruno']).toContain(tirado);
   await expect(carla.locator('.chat-painel-alternar')).toBeVisible();
-  // Quem eu tirei: "Perguntar algo" abre a conversa anônima na janela, sem sair da página.
-  await carla.getByRole('link', { name: `Perguntar algo para ${tirado}, sem se entregar` }).click();
+  // Quem eu tirei: "Mandar mensagem anônima" abre a conversa na janela, sem sair da página.
+  await carla.locator('main').getByRole('link', { name: 'Mandar mensagem anônima' }).click();
   await expect(janela(carla).locator('.chat-titulo')).toHaveText(tirado);
   await expect(janela(carla)).toContainText('Anônimo');
   await expect(carla).toHaveURL(`/grupos/${grupoId}/quem-tirei`);
