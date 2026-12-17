@@ -638,6 +638,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Corrigido
 
+- Editar os dados do grupo (nome, descrição, capa, limite, data, valor, local, regras, entrar pelo celular) dava erro desde a auditoria do grupo: o gatilho `privado.eventos_do_grupo()` montava a lista de campos de um jeito que o Postgres recusava. A migração `20261218000170` troca por `array_append`; já aplicada em produção.
+
 - Convite: quem abria o link do convite e fazia login pelo "Entrar" do topo (ou pelo Google
   direto), sem tocar em "Entrar no grupo", terminava o cadastro e o celular sem entrar no grupo.
   Agora abrir o convite sem estar logado já guarda o convite por 2 horas (`proxy.ts`), e Meus
