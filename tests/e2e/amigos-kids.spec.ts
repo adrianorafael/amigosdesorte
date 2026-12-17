@@ -105,6 +105,7 @@ test('ligar, cadastrar, ver a lista, editar, tirar e desligar', async ({ browser
   expect(aud.map((a) => a.alvo ?? '').join(' ')).not.toContain('Pedro');
 
   // Spec 0005, RF-255: Bruno, responsável, escolhe o avatar de Pedro na ficha.
+  await bruno.goto(criancaUrl);
   await expect(bruno.getByRole('heading', { name: 'Ficha' })).toBeVisible();
   const grade = bruno.getByRole('list', { name: 'Escolha o avatar de Pedro' });
   await expect(grade.getByRole('button', { name: 'Usar a inicial' })).toHaveAttribute('aria-pressed', 'true');
