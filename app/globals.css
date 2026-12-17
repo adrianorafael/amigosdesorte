@@ -1225,7 +1225,7 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .secoes > .ld-vazia + section { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
 /* Turma: a lista de celulares de quem organiza fica depois da lista de pessoas. */
 .secao-celulares { margin-top: 0; }
-.lista-pessoas ~ .secao-celulares { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.lista-pessoas ~ .secao-celulares { margin-top: 48px; }
 .lista-pessoas ~ .secao-celulares h2 { margin-bottom: 4px; }
 .lista-pessoas ~ .secao-celulares .hint { display: block; margin: 0 0 12px; }
 .celulares-interruptor .cap { margin-top: 8px; }
