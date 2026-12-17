@@ -66,26 +66,30 @@ create index kids_atribuicoes_quem_tira_idx on public.kids_atribuicoes (quem_tir
 create index kids_atribuicoes_quem_recebe_idx on public.kids_atribuicoes (quem_recebe_id);
 create index kids_atribuicoes_grupo_idx on public.kids_atribuicoes (grupo_id);
 
--- Funções de apoio das políticas: só boolean, com auth.uid() conferido dentro.
--- Sou responsável aceito da criança?
+-- Funções de apoio das políticas: só boolean, com auth.uid() conferido dentro e, como
+-- privado.eh_membro, falso para conta suspensa ou banida (privado.conta_liberada).
+-- Sou responsável aceito da criança? Definição idêntica à de 20261218000121_cria_kids_desejos
+-- (a ordem em que as duas chegam à produção não muda o resultado).
 create or replace function privado.cuido_de(p_crianca uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.kids_responsaveis r
                   where r.crianca_id = p_crianca and r.usuario_id = (select auth.uid())
-                    and r.aceito_em is not null);
+                    and r.aceito_em is not null)
+     and privado.conta_liberada((select auth.uid()));
 $$;
 
 -- Sou do Amigos Kids do grupo: responsável aceito de alguma criança, quem organiza o grupo
 -- ou quem organiza o Amigos Kids (ainda membro).
 create or replace function privado.eh_do_kids(p_grupo uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.kids_responsaveis r
+  select (exists (select 1 from public.kids_responsaveis r
                   where r.grupo_id = p_grupo and r.usuario_id = (select auth.uid()) and r.aceito_em is not null)
       or exists (select 1 from public.membros m
                   where m.grupo_id = p_grupo and m.usuario_id = (select auth.uid()) and m.papel = 'organizador')
       or exists (select 1 from public.kids_rodas k join public.membros m
                      on m.grupo_id = k.grupo_id and m.usuario_id = k.organizador_id
-                  where k.grupo_id = p_grupo and k.organizador_id = (select auth.uid()));
+                  where k.grupo_id = p_grupo and k.organizador_id = (select auth.uid())))
+     and privado.conta_liberada((select auth.uid()));
 $$;
 
 -- Antes de marcar um par que não se tira: as duas crianças são do grupo do par.
