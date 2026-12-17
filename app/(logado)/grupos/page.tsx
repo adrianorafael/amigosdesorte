@@ -18,7 +18,7 @@ function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; selo: Selo 
   const dias = g.dataTroca ? diasEntre(hoje, g.dataTroca) : null;
   const troca = dias !== null && dias >= 0 ? (dias === 0 ? ' · troca hoje' : ` · troca em ${textoDias(dias)}`) : '';
   if (g.status === 'aberto') {
-    if (g.souOrganizador) return { linha: `${pessoas} · você organiza${troca}`, selo: { texto: 'Falta sortear', tom: 'alerta' } };
+    if (g.souOrganizador) return { linha: `${pessoas}${troca}`, selo: { texto: 'Falta sortear', tom: 'alerta' } };
     const listas = g.semLista ? `faltam ${g.semLista === 1 ? '1 lista' : `${g.semLista} listas`}` : 'todo mundo com lista';
     return { linha: `${pessoas} · ${listas}${troca}`, selo: { texto: 'Esperando o sorteio', tom: 'neutro' } };
   }
@@ -69,7 +69,7 @@ export default async function MeusGrupos() {
                     return (
                       <Link className="g g-ativo" key={g.id} href={rota.grupo(g.id)}>
                         <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
-                        <div className="txt"><span className="nm">{g.nome}</span><span className="sub">{s.linha}</span></div>
+                        <div className="txt"><span className="nm">{g.nome}{g.souOrganizador && <span className="papel"> (você organiza)</span>}</span><span className="sub">{s.linha}</span></div>
                         <span className={`selo selo-${s.selo.tom}`}>{s.selo.texto}</span>
                         <IconeSeta className="seta" />
                       </Link>

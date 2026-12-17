@@ -1149,3 +1149,6 @@ main.pagina > .faixa-restricao { width: 100%; }
 .menu-avisos .ver-todos { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: center; min-height: 48px; border-top: 1px solid var(--line); background: #fff; color: var(--g); font-weight: 700; }
 .menu-avisos .ver-todos:hover { background: oklch(96% 0.01 165); }
 .menu-avisos .painel :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
+
+/* Meus grupos: o papel de quem organiza ao lado do nome, sem negrito. */
+.g .nm .papel { font-weight: 400; color: var(--ink-2); white-space: nowrap; }

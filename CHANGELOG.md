@@ -110,6 +110,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Meus grupos: "(você organiza)" aparece ao lado do nome do grupo, sem negrito, em vez de
+  ficar na linha de baixo.
 - Menu no computador: volta a ser a gaveta retrátil do celular, aberta pelo botão de menu. Sai a
   barra lateral fixa, e o conteúdo volta a ficar centralizado.
 - Mensagens no celular: o ícone do topo virou um botão redondo flutuante no canto inferior
