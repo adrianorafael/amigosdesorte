@@ -26,8 +26,8 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
   bloqueio e denúncia. Para quem a pessoa tirou, a conversa abre anônima por padrão.
 - Amigos Kids: quem organiza liga um amigo secreto só das crianças dentro do grupo, e cada
-  responsável cadastra as crianças da casa (primeiro nome e idade, com aceite). O sorteio das
-  crianças chega nas próximas versões.
+  responsável cadastra as crianças da casa (primeiro nome e idade, com aceite), divide o
+  cuidado com mais uma pessoa do grupo e escreve a lista de desejos de cada criança.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
 - Avisos no navegador (Web Push), só para quem liga: um convite discreto aparece depois de
   abrir os avisos, as mensagens ou de entrar num grupo, e Minha conta tem o interruptor por
@@ -63,7 +63,8 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/grupos/{id}/amigos-kids` | Crianças do Amigos Kids, com nome, idade e responsáveis | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/cadastrar-crianca` | Cadastro de uma criança, com o aceite do responsável | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/{criancaId}` | Perfil da criança: avatar, nome, idade e "Filho(a) de"; para os responsáveis, também a ficha e o avatar | Membros, com o Amigos Kids ligado |
-| `/grupos/{id}/amigos-kids/{criancaId}/editar` | Editar e tirar a criança | Responsáveis pela criança |
+| `/grupos/{id}/amigos-kids/{criancaId}/editar` | Editar e tirar a criança, dividir o cuidado com outra pessoa do grupo e deixar de cuidar | Responsáveis pela criança |
+| `/grupos/{id}/amigos-kids/{criancaId}/lista-de-desejos` | Lista de desejos da criança, até 20 itens | Responsáveis pela criança (os outros recebem 404) |
 
 ### Entrar pelo celular (spec 0004)
 
