@@ -180,6 +180,12 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
    funciona, ajuda, amigo oculto, termos e privacidade.
 2. Abra um convite e veja os cabeçalhos da resposta. **Confira:** `X-Robots-Tag: noindex`.
 
+### CT-072 · Tarefa diária protegida
+1. Abra `/api/tarefas/diaria` no navegador. **Confira:** 503 se `CRON_SECRET` não estiver na
+   Vercel, 401 se estiver. Nunca 200.
+2. Com `CRON_SECRET` cadastrada, abra Schedules no painel da Vercel e use "Run Schedule".
+   **Confira:** a execução termina com 200.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e
