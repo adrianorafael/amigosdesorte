@@ -949,3 +949,9 @@ Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu ·
 4. Envie um arquivo com uma palavra no meio (ex.: "Tia" antes de um número na linha 2).
    **Confira:** o arquivo é recusado com "Confira a linha 2." e nenhuma linha muda.
 
+### CT-254 · Convite sem tocar em "Entrar no grupo"
+1. Numa janela anônima, abra o link de um convite. Não toque em "Entrar no grupo": use o
+   "Entrar" do topo e entre com uma conta Google nova.
+2. Conclua o cadastro. **Confira:** o botão diz "Concluir e entrar no grupo".
+3. Informe o celular. **Confira:** a pessoa cai dentro do grupo, e o grupo aparece em Meus grupos.
+

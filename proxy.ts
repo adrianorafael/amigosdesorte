@@ -5,6 +5,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { OPCOES_COOKIE_SESSAO } from '@/lib/supabase/cookies';
+import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
 
 const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/mensagens', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo', '/conta-suspensa'];
 // /convite/ fica de fora: o código é em maiúsculas e é normalizado na página.
@@ -62,6 +63,17 @@ export async function proxy(request: NextRequest) {
     const redirecionamento = NextResponse.redirect(destino);
     for (const cookie of resposta.cookies.getAll()) redirecionamento.cookies.set(cookie);
     return redirecionamento;
+  }
+
+  // RN-11: quem abre um convite sem estar logado já fica com ele guardado (o mesmo cookie de
+  // "Entrar no grupo", por 2 horas). Assim, entrar pelo "Entrar" do topo ou pelo Google direto
+  // também leva para o grupo depois do cadastro e do celular.
+  const convite = /^\/convite\/([^/]+)$/.exec(request.nextUrl.pathname);
+  const codigo = convite ? normalizarCodigo(convite[1]!) : null;
+  if (!logado && codigo && request.method === 'GET') {
+    resposta.cookies.set('convite_pendente', codigo, {
+      httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 2 * 60 * 60,
+    });
   }
   return resposta;
 }

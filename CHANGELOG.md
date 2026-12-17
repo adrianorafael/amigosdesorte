@@ -402,6 +402,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Corrigido
 
+- Convite: quem abria o link do convite e fazia login pelo "Entrar" do topo (ou pelo Google
+  direto), sem tocar em "Entrar no grupo", terminava o cadastro e o celular sem entrar no grupo.
+  Agora abrir o convite sem estar logado já guarda o convite por 2 horas (`proxy.ts`), e Meus
+  grupos leva para `/entrar-no-grupo` enquanto houver convite guardado: quem se cadastrou a
+  partir do convite entra no grupo, venha por onde vier.
 - Avisos: a lista e o contador ignoram tipos de aviso que esta versão não conhece. Antes, um
   aviso de tipo mais novo (num rollback, por exemplo) derrubava a página de avisos.
 

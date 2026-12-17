@@ -69,8 +69,8 @@ test.beforeAll(async () => {
   await sql`update public.perfis set apelido = 'Gil do celular', conta_de_convidado = true, termos_versao = 'teste', termos_aceitos_em = now(), cadastro_completo_em = now() where id = ${convidada}`;
   await sql`insert into public.celulares (usuario_id, numero, pin_hash) values (${convidada}, ${NUMERO_CONVIDADA}, extensions.crypt(${PIN}, extensions.gen_salt('bf', 10)))`;
   const [ana] = await sql<{ id: string }[]>`select id from auth.users where email = 'ana@example.com'`;
-  grupoComum = await novoGrupo(`Celular E2E junção comum ${sufixo}`, [ana!.id, gil, convidada]);
-  grupoDaConvidada = await novoGrupo(`Celular E2E junção da convidada ${sufixo}`, [ana!.id, convidada]);
+  grupoComum = await novoGrupo(`Junção E2E comum ${sufixo}`, [ana!.id, gil, convidada]);
+  grupoDaConvidada = await novoGrupo(`Junção E2E da convidada ${sufixo}`, [ana!.id, convidada]);
   await sql`insert into public.grupo_celulares (grupo_id, numero, usuario_id) values (${grupoDaConvidada}, ${NUMERO_CONVIDADA}, ${convidada})`;
 });
 
@@ -114,7 +114,7 @@ test('CT-231 e CT-SEC-210: PIN errado não move nada; as duas contas no mesmo gr
   expect(dono!.usuario_id).toBe(convidada);
   await p.getByLabel('PIN da conta do celular').fill(PIN);
   await p.getByRole('button', { name: 'Sim, juntar as contas' }).click();
-  const frase = `Você está duas vezes no grupo Celular E2E junção comum ${sufixo}. Peça para quem organiza liberar o seu número nesse grupo e tente de novo.`;
+  const frase = `Você está duas vezes no grupo Junção E2E comum ${sufixo}. Peça para quem organiza liberar o seu número nesse grupo e tente de novo.`;
   await expect(p.getByRole('status').filter({ hasText: frase })).toBeVisible();
   const [m] = await sql<{ n: number }[]>`select count(*)::int as n from public.membros where usuario_id = ${convidada}`;
   expect(m!.n).toBe(2);
@@ -132,7 +132,7 @@ test('CT-230: "Sim" e o PIN certo juntam as contas, e a de convidado some', asyn
   await p.getByLabel('PIN da conta do celular').fill(PIN);
   await p.getByRole('button', { name: 'Sim, juntar as contas' }).click();
   await p.waitForURL(/\/grupos$/);
-  await expect(p.locator('#conteudo').getByText(`Celular E2E junção da convidada ${sufixo}`).first()).toBeVisible();
+  await expect(p.locator('#conteudo').getByText(`Junção E2E da convidada ${sufixo}`).first()).toBeVisible();
   const [u] = await sql<{ n: number }[]>`select count(*)::int as n from auth.users where id = ${convidada}`;
   expect(u!.n).toBe(0);
   const [l] = await sql<{ usuario_id: string }[]>`select usuario_id from public.grupo_celulares where grupo_id = ${grupoDaConvidada}`;

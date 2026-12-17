@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from '@/components/link';
+import { redirect } from 'next/navigation';
 import { exigirSessao } from '@/lib/acesso';
+import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { listarMeusGrupos, type ItemMeusGrupos } from '@/lib/dados/grupos';
 import { CampoCodigo } from '@/components/campo-codigo';
 import { CapaPorta } from '@/components/porta';
@@ -29,6 +31,9 @@ function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; selo: Selo 
 
 export default async function MeusGrupos() {
   const sessao = await exigirSessao();
+  // Quem chegou aqui vindo de um convite (cadastro, celular, Google) entra no grupo sem
+  // precisar tocar em "Entrar no grupo". /entrar-no-grupo apaga o convite guardado.
+  if (await lerCodigoPendente()) redirect(rota.entrarNoGrupo());
   const grupos = await listarMeusGrupos(sessao.usuarioId);
   const hoje = hojeEmSaoPaulo();
   const ativos = grupos.filter((g) => g.status !== 'encerrado');
