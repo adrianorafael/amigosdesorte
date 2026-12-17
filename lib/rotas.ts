@@ -48,6 +48,8 @@ export const rota = {
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',
   minhaConta: () => '/minha-conta',
+  /** Spec 0005, RF-254: a âncora leva direto à grade de avatares (sem query string). */
+  avatarDaConta: () => '/minha-conta#avatar',
   /** Spec 0004, RN-243: celular obrigatório na conta completa, e a troca de número. */
   meuCelular: () => '/meu-celular',
   exportarDados: () => '/minha-conta/exportar-dados',

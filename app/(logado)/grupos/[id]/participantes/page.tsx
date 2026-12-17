@@ -49,7 +49,7 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                 : <span className="pilula fora">fora do sorteio</span>;
               return (
                 <li key={p.usuarioId}>
-                  <Avatar id={p.usuarioId} nome={p.nomeCompleto} apelido={p.apelido} />
+                  <Avatar id={p.usuarioId} nome={p.nomeCompleto} apelido={p.apelido} avatar={p.avatar} />
                   <span className="quem">
                     <span className="nm">
                       <Link className="nome-perfil" href={rota.perfilNoGrupo(id, p.usuarioId)}>{p.apelido}</Link>

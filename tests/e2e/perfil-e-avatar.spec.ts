@@ -4,7 +4,9 @@
  * teste.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { conectar, entrar } from './ajuda';
+import { createClient } from '@supabase/supabase-js';
+import { readFileSync } from 'node:fs';
+import { conectar, entrar, senhaDeTeste } from './ajuda';
 
 // Conexão própria: o arquivo não pode encerrar a `sql` compartilhada de ./ajuda.
 const sql = conectar();
@@ -46,8 +48,20 @@ test.beforeEach(async () => {
 
 test.afterAll(async () => {
   await sql`delete from public.grupos where nome like 'Perfil E2E %'`;
+  // A Ana e a Carla são do seed: voltam às iniciais.
+  await sql`update public.perfis set avatar = null where id in (${ids.ana}, ${ids.carla})`;
+  if (convidadaId) await admin.auth.admin.deleteUser(convidadaId);
   await sql.end();
 });
+
+const env = Object.fromEntries(
+  readFileSync('.env.local', 'utf8').split('\n').filter((l) => /^[A-Z_]+=/.test(l)).map((l) => {
+    const i = l.indexOf('=');
+    return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')];
+  }),
+) as Record<string, string>;
+const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+let convidadaId = '';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -169,4 +183,69 @@ test('CT-SEC-213: quem não é do grupo recebe 404, e pessoa de outro grupo tamb
   await sql`delete from public.membros where grupo_id = ${grupoId} and usuario_id = ${ids.eva}`;
   expect((await ana.goto(perfil(ids.eva)))?.status()).toBe(404);
   await ana.context().close();
+});
+
+test('CT-239: escolher o avatar em Minha conta aparece em Turma, no perfil, no menu e no chat; "Usar as iniciais" volta', async ({ browser }) => {
+  // A Carla escolheu a pipa: a conversa anônima de quem a tirou (a Ana) não pode mostrar o desenho.
+  await sql`update public.perfis set avatar = 'pipa' where id = ${ids.carla}`;
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto('/minha-conta');
+  const grade = ana.getByRole('list', { name: 'Escolha o seu avatar' });
+  await expect(grade.getByRole('button')).toHaveCount(25);
+  await expect(grade.getByRole('button', { name: 'Usar as iniciais' })).toHaveAttribute('aria-pressed', 'true');
+  await grade.getByRole('button', { name: 'Gorro de Natal' }).click();
+  await expect(ana.getByRole('status').filter({ hasText: 'Avatar salvo.' })).toBeVisible();
+  await expect(grade.getByRole('button', { name: 'Gorro de Natal' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(grade.getByRole('button', { name: 'Usar as iniciais' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(ana.locator('.menu-conta summary .avatar-pessoa svg')).toHaveCount(1);
+  expect((await sql<{ avatar: string }[]>`select avatar from public.perfis where id = ${ids.ana}`)[0]!.avatar).toBe('gorro');
+
+  await ana.goto(`/grupos/${grupoId}/participantes`);
+  await expect(ana.locator('.lista-pessoas li').filter({ has: ana.getByRole('link', { name: 'Ana', exact: true }) }).locator('.avatar-pessoa svg')).toHaveCount(1);
+  await ana.goto(perfil(ids.ana));
+  await expect(ana.locator('.perfil-cabeca .avatar-pessoa svg')).toHaveCount(1);
+  await expect(ana.getByRole('link', { name: 'Trocar o avatar' })).toHaveAttribute('href', '/minha-conta#avatar');
+
+  // A Ana tirou a Carla e já abriu a porta: a conversa anônima leva o nome, nunca o avatar.
+  await ana.goto('/mensagens/nova');
+  const secao = ana.locator('section').filter({ has: ana.getByRole('heading', { name: NOME_DO_GRUPO }) });
+  const anonima = secao.getByRole('link').filter({ hasText: 'Anônimo' }).filter({ hasText: 'Carla' });
+  await expect(anonima).toHaveCount(1);
+  await expect(anonima.locator('.chat-avatar.anonimo')).toHaveCount(1);
+  await expect(anonima.locator('.avatar-pessoa, svg.av-desenho')).toHaveCount(0);
+  await expect(secao.getByRole('link').filter({ hasText: 'Com o seu nome' }).filter({ hasText: 'Carla' }).locator('svg.av-desenho')).toHaveCount(1);
+
+  const carla = await entrar(browser, 'carla@example.com');
+  await carla.goto(`/grupos/${grupoId}/mensagens/com/${ids.ana}`);
+  await expect(carla.locator('.chat-topo .avatar-pessoa svg')).toHaveCount(1);
+  await carla.context().close();
+
+  await ana.goto('/minha-conta');
+  await grade.getByRole('button', { name: 'Usar as iniciais' }).click();
+  await expect(ana.getByRole('status').filter({ hasText: 'Avatar salvo.' })).toBeVisible();
+  await expect(ana.locator('.menu-conta summary .avatar-pessoa')).toHaveText(await iniciaisDe('ana'));
+  expect((await sql<{ avatar: string | null }[]>`select avatar from public.perfis where id = ${ids.ana}`)[0]!.avatar).toBeNull();
+  await ana.context().close();
+});
+
+test('CT-240: a conta de convidado escolhe o avatar e continua sem trocar o nome', async ({ browser }) => {
+  const email = `perfil-convidada-${sufixo}@example.com`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: senhaDeTeste(), email_confirm: true });
+  if (error || !data.user) throw error ?? new Error('sem usuário');
+  convidadaId = data.user.id;
+  await sql`update public.perfis set apelido = 'Bia', nome_completo = 'Bia Lima', conta_de_convidado = true,
+                   termos_versao = 'teste', termos_aceitos_em = now(), cadastro_completo_em = now() where id = ${convidadaId}`;
+  await sql`insert into public.membros (grupo_id, usuario_id, papel, participa_sorteio) values (${grupoId}, ${convidadaId}, 'participante', false)`;
+
+  const bia = await entrar(browser, email);
+  await bia.goto('/minha-conta');
+  await expect(bia.getByLabel('Nome completo')).toHaveCount(0);
+  await bia.getByRole('list', { name: 'Escolha o seu avatar' }).getByRole('button', { name: 'Fatia de pizza' }).click();
+  await expect(bia.getByRole('status').filter({ hasText: 'Avatar salvo.' })).toBeVisible();
+  await bia.goto(`/grupos/${grupoId}/participantes`);
+  await expect(bia.locator('.lista-pessoas li').filter({ has: bia.getByRole('link', { name: 'Bia', exact: true }) }).locator('svg.av-desenho')).toHaveCount(1);
+  const [p] = await sql<{ avatar: string; apelido: string; nome_completo: string; conta_de_convidado: boolean }[]>`
+    select avatar, apelido, nome_completo, conta_de_convidado from public.perfis where id = ${convidadaId}`;
+  expect(p).toEqual({ avatar: 'pizza', apelido: 'Bia', nome_completo: 'Bia Lima', conta_de_convidado: true });
+  await bia.context().close();
 });

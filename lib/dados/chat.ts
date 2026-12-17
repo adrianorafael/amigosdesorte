@@ -67,7 +67,7 @@ export async function listarConversas(usuarioId: string): Promise<ItemDaCaixa[]>
       minha: p.minha,
       quando: p.criadoEm.toISOString(),
       novas: p.novas,
-      pessoa: { id: p.outroId, nome: p.nomeCompleto, apelido: p.apelido },
+      pessoa: { id: p.outroId, nome: p.nomeCompleto, apelido: p.apelido, avatar: p.avatar },
     };
   });
   const anonimas = await Promise.all(
@@ -155,7 +155,7 @@ export async function montarConversa(usuarioId: string, alvo: Alvo): Promise<Con
           : null,
       placeholder: `Escrever para ${outro.apelido}`,
       acoes: { bloquear: !encerrado && !bloqueei, desbloquear: !encerrado && bloqueei, silenciar: false, denunciar: conversa.some((m) => !m.minha) },
-      pessoa: { id: outro.usuarioId, nome: outro.nomeCompleto, apelido: outro.apelido },
+      pessoa: { id: outro.usuarioId, nome: outro.nomeCompleto, apelido: outro.apelido, avatar: outro.avatar },
     };
   }
 
@@ -243,7 +243,7 @@ export async function opcoesDeNovaMensagem(usuarioId: string): Promise<GrupoDaNo
       for (const c of contatos) {
         opcoes.push({
           alvo: { tipo: 'privada', grupoId: g.id, membroId: c.usuarioId }, titulo: c.apelido, detalhe: null,
-          pessoa: { id: c.usuarioId, nome: c.nomeCompleto, apelido: c.apelido },
+          pessoa: { id: c.usuarioId, nome: c.nomeCompleto, apelido: c.apelido, avatar: c.avatar },
         });
       }
       return { grupoId: g.id, nome: g.nome, opcoes };

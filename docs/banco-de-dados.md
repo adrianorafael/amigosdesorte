@@ -8,7 +8,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 
 | Tabela | O que guarda | Quem lê pela API | Quem escreve |
 | --- | --- | --- | --- |
-| `perfis` | Nome completo, apelido, aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome e apelido, e nunca na conta de convidado); o resto pela via 2 |
+| `perfis` | Nome completo, apelido, `avatar` (uma das 24 chaves de `lib/avatares.ts` ou nulo para as iniciais, conferido por `perfis_avatar_check`), aceite dos termos, `conta_de_convidado` (conta criada pelo celular, ainda sem Google) | A própria pessoa e quem divide grupo com ela | A pessoa (só nome, apelido e avatar, e nunca na conta de convidado); o resto pela via 2. O gatilho `privado.perfis_convidado_trava` recusa a troca de nome, apelido ou termos de conta de convidado em qualquer via; o avatar da conta de convidado sai pela ação `escolherAvatar` |
 | `grupos` | Dados do grupo, limite, total, status | Membros | Via 2 |
 | `membros` | Quem está em qual grupo e com que papel | Membros do grupo | Via 2 (a pessoa só marca `mural_visto_em`) |
 | `convites` | Código ativo e revogados | Membros (sem `revogado_em`) | Via 2 |
@@ -22,7 +22,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `mensagens_privadas` | Conversas com nome, cifradas, **sem nada do sorteio** | Remetente e destinatário, enquanto são do grupo (sem `lida_em`) | Via 2, com gatilho de membro e de bloqueio |
 | `bloqueios_mensagens` | Quem bloqueou quem nas mensagens com nome | Só quem bloqueou | Via 2 |
 | `kids_rodas` | Amigos Kids ligado no grupo (a linha existir), estado, chave "Irmãos podem se tirar", total de crianças | Membros | Via 2 |
-| `kids_criancas` | Primeiro nome e idade da criança, aceite do responsável (versão e data) | Membros, sem `consentimento_*`, `cadastrada_por`, `origem_id` e `total_desejos` | Via 2, com gatilho de grupo encerrado e de contagem |
+| `kids_criancas` | Primeiro nome, idade e `avatar` da criança (mesma lista fechada, `kids_criancas_avatar_check`), aceite do responsável (versão e data) | Membros, sem `consentimento_*`, `cadastrada_por`, `origem_id` e `total_desejos` | Via 2, com gatilho de grupo encerrado e de contagem |
 | `kids_responsaveis` | Quem cuida de cada criança (aceito ou convite pendente) | A própria linha; as aceitas, para os membros (sem `convidado_por`) | Via 2, com gatilho de limites; FK em cascata para `membros` |
 | `notificacoes` | Avisos | A dona | Via 2; a dona só marca `lida_em` |
 | `denuncias` | Denúncias: tipo (`grupo`, `capa`, `recado`, `apelido`, `desejo`, `mensagem_anonima`, `mensagem_privada`), cópia do texto, `alvo_id`, `denunciado_id` (nunca em mensagem anônima nem em desejo) e `denunciante_id` (nunca em desejo) | Ninguém (spec 0003, RN-226) | Via 2 |
@@ -88,6 +88,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261218000020_juntar_contas` | Juntar contas (spec 0004, RN-245, expandir): `privado.juntar_contas(origem, destino)`, `security definer` com `search_path` vazio e sem execute para `public`, `anon` e `authenticated`, e `privado.desejos_antes` aceitando a troca de dono do desejo só durante a junção (`privado.juntando_contas`, configuração local da transação). Rollback no cabeçalho do arquivo |
 | `20261218000030_aviso_todos_entraram` | Aviso `todos_entraram` (spec 0004, RN-248, expandir): o `check` de `notificacoes.tipo` ganha o valor, ampliado a partir do que está no banco. Rollback no cabeçalho do arquivo |
 | `20261218000010_celulares` | Entrar pelo celular (spec 0004, expandir): `celulares` e `grupo_celulares` (RLS ligada, nenhum grant), `privado.ddd_valido`, `grupos.entrar_pelo_celular`, `perfis.conta_de_convidado`, a política `perfis_update_dono` que recusa a troca de nome na conta de convidado. Rollback no cabeçalho do arquivo |
+| `20261218000050_perfil_e_avatar` | Perfil e avatar (spec 0005, expandir): `perfis.avatar` e `kids_criancas.avatar` (nulos, com `check` da lista de 24 chaves), grant de `select (avatar)` nas duas e de `update (avatar)` em `perfis` para authenticated, e `privado.perfis_convidado_trava` com o gatilho `perfis_convidado_trava`. O código anterior não lê a coluna nova e segue funcionando. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).

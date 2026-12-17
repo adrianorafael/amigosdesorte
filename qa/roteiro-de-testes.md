@@ -750,6 +750,30 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 2. Sorteie e, como Bruno (que não tirou a Carla), salve de novo. **Confira:** o miolo da
    página é igual nos dois arquivos; nada diz se a Carla tirou alguém nem quem a tirou.
 
+### 0005 CT-239 · Escolher o avatar
+1. Como Ana, abra Minha conta, seção "Avatar", e toque no "Gorro de Natal". **Confira:**
+   "Avatar salvo." e o gorro no menu da conta.
+2. Abra Turma, o próprio perfil e uma conversa com nome com a Carla. **Confira:** o gorro nos
+   três lugares; no próprio perfil, "Trocar o avatar" leva de volta à grade.
+3. Como Carla, abra a conversa anônima com quem ela tirou. **Confira:** o selo anônimo, sem o
+   desenho de ninguém.
+4. Como Ana, toque em "Usar as iniciais". **Confira:** as iniciais de volta em todo lugar.
+
+### 0005 CT-240 · Conta de convidado escolhe o avatar
+1. Entre com uma conta de convidado (pelo celular) e escolha a "Fatia de pizza" em Minha
+   conta. **Confira:** "Avatar salvo." e o nome continua o mesmo, sem campo para trocar.
+
+### 0005 CT-SEC-215 · Avatar fora da lista
+1. Pelas ferramentas do navegador, mande a ação com `avatar` igual a um endereço de imagem ou
+   a uma palavra que não está na lista. **Confira:** "Escolha um dos desenhos da lista ou as
+   suas iniciais." e nada muda.
+2. Pela API do Supabase, com a chave pública e a sessão da Ana, grave `avatar` com um valor
+   fora da lista. **Confira:** recusado pelo banco.
+
+### 0005 CT-MIG-014 · A migração com o código anterior
+1. Em homologação, aplique `20261218000050_perfil_e_avatar` com a versão anterior do site no
+   ar. **Confira:** entrar, Turma, mural, mensagens, Minha conta e Amigos Kids seguem iguais.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

@@ -3,8 +3,12 @@
  * ao navegador.
  */
 
-/** O que o avatar precisa saber de uma pessoa (ou de uma criança do Amigos Kids). */
-export type PessoaDoAvatar = { id: string; nome: string | null; apelido: string | null };
+/**
+ * O que o avatar precisa saber de uma pessoa (ou de uma criança do Amigos Kids). `avatar` é a
+ * chave do desenho escolhido (`lib/avatares.ts`); sem ela, ou com uma chave que o site não
+ * conhece, aparecem as iniciais.
+ */
+export type PessoaDoAvatar = { id: string; nome: string | null; apelido: string | null; avatar?: string | null };
 
 /** Palavras que não contam como nome ("Maria da Silva" vira "MS"). */
 const LIGACOES = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);

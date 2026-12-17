@@ -7,6 +7,16 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Perfil e avatar, fatia 3: em Minha conta, a seção "Avatar" (`/minha-conta#avatar`) com 24
+  desenhos de objetos de Natal, comida e brinquedos, em SVG do próprio site, e "Usar as
+  iniciais" (RF-254). O avatar escolhido aparece em Turma, no perfil, no menu da conta, no
+  mural e nas conversas com nome; a conversa anônima continua com o selo anônimo. No próprio
+  perfil, "Trocar o avatar" leva para a grade. A conta de convidado também escolhe o avatar,
+  pela ação `escolherAvatar` (até 60 por hora), e continua sem trocar o nome. Migração
+  `20261218000050_perfil_e_avatar` (expandir): `perfis.avatar` e `kids_criancas.avatar`, os
+  dois com a lista fechada das 24 chaves no banco, grant só da coluna `avatar`, e o gatilho
+  `perfis_convidado_trava`, que recusa troca de nome, apelido ou termos de conta de convidado
+  mesmo vinda do servidor. A exportação de dados inclui o avatar.
 - Perfil e avatar, fatia 2: cada pessoa tem um perfil no grupo,
   `/grupos/[id]/participantes/[pessoa]`, com avatar, apelido, nome completo, "organiza" e a
   situação da lista ("Lista pronta, com N desejos" ou "Ainda sem lista"), "Mandar mensagem" e

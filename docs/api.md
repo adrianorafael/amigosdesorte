@@ -14,6 +14,7 @@ grupo; quem escreve vem sempre da sessão.
 | `concluirCadastro` | `conta.ts` | Logada | |
 | `salvarConta` | `conta.ts` | Logada | |
 | `sair` | `conta.ts` | Logada | |
+| `escolherAvatar` | `conta.ts` | Logada, inclusive conta de convidado. Grava só a coluna `avatar` do próprio perfil: uma das 24 chaves ou vazio para as iniciais | 60/hora por pessoa |
 | `excluirMinhaConta` | `conta.ts` | Logada, digitando EXCLUIR | |
 | `abrirCodigo` | `convite.ts` | Qualquer pessoa | 20/min por IP; códigos errados à parte |
 | `guardarConvite` | `convite.ts` | Qualquer pessoa | |

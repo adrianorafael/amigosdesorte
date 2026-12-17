@@ -43,7 +43,7 @@ export default async function PerfilNaTurma({ params }: { params: Promise<{ id: 
         <div className="wrap miolo secoes perfil">
           <section aria-labelledby="t-quem" className="perfil-cabeca">
             <h2 className="sr-only" id="t-quem">Quem é</h2>
-            <Avatar id={pessoa.usuarioId} nome={pessoa.nomeCompleto} apelido={pessoa.apelido} tamanho="g" />
+            <Avatar id={pessoa.usuarioId} nome={pessoa.nomeCompleto} apelido={pessoa.apelido} avatar={pessoa.avatar} tamanho="g" />
             <div className="perfil-dados">
               <p className="perfil-nome">
                 {pessoa.apelido}
@@ -59,6 +59,11 @@ export default async function PerfilNaTurma({ params }: { params: Promise<{ id: 
             </div>
           </section>
 
+          {eu && (
+            <div className="perfil-acoes">
+              <Link className="btn btn-outline btn-small" href={rota.avatarDaConta()}>Trocar o avatar</Link>
+            </div>
+          )}
           {!eu && (
             <div className="perfil-acoes">
               {aberto && (

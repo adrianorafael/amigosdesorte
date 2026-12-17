@@ -104,8 +104,8 @@ export async function sairDeTodosOsGrupos(tx: Transacao, usuarioId: string, esco
 
 /** RN-39. Nunca inclui quem tirou a pessoa. */
 export async function exportarDados(usuarioId: string, email: string | null) {
-  const [perfil] = await sql<{ nome_completo: string | null; apelido: string | null; termos_versao: string | null; termos_aceitos_em: Date | null; criado_em: Date }[]>`
-    select nome_completo, apelido, termos_versao, termos_aceitos_em, criado_em from public.perfis where id = ${usuarioId}
+  const [perfil] = await sql<{ nome_completo: string | null; apelido: string | null; termos_versao: string | null; termos_aceitos_em: Date | null; criado_em: Date; avatar: string | null }[]>`
+    select nome_completo, apelido, avatar, termos_versao, termos_aceitos_em, criado_em from public.perfis where id = ${usuarioId}
   `;
   const grupos = await sql<{ id: string; nome: string; papel: string; entrou_em: Date; status: string; data_troca: string | null }[]>`
     select g.id, g.nome, m.papel, m.entrou_em, g.status, g.data_troca::text
@@ -133,6 +133,7 @@ export async function exportarDados(usuarioId: string, email: string | null) {
       celular: celular?.numero ?? null,
       nomeCompleto: perfil?.nome_completo ?? null,
       apelido: perfil?.apelido ?? null,
+      avatar: perfil?.avatar ?? null,
       versaoDosTermosAceitos: perfil?.termos_versao ?? null,
       termosAceitosEm: perfil?.termos_aceitos_em ?? null,
       contaCriadaEm: perfil?.criado_em ?? null,

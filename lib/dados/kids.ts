@@ -27,6 +27,8 @@ export type Crianca = {
   idadeUnidade: UnidadeIdade;
   responsaveis: Responsavel[];
   minha: boolean;
+  /** Chave do desenho escolhido pelo responsável; null usa a inicial (spec 0005, RF-255). */
+  avatar: string | null;
 };
 
 /** Contagem de crianças de cada grupo com o Amigos Kids ligado, para a página do grupo. */
@@ -43,9 +45,9 @@ export async function contarCriancas(grupoId: string): Promise<number> {
 export async function listarCriancas(grupoId: string, usuarioId: string): Promise<Crianca[]> {
   const linhas = await sql<{
     id: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade;
-    responsaveis: { usuario_id: string; apelido: string | null }[] | null; minha: boolean;
+    responsaveis: { usuario_id: string; apelido: string | null }[] | null; minha: boolean; avatar: string | null;
   }[]>`
-    select c.id, c.nome, c.idade_valor, c.idade_unidade,
+    select c.id, c.nome, c.idade_valor, c.idade_unidade, c.avatar,
            (select json_agg(json_build_object('usuario_id', r.usuario_id, 'apelido', p.apelido) order by r.aceito_em, r.usuario_id)
               from public.kids_responsaveis r join public.perfis p on p.id = r.usuario_id
              where r.crianca_id = c.id and r.aceito_em is not null) as responsaveis,
@@ -62,6 +64,7 @@ export async function listarCriancas(grupoId: string, usuarioId: string): Promis
     idadeUnidade: l.idade_unidade,
     responsaveis: (l.responsaveis ?? []).map((r) => ({ usuarioId: r.usuario_id, apelido: r.apelido ?? 'Sem nome' })),
     minha: l.minha,
+    avatar: l.avatar,
   }));
 }
 

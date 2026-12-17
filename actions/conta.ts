@@ -16,7 +16,10 @@ import { rota } from '@/lib/rotas';
 import { VERSAO_DOS_TERMOS } from '@/lib/termos';
 import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { executarEntrada } from '@/lib/fluxo-convite';
-import { errosPorCampo, ERRO_INESPERADO, type Resultado } from '@/lib/resultado';
+import { errosPorCampo, ERRO_INESPERADO, ERRO_LIMITE, type Resultado } from '@/lib/resultado';
+import { ehAvatar } from '@/lib/avatares';
+import { consumir, HORA } from '@/lib/limite';
+import { texto } from '@/lib/form';
 import { comecarLigacaoDoGoogle } from '@/lib/sessao-pelo-celular';
 
 const PROVEDORES = { google: 'Google', facebook: 'Facebook', azure: 'Microsoft' } as const;
@@ -96,6 +99,21 @@ export async function salvarConta(_: Resultado | null, dados: FormData): Promise
     update public.perfis set nome_completo = ${v.data.nomeCompleto}, apelido = ${v.data.apelido}
      where id = ${sessao.usuarioId}
   `;
+  return { ok: true };
+}
+
+/**
+ * Spec 0005, RF-254 e RN-252: escolhe o avatar (uma chave da lista do site) ou volta às
+ * iniciais (campo vazio). Muda só a coluna `avatar`, então vale também para a conta de
+ * convidado, que continua sem trocar o nome (o gatilho do banco garante).
+ */
+export async function escolherAvatar(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const sessao = await exigirSessao();
+  const valor = texto(dados, 'avatar');
+  if (valor !== '' && !ehAvatar(valor)) return { erro: 'Escolha um dos desenhos da lista ou as suas iniciais.' };
+  if (!(await consumir(`avatar:${sessao.usuarioId}`, 60, HORA))) return { erro: ERRO_LIMITE };
+  await sql`update public.perfis set avatar = ${valor === '' ? null : valor} where id = ${sessao.usuarioId}`;
+  revalidatePath('/', 'layout'); // o avatar aparece no cabeçalho e em todas as páginas do grupo
   return { ok: true };
 }
 

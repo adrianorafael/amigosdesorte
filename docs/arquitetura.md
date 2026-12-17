@@ -142,8 +142,14 @@ com ou sem sorteio (RN-253, `tests/e2e/perfil-e-avatar.spec.ts`). Sem `loading.t
 mesmo motivo do layout do grupo: o 404 precisa sair como 404.
 
 O avatar (`components/avatar.tsx`) mostra as iniciais de `lib/iniciais.ts` sobre uma de 6
-cores do tema escolhida pelo id. A conversa anônima nunca usa o componente: o selo dela
-(`components/chat/selo-da-conversa.tsx`) continua o mesmo.
+cores do tema escolhida pelo id, ou o desenho escolhido. Os 24 desenhos são SVG do próprio
+site (`components/avatares/desenhos.tsx`), com a lista de chaves em `lib/avatares.ts`; o banco
+guarda só a chave, com a mesma lista no `check` (nada de URL nem imagem enviada). A grade de
+escolha é `components/grade-de-avatares.tsx`, um formulário de botões que funciona sem
+JavaScript. A pessoa grava o próprio avatar pela ação `escolherAvatar` (via 2, só a coluna); a
+conta de convidado também, e o gatilho `perfis_convidado_trava` segura o nome. A conversa
+anônima nunca usa o componente: o selo dela (`components/chat/selo-da-conversa.tsx`) continua
+o mesmo, e `lib/dados/chat.ts` devolve `pessoa: null` em toda conversa anônima.
 
 ## Mensagens
 

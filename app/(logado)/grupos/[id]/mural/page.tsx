@@ -40,7 +40,7 @@ export default async function Mural({ params }: { params: Promise<{ id: string }
                 {mural.recados.map((r) => (
                   <div key={r.id} className="recado">
                     {r.autorId
-                      ? <Avatar id={r.autorId} nome={r.nomeCompleto} apelido={r.apelido} />
+                      ? <Avatar id={r.autorId} nome={r.nomeCompleto} apelido={r.apelido} avatar={r.avatar} />
                       : <span className="avatar-pessoa av-m av-cor-0" aria-hidden="true">?</span>}
                     <p><b>{r.apelido}</b>{r.texto} <small>{quando(r.criadoEm)}</small></p>
                     <span className="acoes-da-linha">

@@ -87,6 +87,32 @@ ul, ol { list-style: none; }
 .av-cor-3 { background: var(--red); color: var(--paper); }
 .av-cor-4 { background: var(--g2); color: var(--paper); }
 .av-cor-5 { background: var(--ink-2); color: var(--mint); }
+.av-com-desenho { background: var(--mint); }
+/* Os desenhos do site (lib/avatares.ts): a linha verde e os preenchimentos do tema */
+.av-desenho { fill: none; stroke: var(--g); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.av-desenho .av-ouro { fill: var(--gold); }
+.av-desenho .av-vermelho { fill: var(--red); }
+.av-desenho .av-papel { fill: var(--paper); }
+.av-desenho .av-verde { fill: var(--g); }
+.av-desenho .av-verde2 { fill: var(--g2); }
+.av-desenho .av-linha-vermelha { stroke: var(--red); }
+.av-desenho .av-linha-papel { stroke: var(--paper); }
+.av-desenho .av-fino { stroke-width: 1.6; }
+.av-desenho .av-sem-traco { stroke: none; }
+.av-desenho .av-contorno { stroke-width: 11; }
+.av-desenho .av-miolo { stroke: var(--paper); stroke-width: 6; stroke-linecap: butt; }
+.av-desenho .av-listra { stroke: var(--red); stroke-width: 6; stroke-dasharray: 4 4; stroke-linecap: butt; }
+
+/* A grade de avatares (Minha conta e ficha da criança): botões de 64 px, o escolhido com anel dourado */
+.grade-avatares ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px; justify-items: center; margin-top: 14px; }
+.grade-avatar-botao { position: relative; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; font: inherit; font-weight: 700; font-size: 22px; box-shadow: 0 0 0 1.5px var(--line); transition: transform .12s ease, box-shadow .15s ease; }
+.grade-avatar-botao svg { width: 100%; height: 100%; }
+.grade-avatar-botao:hover { transform: scale(1.06); }
+.grade-avatar-botao:active { transform: scale(.94); }
+.grade-avatar-botao:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
+.grade-avatar-botao[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold), 0 0 0 6px var(--g); }
+.grade-avatares-aviso { min-height: 1.5em; margin-top: 12px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .grade-avatar-botao { transition: none; } .grade-avatar-botao:hover, .grade-avatar-botao:active { transform: none; } }
 
 /* Gaveta de navegação: <dialog> modal que entra pela esquerda */
 .gaveta { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(320px, 86vw); max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0 20px 20px 0; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; padding: max(12px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)) env(safe-area-inset-left); box-shadow: 0 0 40px rgb(0 0 0 / .35); transform: translateX(-100%); transition: transform 220ms cubic-bezier(.2,.8,.2,1), overlay 220ms allow-discrete, display 220ms allow-discrete; }

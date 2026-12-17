@@ -66,7 +66,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                     {minhas.map((c) => (
                       <li key={c.id}>
                         <Link href={rota.crianca(id, c.id)}>
-                          <Avatar id={c.id} nome={c.nome} apelido={null} />
+                          <Avatar id={c.id} nome={c.nome} apelido={null} avatar={c.avatar} />
                           <span className="nm">{c.nome}</span>
                           <span className="v"><span className="sr-only">, </span>{formatarIdade(c.idadeValor, c.idadeUnidade)}</span>
                           <span className="seta" aria-hidden="true">›</span>
@@ -82,7 +82,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                   <ul className="rows lista-criancas">
                     {outras.map((c) => (
                       <li key={c.id}>
-                        <Avatar id={c.id} nome={c.nome} apelido={null} />
+                        <Avatar id={c.id} nome={c.nome} apelido={null} avatar={c.avatar} />
                         <span className="crianca-quem">
                           <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
                           <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
