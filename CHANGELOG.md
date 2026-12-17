@@ -194,6 +194,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Organizar: os atalhos de Dados do grupo ganham ícone à esquerda, e entra
+  "Convite" (link e código) enquanto o grupo está aberto. Sai "Ver participantes e remover
+  alguém", que é a aba Turma. Encerrar e Excluir viram uma seção só, "Encerrar ou excluir",
+  com "Excluir o grupo" em vermelho.
+
 - Usabilidade, Quem tirei: abaixo do presente fechado entra o botão dourado "Ver quem eu tirei",
   além do toque no presente. Sai "Voltar para o grupo" (as abas já levam de volta) e sai a faixa
   que repetia o nome do grupo. Depois de aberto, o atalho vira "Mandar mensagem anônima", com o

@@ -507,6 +507,12 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    "Mandar mensagem anônima" (balão, contorno dourado) e "Esconder de novo".
 3. Toque em "Mandar mensagem anônima". **Confira:** abre a conversa anônima com quem ela tirou.
 
+### CT-101 · Organizar mais enxuto
+1. Como Ana, num grupo aberto, abra Organizar. **Confira:** em Dados do grupo, cada atalho tem
+   ícone, "Convite" leva a Convidar e não há "Ver participantes e remover alguém".
+2. Num grupo sorteado, **confira** uma seção "Encerrar ou excluir" com "Encerrar o grupo" e
+   "Excluir o grupo" em vermelho, e nenhum "Convite" na lista.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.
