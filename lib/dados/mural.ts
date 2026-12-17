@@ -195,6 +195,7 @@ export async function gravarComentario(p: { grupoId: string; recadoId: number; a
       values (${p.recadoId}, ${p.grupoId}, ${p.autorId}, ${p.texto}) returning id
     `;
     const comentarioId = Number(c!.id);
+    await gravarMencoes(tx, { grupoId: p.grupoId, recadoId: p.recadoId, comentarioId, marcados: p.marcados });
     const [autor] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${p.autorId}`;
     const dados = { grupo: g.nome, apelido: autor?.apelido ?? null };
     const marcados = p.marcados.filter((id) => id !== p.autorId);
@@ -207,6 +208,21 @@ export async function gravarComentario(p: { grupoId: string; recadoId: number; a
     await criarAvisos(tx, avisos);
     return comentarioId;
   });
+}
+
+/**
+ * Guarda quem foi marcado (`mural_mencoes`), só quem é membro do grupo na hora (RN-256).
+ * Ninguém lê isso pela API; serve para o aviso e para o teste.
+ */
+async function gravarMencoes(tx: Transacao, p: { grupoId: string; recadoId: number; comentarioId: number | null; marcados: string[] }): Promise<void> {
+  if (p.marcados.length === 0) return;
+  await tx`
+    insert into public.mural_mencoes (recado_id, comentario_id, grupo_id, usuario_id)
+    select ${p.recadoId}, ${p.comentarioId}, ${p.grupoId}, m.usuario_id
+      from public.membros m
+     where m.grupo_id = ${p.grupoId} and m.usuario_id = any(${p.marcados}::uuid[])
+    on conflict do nothing
+  `;
 }
 
 /** Quem está no grupo agora, por apelido: para os links, o @ e "@alguém que saiu". */
@@ -310,6 +326,7 @@ export async function gravarPost(p: { grupoId: string; autorId: string; texto: s
       insert into public.mural_recados (grupo_id, autor_id, texto) values (${p.grupoId}, ${p.autorId}, ${p.texto}) returning id
     `;
     const recadoId = Number(r!.id);
+    await gravarMencoes(tx, { grupoId: p.grupoId, recadoId, comentarioId: null, marcados: p.marcados });
     const [autor] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${p.autorId}`;
     await avisarDoPost(tx, { grupoId: p.grupoId, recadoId, autorId: p.autorId, marcados: p.marcados, dados: { grupo: g.nome, apelido: autor?.apelido ?? null } });
     return recadoId;

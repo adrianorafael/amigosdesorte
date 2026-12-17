@@ -1,7 +1,8 @@
 /**
  * Mural como feed e escolha dos avisos (spec 0006, seção 5). Só contra o Supabase local.
  * CT-SEC-218: ninguém lê nem muda as escolhas de avisos de outra pessoa.
- * CT-SEC-217: comentários e curtidas só para quem é do grupo; escrita só pelo servidor.
+ * CT-SEC-217: comentários e curtidas só para quem é do grupo; marcações para ninguém pela API;
+ * escrita só pelo servidor.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -158,5 +159,28 @@ describe('mural_comentarios e mural_curtidas (CT-SEC-217)', () => {
       select relrowsecurity as rls, has_table_privilege('anon', c.oid, 'select') as anon
         from pg_class c where c.oid in ('public.mural_comentarios'::regclass, 'public.mural_curtidas'::regclass)`;
     expect(t).toEqual([{ rls: true, anon: false }, { rls: true, anon: false }]);
+  });
+});
+
+describe('mural_mencoes (CT-SEC-217)', () => {
+  it('ninguém lê nem grava marcação pela API, nem quem foi marcado', async () => {
+    const [r] = await sql<{ id: string }[]>`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupo}, ${id.org}, ${'oi @[' + id.colega + ']'}) returning id`;
+    await sql`insert into public.mural_mencoes (recado_id, usuario_id) values (${r!.id}, ${id.colega})`;
+    const [m] = await sql<{ grupo_id: string }[]>`select grupo_id from public.mural_mencoes where recado_id = ${r!.id}`;
+    expect(m!.grupo_id).toBe(grupo);
+    for (const n of ['colega', 'org', 'fora'] as const) {
+      const lido = await cliente[n].from('mural_mencoes').select('*');
+      expect(lido.data ?? []).toEqual([]);
+    }
+    const ins = await cliente.colega.from('mural_mencoes').insert({ recado_id: Number(r!.id), usuario_id: id.colega });
+    expect(ins.error).not.toBeNull();
+    const t = await sql<{ rls: boolean; anon: boolean; logado: boolean }[]>`
+      select relrowsecurity as rls, has_table_privilege('anon', 'public.mural_mencoes', 'select') as anon,
+             has_table_privilege('authenticated', 'public.mural_mencoes', 'select') as logado
+        from pg_class where oid = 'public.mural_mencoes'::regclass`;
+    expect(t).toEqual([{ rls: true, anon: false, logado: false }]);
+    await sql`delete from public.mural_recados where id = ${r!.id}`;
+    const [n] = await sql<{ n: number }[]>`select count(*)::int as n from public.mural_mencoes where recado_id = ${r!.id}`;
+    expect(n!.n).toBe(0);
   });
 });

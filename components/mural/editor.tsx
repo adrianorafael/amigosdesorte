@@ -1,22 +1,35 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Avatar } from '@/components/avatar';
 import { EMOJIS_DO_MURAL } from '@/lib/emojis-do-mural';
-import { envolverSelecao } from '@/lib/texto-do-mural';
+import { arrobaNoCursor, envolverSelecao, filtrarPorApelido, type Marcacao } from '@/lib/texto-do-mural';
+import type { PessoaDoMural } from '@/lib/dados/mural';
 
 /**
  * Campo de escrever do mural (spec 0006, RF-258 a RF-260): textarea com contador, os botões
  * B (negrito) e I (itálico), que envolvem o trecho selecionado com `**` e `_`, e o botão de
  * emoji, que abre uma grade de 64 emojis e insere no cursor. Ctrl+B e Ctrl+I também valem.
+ * Digitar `@` abre a lista de quem está no grupo (RF-261), um `listbox` ligado ao campo por
+ * `aria-controls` e `aria-activedescendant`: setas andam, Enter, Tab ou toque escolhe, Escape
+ * fecha. Quem foi escolhido vai no campo escondido `marcacoes`, e o servidor troca o
+ * "@Apelido" por `@[id]` se a pessoa ainda é do grupo (RN-256).
  * Sem JS, o textarea continua enviando o texto puro.
  *
  * @param id id do textarea (o rótulo fica com quem usa)
  * @param maximo caracteres que a pessoa vê no campo
+ * @param pessoas quem pode ser marcado (o grupo, sem quem escreve)
  */
-export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, linhas = 3 }: {
+export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, linhas = 3, pessoas = [] }: {
   id: string; maximo: number; placeholder?: string; descricao?: string; invalido?: boolean; linhas?: number;
+  pessoas?: readonly PessoaDoMural[];
 }) {
   const [valor, setValor] = useState('');
   const [gradeAberta, setGradeAberta] = useState(false);
+  const [arroba, setArroba] = useState<{ inicio: number; busca: string } | null>(null);
+  const [dispensado, setDispensado] = useState<number | null>(null);
+  const [ativo, setAtivo] = useState(0);
+  const [marcacoes, setMarcacoes] = useState<Marcacao[]>([]);
+  const idLista = useId();
   const campo = useRef<HTMLTextAreaElement>(null);
   const botaoEmoji = useRef<HTMLButtonElement>(null);
   const grade = useRef<HTMLDivElement>(null);
@@ -37,7 +50,7 @@ export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, li
     if (!gradeAberta) return;
     grade.current?.querySelector<HTMLButtonElement>('button')?.focus();
     function fora(e: PointerEvent) {
-      if (!grade.current?.contains(e.target as Node) && e.target !== botaoEmoji.current) setGradeAberta(false);
+      if (!grade.current?.contains(e.target as Node) && !botaoEmoji.current?.contains(e.target as Node)) setGradeAberta(false);
     }
     document.addEventListener('pointerdown', fora);
     return () => document.removeEventListener('pointerdown', fora);
@@ -50,6 +63,37 @@ export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, li
     if (r.texto.length > maximo) return;
     setValor(r.texto);
     cursor.current = [r.inicio, r.fim];
+    t.focus();
+  }
+
+  // A lista do @: aberta enquanto o cursor está num @ que a pessoa não fechou com Escape.
+  const opcoes = arroba && arroba.inicio !== dispensado ? filtrarPorApelido(pessoas, arroba.busca) : [];
+  const listaAberta = opcoes.length > 0;
+  const indiceAtivo = Math.min(ativo, opcoes.length - 1);
+  const idDaOpcao = (i: number) => `${idLista}-${i}`;
+  // Só vão as marcações cujo "@Apelido" ainda está no texto.
+  const marcacoesNoTexto = marcacoes.filter((m) => valor.includes(`@${m.apelido}`));
+
+  function olharArroba(texto: string, t: HTMLTextAreaElement) {
+    const a = t.selectionStart === t.selectionEnd ? arrobaNoCursor(texto, t.selectionStart) : null;
+    if (arroba?.inicio !== a?.inicio || arroba?.busca !== a?.busca) setAtivo(0);
+    setArroba(a);
+  }
+
+  function escolher(p: PessoaDoMural) {
+    const t = campo.current;
+    if (!t || !arroba) return;
+    const fim = arroba.inicio + 1 + arroba.busca.length;
+    const trecho = `@${p.apelido} `;
+    const novo = valor.slice(0, arroba.inicio) + trecho + valor.slice(fim);
+    if (novo.length > maximo) return;
+    setValor(novo);
+    const c = arroba.inicio + trecho.length;
+    cursor.current = [c, c];
+    setArroba(null);
+    // O "@Apelido " escolhido não reabre a lista quando o cursor volta para depois dele.
+    setDispensado(arroba.inicio);
+    setMarcacoes((ms) => (ms.some((m) => m.id === p.id) ? ms : [...ms, { id: p.id, apelido: p.apelido }]));
     t.focus();
   }
 
@@ -82,6 +126,24 @@ export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, li
   }
 
   function teclaNoCampo(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (listaAberta) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const passo = e.key === 'ArrowDown' ? 1 : -1;
+        setAtivo((indiceAtivo + passo + opcoes.length) % opcoes.length);
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey) {
+        e.preventDefault();
+        escolher(opcoes[indiceAtivo]!);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setDispensado(arroba!.inicio);
+        return;
+      }
+    }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'i')) {
       e.preventDefault();
       marcar(e.key === 'b' ? '**' : '_');
@@ -107,8 +169,33 @@ export function EditorDoMural({ id, maximo, placeholder, descricao, invalido, li
         </div>
       )}
       <textarea ref={campo} id={id} name="texto" className="input" rows={linhas} maxLength={maximo} required
-        placeholder={placeholder} value={valor} onChange={(e) => setValor(e.target.value)} onKeyDown={teclaNoCampo}
+        placeholder={placeholder} value={valor} onKeyDown={teclaNoCampo}
+        onChange={(e) => {
+          setValor(e.target.value);
+          setDispensado(null);
+          olharArroba(e.target.value, e.target);
+        }}
+        onSelect={(e) => olharArroba(e.currentTarget.value, e.currentTarget)}
+        onBlur={() => setArroba(null)}
+        aria-autocomplete={pessoas.length > 0 ? 'list' : undefined}
+        aria-controls={listaAberta ? idLista : undefined}
+        aria-activedescendant={listaAberta ? idDaOpcao(indiceAtivo) : undefined}
         aria-invalid={invalido || undefined} aria-describedby={[idContador, descricao].filter(Boolean).join(' ')} />
+      {listaAberta && (
+        <ul id={idLista} className="editor-arroba" role="listbox" aria-label="Marcar alguém do grupo">
+          {opcoes.map((p, i) => (
+            <li key={p.id} id={idDaOpcao(i)} role="option" aria-selected={i === indiceAtivo}
+              onMouseDown={(e) => e.preventDefault()} onClick={() => escolher(p)}>
+              <Avatar id={p.id} nome={p.nome} apelido={p.apelido} avatar={p.avatar} tamanho="p" />
+              <span>{p.apelido}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {listaAberta ? `${opcoes.length === 1 ? '1 pessoa' : `${opcoes.length} pessoas`} para marcar. Setas para andar, Enter para escolher.` : ''}
+      </p>
+      {pessoas.length > 0 && <input type="hidden" name="marcacoes" value={JSON.stringify(marcacoesNoTexto)} />}
       <p id={idContador} className={perto ? 'editor-contador perto' : 'editor-contador'}>
         {valor.length.toLocaleString('pt-BR')} de {maximo.toLocaleString('pt-BR')} caracteres
       </p>

@@ -1,5 +1,5 @@
 'use client';
-import { useActionState, useId, useState, useTransition } from 'react';
+import { useActionState, useId, useMemo, useState, useTransition } from 'react';
 import Link from '@/components/link';
 import { Avatar } from '@/components/avatar';
 import { BotaoEnviar } from '@/components/botao-enviar';
@@ -129,6 +129,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
     }
     return r;
   }, null);
+  const paraMarcar = useMemo(() => contexto.pessoas.filter((p) => p.id !== contexto.eu), [contexto.pessoas, contexto.eu]);
   const idCampo = `comentario-${postId}`;
   const erroDoCampo = estado && 'erro' in estado ? estado.erro : '';
   const faltam = lista.total - lista.comentarios.length;
@@ -198,7 +199,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
           <input type="hidden" name="grupoId" value={contexto.grupoId} />
           <input type="hidden" name="id" value={postId} />
           <label className="sr-only" htmlFor={idCampo}>Comentar o post de {autor}</label>
-          <EditorDoMural key={envios} id={idCampo} maximo={MAXIMO_DO_COMENTARIO} linhas={1} placeholder="Escreva um comentário"
+          <EditorDoMural key={envios} id={idCampo} maximo={MAXIMO_DO_COMENTARIO} linhas={1} placeholder="Escreva um comentário" pessoas={paraMarcar}
             invalido={Boolean(erroDoCampo)} descricao={`${idCampo}-erro`} />
           <p id={`${idCampo}-erro`} className="erro" aria-live="polite">{erroDoCampo}</p>
           <BotaoEnviar className="btn btn-outline btn-small" enviando="Comentando">Comentar</BotaoEnviar>

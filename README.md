@@ -21,7 +21,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
   só entra quem tem o link ou o código.
 - Fora do grupo, só aparecem nome, capa, descrição e número de participantes.
 - Lista de desejos, mural do grupo como feed (post fixado, negrito, itálico, emoji,
-  curtidas e comentários) e casais
+  @ para marcar quem é do grupo, curtidas e comentários) e casais
   que não se tiram.
 - Sorteio feito pela organizadora, que pode refazer ou desfazer.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
@@ -59,7 +59,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | Rota | O que mostra | Quem abre |
 | --- | --- | --- |
 | `/grupos/{id}` | Início: contagem, dados da troca, seu próximo passo e o resumo. Abas: Início, Minha lista, Quem tirei, Mural, Turma | Membro |
-| `/grupos/{id}/mural` | Feed do grupo: posts com negrito, itálico e emoji, 20 por vez, curtidas e comentários, e o post fixado por quem organiza no topo | Membro |
+| `/grupos/{id}/mural` | Feed do grupo: posts com negrito, itálico, emoji e @, 20 por vez, curtidas e comentários, e o post fixado por quem organiza no topo | Membro |
 | `/grupos/{id}/participantes/{pessoa}` | Perfil na turma: avatar, apelido, nome, situação da lista, mandar mensagem e denunciar o apelido. A lista de desejos só para a própria pessoa e para quem a tirou, depois de abrir a porta | Membro (pessoa de fora do grupo, ou que saiu, dá 404) |
 | `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
 | `/grupos/{id}/organizacao` | Sorteio, dados do grupo, Amigos Kids, encerrar e excluir | Organizadora (os demais recebem 404) |

@@ -79,4 +79,7 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
     case 'mural_fixado':
       return { texto: `Quem organiza ${g} fixou um post no topo do mural.`, link: mural };
   }
+  // Tipo que esta versão não conhece (gravado por uma versão mais nova, antes de um rollback):
+  // um texto neutro em vez de quebrar a página de avisos.
+  return { texto: `Novidade em ${g}.`, link };
 }

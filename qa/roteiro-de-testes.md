@@ -842,6 +842,25 @@ no aparelho em Minha conta, "Avisos no navegador".
 1. Num grupo com 45 posts, abra o Mural. **Confira:** 20 posts e "Ver posts anteriores".
 2. Toque duas vezes. **Confira:** 40 e depois 45 posts, nenhum repetido, e o botão some.
 
+### 0006 CT-242 · Marcar com @
+1. Como Ana, no campo do mural, digite `Oi @br`. **Confira:** a lista abre com o Bruno; a
+   própria Ana não aparece. Toque Enter. **Confira:** o campo fica `Oi @Bruno `.
+2. Digite `e @` e depois Escape. **Confira:** a lista fecha sem escolher ninguém. Apague o `@`,
+   termine o texto e publique. **Confira:** "@Bruno" em destaque, que leva ao perfil dele.
+3. Como Bruno, abra o sino. **Confira:** "Ana marcou você no mural de {grupo}." e nenhum aviso
+   de post novo por esse post. A Carla recebe o de post novo.
+4. Como Carla, comente nesse post `Valeu @an` e escolha a Ana com Tab. **Confira:** a Ana
+   recebe a marcação, e não o aviso de comentário.
+5. Com o leitor de tela, ande pela lista com as setas. **Confira:** ele lê o nome da pessoa
+   em destaque e quantas pessoas estão na lista.
+
+### 0006 CT-SEC-216 · @ de quem não é do grupo
+1. Como Carla, publique `Forjado @[{id de alguém de fora do grupo}]`, e pelas ferramentas do
+   navegador troque o campo escondido `marcacoes` pelo id de fora com o apelido "Bruno".
+   **Confira:** o post mostra o id como texto, sem destaque, e ninguém recebe aviso.
+2. Num post antigo que marcou alguém que depois saiu do grupo. **Confira:** "@alguém que
+   saiu", sem link.
+
 ### 0006 CT-244 · Curtir
 1. Como Carla, toque no coração de um post do Bruno. **Confira:** o coração cheio e "1
    curtida". Toque de novo: o coração vazio e "Curtir". Toque mais uma vez: "1 curtida".
@@ -866,7 +885,7 @@ no aparelho em Minha conta, "Avisos no navegador".
 
 ### 0006 CT-SEC-217 · Comentários e curtidas só no grupo
 1. Rode `npm run test:rls -- mural-e-avisos`. **Confira:** quem é de fora e anon não leem
-   comentários nem curtidas; ninguém comenta, curte ou edita pela API; apagar comentário alheio
+   comentários nem curtidas; ninguém lê marcações pela API, nem quem foi marcado; ninguém comenta, curte ou edita pela API; apagar comentário alheio
    não pega e quem organiza apaga.
 
 ### 0006 CT-SEC-219 · Limites do mural
@@ -884,8 +903,8 @@ no aparelho em Minha conta, "Avisos no navegador".
 
 ### 0006 CT-MIG-015 · A migração com o código anterior
 1. Em homologação, aplique `20261218000060_preferencias_avisos`,
-   `20261218000070_mural_feed` e `20261218000080_curtidas_e_comentarios` com a versão
-   anterior do site no ar. **Confira:** o mural antigo
+   `20261218000070_mural_feed`, `20261218000080_curtidas_e_comentarios` e
+   `20261218000090_mencoes` com a versão anterior do site no ar. **Confira:** o mural antigo
    lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
 
 ## Acessibilidade e desempenho (a cada release)

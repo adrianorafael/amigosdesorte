@@ -1333,3 +1333,9 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .form-comentario .editor-mural textarea.input { min-height: 44px; }
 .form-comentario .btn { align-self: flex-end; }
 .form-comentario .erro:empty { display: none; }
+
+/* A lista do @ (spec 0006, RF-261). */
+.editor-arroba { position: absolute; top: calc(100% - 24px); left: 6px; z-index: 20; min-width: 220px; max-width: calc(100vw - 48px); max-height: 264px; overflow-y: auto; list-style: none; margin: 0; padding: 6px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / .22); }
+.editor-arroba li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 10px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.editor-arroba li:hover, .editor-arroba li[aria-selected="true"] { background: oklch(94% 0.015 165); }
+.editor-arroba li[aria-selected="true"] { outline: 2px solid var(--g); outline-offset: -2px; }
