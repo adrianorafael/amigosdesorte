@@ -104,6 +104,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                   <li><Link href={rota.editarGrupo(id)}><span className="nm">Editar nome, data, valor e regras</span><span className="seta" aria-hidden="true">›</span></Link></li>
                   <li><Link href={rota.casais(id)}><span className="nm">Casais que não se tiram</span><span className="v"><span className="sr-only">, </span>{pares(casais.length)}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                   <li><Link href={rota.participantes(id)}><span className="nm">Ver participantes e remover alguém</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.celularesDoGrupo(id)}><span className="nm">Entrar pelo celular</span><span className="v"><span className="sr-only">, </span>{grupo.entrarPeloCelular ? 'ligado' : 'desligado'}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                 </ul>
               </section>
 

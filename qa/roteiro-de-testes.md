@@ -584,6 +584,22 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
 4. Como admin, abra Atendimentos, filtro Denúncias. **Confira:** as denúncias aparecem;
    a do desejo mostra só o texto do desejo, sem dona nem quem denunciou.
 
+## Entrar pelo celular (spec 0004)
+
+Números de celular fictícios no formato `DD9XXXXXXXX` (escolha os 8 últimos dígitos à
+vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
+
+### 0004 CT-222 · Ligar a opção e cadastrar os números
+1. Como Ana, abra Organizar, "Entrar pelo celular". **Confira:** o interruptor desligado,
+   "Nenhum número ainda" e a frase "Só você, que organiza, vê estes números".
+2. Ligue o interruptor. **Confira:** a frase muda para "Ligado".
+3. Cole três números de uma vez, um por linha: dois válidos e um com DDD 20. **Confira:**
+   "2 números entraram na lista", "Esse DDD não existe" para o terceiro, que fica no campo,
+   e os dois na lista como "Ainda não entrou", no formato `(DD) 9XXXX-XXXX`.
+4. Adicione de novo um dos números. **Confira:** "Esse número já está na lista."
+5. No ⋮ de um número, "Remover da lista", e confirme. **Confira:** ele sai da lista.
+6. Como Carla (participante), abra o endereço da página. **Confira:** página não encontrada.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

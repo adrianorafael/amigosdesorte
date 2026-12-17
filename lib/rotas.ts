@@ -12,6 +12,10 @@ export const rota = {
   concluirCadastro: () => '/concluir-cadastro',
   convite: (codigo: string) => `/convite/${codigo}`,
   capaDoConvite: (codigo: string) => `/convite/${codigo}/capa`,
+  // Entrar pelo celular (spec 0004): só a partir do convite de um grupo com a opção ligada.
+  entrarPeloCelular: (codigo: string) => `/convite/${codigo}/celular`,
+  primeiroAcessoPeloCelular: (codigo: string) => `/convite/${codigo}/celular/primeiro-acesso`,
+  pinDoCelular: (codigo: string) => `/convite/${codigo}/celular/pin`,
   entrarNoGrupo: () => '/entrar-no-grupo',
   grupos: () => '/grupos',
   /** O campo de código fica em Meus grupos; a âncora leva direto a ele (sem query string). */
@@ -32,6 +36,8 @@ export const rota = {
   mural: (id: string) => `/grupos/${id}/mural`,
   chamarATurma: (id: string) => `/grupos/${id}/chamar-a-turma`,
   organizacao: (id: string) => `/grupos/${id}/organizacao`,
+  /** Spec 0004: a lista de celulares fica dentro de Organizar, como o resto do que só quem organiza faz. */
+  celularesDoGrupo: (id: string) => `/grupos/${id}/organizacao/celulares`,
   amigosKids: (id: string) => `/grupos/${id}/amigos-kids`,
   cadastrarCrianca: (id: string) => `/grupos/${id}/amigos-kids/cadastrar-crianca`,
   crianca: (id: string, criancaId: string) => `/grupos/${id}/amigos-kids/${criancaId}`,
@@ -40,6 +46,8 @@ export const rota = {
   caixaDeMensagens: () => '/mensagens',
   novaMensagem: () => '/mensagens/nova',
   minhaConta: () => '/minha-conta',
+  /** Spec 0004, RN-243: celular obrigatório na conta completa, e a troca de número. */
+  meuCelular: () => '/meu-celular',
   exportarDados: () => '/minha-conta/exportar-dados',
   contaExcluida: () => '/conta-excluida',
   denuncias: () => '/administracao/denuncias',

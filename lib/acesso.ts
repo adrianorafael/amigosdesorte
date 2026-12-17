@@ -27,6 +27,10 @@ export type Perfil = {
   medida: MedidaAtiva | null;
   /** Marco da última saída forçada: token emitido antes dele não vale (RN-211). */
   saidaForcadaEm: Date | null;
+  /** Conta criada pelo celular, ainda sem Google (spec 0004, RF-239). */
+  contaDeConvidado: boolean;
+  /** Tem celular cadastrado (spec 0004, RN-243). */
+  temCelular: boolean;
 };
 
 export type Membro = {
@@ -61,8 +65,10 @@ export const lerPerfil = cache(async (usuarioId: string): Promise<Perfil> => {
   const [linha] = await sql<{
     nome_completo: string | null; apelido: string | null; cadastro_completo_em: Date | null;
     medida_tipo: MedidaAtiva['tipo'] | null; medida_ate: Date | null; saida_forcada_em: Date | null;
+    conta_de_convidado: boolean; tem_celular: boolean;
   }[]>`
     select p.nome_completo, p.apelido, p.cadastro_completo_em, m.tipo as medida_tipo, m.ate as medida_ate,
+           p.conta_de_convidado, exists (select 1 from public.celulares c where c.usuario_id = p.id) as tem_celular,
            (select max(f.inicio) from public.sancoes f
              where f.usuario_id = p.id and f.tipo = 'saida_forcada' and f.desfeita_em is null) as saida_forcada_em
       from public.perfis p
@@ -81,6 +87,8 @@ export const lerPerfil = cache(async (usuarioId: string): Promise<Perfil> => {
     cadastroCompleto: Boolean(linha?.cadastro_completo_em),
     medida: linha?.medida_tipo ? { tipo: linha.medida_tipo, ate: linha.medida_ate } : null,
     saidaForcadaEm: linha?.saida_forcada_em ?? null,
+    contaDeConvidado: linha?.conta_de_convidado ?? false,
+    temCelular: linha?.tem_celular ?? false,
   };
 });
 
@@ -123,10 +131,20 @@ export async function exigirMembro(grupoId: string): Promise<{ sessao: Sessao; m
   return { sessao, membro };
 }
 
+/** Quem organiza o grupo. A conta de convidado nunca organiza (spec 0004, RF-239): 404. */
 export async function exigirOrganizador(grupoId: string): Promise<{ sessao: Sessao; membro: Membro }> {
   const r = await exigirMembro(grupoId);
   if (r.membro.papel !== 'organizador') notFound();
+  if ((await lerPerfil(r.sessao.usuarioId)).contaDeConvidado) notFound();
   return r;
+}
+
+/** Frase da recusa para a conta de convidado (spec 0004, RF-239). */
+export const RECUSA_CONVIDADO = 'Para isso, complete a sua conta com o Google em Minha conta.';
+
+/** A conta de convidado não cria grupo nem muda os próprios dados (spec 0004, RF-239). */
+export async function ehContaDeConvidado(sessao: Sessao): Promise<boolean> {
+  return (await lerPerfil(sessao.usuarioId)).contaDeConvidado;
 }
 
 /**

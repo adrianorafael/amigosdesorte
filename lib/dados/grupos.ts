@@ -29,12 +29,15 @@ export type Grupo = {
   grupoOrigemId: string | null;
   status: StatusGrupo;
   encerradoEm: Date | null;
+  /** Spec 0004, RF-232. */
+  entrarPeloCelular: boolean;
 };
 
 type LinhaGrupo = {
   id: string; nome: string; descricao: string; capa_tipo: 'arte' | 'foto'; capa_arte: Arte; capa_caminho: string | null;
   limite: number; total_membros: number; data_troca: string | null; valor_centavos: number | null; local_troca: string | null;
   organizador_participa: boolean; evitar_par_anterior: boolean; grupo_origem_id: string | null; status: StatusGrupo; encerrado_em: Date | null;
+  entrar_pelo_celular: boolean;
 };
 
 const paraGrupo = (g: LinhaGrupo): Grupo => ({
@@ -42,6 +45,7 @@ const paraGrupo = (g: LinhaGrupo): Grupo => ({
   limite: g.limite, totalMembros: g.total_membros, dataTroca: g.data_troca, valorCentavos: g.valor_centavos,
   localTroca: g.local_troca, organizadorParticipa: g.organizador_participa, evitarParAnterior: g.evitar_par_anterior,
   grupoOrigemId: g.grupo_origem_id, status: g.status, encerradoEm: g.encerrado_em,
+  entrarPeloCelular: g.entrar_pelo_celular,
 });
 
 /** Lê o grupo. Só chame depois de exigirMembro(id). */
@@ -49,7 +53,7 @@ export async function lerGrupo(id: string): Promise<Grupo | null> {
   const [g] = await sql<LinhaGrupo[]>`
     select id, nome, descricao, capa_tipo, capa_arte, capa_caminho, limite, total_membros,
            to_char(data_troca, 'YYYY-MM-DD') as data_troca, valor_centavos, local_troca,
-           organizador_participa, evitar_par_anterior, grupo_origem_id, status, encerrado_em
+           organizador_participa, evitar_par_anterior, grupo_origem_id, status, encerrado_em, entrar_pelo_celular
       from public.grupos where id = ${id}
   `;
   return g ? paraGrupo(g) : null;

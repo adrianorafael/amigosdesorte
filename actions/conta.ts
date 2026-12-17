@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
-import { exigirSessao, ehUuid, lerSessao } from '@/lib/acesso';
+import { exigirSessao, ehUuid, lerSessao, ehContaDeConvidado, RECUSA_CONVIDADO } from '@/lib/acesso';
 import { esquecerInscricaoDesteAparelho } from '@/lib/push';
 import { prepararExclusaoDaConta } from '@/lib/dados/conta';
 import { contaNovaDeIdentidadeBanida } from '@/lib/dados/medidas';
@@ -75,6 +75,8 @@ const esquemaConta = esquemaCadastro.omit({ aceite: true });
 
 export async function salvarConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao();
+  // Spec 0004, RF-239: a conta de convidado não muda nome nem apelido.
+  if (await ehContaDeConvidado(sessao)) return { erro: RECUSA_CONVIDADO };
   const v = esquemaConta.safeParse({ nomeCompleto: dados.get('nomeCompleto') ?? '', apelido: dados.get('apelido') ?? '' });
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   await sql`

@@ -26,19 +26,26 @@ export async function sairDoGrupo(grupoId: string, usuarioId: string): Promise<'
 }
 
 export async function removerParticipante(grupoId: string, organizadoraId: string, alvoId: string): Promise<'ok' | 'encerrado' | 'invalido'> {
-  return sql.begin(async (tx) => {
-    const [g] = await tx<{ status: string; nome: string }[]>`select status, nome from public.grupos where id = ${grupoId} for update`;
-    if (!g) return 'invalido' as const;
-    if (g.status === 'encerrado') return 'encerrado' as const;
-    const [m] = await tx<{ papel: string }[]>`select papel from public.membros where grupo_id = ${grupoId} and usuario_id = ${alvoId}`;
-    if (!m || m.papel === 'organizador' || alvoId === organizadoraId) return 'invalido' as const;
-    if (g.status === 'sorteado') await cancelarSorteioAtivo(tx, grupoId, 'membro_removido', true);
-    await tirarDoGrupo(tx, grupoId, alvoId);
-    await tx`insert into public.grupo_bloqueios (grupo_id, usuario_id) values (${grupoId}, ${alvoId}) on conflict do nothing`;
-    await criarAvisos(tx, [{ usuarioId: alvoId, grupoId: null, tipo: 'removido', dados: { grupo: g.nome } }]);
-    await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${organizadoraId}, 'membro.remover', ${grupoId})`;
-    return 'ok' as const;
-  });
+  return sql.begin((tx) => removerNaTransacao(tx, grupoId, organizadoraId, alvoId));
+}
+
+/**
+ * RN-17, dentro de uma transação já aberta: trava o grupo, desfaz o sorteio se houver,
+ * tira a pessoa, bloqueia o retorno pelo convite, avisa e audita. Também usado por
+ * "Liberar o número de novo" (spec 0004, RF-234).
+ */
+export async function removerNaTransacao(tx: Transacao, grupoId: string, organizadoraId: string, alvoId: string): Promise<'ok' | 'encerrado' | 'invalido'> {
+  const [g] = await tx<{ status: string; nome: string }[]>`select status, nome from public.grupos where id = ${grupoId} for update`;
+  if (!g) return 'invalido';
+  if (g.status === 'encerrado') return 'encerrado';
+  const [m] = await tx<{ papel: string }[]>`select papel from public.membros where grupo_id = ${grupoId} and usuario_id = ${alvoId}`;
+  if (!m || m.papel === 'organizador' || alvoId === organizadoraId) return 'invalido';
+  if (g.status === 'sorteado') await cancelarSorteioAtivo(tx, grupoId, 'membro_removido', true);
+  await tirarDoGrupo(tx, grupoId, alvoId);
+  await tx`insert into public.grupo_bloqueios (grupo_id, usuario_id) values (${grupoId}, ${alvoId}) on conflict do nothing`;
+  await criarAvisos(tx, [{ usuarioId: alvoId, grupoId: null, tipo: 'removido', dados: { grupo: g.nome } }]);
+  await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${organizadoraId}, 'membro.remover', ${grupoId})`;
+  return 'ok';
 }
 
 export async function liberarParticipante(grupoId: string, alvoId: string): Promise<void> {
@@ -59,7 +66,11 @@ export async function listarBloqueados(grupoId: string): Promise<Bloqueado[]> {
 export async function transferirOrganizacao(tx: Transacao, grupoId: string, deId: string, paraId: string): Promise<boolean> {
   const [g] = await tx<{ status: string; nome: string }[]>`select status, nome from public.grupos where id = ${grupoId} for update`;
   if (!g || deId === paraId) return false;
-  const [alvo] = await tx`select 1 from public.membros where grupo_id = ${grupoId} and usuario_id = ${paraId} and papel = 'participante'`;
+  // A conta de convidado não recebe a organização (spec 0004, RF-239).
+  const [alvo] = await tx`
+    select 1 from public.membros m join public.perfis p on p.id = m.usuario_id
+     where m.grupo_id = ${grupoId} and m.usuario_id = ${paraId} and m.papel = 'participante' and not p.conta_de_convidado
+  `;
   if (!alvo) return false;
   await tx`update public.membros set papel = 'participante' where grupo_id = ${grupoId} and usuario_id = ${deId}`;
   await tx`update public.membros set papel = 'organizador' where grupo_id = ${grupoId} and usuario_id = ${paraId}`;

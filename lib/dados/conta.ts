@@ -14,7 +14,10 @@ export type GrupoQueOrganizo = {
   candidatos: { usuarioId: string; apelido: string }[];
 };
 
-/** Grupos que a pessoa organiza, com quem pode assumir (do mais antigo para o mais novo). */
+/**
+ * Grupos que a pessoa organiza, com quem pode assumir (do mais antigo para o mais novo).
+ * A conta de convidado não assume (spec 0004, RF-239): sem candidato, o grupo é excluído.
+ */
 export async function gruposQueOrganizo(usuarioId: string): Promise<GrupoQueOrganizo[]> {
   const grupos = await sql<{ id: string; nome: string }[]>`
     select g.id, g.nome from public.grupos g
@@ -27,6 +30,7 @@ export async function gruposQueOrganizo(usuarioId: string): Promise<GrupoQueOrga
     select m.grupo_id, m.usuario_id, p.apelido from public.membros m
       join public.perfis p on p.id = m.usuario_id
      where m.grupo_id in ${sql(grupos.map((g) => g.id))} and m.usuario_id <> ${usuarioId}
+       and not p.conta_de_convidado
      order by m.entrou_em, m.id
   `;
   return grupos.map((g) => ({
@@ -67,9 +71,11 @@ export async function sairDeTodosOsGrupos(tx: Transacao, usuarioId: string, esco
   `;
   for (const m of minhas) {
     if (m.papel === 'organizador') {
+      // A conta de convidado não recebe a organização (spec 0004, RF-239).
       const [primeiro] = await tx<{ usuario_id: string }[]>`
-        select usuario_id from public.membros where grupo_id = ${m.grupo_id} and usuario_id <> ${usuarioId}
-         order by entrou_em, id limit 1
+        select mm.usuario_id from public.membros mm join public.perfis p on p.id = mm.usuario_id
+         where mm.grupo_id = ${m.grupo_id} and mm.usuario_id <> ${usuarioId} and not p.conta_de_convidado
+         order by mm.entrou_em, mm.id limit 1
       `;
       const escolha = escolhas.get(m.grupo_id);
       if (!primeiro || escolha === 'excluir') {

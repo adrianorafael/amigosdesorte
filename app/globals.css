@@ -1145,3 +1145,11 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 
 /* Meus grupos: o papel de quem organiza ao lado do nome, sem negrito. */
 .g .nm .papel { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+
+/* Entrar pelo celular (spec 0004): lista de números de quem organiza. */
+.lista-celulares { list-style: none; margin: 0; padding: 0; }
+.tela-grupo .lista-celulares > li { justify-content: flex-start; gap: 12px; padding: 10px 0; }
+.lista-celulares .quem { flex: 1 1 auto; min-width: 0; }
+.lista-celulares .nm { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sheet .lista-celulares .sub { font-size: 14px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.celulares-interruptor .cap { margin-top: 8px; }

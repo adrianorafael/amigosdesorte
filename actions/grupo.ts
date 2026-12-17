@@ -2,7 +2,7 @@
 /** Criar, editar, copiar, trocar código e capa do grupo. */
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { exigirSessao, exigirOrganizador, ehUuid } from '@/lib/acesso';
+import { exigirSessao, exigirOrganizador, ehUuid, ehContaDeConvidado, RECUSA_CONVIDADO } from '@/lib/acesso';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { esquemaGrupo, lerFormularioGrupo } from '@/lib/esquemas/grupo';
 import { criarGrupo as criarGrupoNoBanco, editarGrupo as editarNoBanco, contarOrganizando, lerGrupo, MAX_ORGANIZANDO, inserirCodigoNovo } from '@/lib/dados/grupos';
@@ -35,6 +35,8 @@ async function tratarFoto(grupoId: string, usuarioId: string, dados: FormData): 
  */
 export async function criarGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao();
+  // Spec 0004, RF-239: a conta de convidado não cria grupo.
+  if (await ehContaDeConvidado(sessao)) return { erro: RECUSA_CONVIDADO };
   const recusa = await recusaDeEscrita(sessao.usuarioId);
   if (recusa) return { erro: recusa };
   const origemId = String(dados.get('origem') ?? '');

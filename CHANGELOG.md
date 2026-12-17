@@ -15,6 +15,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   `grupos.entrar_pelo_celular` e `perfis.conta_de_convidado`; a conta de convidado não troca
   o nome pela API; a lista de números sai 90 dias depois do encerramento do grupo. Testes de
   RLS em `tests/rls/celulares.test.ts`. `enable_manual_linking` ligado no Supabase local.
+- Entrar pelo celular, fatia 2: em Organizar, "Entrar pelo celular"
+  (`/grupos/[id]/organizacao/celulares`) com o interruptor da opção, o campo para um ou
+  vários números colados (cada inválido volta com o motivo; repetido é ignorado; a lista vai
+  até o limite de pessoas do grupo) e a lista com "Ainda não entrou" ou "Entrou como
+  {nome}". No ⋮ de cada número: Remover da lista (quem entrou continua no grupo), Liberar o
+  número de novo (a pessoa sai do grupo pela regra de remoção, que desfaz o sorteio, e a conta
+  de convidado perde o número) e Zerar o PIN. A conta de convidado nunca organiza: não recebe
+  a organização nem na exclusão da conta de quem organiza.
 
 - Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
   pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",
