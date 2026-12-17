@@ -7,6 +7,7 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Capa "presente": ganhou um laço dourado no centro, no cruzamento das fitas.
 - O botão do menu mostra só o ícone de três linhas, em todas as larguras; "Menu" fica
   para leitor de tela.
 - Ícone do site: caixa de presente vermelha vista de frente, com laço dourado em pé.
