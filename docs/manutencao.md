@@ -81,6 +81,13 @@ A URL do banco local é a linha `DB URL` de `npx supabase status`.
 A migração nunca roda no build. Toda migração aceita a versão anterior do código, então
 voltar o deploy não quebra o banco.
 
+Exceção de ordem (contração): quando a migração retira algo que o código antigo usa, a ordem
+se inverte. Primeiro publique o código, confira que está no ar, e só depois aplique a
+migração. É o caso de `20261217000001_capas_sem_escrita_direta.sql`, que tira as políticas de
+escrita do bucket `capas`: com o código antigo no ar, a troca de capa da organizadora falharia.
+A `20261217000002_privilegios_padrao_fechados.sql` só muda objetos novos e pode ir junto.
+Ordem para essas duas: deploy do código, backup, `db push --dry-run`, `db push`.
+
 ## Deploy e volta
 
 - Projeto na Vercel: `amigos-de-sorte` (time adrianorafael's projects, região gru1).

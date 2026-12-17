@@ -1,6 +1,10 @@
 /**
  * Capas no Storage (bucket privado `capas`, pasta = id do grupo).
- * Envio pela via 1: a política do bucket exige ser organizadora da pasta.
+ * Escrita (envio e remoção) só pelo cliente admin, depois de a ação conferir
+ * `exigirOrganizador` (ou o papel de administração). O bucket não tem política de
+ * escrita para `authenticated`: assim ninguém sobe arquivo direto com a publishable key,
+ * pulando o reprocessamento de `lib/capa.ts` (que tira EXIF e GPS e limita o tamanho).
+ * Leitura de membro continua pela via 1 (política `capas_select_membro`).
  */
 import 'server-only';
 import { randomUUID } from 'node:crypto';
@@ -9,9 +13,12 @@ import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
 
 const BUCKET = 'capas';
 
-/** Sobe a nova capa, troca no grupo e apaga a antiga. Se a troca falhar, apaga a nova. */
+/**
+ * Sobe a nova capa, troca no grupo e apaga a antiga. Se a troca falhar, apaga a nova.
+ * Quem chama já conferiu `exigirOrganizador(grupoId)` e passou a foto por `processarCapa`.
+ */
 export async function trocarCapa(grupoId: string, webp: Buffer): Promise<boolean> {
-  const supabase = await criarClienteServidor();
+  const supabase = criarClienteAdmin();
   const caminho = `${grupoId}/${randomUUID()}.webp`;
   const { error } = await supabase.storage.from(BUCKET).upload(caminho, webp, { contentType: 'image/webp', upsert: false });
   if (error) {
@@ -31,16 +38,16 @@ export async function trocarCapa(grupoId: string, webp: Buffer): Promise<boolean
 }
 
 /** Volta para arte e apaga a foto. Usado pela organizadora e pela administração. */
-export async function removerFoto(grupoId: string, comAdmin = false): Promise<void> {
+export async function removerFoto(grupoId: string): Promise<void> {
   const [g] = await sql<{ capa_caminho: string | null }[]>`select capa_caminho from public.grupos where id = ${grupoId}`;
   await sql`update public.grupos set capa_tipo = 'arte', capa_caminho = null where id = ${grupoId}`;
-  if (g?.capa_caminho) await apagarArquivos([g.capa_caminho], comAdmin);
+  if (g?.capa_caminho) await apagarArquivos([g.capa_caminho]);
 }
 
-export async function apagarArquivos(caminhos: string[], comAdmin = true): Promise<void> {
+/** Apaga arquivos do bucket. Quem chama já conferiu a permissão na sessão. */
+export async function apagarArquivos(caminhos: string[]): Promise<void> {
   if (!caminhos.length) return;
-  const cliente = comAdmin ? criarClienteAdmin() : await criarClienteServidor();
-  const { error } = await cliente.storage.from(BUCKET).remove(caminhos);
+  const { error } = await criarClienteAdmin().storage.from(BUCKET).remove(caminhos);
   if (error) console.error('[capa] remoção falhou', error.message);
 }
 

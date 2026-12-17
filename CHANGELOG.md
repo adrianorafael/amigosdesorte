@@ -5,6 +5,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Segurança
+
+- A capa do grupo só é gravada pelo servidor, depois do tratamento da imagem; a organizadora
+  não escreve mais direto no Storage. Tabelas, sequências e funções novas não dão mais
+  acesso padrão a `anon` e `authenticated` (migrações `20261217000001` e `20261217000002`).
+
 ## [0.2.0] - 2026-12-17
 
 ### Adicionado

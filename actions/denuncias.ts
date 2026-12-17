@@ -64,7 +64,7 @@ export async function resolverDenuncia(_: Resultado | null, dados: FormData): Pr
   if (!Number.isInteger(id) || !['arquivar', 'remover_capa', 'excluir_grupo'].includes(acao)) return { erro: ERRO_INESPERADO };
   const [d] = await sql<{ grupo_id: string | null }[]>`select grupo_id from public.denuncias where id = ${id}`;
   if (!d) return { erro: 'Denúncia não encontrada.' };
-  if (acao === 'remover_capa' && d.grupo_id) await removerFoto(d.grupo_id, true);
+  if (acao === 'remover_capa' && d.grupo_id) await removerFoto(d.grupo_id);
   if (acao === 'excluir_grupo' && d.grupo_id) {
     const grupoId = d.grupo_id;
     const capa = await sql.begin((tx) => excluirGrupo(tx, grupoId, sessao.usuarioId));

@@ -38,7 +38,16 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
 - Server Actions com a conferência de origem do Next.js; Route Handlers sem efeito, menos os
   dois protegidos (veja [`api.md`](api.md)).
 - Upload: tipo conferido pelos bytes, imagem reprocessada com `sharp` (sai WebP 960 px, sem
-  metadados), bucket privado, caminho gerado pelo servidor.
+  metadados), bucket privado, caminho gerado pelo servidor. O bucket `capas` só tem política
+  de leitura (`capas_select_membro`): envio, troca e remoção passam pelo cliente admin em
+  `lib/dados/capas.ts`, depois de `exigirOrganizador` (ou do papel de administração). Ninguém
+  sobe arquivo direto com a publishable key, então nenhuma foto escapa do reprocessamento
+  (migração `20261217000001_capas_sem_escrita_direta.sql`).
+- Privilégios padrão fechados no schema `public` (migração
+  `20261217000002_privilegios_padrao_fechados.sql`): tabela, sequência e função novas criadas
+  pelo papel `postgres` nascem sem acesso para `anon` e `authenticated`, e função nova não
+  herda `EXECUTE` de `PUBLIC`. Cada migração concede o mínimo de forma explícita. Os padrões do
+  papel `supabase_admin` ficam como o Supabase deixou: o papel das migrações não pode mudá-los.
 - CSP com `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, HSTS e `Permissions-Policy`
   em `next.config.ts`. A CSP completa ainda roda em modo relatório; a parte obrigatória já
   bloqueia molduras, `base-uri` e `object`.

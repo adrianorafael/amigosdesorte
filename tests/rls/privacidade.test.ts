@@ -198,4 +198,55 @@ describe('storage', () => {
     expect(envio.error).not.toBeNull();
     await admin.storage.from('capas').remove([caminho]);
   });
+
+  it('nem a organizadora escreve direto no bucket: envio, troca e remoção só pelo servidor', async () => {
+    const caminho = `${grupo}/da-org.webp`;
+    await admin.storage.from('capas').upload(caminho, new Uint8Array([1, 2, 3]), { contentType: 'image/webp', upsert: true });
+    // Membro continua lendo.
+    expect((await cliente.org.storage.from('capas').download(caminho)).data).not.toBeNull();
+    // Envio novo na pasta do próprio grupo.
+    const envio = await cliente.org.storage.from('capas').upload(`${grupo}/direto.webp`, new Uint8Array([1]), { contentType: 'image/webp' });
+    expect(envio.error).not.toBeNull();
+    // Sobrescrever o arquivo existente (upsert e update).
+    const upsert = await cliente.org.storage.from('capas').upload(caminho, new Uint8Array([9]), { contentType: 'image/webp', upsert: true });
+    expect(upsert.error).not.toBeNull();
+    const troca = await cliente.org.storage.from('capas').update(caminho, new Uint8Array([9]), { contentType: 'image/webp' });
+    expect(troca.error).not.toBeNull();
+    // Remover: a API não acusa erro, mas não apaga nada.
+    await cliente.org.storage.from('capas').remove([caminho]);
+    const [ainda] = await sql<{ n: number }[]>`select count(*)::int as n from storage.objects where bucket_id = 'capas' and name in (${caminho}, ${`${grupo}/direto.webp`})`;
+    expect(ainda!.n).toBe(1);
+    const baixado = await admin.storage.from('capas').download(caminho);
+    expect(Array.from(new Uint8Array(await baixado.data!.arrayBuffer()))).toEqual([1, 2, 3]);
+    await admin.storage.from('capas').remove([caminho]);
+  });
+
+  it('o bucket não tem política de escrita para authenticated', async () => {
+    const pol = await sql<{ policyname: string }[]>`
+      select policyname from pg_policies
+       where schemaname = 'storage' and tablename = 'objects' and policyname like 'capas%' order by 1`;
+    expect(pol.map((p) => p.policyname)).toEqual(['capas_select_membro']);
+  });
+});
+
+describe('privilégios padrão', () => {
+  it('tabela, sequência e função novas em public nascem sem acesso para anon e authenticated', async () => {
+    const r = await sql.begin(async (tx) => {
+      await tx`create table public.rls_teste_padrao (id int)`;
+      await tx`create sequence public.rls_teste_padrao_seq`;
+      await tx`create function public.rls_teste_padrao_fn() returns int language sql as 'select 1'`;
+      const [linha] = await tx<Record<string, boolean>[]>`
+        select has_table_privilege('anon', 'public.rls_teste_padrao', 'select') as anon_tabela,
+               has_table_privilege('authenticated', 'public.rls_teste_padrao', 'select,insert,update,delete') as auth_tabela,
+               has_sequence_privilege('anon', 'public.rls_teste_padrao_seq', 'usage') as anon_seq,
+               has_sequence_privilege('authenticated', 'public.rls_teste_padrao_seq', 'usage') as auth_seq,
+               has_function_privilege('anon', 'public.rls_teste_padrao_fn()', 'execute') as anon_fn,
+               has_function_privilege('authenticated', 'public.rls_teste_padrao_fn()', 'execute') as auth_fn`;
+      throw Object.assign(new Error('desfazer'), { linha });
+    }).catch((e: { linha?: Record<string, boolean> }) => {
+      if (!e.linha) throw e;
+      return e.linha;
+    });
+    expect(r).toEqual({ anon_tabela: false, auth_tabela: false, anon_seq: false, auth_seq: false, anon_fn: false, auth_fn: false });
+  });
 });
