@@ -2,6 +2,7 @@
 /** Sortear, desfazer e sortear de novo. A resposta nunca contém pares. */
 import { revalidatePath } from 'next/cache';
 import { exigirOrganizador } from '@/lib/acesso';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { executarSorteio, desfazerSorteio as desfazerNoBanco, type ResultadoDoSorteio } from '@/lib/dados/sorteio';
 import { consumir, DIA } from '@/lib/limite';
 import { uuidDe } from '@/lib/form';
@@ -25,6 +26,8 @@ async function sortear(dados: FormData, refazer: boolean): Promise<Resultado<{ n
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   if (!(await consumir(`sorteio:${grupoId}`, 5, DIA))) {
     return { erro: 'Este grupo já foi sorteado 5 vezes nas últimas 24 horas. Espere até amanhã para sortear de novo.' };
   }

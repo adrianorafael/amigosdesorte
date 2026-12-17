@@ -32,13 +32,23 @@ export default async function Avisos() {
               <ul className="rows" style={{ marginTop: 16 }}>
                 {avisos.map((a) => {
                   const t = textoDoAviso(a);
-                  return (
-                    <li key={a.id} style={{ display: 'block' }}>
-                      <p style={{ color: 'var(--ink)', fontWeight: a.lido ? 400 : 700 }}>
+                  const conteudo = (
+                    <span className="aviso-texto">
+                      <span className={a.lido ? 'aviso-frase' : 'aviso-frase novo'}>
                         {!a.lido && <span className="sr-only">Novo: </span>}
-                        {t.link ? <Link className="link" href={t.link}>{t.texto}</Link> : t.texto}
-                      </p>
+                        {t.texto}
+                      </span>
                       <span className="sub">{quando(a.criadoEm)}</span>
+                    </span>
+                  );
+                  return (
+                    <li key={a.id} className="aviso">
+                      {t.link ? (
+                        <Link className="aviso-link" href={t.link}>
+                          {conteudo}
+                          <span className="seta" aria-hidden="true">›</span>
+                        </Link>
+                      ) : conteudo}
                     </li>
                   );
                 })}

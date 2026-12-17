@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
 import { exigirSessao, ehUuid } from '@/lib/acesso';
 import { prepararExclusaoDaConta } from '@/lib/dados/conta';
+import { contaNovaDeIdentidadeBanida } from '@/lib/dados/medidas';
+import { recusarIdentidadeBanida } from '@/lib/dados/identidade-banida';
 import { apagarArquivos } from '@/lib/dados/capas';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
@@ -44,6 +46,7 @@ const esquemaCadastro = z.object({
 
 export async function concluirCadastro(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao({ cadastro: false });
+  if (await contaNovaDeIdentidadeBanida(sessao.usuarioId)) await recusarIdentidadeBanida(sessao.usuarioId);
   const v = esquemaCadastro.safeParse({
     nomeCompleto: dados.get('nomeCompleto') ?? '',
     apelido: dados.get('apelido') ?? '',
@@ -91,7 +94,8 @@ export async function sair(): Promise<void> {
  * `assumir:<grupoId>` = usuarioId ou 'excluir'; o que não for válido cai no membro mais antigo.
  */
 export async function excluirMinhaConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
-  const sessao = await exigirSessao({ cadastro: false });
+  // Quem está suspenso também exclui a própria conta, a partir de /conta-suspensa (spec 0003).
+  const sessao = await exigirSessao({ cadastro: false, suspensa: true });
   if (String(dados.get('confirmacao') ?? '').trim().toUpperCase() !== 'EXCLUIR') {
     return { erro: 'Para confirmar, digite EXCLUIR.', campos: { confirmacao: 'Digite EXCLUIR' } };
   }

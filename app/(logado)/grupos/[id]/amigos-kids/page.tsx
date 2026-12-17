@@ -1,0 +1,102 @@
+import type { Metadata } from 'next';
+import Link from '@/components/link';
+import { notFound } from 'next/navigation';
+import { ehUuid } from '@/lib/acesso';
+import { exigirKidsAtivo } from '@/lib/acesso-kids';
+import { lerGrupo } from '@/lib/dados/grupos';
+import { listarCriancas, type Crianca } from '@/lib/dados/kids';
+import { BotaoDeIcone } from '@/components/botao-de-icone';
+import { IconeLixeira } from '@/components/icones';
+import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { tirarCrianca } from '@/actions/kids';
+import { criancas, formatarIdade } from '@/lib/servicos/kids';
+import { rota } from '@/lib/rotas';
+
+export const metadata: Metadata = { title: 'Amigos Kids' };
+
+const nomes = (c: Crianca) => c.responsaveis.map((r) => r.apelido).join(' e ') || 'sem responsável';
+
+/**
+ * Início do Amigos Kids (spec 0002, RF-085): minhas crianças no topo, depois a lista de
+ * todas, com primeiro nome, idade e responsáveis. Todo o grupo vê a lista (decisão do
+ * dono); fora do grupo, 404. Nada aqui fala de sorteio, que chega na fatia 3.
+ */
+export default async function AmigosKids({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!ehUuid(id)) notFound();
+  const { sessao, membro, roda } = await exigirKidsAtivo(id);
+  const grupo = await lerGrupo(id);
+  if (!grupo) notFound();
+  const lista = await listarCriancas(id, sessao.usuarioId);
+  const minhas = lista.filter((c) => c.minha);
+  const outras = lista.filter((c) => !c.minha);
+  const encerrado = grupo.status === 'encerrado';
+  const podeCadastrar = !encerrado && roda.status === 'aberto';
+  const souOrg = membro.papel === 'organizador';
+
+  return (
+    <div className="tela-grupo">
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Amigos Kids"
+        quemVe="Só as pessoas deste grupo veem esta lista. Fora do grupo, ninguém." />
+      <div className="sheet">
+        <div className="wrap miolo secoes amigos-kids">
+          <section aria-labelledby="t-kids-sobre">
+            <h2 className="sr-only" id="t-kids-sobre">Sobre o Amigos Kids</h2>
+            <p>O amigo secreto das crianças deste grupo. Cada responsável cadastra as crianças da casa e, depois do sorteio, abre a porta por elas.</p>
+            <p className="hint">{criancas(roda.totalCriancas)} até agora. O sorteio das crianças chega em breve.</p>
+            {grupo.status === 'sorteado' && podeCadastrar && (
+              <p className="hint">O convite do grupo já fechou, mas quem está no grupo ainda cadastra crianças.</p>
+            )}
+            {podeCadastrar && (
+              <div className="pilha" style={{ marginTop: 14 }}>
+                <Link className="btn btn-gold" href={rota.cadastrarCrianca(id)}>Cadastrar uma criança</Link>
+              </div>
+            )}
+          </section>
+
+          {lista.length === 0 ? (
+            <p>Nenhuma criança por aqui ainda. Cadastre a primeira e chame as outras famílias.</p>
+          ) : (
+            <>
+              {minhas.length > 0 && (
+                <section aria-labelledby="t-minhas">
+                  <h2 className="slab h3" id="t-minhas">Minhas crianças</h2>
+                  <ul className="rows atalhos">
+                    {minhas.map((c) => (
+                      <li key={c.id}>
+                        <Link href={rota.crianca(id, c.id)}>
+                          <span className="nm">{c.nome}</span>
+                          <span className="v"><span className="sr-only">, </span>{formatarIdade(c.idadeValor, c.idadeUnidade)}</span>
+                          <span className="seta" aria-hidden="true">›</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {outras.length > 0 && (
+                <section aria-labelledby="t-todas">
+                  <h2 className="slab h3" id="t-todas">{minhas.length ? 'As outras crianças' : 'Crianças do grupo'}</h2>
+                  <ul className="rows lista-criancas">
+                    {outras.map((c) => (
+                      <li key={c.id}>
+                        <span>
+                          <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
+                          <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
+                        </span>
+                        {souOrg && !encerrado && roda.status === 'aberto' && (
+                          <BotaoDeIcone acao={tirarCrianca} campos={{ grupoId: id, criancaId: c.id }} rotulo={`Tirar ${c.nome}`} icone={<IconeLixeira />} perigo
+                            confirmar={{ titulo: `Tirar ${c.nome} do Amigos Kids?`, botao: `Tirar ${c.nome}`, enviando: 'Tirando', texto: <p>Tirar {c.nome} do Amigos Kids apaga os dados da criança. Avise a família antes.</p> }} />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

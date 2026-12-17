@@ -184,3 +184,69 @@ export async function mensagensPrivadasQueEscrevi(usuarioId: string): Promise<{ 
   `;
   return linhas.map((l) => ({ grupo: l.nome, para: l.apelido, texto: abrir(l.texto_cifrado), criadoEm: l.criado_em }));
 }
+
+export type UltimaPrivada = {
+  grupoId: string;
+  grupoNome: string;
+  outroId: string;
+  apelido: string;
+  texto: string;
+  criadoEm: Date;
+  minha: boolean;
+  novas: number;
+};
+
+/**
+ * Para a caixa de mensagens: a última mensagem com nome de cada conversa da pessoa, em todos
+ * os grupos, com as novas que ela recebeu. Só conversas em que os dois ainda são do grupo,
+ * como a página da conversa (que daria 404 nas outras).
+ */
+export async function ultimasConversasPrivadas(usuarioId: string): Promise<UltimaPrivada[]> {
+  const linhas = await sql<{
+    grupo_id: string; grupo_nome: string; outro: string; apelido: string | null;
+    texto_cifrado: string; criado_em: Date; minha: boolean; novas: number;
+  }[]>`
+    with minhas as (
+      select x.id, x.grupo_id, x.texto_cifrado, x.criado_em, (x.remetente_id = ${usuarioId}) as minha,
+             case when x.remetente_id = ${usuarioId} then x.destinatario_id else x.remetente_id end as outro
+        from public.mensagens_privadas x
+       where x.remetente_id = ${usuarioId} or x.destinatario_id = ${usuarioId}
+    ), ultimas as (
+      select distinct on (grupo_id, outro) grupo_id, outro, texto_cifrado, criado_em, minha
+        from minhas
+       order by grupo_id, outro, criado_em desc, id desc
+    )
+    select u.grupo_id, g.nome as grupo_nome, u.outro, p.apelido, u.texto_cifrado, u.criado_em, u.minha,
+           (select count(*)::int from public.mensagens_privadas n
+             where n.grupo_id = u.grupo_id and n.remetente_id = u.outro
+               and n.destinatario_id = ${usuarioId} and n.lida_em is null) as novas
+      from ultimas u
+      join public.grupos g on g.id = u.grupo_id
+      join public.perfis p on p.id = u.outro
+     where exists (select 1 from public.membros eu where eu.grupo_id = u.grupo_id and eu.usuario_id = ${usuarioId})
+       and exists (select 1 from public.membros o where o.grupo_id = u.grupo_id and o.usuario_id = u.outro)
+  `;
+  return linhas.map((l) => ({
+    grupoId: l.grupo_id,
+    grupoNome: l.grupo_nome,
+    outroId: l.outro,
+    apelido: l.apelido ?? 'Sem nome',
+    texto: abrir(l.texto_cifrado),
+    criadoEm: l.criado_em,
+    minha: l.minha,
+    novas: l.novas,
+  }));
+}
+
+/** Quantas conversas com nome têm mensagem nova para a pessoa (a bolinha do chat). */
+export async function contarConversasPrivadasComNovas(usuarioId: string): Promise<number> {
+  const [l] = await sql<{ n: number }[]>`
+    select count(*)::int as n from (
+      select distinct x.grupo_id, x.remetente_id from public.mensagens_privadas x
+       where x.destinatario_id = ${usuarioId} and x.lida_em is null
+         and exists (select 1 from public.membros eu where eu.grupo_id = x.grupo_id and eu.usuario_id = ${usuarioId})
+         and exists (select 1 from public.membros o where o.grupo_id = x.grupo_id and o.usuario_id = x.remetente_id)
+    ) t
+  `;
+  return l?.n ?? 0;
+}

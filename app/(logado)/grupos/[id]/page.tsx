@@ -3,17 +3,20 @@ import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
-import { listarParticipantes, listarMeusDesejos, sorteioAtivo, jaAbriuAPorta, contarRecadosNovos } from '@/lib/dados/membros';
+import { listarParticipantes, listarMeusDesejos, sorteioAtivo, jaAbriuAPorta } from '@/lib/dados/membros';
 import { BotaoDeAcao } from '@/components/botao-de-acao';
-import { Lembrete } from '@/components/lembrete';
+import { BotaoDenunciar } from '@/components/botao-denunciar';
+import { IconeMensagem, IconeSino } from '@/components/icones';
 import { CapaPorta } from '@/components/porta';
 import { BotaoWhatsApp } from '@/components/botao-whatsapp';
 import { fazerSorteio } from '@/actions/sorteio';
-import { sairDoGrupo } from '@/actions/membros';
 import { mandarLembrete } from '@/actions/avisos';
 import { diasEntre, formatarData, formatarReais, hojeEmSaoPaulo, somarDias, textoDias } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
+import { lerRodaKids } from '@/lib/acesso-kids';
+import { listarCriancas } from '@/lib/dados/kids';
+import { criancas, formatarIdade } from '@/lib/servicos/kids';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -26,10 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 const pessoas = (n: number) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
 
 /**
- * Página do grupo: o hero, um cartão "Seu próximo passo" com uma única ação principal
- * (conforme o estado do grupo e o papel) e a lista "Neste grupo", que fica só com o mural e
- * quem está no grupo. Lista de desejos, minha porta, mensagens, chamar a turma e organização
- * moram no menu de navegação, na seção do grupo.
+ * Início do grupo. O nome, a engrenagem e as abas vêm do layout do grupo. Aqui: a contagem e os
+ * dados da troca, o cartão "Seu próximo passo" com uma única ação principal (para quem
+ * organiza, o passo da organização vem antes: convidar, sortear, avisar ou copiar; o pessoal
+ * vira linha clicável abaixo) e o resumo do grupo. Nada repete as abas.
  */
 export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,13 +42,15 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   if (!grupo) notFound();
   const souOrg = membro.papel === 'organizador';
   const participa = membro.participaSorteio;
-  const [participantes, desejos, sorteio, recadosNovos] = await Promise.all([
+  const [participantes, desejos, sorteio] = await Promise.all([
     listarParticipantes(id),
     listarMeusDesejos(id, sessao.usuarioId),
     sorteioAtivo(id),
-    contarRecadosNovos(id, sessao.usuarioId),
   ]);
   const abri = sorteio ? await jaAbriuAPorta(sorteio.sorteioId, sessao.usuarioId) : null;
+  // Amigos Kids (spec 0002): o atalho só existe com ele ligado.
+  const kids = await lerRodaKids(id);
+  const minhasCriancas = kids ? (await listarCriancas(id, sessao.usuarioId)).filter((c) => c.minha) : [];
 
   const hoje = hojeEmSaoPaulo();
   const dias = grupo.dataTroca ? diasEntre(hoje, grupo.dataTroca) : null;
@@ -57,17 +62,23 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
   const linkSite = `${env.NEXT_PUBLIC_SITE_URL}${rota.grupo(id)}`;
   const tira = grupo.dataTroca ? Number(grupo.dataTroca.slice(8, 10)) : null;
   const diaHoje = Number(hoje.slice(8, 10));
+  // Pendências pessoais que ficam abaixo do cartão: a da organizadora, quando o cartão é o
+  // passo da organização, e a lista vazia depois do sorteio (quem tirou a pessoa está sem dica).
+  const extras: { href: string; nome: string; estado?: string; alerta?: boolean }[] = [];
+  if (participa && !encerrado) {
+    if (souOrg && sorteado && !abri) extras.push({ href: rota.minhaPorta(id), nome: 'Sua porta abriu: veja quem você tirou' });
+    if (souOrg && !sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Escreva a sua lista de desejos' });
+    if (sorteado && desejos.length === 0) extras.push({ href: rota.listaDeDesejos(id), nome: 'Sua lista está vazia: quem tirou você está sem dica' });
+  }
 
   return (
     <div className="tela-grupo">
       <section className="wrap hero">
         <div>
-          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
           {!encerrado && dias !== null && dias >= 0 && (
             <p className="count"><b>{dias === 0 ? 'Hoje' : textoDias(dias)}</b>{dias === 0 ? 'é o dia da troca' : `até a troca, ${formatarData(grupo.dataTroca!, 'dia-da-semana')}`}</p>
           )}
-          {encerrado && <p className="count"><b>Encerrado</b>Este amigo secreto já aconteceu.</p>}
-          <h1 className="slab h1">{grupo.nome}</h1>
+          {encerrado && <p className="count"><span className="selo-encerrado">Encerrado</span>Este amigo secreto já aconteceu.</p>}
           {grupo.descricao && <p className="lead">{grupo.descricao}</p>}
         </div>
         <div>
@@ -95,104 +106,121 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
               <h2 className="slab h3" id="t-passo">Seu próximo passo</h2>
               {proximoPasso()}
             </section>
-            {sorteado && participa && desejos.length === 0 && (
-              <Lembrete>
-                Sua lista está vazia. Quem tirou você está sem dica.{' '}
-                <Link className="edit" href={rota.listaDeDesejos(id)}>Criar minha lista de desejos</Link>
-              </Lembrete>
+            {extras.length > 0 && (
+              <ul className="rows atalhos passo-extra" aria-label="Também para você">
+                {extras.map((e) => <Atalho key={e.href + e.nome} {...e} />)}
+              </ul>
             )}
           </div>
 
-          <nav aria-labelledby="t-atalhos">
-            <h2 className="slab h3" id="t-atalhos">Neste grupo</h2>
+          <section aria-labelledby="t-resumo" className="resumo">
+            <h2 className="slab h3" id="t-resumo">Resumo</h2>
             <ul className="rows atalhos">
-              <Atalho href={rota.mural(id)} nome="Mural do grupo"
-                estado={recadosNovos === 0 ? 'sem novidade' : recadosNovos === 1 ? '1 recado novo' : `${recadosNovos} recados novos`} alerta={recadosNovos > 0} />
-              <Atalho href={rota.participantes(id)} nome="Quem está no grupo" estado={`${grupo.totalMembros} de ${grupo.limite}`} />
+              <li className="dado"><span className="nm">Turma</span><span className="v">{grupo.totalMembros} de {grupo.limite} pessoas</span></li>
+              {noSorteio.length > 0 && (
+                <li className="dado"><span className="nm">Listas prontas</span><span className="v">{noSorteio.length - semLista.length} de {noSorteio.length}</span></li>
+              )}
+              <li className="dado"><span className="nm">Sorteio</span><span className="v">{sorteio ? 'feito' : encerrado ? 'não houve' : 'ainda não'}</span></li>
+              {kids && (
+                <Atalho href={rota.amigosKids(id)} nome="Amigos Kids"
+                  estado={minhasCriancas.length === 1
+                    ? `${minhasCriancas[0]!.nome}, ${formatarIdade(minhasCriancas[0]!.idadeValor, minhasCriancas[0]!.idadeUnidade)}`
+                    : minhasCriancas.length > 1 ? `${criancas(minhasCriancas.length)} suas` : `${criancas(kids.totalCriancas)} até agora`} />
+              )}
             </ul>
-            {!souOrg && !sorteado && (
-              <div style={{ marginTop: 28 }}>
-                <BotaoDeAcao acao={sairDoGrupo} campos={{ grupoId: id }} rotulo="Sair do grupo" enviando="Saindo" className="btn-link"
-                  confirmar={{ botao: 'Sair do grupo', texto: <p>Sua lista de desejos neste grupo é apagada. Seus recados ficam no mural.</p> }} />
+            {!souOrg && (
+              <div className="denunciar-no-grupo">
+                <BotaoDenunciar tipo="grupo" oQue="este grupo" campos={{ grupoId: id }} comTexto />
+                {grupo.capaTipo === 'foto' && <BotaoDenunciar tipo="capa" oQue="a capa" campos={{ grupoId: id }} comTexto />}
               </div>
             )}
-          </nav>
+          </section>
         </div>
       </div>
     </div>
   );
 
-  function proximoPasso() {
+  /** O passo de quem organiza: convidar, sortear, avisar ou copiar. Vem antes do pessoal. */
+  function passoDaOrganizacao() {
+    if (!souOrg) return null;
     if (encerrado) {
-      return souOrg ? (
+      return (
         <Passo titulo="Este amigo secreto já aconteceu" frase="Ano que vem é só copiar.">
           <Link className="btn btn-gold" href={rota.copiarGrupo(id)}>Copiar o grupo para o ano que vem</Link>
         </Passo>
-      ) : (
+      );
+    }
+    if (sorteado) {
+      return (
+        <Passo titulo="Sorteio feito" frase="Avise a turma para ver quem tirou.">
+          <BotaoWhatsApp texto={`O sorteio do ${grupo!.nome} saiu. Abra a sua porta: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+        </Passo>
+      );
+    }
+    if (participantes.length === 1) {
+      return (
+        <Passo titulo="Convide a turma" frase="O grupo ainda só tem você.">
+          <Link className="btn btn-gold" href={rota.chamarATurma(id)}>Convidar</Link>
+        </Passo>
+      );
+    }
+    return (
+      <Passo titulo="Hora do sorteio" frase={`${pessoas(noSorteio.length)} no sorteio.${semLista.length ? ` ${pessoas(semLista.length)} ainda sem lista.` : ''}`}>
+        <BotaoDeAcao
+          acao={fazerSorteio}
+          campos={{ grupoId: id }}
+          rotulo="Fazer o sorteio agora"
+          enviando="Sorteando"
+          confirmar={{
+            botao: `Sortear agora para ${pessoas(noSorteio.length)}`,
+            className: 'btn btn-green',
+            texto: (
+              <p>
+                {pessoas(noSorteio.length)} no sorteio{semLista.length ? ` e ${pessoas(semLista.length)} sem lista ainda` : ''}. Depois do sorteio, o convite fecha e ninguém mais entra.
+              </p>
+            ),
+          }}
+        />
+        {semLista.length > 0 && (
+          <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn btn-outline btn-com-icone" icone={<IconeSino />}
+            sucesso="Lembrete enviado para quem está sem lista." />
+        )}
+        <Link className="btn btn-outline" href={rota.chamarATurma(id)}>Convidar mais gente</Link>
+      </Passo>
+    );
+  }
+
+  /** O passo de quem participa do sorteio, conforme o momento do grupo. */
+  function passoPessoal() {
+    if (encerrado) {
+      return (
         <Passo titulo="Este amigo secreto já aconteceu" frase="O grupo fica só para leitura.">
           {participa && sorteio ? <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link> : null}
         </Passo>
       );
     }
-    if (sorteado) {
-      if (participa && !abri) {
-        return (
-          <Passo titulo="Sua porta abriu" frase="O sorteio saiu. Descubra quem você tirou.">
-            <Link className="btn btn-red" href={rota.minhaPorta(id)}>Abrir a minha porta</Link>
-          </Passo>
-        );
-      }
-      if (participa) {
-        return (
-          <Passo titulo="Você já sabe quem tirou" frase="Dá para abrir de novo quando quiser.">
-            <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link>
-            <Link className="edit" href={rota.paraQuemTirei(id)}>Mandar mensagem anônima</Link>
-          </Passo>
-        );
-      }
+    if (!participa) {
+      return <Passo titulo="Tudo certo por enquanto" frase="Você não entra no sorteio deste grupo." />;
+    }
+    if (sorteado && !abri) {
       return (
-        <Passo titulo="Sorteio feito" frase="Avise a turma para abrir a porta.">
-          <BotaoWhatsApp texto={`O sorteio do ${grupo!.nome} saiu. Abra a sua porta: ${linkSite}`} rotulo="Avisar a turma no WhatsApp" />
+        <Passo titulo="Sua porta abriu" frase="O sorteio saiu. Descubra quem você tirou.">
+          <Link className="btn btn-gold" href={rota.minhaPorta(id)}>Abrir a minha porta</Link>
         </Passo>
       );
     }
-    // Aberto.
-    if (participa && desejos.length === 0) {
+    if (sorteado) {
+      return (
+        <Passo titulo="Você já sabe quem tirou" frase="Dá para abrir de novo quando quiser.">
+          <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link>
+          <Link className="btn btn-outline btn-com-icone" href={rota.paraQuemTirei(id)}><IconeMensagem />Mandar mensagem anônima</Link>
+        </Passo>
+      );
+    }
+    if (desejos.length === 0) {
       return (
         <Passo titulo="Escreva a sua lista de desejos" frase="Quem tirar você vai ver a lista. Leva um minuto.">
-          <Link className="btn btn-red" href={rota.listaDeDesejos(id)}>Criar minha lista de desejos</Link>
-        </Passo>
-      );
-    }
-    if (souOrg && participantes.length === 1) {
-      return (
-        <Passo titulo="Chame a turma" frase="O grupo ainda só tem você.">
-          <Link className="btn btn-gold" href={rota.chamarATurma(id)}>Convidar pelo WhatsApp ou código</Link>
-        </Passo>
-      );
-    }
-    if (souOrg) {
-      return (
-        <Passo titulo="Hora do sorteio" frase={`${pessoas(noSorteio.length)} no sorteio.${semLista.length ? ` ${pessoas(semLista.length)} ainda sem lista.` : ''}`}>
-          <BotaoDeAcao
-            acao={fazerSorteio}
-            campos={{ grupoId: id }}
-            rotulo="Fazer o sorteio agora"
-            enviando="Sorteando"
-            confirmar={{
-              botao: `Sortear agora para ${pessoas(noSorteio.length)}`,
-              className: 'btn btn-green',
-              texto: (
-                <p>
-                  {pessoas(noSorteio.length)} no sorteio{semLista.length ? ` e ${pessoas(semLista.length)} sem lista ainda` : ''}. Depois do sorteio, o convite fecha e ninguém mais entra.
-                </p>
-              ),
-            }}
-          />
-          {semLista.length > 0 && (
-            <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn-link edit"
-              sucesso="Lembrete enviado para quem está sem lista." />
-          )}
+          <Link className="btn btn-gold" href={rota.listaDeDesejos(id)}>Criar minha lista de desejos</Link>
         </Passo>
       );
     }
@@ -201,6 +229,10 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
         <Link className="btn btn-outline" href={rota.listaDeDesejos(id)}>Ver ou mudar a minha lista</Link>
       </Passo>
     );
+  }
+
+  function proximoPasso() {
+    return passoDaOrganizacao() ?? passoPessoal();
   }
 }
 

@@ -5,6 +5,7 @@ import { estourou, registrar, consumir, MINUTO, HORA, DIA } from '@/lib/limite';
 import { entrarPeloCodigo, TEXTO_DA_RECUSA } from '@/lib/dados/entrada';
 import { lerCodigoPendente, apagarCodigoPendente } from '@/lib/convite-pendente';
 import { rota } from '@/lib/rotas';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { ERRO_LIMITE, type Resultado } from '@/lib/resultado';
 
 /** Confere os limites de códigos inexistentes por IP (e por pessoa, se logada). */
@@ -25,6 +26,8 @@ export async function registrarCodigoErrado(ip: string, usuarioId: string | null
 export async function executarEntrada(usuarioId: string): Promise<Resultado<string>> {
   const codigo = await lerCodigoPendente();
   if (!codigo) redirect(rota.grupos());
+  const recusa = await recusaDeEscrita(usuarioId);
+  if (recusa) return { erro: recusa };
   try {
     if (!(await consumir(`entrar:${usuarioId}`, 10, HORA))) return { erro: ERRO_LIMITE };
     const d = await entrarPeloCodigo(codigo, usuarioId);

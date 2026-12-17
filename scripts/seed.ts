@@ -1,11 +1,13 @@
 /**
  * Seed do Amigos de Sorte.
  *
- *   npm run db:seed                  marca o ADMIN_EMAIL (se já tiver conta) como administrador
+ *   npm run db:seed                  marca o ADMIN_EMAIL (se já tiver conta) como administrador e dono
  *   npm run db:seed -- --com-exemplos  cria os usuários sintéticos do roteiro de testes (nunca em produção)
  *
  * O administrador entra por login social como todo mundo; o papel fica em
- * app_metadata.papel, que só a chave secreta altera. Nenhuma senha é impressa.
+ * app_metadata.papel, que só a chave secreta altera. O dono (spec 0003, RN-224) é a conta do
+ * ADMIN_EMAIL, com app_metadata.dono = true: só este seed grava essa marca, e só o dono dá e
+ * tira o papel de administrador dos outros, pela tela Equipe. Nenhuma senha é impressa.
  */
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
@@ -44,15 +46,15 @@ async function acharUsuario(email: string): Promise<string | null> {
   return u?.id ?? null;
 }
 
-async function marcarAdmin(email: string): Promise<void> {
+async function marcarAdmin(email: string, dono: boolean): Promise<void> {
   const id = await acharUsuario(email);
   if (!id) {
     console.log('O administrador ainda não tem conta. Entre uma vez no site e rode o seed de novo.');
     return;
   }
-  const { error } = await admin.auth.admin.updateUserById(id, { app_metadata: { papel: 'admin' } });
+  const { error } = await admin.auth.admin.updateUserById(id, { app_metadata: dono ? { papel: 'admin', dono: true } : { papel: 'admin' } });
   if (error) throw new Error('admin: ' + error.message);
-  console.log('Administrador marcado.');
+  console.log(dono ? 'Administrador marcado como dono.' : 'Administrador marcado.');
 }
 
 const EXEMPLOS = [
@@ -89,11 +91,12 @@ async function criarExemplos(senha: string): Promise<void> {
   }
   const adminId = await acharUsuario(adminEmail);
   await sql`update public.perfis set nome_completo = 'Admin de Teste', apelido = 'Admin', cadastro_completo_em = coalesce(cadastro_completo_em, now()) where id = ${adminId}`;
-  await marcarAdmin(adminEmail);
+  // O administrador de teste é dono no ambiente local, para o roteiro da tela Equipe.
+  await marcarAdmin(adminEmail, true);
 }
 
 async function principal() {
-  if (cfg.ADMIN_EMAIL && !cfg.ADMIN_EMAIL.endsWith('@example.com')) await marcarAdmin(cfg.ADMIN_EMAIL);
+  if (cfg.ADMIN_EMAIL && !cfg.ADMIN_EMAIL.endsWith('@example.com')) await marcarAdmin(cfg.ADMIN_EMAIL, true);
   if (comExemplos) await criarExemplos(cfg.SENHA_USUARIOS_DE_TESTE as string);
   await sql.end();
 }

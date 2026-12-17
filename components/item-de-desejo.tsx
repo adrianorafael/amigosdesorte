@@ -1,5 +1,6 @@
 import { formatarReais } from '@/lib/servicos/datas';
 import type { Desejo } from '@/lib/dados/membros';
+import { IconeLinkExterno } from './icones';
 
 /**
  * Um item da lista: título, a linha de detalhes e preço, e o link da loja. O link abre fora,
@@ -14,8 +15,8 @@ export function ItemDeDesejo({ d, children }: { d: Desejo; children?: React.Reac
         <b className="ld-titulo">{d.titulo}</b>
         {linha && <span className="ld-linha">{linha}</span>}
         {d.link && (
-          <a className="link ver-na-loja ld-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">
-            Ver na loja
+          <a className="link-loja ld-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">
+            <IconeLinkExterno />Ver na loja<span className="sr-only"> (abre em outra aba)</span>
           </a>
         )}
       </div>

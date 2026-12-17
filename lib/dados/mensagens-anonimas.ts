@@ -135,3 +135,73 @@ export async function mensagensQueEscrevi(usuarioId: string): Promise<{ grupo: s
   `;
   return linhas.map((l) => ({ grupo: l.nome, texto: abrir(l.texto_cifrado), criadoEm: l.criado_em }));
 }
+
+/**
+ * Para a caixa de mensagens: a última mensagem da conversa (texto, data e `minha`, nunca
+ * autor) e quantas a pessoa recebeu sem ler. Null se ela não está no sorteio ativo.
+ */
+export async function resumoDaConversa(
+  grupoId: string,
+  usuarioId: string,
+  lado: Lado,
+): Promise<{ ultima: { texto: string; criadoEm: Date; minha: boolean } | null; novas: number } | null> {
+  const c = await resolverConversa(grupoId, usuarioId, lado);
+  if (!c) return null;
+  const [[u], [n]] = await Promise.all([
+    sql<{ sentido: string; texto_cifrado: string; criado_em: Date }[]>`
+      select sentido, texto_cifrado, criado_em from public.mensagens_anonimas
+       where sorteio_id = ${c.sorteioId} and presenteado_id = ${c.presenteadoId}
+       order by criado_em desc, id desc limit 1
+    `,
+    sql<{ n: number }[]>`
+      select count(*)::int as n from public.mensagens_anonimas
+       where sorteio_id = ${c.sorteioId} and presenteado_id = ${c.presenteadoId}
+         and sentido <> ${c.meuSentido} and lida_em is null
+    `,
+  ]);
+  return {
+    ultima: u ? { texto: abrir(u.texto_cifrado), criadoEm: u.criado_em, minha: u.sentido === c.meuSentido } : null,
+    novas: n?.n ?? 0,
+  };
+}
+
+/**
+ * Marca como lidas as mensagens que a pessoa recebeu na conversa, e o aviso delas. A data
+ * de leitura fica no servidor, só para a contagem de novas: o outro lado nunca a vê (sem
+ * confirmação de leitura, e `lida_em` está fora do grant da API).
+ */
+export async function marcarConversaComoLida(grupoId: string, usuarioId: string, lado: Lado): Promise<void> {
+  const c = await resolverConversa(grupoId, usuarioId, lado);
+  if (!c) return;
+  await sql`
+    update public.mensagens_anonimas set lida_em = now()
+     where sorteio_id = ${c.sorteioId} and presenteado_id = ${c.presenteadoId}
+       and sentido <> ${c.meuSentido} and lida_em is null
+  `;
+  await sql`
+    update public.notificacoes set lida_em = now()
+     where usuario_id = ${usuarioId} and grupo_id = ${grupoId} and tipo = 'mensagem_anonima'
+       and dados->>'lado' = ${lado} and lida_em is null
+  `;
+}
+
+/** Quantas conversas anônimas da pessoa têm mensagem nova, nos grupos dados. */
+export async function contarAnonimasComNovas(usuarioId: string, grupoIds: string[]): Promise<number> {
+  const lados: Lado[] = ['para-quem-tirei', 'de-quem-me-tirou'];
+  const contas = await Promise.all(
+    grupoIds.flatMap((g) =>
+      lados.map(async (lado) => {
+        const c = await resolverConversa(g, usuarioId, lado);
+        if (!c) return 0;
+        const [n] = await sql`
+          select 1 from public.mensagens_anonimas
+           where sorteio_id = ${c.sorteioId} and presenteado_id = ${c.presenteadoId}
+             and sentido <> ${c.meuSentido} and lida_em is null
+           limit 1
+        `;
+        return n ? 1 : 0;
+      }),
+    ),
+  );
+  return contas.reduce<number>((a, b) => a + b, 0);
+}

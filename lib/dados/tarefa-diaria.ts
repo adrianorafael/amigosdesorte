@@ -5,6 +5,7 @@
 import 'server-only';
 import { sql } from '@/lib/db';
 import { apagarArquivos } from '@/lib/dados/capas';
+import { criarClienteAdmin } from '@/lib/supabase/server';
 
 export type RelatorioDaTarefa = Record<string, number>;
 
@@ -84,9 +85,37 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
     delete from public.atribuicoes a using public.grupos g
      where g.id = a.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '24 months' returning a.id
   `).length;
+  // Amigos Kids (spec 0002, seção 6): nome, idade e vínculo da criança, 24 meses depois do fim.
+  r.criancasApagadas = (await sql`
+    delete from public.kids_criancas c using public.grupos g
+     where g.id = c.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '24 months' returning c.id
+  `).length;
   r.avisosApagados = (await sql`delete from public.notificacoes where criado_em < now() - interval '90 days' returning id`).length;
   r.denunciasApagadas = (await sql`delete from public.denuncias where criado_em < now() - interval '12 months' returning id`).length;
-  r.auditoriaApagada = (await sql`delete from public.auditoria where criado_em < now() - interval '12 months' returning id`).length;
+  // A auditoria comum fica 12 meses; a da administração, 24 (spec 0003, seção 7).
+  r.auditoriaApagada = (await sql`
+    delete from public.auditoria
+     where (acao not like 'admin.%' and criado_em < now() - interval '12 months')
+        or (acao like 'admin.%' and criado_em < now() - interval '24 months') returning id
+  `).length;
+  // Medidas: 24 meses depois do fim. Identidade banida: até expirar (24 meses).
+  r.medidasApagadas = (await sql`
+    delete from public.sancoes
+     where coalesce(desfeita_em, ate) is not null and coalesce(desfeita_em, ate) < now() - interval '24 months' returning id
+  `).length;
+  r.identidadesBanidasApagadas = (await sql`delete from public.identidades_banidas where expira_em < now() returning id`).length;
+  // Atendimentos: o e-mail de contato sai 24 meses depois de tratado; os pedidos LGPD ficam
+  // 5 anos (prova de que o titular foi atendido); os outros, 24 meses.
+  r.emailsDeAtendimentoApagados = (await sql`
+    update public.atendimentos set email_contato = null
+     where email_contato is not null and status <> 'aberto' and coalesce(respondido_em, criado_em) < now() - interval '24 months'
+    returning id
+  `).length;
+  r.atendimentosApagados = (await sql`
+    delete from public.atendimentos
+     where (assunto = 'lgpd' and criado_em < now() - interval '5 years')
+        or (assunto <> 'lgpd' and criado_em < now() - interval '24 months') returning id
+  `).length;
   r.limitesApagados = (await sql`delete from public.eventos_limite where criado_em < now() - interval '2 days' returning 1`).length;
 
   // Capas órfãs: arquivo no bucket sem grupo que aponte para ele, com mais de um dia.
@@ -98,6 +127,21 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
   `;
   if (orfas.length) await apagarArquivos(orfas.map((o) => o.name));
   r.capasOrfasApagadas = orfas.length;
+
+  // Banimento (spec 0003, RN-209): 30 dias para o pedido de revisão; depois a conta sai do
+  // Auth (cascata no perfil e nas medidas) e sobra só a identidade banida.
+  const banidos = await sql<{ usuario_id: string }[]>`
+    select distinct usuario_id from public.sancoes
+     where tipo = 'banimento' and desfeita_em is null and inicio < now() - interval '30 days' limit 100
+  `;
+  let contasBanidasApagadas = 0;
+  for (const b of banidos) {
+    const { error } = await criarClienteAdmin().auth.admin.deleteUser(b.usuario_id);
+    if (!error || error.status === 404) contasBanidasApagadas += 1;
+  }
+  r.contasBanidasApagadas = contasBanidasApagadas;
+
+  await sql`insert into public.auditoria (usuario_id, acao, alvo) values (null, 'tarefa.diaria', null)`;
 
   return r;
 }

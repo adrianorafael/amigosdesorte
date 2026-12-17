@@ -22,10 +22,16 @@ const campos: [string, string, string][] = [
   ['Mensagens anônimas (guardadas cifradas)', 'Tirar dúvidas sobre o presente', '90 dias depois do fim do grupo, ou quando o sorteio é desfeito'],
   ['Mensagens com nome entre pessoas do grupo (guardadas cifradas)', 'Conversar com alguém da turma', '90 dias depois do fim do grupo, ou quando você ou a outra pessoa exclui a conta'],
   ['Quem você bloqueou nas mensagens com nome', 'Impedir que a pessoa te escreva no grupo', 'Até você desbloquear, ou 90 dias depois do fim do grupo'],
+  ['Amigos Kids: primeiro nome e idade da criança, e quem é responsável por ela', 'Saber para quem é o presente no amigo secreto das crianças. Não pedimos sobrenome, data de nascimento nem foto da criança', 'Até o responsável tirar a criança ou apagar os dados, o Amigos Kids ser desligado, o último responsável sair do grupo, ou 24 meses depois do fim do grupo'],
+  ['Amigos Kids: aceite do responsável (versão e data)', 'Provar a autorização de quem cuida da criança', 'O mesmo prazo dos dados da criança'],
   ['Foto de capa do grupo', 'Identificar o grupo no convite. Removemos a localização e os outros dados da foto no envio', 'Até a capa ser trocada ou o grupo excluído'],
   ['Avisos', 'Informar você do que acontece no grupo', '90 dias'],
-  ['Denúncias', 'Tratar abuso', '12 meses'],
-  ['Registro de ações sensíveis', 'Segurança', '12 meses'],
+  ['Denúncias', 'Tratar abuso. Não guardamos quem denunciou um desejo', '12 meses'],
+  ['Atendimentos do Fale conosco (assunto, texto e resposta)', 'Responder ao seu pedido', 'Pedidos da LGPD: 5 anos, para provar que você foi atendido. Os outros: 24 meses'],
+  ['E-mail de contato, só quando você escreve sem login', 'Responder ao seu pedido sobre conta ou LGPD. Fica visível para a administração só quando ela vai responder, e esse acesso fica registrado', 'Até 24 meses depois do atendimento resolvido'],
+  ['Medidas da administração (restrição, suspensão, banimento), com o motivo', 'Proteger as pessoas do site e permitir o pedido de revisão', '24 meses depois do fim da medida'],
+  ['Resumo cifrado do e-mail e da conta de login de quem foi banido', 'Impedir que a mesma pessoa volte com uma conta nova. Não dá para recuperar o e-mail a partir dele', '24 meses'],
+  ['Registro de ações sensíveis', 'Segurança', '12 meses; o das ações da administração, 24 meses'],
   ['Resumo cifrado do endereço de internet (IP)', 'Conter abuso, como quem tenta adivinhar códigos', '2 dias'],
 ];
 
@@ -47,10 +53,14 @@ export default function Privacidade() {
       <p>CPF, telefone, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes.</p>
       <h2>Quem vê o quê</h2>
       <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas. A mensagem com nome é lida só por você e pela pessoa com quem você conversa.</p>
+      <h2>O que a administração vê</h2>
+      <p>Uma equipe pequena, de até quatro pessoas, cuida das denúncias e dos atendimentos. Ela acha uma conta só pelo e-mail exato ou pelo número da conta, sempre com um motivo, e cada consulta fica registrada. Na ficha aparecem o apelido, as datas, os grupos (nome e número de pessoas) e as medidas. Ela não vê quem tirou quem, não lê as suas listas nem as suas conversas, e não sabe quem escreveu uma mensagem anônima, a não ser que a mensagem seja denunciada por quem recebeu: nesse caso, para tratar o abuso, ela pode abrir a ficha de quem escreveu, com motivo registrado. Quem denunciou nunca aparece para a pessoa denunciada.</p>
+      <h2>Crianças no Amigos Kids</h2>
+      <p>Crianças não usam o site e não têm conta. No Amigos Kids, quem usa é o responsável: mãe, pai ou outro adulto do grupo que declara ser responsável pela criança e autoriza o uso do primeiro nome e da idade dela, só para o amigo secreto. Esses dados aparecem só para as pessoas do grupo, nunca na página do convite nem fora do grupo. O responsável corrige ou apaga os dados da criança quando quiser, e eles saem junto quando ele deixa o grupo e ninguém mais cuida da criança. Este texto é um rascunho, pendente de revisão jurídica.</p>
       <h2>Cookies</h2>
       <p>Só os essenciais: o da sua sessão e o que guarda o convite por duas horas enquanto você faz o login. Não usamos cookie de publicidade nem de rastreio.</p>
       <h2>Seus direitos</h2>
-      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. A exclusão apaga o seu cadastro, as suas participações, listas, pares e conversas em que você foi presenteado. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
+      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. Para os outros pedidos da LGPD, use o Fale conosco: respondemos em até 15 dias. A exclusão apaga o seu cadastro, as suas participações, listas, pares e conversas em que você foi presenteado. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
       <h2>Onde ficam os dados</h2>
       <p>Num banco de dados do Supabase e em servidores da Vercel, que hospedam o site.</p>
     </PaginaInstitucional>

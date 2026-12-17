@@ -18,13 +18,24 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `atribuicoes` | Quem tirou quem | **Só quem tira**, a própria linha | Via 2; a pessoa só marca `revelado_em` |
 | `desejos` | Lista de desejos | A dona e quem a tirou no sorteio ativo | A dona (via 1, com gatilho de limite) |
 | `mural_recados` | Recados do grupo | Membros | Via 2; apagar pela via 1 |
-| `mensagens_anonimas` | Conversas, cifradas, **sem autor** | Os dois lados da conversa | Via 2 |
+| `mensagens_anonimas` | Conversas, cifradas, **sem autor** | Os dois lados da conversa (sem `lida_em`, que o servidor grava ao abrir a conversa só para contar as novas de quem recebeu) | Via 2 |
 | `mensagens_privadas` | Conversas com nome, cifradas, **sem nada do sorteio** | Remetente e destinatário, enquanto são do grupo (sem `lida_em`) | Via 2, com gatilho de membro e de bloqueio |
 | `bloqueios_mensagens` | Quem bloqueou quem nas mensagens com nome | Só quem bloqueou | Via 2 |
+| `kids_rodas` | Amigos Kids ligado no grupo (a linha existir), estado, chave "Irmãos podem se tirar", total de crianças | Membros | Via 2 |
+| `kids_criancas` | Primeiro nome e idade da criança, aceite do responsável (versão e data) | Membros, sem `consentimento_*`, `cadastrada_por`, `origem_id` e `total_desejos` | Via 2, com gatilho de grupo encerrado e de contagem |
+| `kids_responsaveis` | Quem cuida de cada criança (aceito ou convite pendente) | A própria linha; as aceitas, para os membros (sem `convidado_por`) | Via 2, com gatilho de limites; FK em cascata para `membros` |
 | `notificacoes` | Avisos | A dona | Via 2; a dona só marca `lida_em` |
-| `denuncias` | Denúncias | Só o administrador (`app_metadata.papel`) | Via 2 |
-| `auditoria` | Ações sensíveis | Só o administrador | Via 2 |
+| `denuncias` | Denúncias: tipo (`grupo`, `capa`, `recado`, `apelido`, `desejo`, `mensagem_anonima`, `mensagem_privada`), cópia do texto, `alvo_id`, `denunciado_id` (nunca em mensagem anônima nem em desejo) e `denunciante_id` (nunca em desejo) | Ninguém (spec 0003, RN-226) | Via 2 |
+| `auditoria` | Ações sensíveis; as da administração (`admin.*`) com `motivo`, `alvo_tipo` e `detalhes` de lista fechada | Ninguém | Via 2 |
+| `sancoes` | Medidas da administração: restrição, suspensão, banimento, saída forçada (e, nas próximas fatias, medidas em grupo), com categoria, motivo interno, prazo, quem aplicou e quem desfez | Ninguém | Via 2, depois de `exigirAdmin()`; gatilho recusa medida em pessoa ligada a denúncia de mensagem anônima |
+| `identidades_banidas` | Só o HMAC-SHA-256 do e-mail e de cada provedor de quem foi banido, por 24 meses | Ninguém | Via 2 |
+| `atendimentos` | Fale conosco: assunto, pedido da LGPD, texto, prazo, resposta; e-mail de contato só de quem escreveu sem login | A própria pessoa, sem `email_contato` e `respondido_por` | Via 2 |
 | `eventos_limite` | Limites de taxa (IP só como hash) | Ninguém | Via 2 |
+
+As funções `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` devolvem falso para
+quem tem suspensão ou banimento valendo (`privado.conta_liberada`, spec 0003, RN-208). A
+função `privado.ampliar_check` soma valores a um `check (coluna in (...))` a partir do que
+está no banco; só as migrações a usam.
 
 O par do sorteio é o dado mais sensível. A única política de leitura de `atribuicoes`
 exige `quem_tira_id = auth.uid()`: a organizadora e o administrador não têm política, e
@@ -58,6 +69,10 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `…12_cria_eventos_limite` | `eventos_limite` |
 | `…13_cria_bucket_capas` | Bucket `capas` e as políticas dele |
 | `20261217000003_cria_mensagens_privadas` | `mensagens_privadas`, `bloqueios_mensagens`, o gatilho `privado.conferir_mensagem_privada` e os tipos `mensagem_privada` em `notificacoes` e `denuncias` |
+| `20261217000010_cria_kids_rodas_criancas_e_responsaveis` | Amigos Kids, fatia 1: `kids_rodas`, `kids_criancas`, `kids_responsaveis`, os gatilhos `privado.kids_criancas_antes`, `kids_criancas_contar`, `kids_responsaveis_antes` e `kids_responsaveis_depois_de_apagar`, e os avisos `kids_ligado` e `kids_desligado` (o `check` é ampliado a partir do que está no banco, sem reescrever a lista) |
+
+| `20261217000020_cria_administracao_fundacao` | Administração, fatia 1: `sancoes` (com o gatilho `privado.conferir_sancao`), `identidades_banidas`, colunas `motivo`, `alvo_tipo` e `detalhes` em `auditoria`, `privado.conta_liberada` e as três funções de membresia reescritas, `privado.ampliar_check`, avisos `conta_restrita` e `alerta_administracao`, e a contração da RN-226 (saem as políticas `denuncias_select_admin` e `auditoria_select_admin` e o `grant select`) |
+| `20261217000021_cria_atendimentos` | Fale conosco: `atendimentos` (protocolo a partir de 1000), colunas `alvo_id` e `denunciado_id` em `denuncias`, tipos `desejo`, `apelido` e `capa`, os `check` `denuncias_sem_autor_anonimo` e `denuncias_desejo_sem_denunciante`, e o aviso `atendimento_respondido` |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).
@@ -66,5 +81,11 @@ Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 
 A tarefa diária apaga: mensagens anônimas, mensagens com nome e bloqueios 90 dias depois do
 encerramento do grupo; pares 24
-meses depois do encerramento; avisos com mais de 90 dias; denúncias e auditoria com mais de
-12 meses; limites de taxa com mais de 2 dias; capas órfãs no Storage.
+meses depois do encerramento; crianças do Amigos Kids (nome, idade e vínculo) 24 meses
+depois do encerramento; avisos com mais de 90 dias; denúncias e auditoria com mais de
+12 meses (as linhas `admin.*` da auditoria, 24 meses); medidas 24 meses depois do fim;
+identidades banidas vencidas (24 meses); contas banidas há mais de 30 dias (apagadas no
+Supabase Auth, com cascata); o e-mail de contato dos atendimentos 24 meses depois de
+tratados; atendimentos da LGPD com mais de 5 anos e os outros com mais de 24 meses; limites
+de taxa com mais de 2 dias; capas órfãs no Storage. Cada execução grava `tarefa.diaria` (ou
+`tarefa.diaria.falhou`) na auditoria, que o Painel mostra.

@@ -4,22 +4,27 @@ import { exigirSessao } from '@/lib/acesso';
 import { listarMeusGrupos, type ItemMeusGrupos } from '@/lib/dados/grupos';
 import { CampoCodigo } from '@/components/campo-codigo';
 import { CapaPorta } from '@/components/porta';
+import { IconeSeta } from '@/components/icones';
 import { diasEntre, hojeEmSaoPaulo, textoDias, formatarData } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 
 export const metadata: Metadata = { title: 'Meus grupos' };
 
-function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; destaque: string; abaixo: string } {
+type Selo = { texto: string; tom: 'alerta' | 'ok' | 'neutro' };
+
+/** Linha de apoio (pessoas, papel, contagem) e o selo de estado de cada grupo da lista. */
+function situacao(g: ItemMeusGrupos, hoje: string): { linha: string; selo: Selo } {
   const pessoas = `${g.totalMembros} de ${g.limite}`;
   const dias = g.dataTroca ? diasEntre(hoje, g.dataTroca) : null;
-  const contagem = dias !== null && dias >= 0 ? { destaque: dias === 0 ? 'Hoje' : textoDias(dias), abaixo: dias === 0 ? 'é a troca' : 'até a troca' } : null;
+  const troca = dias !== null && dias >= 0 ? (dias === 0 ? ' · troca hoje' : ` · troca em ${textoDias(dias)}`) : '';
   if (g.status === 'aberto') {
-    if (g.souOrganizador) return { linha: `${pessoas} · você organiza`, destaque: 'Sortear', abaixo: 'quando quiser' };
-    return { linha: `${pessoas} · ${g.semLista ? `faltam ${g.semLista === 1 ? '1 lista' : `${g.semLista} listas`}` : 'todo mundo com lista'}`, ...(contagem ?? { destaque: 'Aberto', abaixo: 'esperando o sorteio' }) };
+    if (g.souOrganizador) return { linha: `${pessoas} · você organiza${troca}`, selo: { texto: 'Falta sortear', tom: 'alerta' } };
+    const listas = g.semLista ? `faltam ${g.semLista === 1 ? '1 lista' : `${g.semLista} listas`}` : 'todo mundo com lista';
+    return { linha: `${pessoas} · ${listas}${troca}`, selo: { texto: 'Esperando o sorteio', tom: 'neutro' } };
   }
   const sorteado = g.sorteadoEm ? `sorteado dia ${Number(hojeEmSaoPaulo(g.sorteadoEm).slice(8, 10))}` : 'sorteado';
-  if (g.revelei === false) return { linha: `${pessoas} · ${sorteado}`, destaque: 'Abrir', abaixo: 'a sua porta' };
-  return { linha: `${pessoas} · ${sorteado}`, ...(contagem ?? { destaque: 'Já tirou', abaixo: g.dataTroca ? `troca dia ${Number(g.dataTroca.slice(8, 10))}` : '' }) };
+  if (g.revelei === false) return { linha: `${pessoas} · ${sorteado}${troca}`, selo: { texto: 'Falta abrir a porta', tom: 'alerta' } };
+  return { linha: `${pessoas} · ${sorteado}${troca}`, selo: { texto: 'Sorteio feito', tom: 'ok' } };
 }
 
 export default async function MeusGrupos() {
@@ -33,7 +38,7 @@ export default async function MeusGrupos() {
     <div className="tela-grupos">
       <div className="wrap top2">
         <section className="head">
-          <h1 className="slab h2">Seus calendários</h1>
+          <h1 className="slab h2">Meus grupos</h1>
           <p className="cap" style={{ marginBottom: 20 }}>
             {ativos.length === 0 ? 'Você ainda não está em nenhum grupo.' : ativos.length === 1 ? 'Você está em 1 grupo neste fim de ano.' : `Você está em ${ativos.length} grupos neste fim de ano.`}
           </p>
@@ -52,16 +57,17 @@ export default async function MeusGrupos() {
           )}
         </section>
         <section className="list">
-          <h2 className="slab h3">Contando os dias</h2>
+          <h2 className="slab h3">Deste ano</h2>
           {ativos.length ? (
             <div className="rows">
               {ativos.map((g) => {
                 const s = situacao(g, hoje);
                 return (
-                  <Link className="g" key={g.id} href={rota.grupo(g.id)}>
+                  <Link className="g g-ativo" key={g.id} href={rota.grupo(g.id)}>
                     <CapaPorta arte={g.capaArte} fotoUrl={g.temFoto ? rota.capaDoGrupo(g.id) : null} />
-                    <div><span className="nm">{g.nome}</span><span className="sub">{s.linha}</span></div>
-                    <span className="v"><b>{s.destaque}</b>{s.abaixo}</span>
+                    <div className="txt"><span className="nm">{g.nome}</span><span className="sub">{s.linha}</span></div>
+                    <span className={`selo selo-${s.selo.tom}`}>{s.selo.texto}</span>
+                    <IconeSeta className="seta" />
                   </Link>
                 );
               })}

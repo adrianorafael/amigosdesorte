@@ -1,9 +1,11 @@
 /**
  * Adendo 1 (CT-081 a CT-085, CT-SEC-130): mensagem com nome entre duas pessoas do grupo,
  * bloqueio com recusa neutra e, depois do sorteio, a linha de quem a pessoa tirou levando ao
- * canal anônimo, sem marca nenhuma para os outros.
+ * canal anônimo, sem marca nenhuma para os outros. CT-089: o chat, com o balão do topo e a
+ * caixa de mensagens no celular e o painel do canto no computador.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Browser, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { conectar, entrar } from './ajuda';
 
 const sql = conectar();
@@ -11,7 +13,7 @@ const sql = conectar();
 let grupoId = '';
 
 test.beforeAll(async () => {
-  await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'criar-grupo:%' or chave like 'sorteio:%' or chave like 'msg-privada:%'`;
+  await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'entrar:%' or chave like 'criar-grupo:%' or chave like 'sorteio:%' or chave like 'msg-privada:%'`;
   await sql`delete from public.grupos where nome like 'Teste E2E Privadas %'`;
 });
 
@@ -19,6 +21,20 @@ test.afterAll(async () => {
   if (grupoId) await sql`delete from public.grupos where id = ${grupoId}`;
   await sql.end();
 });
+
+/** Contexto de computador (1280 px), para o painel do canto. */
+async function entrarNoComputador(browser: Browser, email: string): Promise<Page> {
+  const senha = readFileSync('.env.local', 'utf8').split('\n').find((l) => l.startsWith('SENHA_USUARIOS_DE_TESTE='))!.split('=').slice(1).join('=').replace(/^"|"$/g, '');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => { throw new Error(`Erro de JavaScript para ${email}: ${e.message}`); });
+  await p.goto('/entrar-de-teste');
+  await p.fill('#email', email);
+  await p.fill('#senha', senha);
+  await p.click('button[type=submit]');
+  await p.waitForURL(/\/grupos$/);
+  return p;
+}
 
 async function entrarNoGrupo(p: Page, codigo: string) {
   await p.goto(`/convite/${codigo}`);
@@ -29,7 +45,8 @@ async function entrarNoGrupo(p: Page, codigo: string) {
 test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser }) => {
   const ana = await entrar(browser, 'ana@example.com');
   await ana.goto('/criar-grupo');
-  await ana.fill('#nome', `Teste E2E Privadas ${Date.now() % 100000}`);
+  const nomeDoGrupo = `Teste E2E Privadas ${Date.now() % 100000}`;
+  await ana.fill('#nome', nomeDoGrupo);
   await ana.fill('#limite', '5');
   await ana.locator('main button[type=submit]').click();
   await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
@@ -41,16 +58,23 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   const carla = await entrar(browser, 'carla@example.com');
   await entrarNoGrupo(carla, c!.codigo);
 
-  // Antes do sorteio já dá para escrever com nome; a gaveta mostra "Mensagens".
-  await carla.locator('.botao-menu').click();
-  await carla.locator('dialog.gaveta').getByRole('link', { name: 'Mensagens' }).click();
-  await carla.waitForURL(`/grupos/${grupoId}/mensagens`);
+  // Antes do sorteio já dá para escrever com nome.
+  await carla.goto(`/grupos/${grupoId}/mensagens`);
   await expect(carla.locator('main')).toContainText('As conversas anônimas com o seu amigo secreto abrem depois do sorteio.');
-  await carla.locator('main').getByRole('link', { name: /^Bruno/ }).click();
+  // CT-089: pelo balão do topo, Nova mensagem, o grupo e a pessoa.
+  await carla.locator('.balao-chat').click();
+  await carla.waitForURL('/mensagens');
+  await carla.getByRole('link', { name: 'Nova mensagem' }).click();
+  await carla.waitForURL('/mensagens/nova');
+  await carla.locator('main section', { has: carla.getByRole('heading', { name: nomeDoGrupo }) }).getByRole('link', { name: /^Bruno/ }).click();
   await carla.waitForURL(/\/mensagens\/com\/[0-9a-f-]{36}$/);
   await carla.fill('#mensagem', 'Vai ter chocolate na troca?');
   await carla.getByRole('button', { name: 'Enviar mensagem' }).click();
   await expect(carla.locator('.msg')).toContainText('chocolate');
+  await expect(carla.locator('.msg.pendente')).toHaveCount(0);
+  await expect(carla.locator('.chat-rodape .erro')).toBeEmpty();
+  // No celular não existe o painel do canto: a conversa é uma tela própria.
+  await expect(carla.locator('.chat-painel')).toHaveCount(0);
 
   // CT-SEC-130: o texto fica cifrado no banco.
   const linhas = await sql<{ texto_cifrado: string }[]>`select texto_cifrado from public.mensagens_privadas where grupo_id = ${grupoId}`;
@@ -60,6 +84,15 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   // Bruno recebe o aviso e vê a mensagem com o apelido da Carla.
   await bruno.goto('/avisos');
   await expect(bruno.locator('main')).toContainText('Carla te mandou mensagem em');
+
+  // CT-089: o balão do topo abre a caixa de mensagens, com a conversa nova em cima.
+  await expect(bruno.locator('.balao-chat .n')).toBeVisible();
+  await bruno.locator('.balao-chat').click();
+  await bruno.waitForURL('/mensagens');
+  const daCarlaNaCaixa = bruno.locator('main .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Carla' });
+  await expect(daCarlaNaCaixa).toContainText('Vai ter chocolate na troca?');
+  await expect(daCarlaNaCaixa).toContainText('1 mensagem nova');
+  await expect(daCarlaNaCaixa).not.toContainText('Anônimo');
   await bruno.goto(`/grupos/${grupoId}/mensagens`);
   await expect(bruno.locator('main').getByRole('link', { name: /^Carla/ })).toContainText('1 nova');
   await bruno.locator('main').getByRole('link', { name: /^Carla/ }).click();
@@ -71,8 +104,9 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   await ana.locator('main').getByRole('link', { name: /^Bruno/ }).click();
   await expect(ana.locator('main')).not.toContainText('chocolate');
 
-  // Bruno bloqueia a Carla; o envio dela falha sem dizer por quê.
-  await bruno.getByRole('button', { name: 'Bloquear Carla' }).click();
+  // Bruno bloqueia a Carla pelo menu ⋮ da conversa; o envio dela falha sem dizer por quê.
+  await bruno.getByRole('button', { name: 'Opções da conversa com Carla' }).click();
+  await bruno.getByRole('menuitem', { name: 'Bloquear Carla' }).click();
   await bruno.getByRole('button', { name: 'Bloquear', exact: true }).click();
   await expect(bruno.locator('main')).toContainText('Você bloqueou Carla neste grupo.');
   await carla.reload();
@@ -113,4 +147,49 @@ test('mensagem com nome, bloqueio e a linha de quem eu tirei', async ({ browser 
   const daCarla = destino.locator('.contatos li', { hasText: 'Carla' });
   await expect(daCarla).not.toHaveClass(/duplo/);
   await expect(daCarla).not.toContainText('Anônimo');
+
+  // Na caixa de mensagens, as conversas anônimas de quem foi tirado não trazem o nome da Carla.
+  await destino.goto('/mensagens');
+  const anonimasDoDestino = destino.locator('main .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Anônimo' });
+  await expect(anonimasDoDestino.filter({ hasText: 'Seu amigo secreto' })).toHaveCount(1);
+  for (const t of await anonimasDoDestino.allInnerTexts()) expect(t).not.toContain('Carla');
+  // E a Carla vê a conversa anônima com o nome de quem ela tirou, porque abriu a porta.
+  await carla.goto('/mensagens');
+  await expect(carla.locator('main .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Anônimo' }).filter({ hasText: tirado })).toHaveCount(1);
+
+  // CT-089, computador: painel no canto, recolhível, com nova mensagem e envio sem sair da página.
+  const anaPc = await entrarNoComputador(browser, 'ana@example.com');
+  await anaPc.goto(`/grupos/${grupoId}`);
+  const painel = anaPc.locator('.chat-painel');
+  const barra = painel.locator('.chat-painel-alternar');
+  if ((await barra.getAttribute('aria-expanded')) === 'true') await barra.click();
+  await expect(barra).toHaveAttribute('aria-expanded', 'false');
+  await barra.click();
+  await expect(barra).toHaveAttribute('aria-expanded', 'true');
+  await painel.getByRole('button', { name: 'Nova mensagem' }).click();
+  const doGrupo = painel.locator('section', { has: anaPc.getByRole('heading', { name: /^Teste E2E Privadas/ }) });
+  await doGrupo.getByRole('button', { name: /^Bruno/ }).click();
+  await expect(painel.locator('.chat-titulo')).toHaveText('Bruno');
+  await anaPc.fill('#chat-painel-texto', 'Mensagem pelo painel');
+  await anaPc.keyboard.press('Enter');
+  await expect(painel.locator('.msg.me').last()).toContainText('Mensagem pelo painel');
+  await expect(anaPc).toHaveURL(`/grupos/${grupoId}`);
+  // O painel lembra que estava aberto e em qual conversa.
+  await anaPc.reload();
+  await expect(painel.locator('.chat-titulo')).toHaveText('Bruno');
+  // Esc recolhe e devolve o foco à barra; o balão do topo abre de novo sem trocar de página.
+  await anaPc.locator('#chat-painel-texto').focus();
+  await anaPc.keyboard.press('Escape');
+  await expect(barra).toHaveAttribute('aria-expanded', 'false');
+  await expect(barra).toBeFocused();
+  await anaPc.locator('.balao-chat').click();
+  await expect(barra).toHaveAttribute('aria-expanded', 'true');
+  await expect(anaPc).toHaveURL(`/grupos/${grupoId}`);
+  await painel.getByRole('button', { name: 'Voltar para as conversas' }).click();
+  await expect(painel.locator('.chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Bruno' })).toContainText('Você: Mensagem pelo painel');
+  await anaPc.context().close();
+
+  // Bruno recebe pelo celular, na caixa de mensagens.
+  await bruno.goto('/mensagens');
+  await expect(bruno.locator('main .chat-linha', { hasText: nomeDoGrupo }).filter({ hasText: 'Ana' })).toContainText('Mensagem pelo painel');
 });

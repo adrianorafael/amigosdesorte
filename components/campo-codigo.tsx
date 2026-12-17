@@ -9,7 +9,7 @@ export function CampoCodigo({ rotulo, sobreVerde = true }: { rotulo: string; sob
   const erro = estado && 'erro' in estado ? estado.erro : undefined;
   return (
     <form action={acao} className={`codigo ${sobreVerde ? 'on-green' : ''}`} noValidate>
-      <label className="cap" htmlFor="campo-codigo">
+      <label className={sobreVerde ? 'cap' : 'label'} htmlFor="campo-codigo">
         {rotulo}
       </label>
       <div className="row" style={{ display: 'flex', gap: 8 }}>

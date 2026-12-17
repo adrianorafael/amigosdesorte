@@ -7,14 +7,18 @@ import { listarParticipantes, listarCasais, sorteioAtivo } from '@/lib/dados/mem
 import { BotaoDeAcao } from '@/components/botao-de-acao';
 import { BotaoWhatsApp } from '@/components/botao-whatsapp';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
+import { IconeSino } from '@/components/icones';
 import { fazerSorteio, sortearDeNovo, desfazerSorteio } from '@/actions/sorteio';
 import { encerrarGrupo, excluirGrupo } from '@/actions/membros';
 import { mandarLembrete } from '@/actions/avisos';
+import { ligarAmigosKids, desligarAmigosKids } from '@/actions/kids';
+import { lerRodaKids } from '@/lib/acesso-kids';
+import { criancas } from '@/lib/servicos/kids';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 import { env } from '@/lib/env';
 import { rota } from '@/lib/rotas';
 
-export const metadata: Metadata = { title: 'Organizar o grupo' };
+export const metadata: Metadata = { title: 'Organizar' };
 
 const pessoas = (n: number) => (n === 1 ? '1 pessoa' : `${n} pessoas`);
 const pares = (n: number) => (n === 1 ? '1 par' : `${n} pares`);
@@ -26,7 +30,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
   await exigirOrganizador(id);
   const grupo = await lerGrupo(id);
   if (!grupo) notFound();
-  const [participantes, casais, sorteio] = await Promise.all([listarParticipantes(id), listarCasais(id), sorteioAtivo(id)]);
+  const [participantes, casais, sorteio, kids] = await Promise.all([listarParticipantes(id), listarCasais(id), sorteioAtivo(id), lerRodaKids(id)]);
   const noSorteio = participantes.filter((p) => p.participa);
   const semLista = noSorteio.filter((p) => !p.listaPronta);
   const aberto = grupo.status === 'aberto';
@@ -35,7 +39,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
 
   return (
     <div className="tela-grupo">
-      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Organizar o grupo"
+      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Organizar"
         quemVe="Só você, que organiza, vê esta página. Nem você vê quem tirou quem." />
       <div className="sheet">
         <div className="wrap miolo secoes">
@@ -88,7 +92,7 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                     </>
                   )}
                   {semLista.length > 0 && (
-                    <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn-link edit"
+                    <BotaoDeAcao acao={mandarLembrete} campos={{ grupoId: id }} rotulo="Mandar um lembrete para quem está sem lista" enviando="Mandando" className="btn btn-outline btn-com-icone" icone={<IconeSino />}
                       sucesso="Lembrete enviado para quem está sem lista." />
                   )}
                 </div>
@@ -101,6 +105,33 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                   <li><Link href={rota.casais(id)}><span className="nm">Casais que não se tiram</span><span className="v"><span className="sr-only">, </span>{pares(casais.length)}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                   <li><Link href={rota.participantes(id)}><span className="nm">Ver participantes e remover alguém</span><span className="seta" aria-hidden="true">›</span></Link></li>
                 </ul>
+              </section>
+
+              <section aria-labelledby="t-kids">
+                <h2 className="slab h3" id="t-kids">Amigos Kids</h2>
+                {kids ? (
+                  <>
+                    <div className="rows">
+                      <div><span>Crianças cadastradas</span><span className="v">{criancas(kids.totalCriancas)}</span></div>
+                      <div><span>Sorteio das crianças</span><span className="v">{kids.status === 'sorteado' ? 'feito' : 'ainda não feito'}</span></div>
+                    </div>
+                    <ul className="rows atalhos" style={{ marginTop: 12 }}>
+                      <li><Link href={rota.amigosKids(id)}><span className="nm">Ver as crianças do Amigos Kids</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                    </ul>
+                    <div className="pilha" style={{ marginTop: 16 }}>
+                      <BotaoDeAcao acao={desligarAmigosKids} campos={{ grupoId: id }} rotulo="Desligar o Amigos Kids" enviando="Desligando" className="btn btn-outline"
+                        digitarParaConfirmar={{ rotulo: 'Digite desligar para confirmar', esperado: 'desligar' }}
+                        confirmar={{ botao: 'Desligar o Amigos Kids', texto: <p>{kids.totalCriancas === 0 ? 'Ainda não há criança cadastrada. O Amigos Kids some para o grupo.' : `Desligar o Amigos Kids apaga ${kids.totalCriancas === 1 ? 'a criança cadastrada' : `as ${criancas(kids.totalCriancas)} cadastradas`} e tudo o que é delas neste grupo. Não dá para desfazer.`}</p> }} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="pilha">
+                    <p>Um amigo secreto só das crianças, dentro deste grupo. Os responsáveis cadastram as crianças e abrem a porta por elas.</p>
+                    <BotaoDeAcao acao={ligarAmigosKids} campos={{ grupoId: id }} rotulo="Ligar o Amigos Kids" enviando="Ligando" className="btn btn-gold"
+                      sucesso="Amigos Kids ligado. A turma já foi avisada." />
+                    <span className="hint">Ligado, todo o grupo vê o primeiro nome e a idade das crianças cadastradas. Ninguém de fora vê, nem na página do convite.</span>
+                  </div>
+                )}
               </section>
 
               {grupo.status === 'sorteado' && (

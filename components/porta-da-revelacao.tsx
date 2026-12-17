@@ -4,6 +4,8 @@ import Link from '@/components/link';
 import { abrirPorta, type Revelacao } from '@/actions/porta';
 import { formatarReais } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
+import { BotaoDenunciar } from './botao-denunciar';
+import { IconeLinkExterno } from './icones';
 
 /** A porta: chega fechada, abre no toque e fecha de novo (RN-32). */
 export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { grupoId: string; numero: number; mensagensNovas: number; topo?: React.ReactNode }) {
@@ -53,7 +55,8 @@ export function PortaDaRevelacao({ grupoId, numero, mensagensNovas, topo }: { gr
                     <span>
                       {d.titulo}
                       {d.observacao && <span className="sub">{d.observacao}</span>}
-                      {d.link && <a className="link ver-na-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow">Ver na loja</a>}
+                      {d.link && <a className="link-loja" href={d.link} target="_blank" rel="noopener noreferrer nofollow"><IconeLinkExterno />Ver na loja<span className="sr-only"> (abre em outra aba)</span></a>}
+                      <BotaoDenunciar tipo="desejo" oQue="este desejo" campos={{ grupoId, id: String(d.id) }} />
                     </span>
                     {d.precoCentavos !== null && <span className="v">{formatarReais(d.precoCentavos)}</span>}
                   </div>

@@ -9,7 +9,7 @@ import { IconeSeta } from './icones';
 
 /**
  * Menu da conta, sempre à direita, com o apelido à vista em todas as larguras: Minha conta,
- * Denúncias (admin) e Sair. A navegação do site fica na gaveta (GavetaDeNavegacao).
+ * Painel e Atendimentos (admin) e Sair. A navegação do site fica na gaveta (GavetaDeNavegacao).
  * Base sem JS: <details>/<summary> abre e fecha antes da hidratação. O JS só fecha o menu ao navegar, com Escape (devolvendo o foco), ao tocar
  * fora e ao escolher um item. Navegação por divulgação: links comuns, sem role="menu".
  */
@@ -76,7 +76,8 @@ export function MenuDaConta({ apelido, admin }: { apelido: string | null; admin:
             <>
               <li role="separator" className="divisa" />
               <li className="grupo" aria-hidden="true">Administração</li>
-              {item(rota.denuncias(), <span><span className="sr-only">Administração: </span>Denúncias</span>)}
+              {item(rota.painelAdmin(), <span><span className="sr-only">Administração: </span>Painel</span>)}
+              {item(rota.atendimentos(), <span><span className="sr-only">Administração: </span>Atendimentos</span>)}
             </>
           )}
           <li role="separator" className="divisa" />

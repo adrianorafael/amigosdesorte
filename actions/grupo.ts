@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { exigirSessao, exigirOrganizador, ehUuid } from '@/lib/acesso';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { esquemaGrupo, lerFormularioGrupo } from '@/lib/esquemas/grupo';
 import { criarGrupo as criarGrupoNoBanco, editarGrupo as editarNoBanco, contarOrganizando, lerGrupo, MAX_ORGANIZANDO, inserirCodigoNovo } from '@/lib/dados/grupos';
 import { processarCapa } from '@/lib/capa';
@@ -34,6 +35,8 @@ async function tratarFoto(grupoId: string, usuarioId: string, dados: FormData): 
  */
 export async function criarGrupo(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao();
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   const origemId = String(dados.get('origem') ?? '');
   let origem: { grupoId: string; nome: string } | null = null;
   if (origemId) {
@@ -89,6 +92,8 @@ export async function editarGrupo(_: Resultado | null, dados: FormData): Promise
   if (!ehUuid(grupoId)) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
   const g = await lerGrupo(grupoId);
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   if (!g) return { erro: ERRO_INESPERADO };
   const v = esquemaGrupo(Math.max(3, g.totalMembros)).safeParse(lerFormularioGrupo(dados));
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };

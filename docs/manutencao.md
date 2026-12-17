@@ -15,6 +15,9 @@
 | Limite de mensagens com nome (30 por hora) | `LIMITE_POR_HORA` em `lib/dados/mensagens-privadas.ts` e o texto do erro em `actions/mensagens-privadas.ts` |
 | Horário da tarefa diária | `vercel.json`, chave `schedules.tarefa-diaria` (não renomeie a chave) |
 | Rotas | `lib/rotas.ts` |
+| Tamanho da equipe da administração (3 além do dono) | `TETO_DA_EQUIPE` em `lib/servicos/administracao.ts` |
+| Limites da administração | `LIMITES` em `lib/admin/limites.ts` |
+| Prazo da LGPD nos atendimentos (15 dias) | `PRAZO_LGPD_DIAS` em `lib/servicos/administracao.ts` |
 
 ## Variáveis de ambiente
 
@@ -28,9 +31,43 @@ da variável que falta. Na Vercel, cadastre por ambiente (Production e Preview).
 | `POSTGRES_URL` | **Sim** | Supabase, Connect, Transaction pooler (porta 6543) |
 | `CRON_SECRET` | **Sim** | Opcional. `openssl rand -hex 32`, ou um gerador de senha com 43 letras e números. Sem ela, a tarefa diária fica desligada |
 | `SAL_DO_IP`, `CHAVE_CIFRA_MENSAGENS` | **Sim** | Opcionais: sem elas, o app deriva as duas da `SUPABASE_SECRET_KEY` ([ADR 0005](decisoes/0005-segredos-derivados.md)). **Trocar a chave das mensagens, ou a `SUPABASE_SECRET_KEY` sem as duas definidas, apaga a leitura das mensagens antigas** |
-| `ADMIN_EMAIL` | Não | O e-mail da sua conta social |
+| `ADMIN_EMAIL` | Não | O e-mail da sua conta social. É o **dono** da administração |
 | `NEXT_PUBLIC_SITE_URL` | Não | O domínio de produção, com `https://` |
 | `LOGIN_DE_TESTE`, `SENHA_USUARIOS_DE_TESTE` | A senha, sim | Só local. Não cadastre na Vercel |
+
+## Administração: dono, equipe e acesso
+
+**Quem é o dono.** A conta social com o e-mail do `ADMIN_EMAIL`. O seed grava nela
+`app_metadata.papel = 'admin'` e `app_metadata.dono = true`; nenhuma tela grava `dono`. Só o
+dono vê `/administracao/equipe`, onde dá o papel de administrador a até 3 pessoas (pelo
+e-mail exato de uma conta com cadastro completo) e tira o papel, sempre com motivo. Tirar o
+papel vale na hora e encerra as sessões da pessoa. O papel novo aparece para a pessoa depois
+de ela sair e entrar de novo, ou em até 1 hora.
+
+**Primeira vez, ou recuperar o acesso do dono.** Entre no site uma vez com a conta do
+`ADMIN_EMAIL` e rode o seed com as variáveis de produção, na sua máquina:
+
+```bash
+vercel env pull .env.production.local --environment=production
+node --conditions=react-server --env-file=.env.production.local scripts/seed.ts
+rm .env.production.local
+```
+
+O seed só marca a conta (não cria nem apaga nada) e pode rodar quantas vezes precisar. Se a
+conta do dono foi perdida, troque o `ADMIN_EMAIL` na Vercel pelo e-mail novo, entre com ele
+uma vez e rode o seed. Para tirar a marca de dono de uma conta antiga, no SQL Editor do
+Supabase: `update auth.users set raw_app_meta_data = raw_app_meta_data - 'dono' - 'papel'
+where email = 'email-antigo';` (depois disso, a conta antiga perde o acesso na próxima
+requisição).
+
+**Segurança da conta.** Até a fatia 7 (verificação em duas etapas dentro do site), ligue a
+verificação em duas etapas na conta do Google (ou Microsoft, Facebook) que usa para entrar,
+e peça o mesmo a quem entrar na equipe.
+
+**Rotina.** Abra o Painel em `/administracao` toda semana, e todo dia de 15 de novembro a 10
+de janeiro: denúncias e atendimentos abertos, pedidos da LGPD perto do prazo de 15 dias e a
+última execução da tarefa diária. O site não envia e-mail: atendimento de quem escreveu sem
+login é respondido pelo e-mail informado, que aparece na tela depois de um motivo.
 
 ## Tarefa diária
 

@@ -7,6 +7,76 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Chat. Balão de conversas no topo, ao lado do sino, com a bolinha de conversas com mensagem
+  nova (com nome e anônimas). No celular abre `/mensagens`, a caixa de mensagens de todos os
+  grupos, da mais recente para a mais antiga (nome ou "Seu amigo secreto"/"Quem você tirou",
+  grupo, prévia, hora e novas), e a conversa abre em tela cheia, com voltar, ⋮ no topo,
+  balões e o campo preso no rodapé. Nova mensagem em `/mensagens/nova` (grupo e pessoa). No
+  computador, painel recolhível no canto inferior direito com a lista, a conversa e a nova
+  mensagem, sem sair da página; lembra se estava aberto (localStorage), Esc recolhe, e busca
+  de novo a cada 15 s só aberto e com a aba visível (leitura com limite de 900 por hora por
+  pessoa). Sem painel nem balão para quem não está logado.
+- Administração, fatia 1 (spec 0003, aprovada em 17/12/2026). Painel em `/administracao`
+  com denúncias e atendimentos abertos, pedidos da LGPD perto do prazo, medidas valendo e a
+  última execução da tarefa diária. Usuários em `/administracao/usuarios`: consulta só por
+  e-mail exato ou id, com motivo obrigatório, auditoria e limite (30 por hora, 200 por dia);
+  a ficha só abre depois de uma consulta auditada nos últimos 30 minutos e nunca mostra
+  pares, portas, listas, conversas nem os grupos de que a pessoa só participa.
+- Medidas em pessoas, com categoria e motivo: restringir (7 ou 30 dias; a pessoa vê a faixa
+  "envio pausado" e recebe o aviso `conta_restrita`), suspender (7, 30 dias ou sem prazo;
+  só vê `/conta-suspensa`, de onde baixa os dados, exclui a conta, pede revisão pelo Fale
+  conosco ou sai; o sorteio continua valendo), encerrar as sessões e banir (sai dos grupos
+  como na exclusão de conta, conta bloqueada no Supabase Auth, identidade guardada só como
+  HMAC por 24 meses para impedir conta nova; a conta é apagada pela tarefa diária depois de
+  30 dias). Desfazer com motivo. Ninguém aplica medida em si, no dono ou em outra pessoa da
+  equipe.
+- Equipe em `/administracao/equipe`, só para o dono (conta do `ADMIN_EMAIL`, marcada com
+  `app_metadata.dono` pelo seed): dar e tirar o papel de administrador de até 3 pessoas,
+  com motivo e auditoria; tirar o papel encerra as sessões da conta.
+- Auditoria da administração em `/administracao/auditoria`, 50 por página, só ações
+  `admin.*`, com motivo. Retenção de 24 meses para essas linhas.
+- Fale conosco em `/fale-conosco` (gaveta, rodapé e Ajuda): problema na conta, pedidos da
+  LGPD, denúncias e sugestões, com número de protocolo e a lista dos próprios atendimentos.
+  Sem login, só conta e LGPD, com e-mail de contato e limite por IP. Na administração,
+  "Denúncias" virou "Atendimentos" (`/administracao/atendimentos`), com filtros por tipo e
+  situação, prazo de 15 dias da LGPD destacado, resposta com aviso `atendimento_respondido`
+  e e-mail de contato visível só por ação com motivo. `/administracao/denuncias` redireciona.
+- Botão de denunciar (bandeirinha) ao lado do recado do mural, do apelido na lista de
+  participantes, do desejo na porta, do grupo e da capa na página do grupo, além do convite
+  e das mensagens. Resposta neutra "Recebemos. Obrigado por avisar."; denúncia de desejo não
+  guarda quem denunciou.
+- Migrações `20261217000020_cria_administracao_fundacao` (tabelas `sancoes` e
+  `identidades_banidas`, colunas `motivo`, `alvo_tipo` e `detalhes` em `auditoria`,
+  `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` falsos para conta suspensa ou
+  banida, avisos novos e remoção das políticas `denuncias_select_admin` e
+  `auditoria_select_admin`) e `20261217000021_cria_atendimentos` (tabela `atendimentos`,
+  colunas `alvo_id` e `denunciado_id` em `denuncias`, tipos `desejo`, `apelido` e `capa`).
+  Aplicar antes de publicar este código.
+
+- Amigos Kids, fatia 1 (spec 0002, "Ligar e cadastrar"). Quem organiza liga e desliga o
+  Amigos Kids na seção nova de "Organizar o grupo" (desligar pede a palavra "desligar" e
+  apaga todas as crianças). Ligado, aparecem o atalho "Amigos Kids" em "Neste grupo" e o
+  item "Amigos Kids" na gaveta, e a turma recebe o aviso "<grupo> agora tem Amigos Kids.".
+  Desligado, as rotas respondem 404.
+- Cadastrar uma criança (`/grupos/[id]/amigos-kids/cadastrar-crianca`): primeiro nome e
+  idade (0 a 23 meses ou 1 a 12 anos), com o aceite do responsável obrigatório (versão
+  `kids-2026-12`, rascunho pendente de revisão jurídica). Até 6 crianças por responsável e
+  100 por grupo; 10 cadastros por hora por pessoa. Ficha da criança e edição de nome e idade
+  só para os responsáveis; "Tirar <nome> do Amigos Kids" e, com o grupo encerrado, "Apagar
+  os dados de <nome>". Quem organiza o grupo também tira uma criança da lista (moderação).
+- Lista das crianças em `/grupos/[id]/amigos-kids`, vista por todo o grupo (decisão do dono):
+  primeiro nome, idade e responsáveis. Nada na página pública do convite.
+- Quando o único responsável sai do grupo, é removido ou exclui a conta, a criança sai
+  junto; a tela de excluir conta lista essas crianças. Crianças na exportação de dados;
+  retenção de 24 meses depois do encerramento do grupo. Política de privacidade e termos
+  citam o Amigos Kids.
+- Migração `20261217000010_cria_kids_rodas_criancas_e_responsaveis` (tabelas `kids_rodas`,
+  `kids_criancas` e `kids_responsaveis`, com RLS só de leitura, gatilhos de limite e de
+  saída, e os avisos `kids_ligado` e `kids_desligado`). Compatível com o código anterior;
+  aplicar antes de publicar este código.
+- Spec 0002 aprovada em 17/12/2026, com a lista de crianças aberta a todo o grupo e a chave
+  "Irmãos podem se tirar" (desligada por padrão) decidida por quem organiza o grupo.
+
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio
   (`/grupos/[id]/mensagens/com/[membroId]`). "Mensagens" virou a central do grupo: as duas
   conversas anônimas no topo e a lista da turma com as mensagens novas de cada pessoa. Para
@@ -23,6 +93,69 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   código anterior; aplicar antes de publicar este código.
 
 ### Alterado
+
+- As conversas (`/grupos/<id>/mensagens/com/<pessoa>`, `para-quem-tirei` e
+  `de-quem-me-tirou`) viraram chat. Bloquear, desbloquear e silenciar ficam no ⋮ do topo,
+  com confirmação; denunciar é a bandeira ao lado de cada mensagem recebida. Nenhuma ação em
+  texto sublinhado. Abrir uma conversa anônima passa a marcar como lidas as mensagens
+  recebidas nela (`mensagens_anonimas.lida_em`, que já existia fora do grant da API): a data
+  serve só para a contagem de novas de quem recebeu e o outro lado nunca a vê. Mensagens
+  anônimas antigas contam como novas até a primeira abertura da conversa.
+- Nova organização do site (plano de usabilidade, fatias 2 e 3). Dentro de um grupo, cinco
+  abas fixas: Início, Minha lista, Quem tirei, Mural e Turma (no celular, barra presa no
+  rodapé com ícone e rótulo; no computador, abas sob o nome do grupo). Quem tirei aparece
+  desde antes do sorteio, trancada com cadeado e a explicação "Abre depois do sorteio"; para
+  quem não entra no sorteio, Minha lista e Quem tirei não aparecem. O nome do grupo, a
+  engrenagem "Organizar o grupo" (só quem organiza) e o ⋮ com "Sair do grupo" moram no
+  cabeçalho do grupo (`app/(logado)/grupos/[id]/layout.tsx`, que faz a mesma checagem de
+  membro das páginas: quem não é do grupo continua recebendo 404). Subpáginas (organizar,
+  editar, copiar, casais, convidar, conversas, Amigos Kids) seguem com Voltar e sem abas.
+- O menu (gaveta no celular, barra lateral a partir de 1100px) só troca de contexto: Meus
+  grupos com a lista dos grupos (o atual em negrito), Criar grupo, Entrar com código, Ajuda e
+  Fale conosco, cada um com ícone. Saíram as páginas do grupo e o item Avisos (fica o sino).
+- Casco do computador: a barra lateral branca ocupa a altura toda, com o logo no topo e uma
+  borda fina; o cabeçalho verde fica só sobre o conteúdo, e o conteúdo começa a 48px da
+  barra, numa grade de até 1080px (listas, conta e avisos em 640px).
+- Início do grupo: para quem organiza, o próximo passo é o da organização (convidar,
+  sortear com lembrete e "Convidar mais gente", avisar a turma, copiar) e o passo pessoal
+  vira linha clicável abaixo. "Neste grupo" virou "Resumo" (turma, listas prontas, sorteio
+  e, com ele ligado, Amigos Kids). Botões de abrir a porta e criar a lista em dourado.
+- Nomes: "Seus calendários" virou "Meus grupos"; "Contando os dias", "Deste ano"; "Montar o
+  calendário do grupo", "Criar grupo"; "Minha porta", "Quem tirei"; "Quem está no grupo",
+  "Turma"; "Chame a turma", "Convidar" (botão em Turma e no Início; a página continua);
+  "Mural do grupo", "Mural"; "Organizar o grupo", "Organizar". Nenhuma rota mudou.
+- Administração sem ação em texto sublinhado: as medidas da ficha (Restringir, Suspender,
+  Encerrar as sessões e, por último em vermelho, Banir), Desfazer a medida, Tirar o papel e
+  Encerrar sem resposta ficam num menu ⋮, cada uma com diálogo de confirmação e motivo. A
+  auditoria pagina com botões ‹ ›. No Amigos Kids, "Tirar {criança}" virou lixeira com
+  confirmação.
+- Política de privacidade: nova seção "O que a administração vê" e novos dados na tabela
+  (atendimentos do Fale conosco, e-mail de contato de quem escreve sem login, medidas da
+  administração, resumo cifrado da identidade banida), com os prazos de cada um. Termos de
+  uso: bandeira de denunciar, Fale conosco e as medidas da administração, com pedido de
+  revisão. A versão dos termos não mudou; cabe ao dono decidir se pede novo aceite.
+- Correções P1 da auditoria de usabilidade: a página não encontrada mostra um cabeçalho só
+  (o logado, para quem tem sessão) e um botão dourado legível ("Meus grupos" ou "Ir para o
+  início"); a Ajuda separa as perguntas com respiro e fio e não hifeniza mais; Minha conta
+  põe "Salvar" a 32px dos campos e todos os botões na mesma largura; em Meus grupos o rótulo
+  do código ficou legível e cada grupo virou linha clicável com selo de estado ("Falta
+  sortear", "Esperando o sorteio", "Falta abrir a porta", "Sorteio feito"); na área
+  logada, a folha branca vai até o fim da tela em página curta.
+- Ações de linha viraram botões de ícone, com nome acessível, dica ao parar o mouse e área
+  de toque de 44px: lixeira para tirar casal e apagar recado (com confirmação em diálogo),
+  ícone de copiar ao lado do link do convite, setas girando para gerar código novo (com
+  confirmação), setas para subir e descer um desejo. "Sair do grupo" foi para o ⋮ ("Opções
+  do grupo") ao lado do voltar da página do grupo. "Mandar mensagem anônima", o lembrete
+  para quem está sem lista e "Criar minha lista de desejos" no aviso viraram botões; "Ver
+  na loja" ganhou ícone de link externo; "Liberar" virou botão pequeno; cada aviso com
+  destino virou linha inteira clicável. O voltar ("‹ nome") é uma seta sem sublinhado. O ⋮
+  da lista de participantes virou o componente comum `MenuDeOpcoes`, sem mudar o
+  comportamento.
+- O menu da conta do administrador mostra Painel e Atendimentos no lugar de Denúncias. A
+  denúncia de mensagem com nome guarda quem escreveu, que a administração só abre com motivo
+  (emenda da RN-44, decisão do dono). As ações da administração na auditoria passam a se
+  chamar `admin.*`. Restrição, suspensão e banimento valem em todas as ações de escrita
+  (recado, mensagens, criar, editar e entrar em grupo, sortear).
 
 - Campos opcionais dizem "(opcional)" ao lado do título, e a dica abaixo do campo fica só
   com o exemplo ou a explicação. Vale para a lista de desejos, o grupo e a denúncia.
@@ -71,6 +204,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Segurança
 
+- `denuncias` e `auditoria` não respondem mais pela API, nem a token de administrador: a
+  política antiga confiava na claim do token, que vale até 1 hora depois de o papel cair
+  (spec 0003, RN-226). Conta suspensa ou banida deixa de ler os grupos pela API na hora.
+  Scanner novo `scripts/scan/scan-admin-sigilo.sh`: a administração não lê pares, desejos
+  nem mensagens anônimas.
 - A capa do grupo só é gravada pelo servidor, depois do tratamento da imagem; a organizadora
   não escreve mais direto no Storage. Tabelas, sequências e funções novas não dão mais
   acesso padrão a `anon` e `authenticated` (migrações `20261217000001` e `20261217000002`).

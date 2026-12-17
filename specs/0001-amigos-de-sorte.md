@@ -127,7 +127,7 @@ Quem organiza um amigo secreto cria um grupo, manda um link no WhatsApp e faz o 
 
 | # | Requisito |
 | --- | --- |
-| RF-070 | O administrador do site vê as denúncias e, em cada uma, remove a capa do grupo, exclui o grupo ou arquiva a denúncia. Ele nunca vê pares de sorteio nem conversas. |
+| RF-070 | O administrador do site vê as denúncias e, em cada uma, remove a capa do grupo, exclui o grupo ou arquiva a denúncia. Ele nunca vê pares de sorteio nem conversas. Ampliado pela spec 0003 (administração). |
 | RF-071 | O site tem páginas públicas de como funciona, ajuda, amigo oculto, termos de uso e política de privacidade, e só elas são indexáveis. |
 
 ### Requisitos não funcionais
@@ -495,12 +495,12 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 | Convite | Esqueleto da porta e do nome | não se aplica | 404 do site com a frase do convite | Um dos estados de RN-10 |
 | Entrar no grupo | "Entrando no grupo" | Sem convite pendente: vai para Meus grupos | Motivo da recusa e botão para Meus grupos | Vai para o grupo |
 | Meus grupos | Esqueleto de três linhas | "Você ainda não está em nenhum grupo." com "Criar um grupo novo" e o campo de código | Mensagem e "Tentar de novo" | A lista |
-| Criar ou editar grupo | Botão desabilitado; barra de envio da capa | Formulário com padrões (limite 30, arte laço) | Erro por campo; erro de capa com o motivo | Vai para o grupo, com "Chame a turma" em destaque |
+| Criar ou editar grupo | Botão desabilitado; barra de envio da capa | Formulário com padrões (limite 30, arte laço) | Erro por campo; erro de capa com o motivo | Vai para o grupo, com "Convidar" em destaque |
 | Grupo | Esqueleto por bloco | Blocos com estado vazio próprio (mural, lista, participantes) | `error.tsx` genérico com código de suporte | Blocos de RN-40 |
-| Participantes | Esqueleto de lista | "Só você por enquanto. Chame a turma." | Mensagem e "Tentar de novo" | A lista |
+| Turma | Esqueleto de lista | "Só você por enquanto." e o botão "Convidar" para quem organiza | Mensagem e "Tentar de novo" | A lista |
 | Casais | Esqueleto de lista | "Nenhum casal marcado. Todo mundo pode tirar todo mundo." | Mensagem do motivo | A lista |
 | Lista de desejos | Esqueleto de lista | "Sua lista está vazia. Quem te tirar vai agradecer uma dica." com "Adicionar um desejo" | Erro por campo | O item aparece na lista |
-| Minha porta | Porta fechada | Sem sorteio: "O sorteio ainda não foi feito." | "Não conseguimos abrir a porta. Tente de novo." | Porta aberta com o nome e a lista |
+| Quem tirei | Porta fechada | Sem sorteio: cadeado e "Abre depois do sorteio." | "Não conseguimos abrir a porta. Tente de novo." | Porta aberta com o nome e a lista |
 | Mensagens | Esqueleto de conversa | "Nenhuma mensagem ainda. Pergunte o tamanho, a cor, o que a pessoa já tem." | A mensagem fica no campo, com o motivo | A mensagem entra na conversa |
 | Mural | Esqueleto de três recados | "Ninguém escreveu ainda. Combine o lugar e a hora por aqui." | O texto fica no campo, com o motivo | O recado aparece no topo |
 | Avisos | Esqueleto de lista | "Nenhum aviso por aqui." | Mensagem e "Tentar de novo" | A lista |
@@ -547,7 +547,7 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 - **RN-12.** `entrarNoGrupo`, em uma transação pela via 2: trava a linha do grupo com `FOR UPDATE`; se a pessoa já é membro, devolve sucesso sem mudar nada; recusa, nesta ordem, convite inexistente ou revogado, pessoa bloqueada, `status <> 'aberto'`, `total_membros >= limite`, pessoa já em 30 grupos não encerrados; insere com `ON CONFLICT (grupo_id, usuario_id) DO NOTHING` e soma 1 em `total_membros` só se inseriu; cria o aviso `membro_entrou` para a organizadora e `grupo_cheio` se encheu. Apaga o cookie em qualquer desfecho.
 - **RN-13.** Editar grupo: só a organizadora. `limite` entre `max(3, total_membros)` e 200. Com o grupo `sorteado`, ficam travados exclusões, "Eu também participo" e "Ninguém repete o par". Com `encerrado`, nada é editável.
 - **RN-14.** Capa por foto. O navegador reduz a imagem para no máximo 1600 px antes de enviar. O servidor aceita JPEG, PNG ou WebP de até 2 MB, confere o tipo pelos primeiros bytes, reprocessa com `sharp` (gira pelo EXIF, recorta 960 por 960, converte para WebP, **remove todos os metadados**, porque foto de celular carrega GPS) e grava pela via 1. Ajuste `serverActions.bodySizeLimit` só até caber. Se a linha do grupo não puder ser atualizada, apague o objeto que acabou de subir. Ao trocar a capa e ao excluir o grupo, apague o arquivo antigo. Limite: 10 envios por pessoa por hora. SVG e GIF são recusados.
-- **RN-15.** "Chame a turma": todo membro vê o código em portinhas (`XXXX-XXXX`), o link com "Copiar link", "Enviar no WhatsApp" (abre `https://wa.me/?text=` com o nome do grupo e o link) e "Copiar convite com o código". Com o grupo `sorteado` ou `encerrado`, o bloco vira "O sorteio já foi feito, então o convite está fechado."
+- **RN-15.** "Convidar" (rota `chamar-a-turma`): todo membro vê o código em portinhas (`XXXX-XXXX`), o link com "Copiar link", "Enviar no WhatsApp" (abre `https://wa.me/?text=` com o nome do grupo e o link) e "Copiar convite com o código". Com o grupo `sorteado` ou `encerrado`, o bloco vira "O sorteio já foi feito, então o convite está fechado."
 - **RN-16.** Gerar código novo: só a organizadora; revoga o atual e cria outro na mesma transação. Limite: 5 por grupo por dia.
 - **RN-17.** Sair, remover e transferir:
 
@@ -612,9 +612,9 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 | Contagem de dias, nome, descrição, valor, local | Sim | Sim | Sim, sem contagem |
 | "Hora do sorteio" (só a organizadora) | "Fazer o sorteio agora" | "Desfazer o sorteio" e "Sortear de novo" | Não |
 | "Sua porta" (participantes do sorteio) | Não | Sim, em destaque | Sim |
-| "Chame a turma" | Sim | Aviso de convite fechado | Não |
+| "Convidar" | Sim | Aviso de convite fechado | Não |
 | "Minha lista de desejos" | Sim | Sim | Só leitura |
-| "Quem está no grupo" | Sim | Sim | Sim |
+| "Turma" | Sim | Sim | Sim |
 | Lembrete de quem está sem lista (só a organizadora) | Sim | Sim | Não |
 | Mural | Sim | Sim | Só leitura |
 
@@ -858,7 +858,7 @@ RF-013  DADO um grupo com 18 pessoas
         ENTÃO o formulário recusa e diz que o mínimo é 18
 
 RF-014  DADO um grupo recém-criado
-        QUANDO a organizadora abre "Chame a turma"
+        QUANDO a organizadora abre "Convidar"
         ENTÃO vê um código de 8 caracteres do alfabeto sem 0, O, 1 e I, o link e o botão do WhatsApp
 
 RF-015  DADO um grupo com o código K7QM4XZP e 5 pessoas
@@ -1236,7 +1236,7 @@ Pedido do dono: "deveria permitir eu mandar mensagens privadas para participante
 - **RN-41.** Conversa com nome. A conversa é o par (grupo, eu, a outra pessoa), na rota `/grupos/[id]/mensagens/com/[membroId]`. O `membroId` é validado no servidor: `uuid`, diferente de quem está logado e membro do mesmo grupo; qualquer outro caso dá **404**. Quem escreve vem da sessão (`exigirMembro`), nunca do formulário. Vale para qualquer membro, inclusive quem só organiza. Texto de 1 a 500 caracteres, cifrado como na RN-34 (mesma chave). Com o grupo `encerrado`, só leitura. Ao abrir a conversa, as mensagens recebidas ficam lidas e o aviso dela também.
 - **RN-42.** Nenhum sinal do sorteio no canal com nome. A tabela `mensagens_privadas` não tem coluna, marca ou referência a sorteio ou atribuição. A lista de pessoas em Mensagens tem a mesma ordem para todos (apelido em ordem alfabética, depois a data de entrada). A linha de quem eu tirei só muda **para mim** e **só depois de eu abrir a porta** (antes disso, mudar a linha revelaria o nome). Para quem recebe, a conversa com nome de quem a tirou é igual a qualquer outra.
 - **RN-43.** Bloqueio. `bloqueios_mensagens (grupo_id, quem_bloqueou, bloqueado)`, gravado pela via 2 a partir da sessão. Com o bloqueio, nenhum dos dois manda mensagem com nome ao outro naquele grupo; quem bloqueou vê "Você bloqueou <apelido> neste grupo." e o botão "Desbloquear <apelido>"; se tentar escrever por outro caminho, recebe "Você bloqueou esta pessoa neste grupo. Para escrever, tire o bloqueio primeiro." Quem foi bloqueado recebe só "Não deu para enviar.", a mesma frase de qualquer recusa sem motivo a mostrar. Um gatilho no banco recusa a mensagem quando há bloqueio ou quando uma das pessoas não é do grupo, mesmo que a conferência do servidor falhe. O bloqueio não mexe na conversa anônima (que tem o silenciar da RN-35).
-- **RN-44.** Denúncia de mensagem com nome: só uma mensagem **recebida** pela pessoa, no grupo; copia o texto em `denuncias.alvo_texto` com `tipo = 'mensagem_privada'`. O administrador vê o texto e o grupo, nunca quem escreveu nem quem recebeu.
+- **RN-44.** Denúncia de mensagem com nome: só uma mensagem **recebida** pela pessoa, no grupo; copia o texto em `denuncias.alvo_texto` com `tipo = 'mensagem_privada'`. O administrador vê o texto e o grupo, nunca quem escreveu nem quem recebeu. *Emenda de 17/12/2026 (spec 0003, questão 1 aprovada): o administrador pode abrir a ficha de **quem escreveu** um recado ou uma mensagem com nome denunciada, só pelo botão "Abrir a ficha de quem escreveu", com motivo obrigatório e auditoria; quem recebeu e quem denunciou nunca aparecem, e mensagem anônima continua sem autor.*
 - **RN-45.** Limite: **30 mensagens com nome por hora por pessoa**, somando todas as conversas. Estourou: "Você mandou muitas mensagens na última hora. Espere um pouco e tente de novo."
 
 ### A1.3 Modelo de dados

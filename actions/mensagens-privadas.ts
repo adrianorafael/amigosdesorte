@@ -6,6 +6,7 @@
  */
 import { revalidatePath } from 'next/cache';
 import { exigirMembro } from '@/lib/acesso';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { bloquear, desbloquear, enviarMensagemPrivada as enviar, outraPessoaDoGrupo } from '@/lib/dados/mensagens-privadas';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
@@ -17,6 +18,8 @@ export async function enviarMensagemPrivada(_: Resultado | null, dados: FormData
   if (!grupoId || !outroId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
   const conteudo = texto(dados, 'texto').trim();
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   if (!conteudo) return { erro: 'Escreva a mensagem antes de enviar.' };
   if (conteudo.length > 500) return { erro: 'A mensagem passou de 500 caracteres. Encurte um pouco.' };
   const r = await enviar(grupoId, sessao.usuarioId, outroId, conteudo);

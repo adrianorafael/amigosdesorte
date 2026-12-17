@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { OPCOES_COOKIE_SESSAO } from '@/lib/supabase/cookies';
 
-const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo'];
+const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/mensagens', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo', '/conta-suspensa'];
 // /convite/ fica de fora: o código é em maiúsculas e é normalizado na página.
 const SEM_CANONICALIZACAO = ['/api/', '/convite/', '/autenticacao/'];
 

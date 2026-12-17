@@ -18,7 +18,7 @@ export default async function PaginaListaDeDesejos({ params }: { params: Promise
   const desejos = await listarMeusDesejos(id, sessao.usuarioId);
   return (
     <div className="tela-grupo">
-      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Minha lista de desejos"
+      <TopoDoGrupo naAba grupoId={id} nome={grupo.nome} titulo="Minha lista de desejos"
         quemVe="Só você vê esta lista e, depois do sorteio, quem te tirar. Os outros veem apenas se a lista está pronta." />
       <div className="sheet">
         <div className="wrap miolo">

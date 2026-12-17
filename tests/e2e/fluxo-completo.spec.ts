@@ -10,7 +10,7 @@ let grupoId = '';
 
 // O login de teste tem limite por IP; rodadas seguidas da suíte esbarram nele.
 test.beforeAll(async () => {
-  await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'criar-grupo:%' or chave like 'sorteio:%'`;
+  await sql`delete from public.eventos_limite where chave like 'teste:%' or chave like 'entrar:%' or chave like 'criar-grupo:%' or chave like 'sorteio:%'`;
   await sql`delete from public.grupos where nome like 'Teste E2E %' or nome like 'Descartável %'`;
 });
 
@@ -51,6 +51,12 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   const eva = await entrar(browser, 'eva@example.com');
   const resposta = await eva.goto(`/grupos/${grupoId}`);
   expect(resposta?.status()).toBe(404);
+  // O layout do grupo faz a mesma checagem: as abas e as subpáginas também dão 404, sem o nome.
+  for (const sub of ['mural', 'participantes', 'lista-de-desejos', 'organizacao']) {
+    const r = await eva.goto(`/grupos/${grupoId}/${sub}`);
+    expect(r?.status()).toBe(404);
+    expect(await eva.locator('body').innerText()).not.toContain('Teste E2E');
+  }
 
   // Participante não abre a organização.
   const carla = await entrar(browser, 'carla@example.com');
@@ -91,15 +97,31 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   await folha.getByRole('button', { name: 'Excluir', exact: true }).click();
   await expect(carla.locator('.ld-contador')).toHaveText('1 de 20');
   await expect(carla.locator('.ld-lista')).not.toContainText('Livro de contos');
-  // A lista também está na gaveta do menu, na seção do grupo.
+  // As abas do grupo: Início marcado, Quem tirei trancada antes do sorteio, sem engrenagem para quem participa.
   await carla.goto(`/grupos/${grupoId}`);
+  const abas = carla.getByRole('navigation', { name: 'Páginas do grupo' });
+  await expect(abas.getByRole('link', { name: 'Início' })).toHaveAttribute('aria-current', 'page');
+  await expect(carla.getByRole('link', { name: 'Organizar o grupo' })).toHaveCount(0);
+  await abas.getByRole('link', { name: /Quem tirei/ }).click();
+  await carla.waitForURL(/\/minha-porta$/);
+  await expect(carla.locator('main')).toContainText('Abre depois do sorteio');
+  await abas.getByRole('link', { name: 'Minha lista' }).click();
+  await carla.waitForURL(/\/lista-de-desejos$/);
+  await expect(abas.getByRole('link', { name: 'Minha lista' })).toHaveAttribute('aria-current', 'page');
+
+  // A gaveta só troca de contexto: Meus grupos, os grupos (o atual marcado), Criar grupo,
+  // Entrar com código, Ajuda e Fale conosco. Nada das páginas do grupo, nada de Avisos.
   await carla.locator('.botao-menu').click();
   const gaveta = carla.locator('dialog.gaveta');
   await expect(gaveta).toBeVisible();
-  await expect(gaveta.getByRole('link', { name: 'Página do grupo' })).toHaveAttribute('aria-current', 'page');
-  await expect(gaveta.getByRole('link', { name: /Organizar o grupo/ })).toHaveCount(0);
-  await gaveta.getByRole('link', { name: 'Minha lista de desejos' }).click();
-  await carla.waitForURL(/\/lista-de-desejos$/);
+  await expect(gaveta.locator('a.on', { hasText: 'Teste E2E' })).toHaveAttribute('aria-current', 'true');
+  for (const nome of ['Meus grupos', 'Criar grupo', 'Entrar com código', 'Ajuda', 'Fale conosco']) {
+    await expect(gaveta.getByRole('link', { name: nome })).toBeVisible();
+  }
+  for (const nome of ['Avisos', 'Mural', 'Minha lista', 'Organizar o grupo']) {
+    await expect(gaveta.getByRole('link', { name: nome })).toHaveCount(0);
+  }
+  await carla.keyboard.press('Escape');
   await expect(gaveta).toBeHidden();
 
   // Mural em página própria.
@@ -159,8 +181,7 @@ test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
   await ana.locator('main button[type=submit]').click();
   await ana.waitForURL(/\/grupos\/[0-9a-f-]{36}$/);
   const id = ana.url().split('/').pop()!;
-  await ana.locator('.botao-menu').click();
-  await ana.locator('dialog.gaveta').getByRole('link', { name: /Organizar o grupo/ }).click();
+  await ana.getByRole('link', { name: 'Organizar o grupo' }).click();
   await ana.waitForURL(/\/organizacao$/);
   await ana.getByRole('button', { name: 'Excluir o grupo' }).click();
   const confirmar = ana.getByRole('button', { name: 'Excluir para sempre' });
@@ -172,7 +193,7 @@ test('organizadora exclui o grupo digitando o nome', async ({ browser }) => {
   expect(g).toBeUndefined();
 });
 
-test('menu da conta: abre, fecha com Escape e só mostra Denúncias ao admin', async ({ browser }) => {
+test('menu da conta: abre, fecha com Escape e só mostra a Administração ao admin', async ({ browser }) => {
   const ana = await entrar(browser, 'ana@example.com');
   await ana.setViewportSize({ width: 390, height: 800 });
   await ana.goto('/grupos');
@@ -180,7 +201,7 @@ test('menu da conta: abre, fecha com Escape e só mostra Denúncias ao admin', a
   await gatilho.focus();
   await ana.keyboard.press('Enter');
   await expect(ana.getByRole('link', { name: /Minha conta/ })).toBeVisible();
-  await expect(ana.locator('.menu-conta')).not.toContainText('Denúncias');
+  await expect(ana.locator('.menu-conta')).not.toContainText('Atendimentos');
   await ana.keyboard.press('Escape');
   await expect(ana.locator('.menu-conta')).not.toHaveAttribute('open', '');
   await expect(gatilho).toBeFocused();
@@ -203,7 +224,8 @@ test('menu da conta: abre, fecha com Escape e só mostra Denúncias ao admin', a
   const admin = await entrar(browser, 'admin@example.com');
   await admin.goto('/grupos');
   await admin.locator('.menu-conta > summary').click();
-  await expect(admin.getByRole('link', { name: /Denúncias/ })).toBeVisible();
+  await expect(admin.getByRole('link', { name: 'Administração: Painel' })).toBeVisible();
+  await expect(admin.getByRole('link', { name: 'Administração: Atendimentos' })).toBeVisible();
   await admin.context().close();
 });
 

@@ -2,10 +2,10 @@
 import { useActionState, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { apagarDesejo, reordenarDesejos } from '@/actions/conteudo';
 import type { Desejo } from '@/lib/dados/membros';
-import { BotaoDeAcao } from './botao-de-acao';
+import { BotaoDeIcone } from './botao-de-icone';
 import { BotaoEnviar } from './botao-enviar';
 import { FormDesejo } from './form-desejo';
-import { IconeLapis, IconeLixeira, IconeMais } from './icones';
+import { IconeDescer, IconeLapis, IconeLixeira, IconeMais, IconeSubir } from './icones';
 import { ItemDeDesejo } from './item-de-desejo';
 
 const MAXIMO = 20;
@@ -164,8 +164,8 @@ export function ListaDeDesejos({ grupoId, desejos, edita }: { grupoId: string; d
                     <div className="ld-ordem">
                       <span className="hint">Posição na lista: {i + 1} de {desejos.length}</span>
                       <div>
-                        {i > 0 && <BotaoDeAcao acao={reordenarDesejos} campos={{ grupoId, id: String(d.id), direcao: 'cima' }} rotulo="Subir" enviando="Movendo" className="btn-link" />}
-                        {i < desejos.length - 1 && <BotaoDeAcao acao={reordenarDesejos} campos={{ grupoId, id: String(d.id), direcao: 'baixo' }} rotulo="Descer" enviando="Movendo" className="btn-link" />}
+                        {i > 0 && <BotaoDeIcone acao={reordenarDesejos} campos={{ grupoId, id: String(d.id), direcao: 'cima' }} rotulo="Subir na lista" icone={<IconeSubir />} />}
+                        {i < desejos.length - 1 && <BotaoDeIcone acao={reordenarDesejos} campos={{ grupoId, id: String(d.id), direcao: 'baixo' }} rotulo="Descer na lista" icone={<IconeDescer />} />}
                       </div>
                     </div>
                   )}

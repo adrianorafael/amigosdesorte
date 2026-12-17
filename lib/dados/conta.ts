@@ -1,10 +1,11 @@
 /** Conta da pessoa: exclusão (RN-38) e exportação (RN-39). Tudo filtra pelo usuarioId da sessão. */
 import 'server-only';
-import { sql } from '@/lib/db';
+import { sql, type Transacao } from '@/lib/db';
 import { cancelarSorteioAtivo } from '@/lib/dados/sorteio';
 import { transferirOrganizacao, excluirGrupo } from '@/lib/dados/membresia';
 import { mensagensQueEscrevi } from '@/lib/dados/mensagens-anonimas';
 import { mensagensPrivadasQueEscrevi } from '@/lib/dados/mensagens-privadas';
+import { criancasParaExportar } from '@/lib/dados/kids';
 
 export type GrupoQueOrganizo = {
   id: string;
@@ -44,41 +45,52 @@ export async function gruposQueOrganizo(usuarioId: string): Promise<GrupoQueOrga
  */
 export async function prepararExclusaoDaConta(usuarioId: string, escolhas: Map<string, string>): Promise<string[]> {
   return sql.begin(async (tx) => {
-    const capas: string[] = [];
-    const minhas = await tx<{ grupo_id: string; papel: string }[]>`
-      select grupo_id, papel from public.membros where usuario_id = ${usuarioId} order by grupo_id
-    `;
-    for (const m of minhas) {
-      if (m.papel === 'organizador') {
-        const [primeiro] = await tx<{ usuario_id: string }[]>`
-          select usuario_id from public.membros where grupo_id = ${m.grupo_id} and usuario_id <> ${usuarioId}
-           order by entrou_em, id limit 1
-        `;
-        const escolha = escolhas.get(m.grupo_id);
-        if (!primeiro || escolha === 'excluir') {
-          const capa = await excluirGrupo(tx, m.grupo_id, usuarioId);
-          if (capa) capas.push(capa);
-          continue;
-        }
-        const ok = escolha ? await transferirOrganizacao(tx, m.grupo_id, usuarioId, escolha) : false;
-        if (!ok) await transferirOrganizacao(tx, m.grupo_id, usuarioId, primeiro.usuario_id);
-      }
-      const [g] = await tx<{ status: string }[]>`select status from public.grupos where id = ${m.grupo_id} for update`;
-      if (g?.status === 'sorteado') {
-        const [noSorteio] = await tx`
-          select 1 from public.atribuicoes a join public.sorteios s on s.id = a.sorteio_id
-           where s.grupo_id = ${m.grupo_id} and s.status = 'ativo' and a.quem_tira_id = ${usuarioId}
-        `;
-        if (noSorteio) await cancelarSorteioAtivo(tx, m.grupo_id, 'conta_excluida', true);
-      }
-      const apagados = await tx`delete from public.membros where grupo_id = ${m.grupo_id} and usuario_id = ${usuarioId} returning id`;
-      if (apagados.length) {
-        await tx`update public.grupos set total_membros = greatest(total_membros - 1, 0) where id = ${m.grupo_id}`;
-      }
-    }
+    const capas = await sairDeTodosOsGrupos(tx, usuarioId, escolhas);
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'conta.excluir', ${usuarioId})`;
     return capas;
   });
+}
+
+/**
+ * A saída dos grupos da RN-38, dentro de uma transação que já existe. Usada também pelo
+ * banimento (spec 0003, RN-209), que desfaz o sorteio do mesmo jeito e sem dizer o motivo.
+ *
+ * @returns os caminhos das capas dos grupos excluídos, para apagar no Storage.
+ */
+export async function sairDeTodosOsGrupos(tx: Transacao, usuarioId: string, escolhas: Map<string, string>): Promise<string[]> {
+  const capas: string[] = [];
+  const minhas = await tx<{ grupo_id: string; papel: string }[]>`
+    select grupo_id, papel from public.membros where usuario_id = ${usuarioId} order by grupo_id
+  `;
+  for (const m of minhas) {
+    if (m.papel === 'organizador') {
+      const [primeiro] = await tx<{ usuario_id: string }[]>`
+        select usuario_id from public.membros where grupo_id = ${m.grupo_id} and usuario_id <> ${usuarioId}
+         order by entrou_em, id limit 1
+      `;
+      const escolha = escolhas.get(m.grupo_id);
+      if (!primeiro || escolha === 'excluir') {
+        const capa = await excluirGrupo(tx, m.grupo_id, usuarioId);
+        if (capa) capas.push(capa);
+        continue;
+      }
+      const ok = escolha ? await transferirOrganizacao(tx, m.grupo_id, usuarioId, escolha) : false;
+      if (!ok) await transferirOrganizacao(tx, m.grupo_id, usuarioId, primeiro.usuario_id);
+    }
+    const [g] = await tx<{ status: string }[]>`select status from public.grupos where id = ${m.grupo_id} for update`;
+    if (g?.status === 'sorteado') {
+      const [noSorteio] = await tx`
+        select 1 from public.atribuicoes a join public.sorteios s on s.id = a.sorteio_id
+         where s.grupo_id = ${m.grupo_id} and s.status = 'ativo' and a.quem_tira_id = ${usuarioId}
+      `;
+      if (noSorteio) await cancelarSorteioAtivo(tx, m.grupo_id, 'conta_excluida', true);
+    }
+    const apagados = await tx`delete from public.membros where grupo_id = ${m.grupo_id} and usuario_id = ${usuarioId} returning id`;
+    if (apagados.length) {
+      await tx`update public.grupos set total_membros = greatest(total_membros - 1, 0) where id = ${m.grupo_id}`;
+    }
+  }
+  return capas;
 }
 
 /** RN-39. Nunca inclui quem tirou a pessoa. */
@@ -131,5 +143,6 @@ export async function exportarDados(usuarioId: string, email: string | null) {
     recadosNoMural: recados.map((r) => ({ grupo: r.nome, texto: r.texto, criadoEm: r.criado_em })),
     mensagensAnonimasQueVoceEscreveu: await mensagensQueEscrevi(usuarioId),
     mensagensComNomeQueVoceEscreveu: await mensagensPrivadasQueEscrevi(usuarioId),
+    criancasDeQueVoceCuidaNoAmigosKids: await criancasParaExportar(usuarioId),
   };
 }

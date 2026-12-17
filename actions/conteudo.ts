@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { sql } from '@/lib/db';
 import { lerGrupo } from '@/lib/dados/grupos';
@@ -106,6 +107,8 @@ export async function publicarRecado(_: Resultado | null, dados: FormData): Prom
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
   const recado = texto(dados, 'texto').trim();
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   if (recado.length < 1) return { erro: 'Escreva alguma coisa antes de enviar.' };
   if (recado.length > 500) return { erro: 'O recado passou de 500 caracteres. Encurte um pouco.' };
   const g = await lerGrupo(grupoId);

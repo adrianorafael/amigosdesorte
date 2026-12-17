@@ -1,8 +1,12 @@
 'use client';
 import { useState } from 'react';
+import { IconeCopiar } from './icones';
 
-/** RN-15: código em portinhas, link, WhatsApp e convite com o código. */
-export function ChameATurma({ codigo, url, nomeDoGrupo }: { codigo: string; url: string; nomeDoGrupo: string }) {
+/**
+ * RN-15: código em portinhas, link, WhatsApp e convite com o código.
+ * `acaoDoCodigo` fica ao lado do código (o botão de gerar código novo, para quem organiza).
+ */
+export function ChameATurma({ codigo, url, nomeDoGrupo, acaoDoCodigo }: { codigo: string; url: string; nomeDoGrupo: string; acaoDoCodigo?: React.ReactNode }) {
   const [copiado, setCopiado] = useState<string | null>(null);
   const formatado = `${codigo.slice(0, 4)}-${codigo.slice(4)}`;
   const convite = `Você foi chamado para o amigo secreto "${nomeDoGrupo}". Entre pelo link ${url} ou use o código ${formatado} em amigos de sorte.`;
@@ -17,14 +21,19 @@ export function ChameATurma({ codigo, url, nomeDoGrupo }: { codigo: string; url:
   const zap = `https://wa.me/?text=${encodeURIComponent(`Bora pro amigo secreto "${nomeDoGrupo}"? Entra por aqui: ${url}`)}`;
   return (
     <>
-      <div className="cod" aria-label={`Código do convite: ${formatado.split('').join(' ')}`} role="img">
-        {codigo.slice(0, 4).split('').map((c, i) => <span key={`a${i}`}>{c}</span>)}
-        <span className="dash">-</span>
-        {codigo.slice(4).split('').map((c, i) => <span key={`b${i}`}>{c}</span>)}
+      <div className="cod-linha">
+        <div className="cod" aria-label={`Código do convite: ${formatado.split('').join(' ')}`} role="img">
+          {codigo.slice(0, 4).split('').map((c, i) => <span key={`a${i}`}>{c}</span>)}
+          <span className="dash">-</span>
+          {codigo.slice(4).split('').map((c, i) => <span key={`b${i}`}>{c}</span>)}
+        </div>
+        {acaoDoCodigo}
       </div>
       <div className="url">
         <span>{url.replace(/^https?:\/\//, '')}</span>
-        <button type="button" className="btn-link" onClick={() => copiar(url, 'Link copiado.')}>Copiar link</button>
+        <button type="button" className="botao-icone" aria-label="Copiar link" title="Copiar link" onClick={() => copiar(url, 'Link copiado.')}>
+          <IconeCopiar />
+        </button>
       </div>
       <div className="share">
         <a className="btn btn-gold" href={zap} target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>

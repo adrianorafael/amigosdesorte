@@ -55,3 +55,43 @@ export const IconeMensagem = ({ className }: P) => (
     <path d="M4 4.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3.5V16H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z" />
   </svg>
 );
+/** Três pontos em pé (⋮): mais opções. Preenchido, para ler bem em 22px. */
+export const IconeMaisOpcoes = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" className={className} aria-hidden="true" focusable="false">
+    <circle cx="12" cy="5" r="2" fill="currentColor" />
+    <circle cx="12" cy="12" r="2" fill="currentColor" />
+    <circle cx="12" cy="19" r="2" fill="currentColor" />
+  </svg>
+);
+export const IconeCopiar = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <rect x="7.5" y="7.5" width="11" height="11" rx="2" />
+    <path d="M14.5 7.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v8A1.5 1.5 0 0 0 5 14.5h2.5" />
+  </svg>
+);
+export const IconeAtualizar = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M18 11a7 7 0 1 1-2.05-4.95M18 3.5V7h-3.5" />
+  </svg>
+);
+export const IconeSubir = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M11 18V4M5 10l6-6 6 6" />
+  </svg>
+);
+export const IconeDescer = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M11 4v14M5 12l6 6 6-6" />
+  </svg>
+);
+export const IconeLinkExterno = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="16" height="16" className={className} {...base}>
+    <path d="M12 3.5h6.5V10M18.5 3.5L10 12M16 13v4.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H9" />
+  </svg>
+);
+/** Bandeira: denunciar. */
+export const IconeBandeira = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="18" height="18" className={className} {...base}>
+    <path d="M5 19.5V3.5M5 4h10.5l-2 4 2 4H5" />
+  </svg>
+);

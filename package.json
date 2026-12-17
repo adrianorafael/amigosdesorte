@@ -16,7 +16,7 @@
     "check:env": "node --conditions=react-server --env-file-if-exists=.env.local lib/env.ts",
     "db:migrate": "supabase db push",
     "db:seed": "node --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
-    "scan": "bash scripts/scan/scan-secrets.sh . && bash scripts/scan/scan-sql-injection.sh . && bash scripts/scan/scan-linguagem.sh app components && bash scripts/scan/scan-doc-sync.sh ."
+    "scan": "bash scripts/scan/scan-secrets.sh . && bash scripts/scan/scan-sql-injection.sh . && bash scripts/scan/scan-linguagem.sh app components && bash scripts/scan/scan-doc-sync.sh . && bash scripts/scan/scan-admin-sigilo.sh ."
   },
   "engines": {
     "node": ">=22.20.0"

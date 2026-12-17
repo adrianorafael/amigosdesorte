@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { listarCasais, listarParticipantes } from '@/lib/dados/membros';
-import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { BotaoDeIcone } from '@/components/botao-de-icone';
+import { IconeLixeira } from '@/components/icones';
 import { FormCasal } from '@/components/form-casal';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
 import { apagarCasal } from '@/actions/conteudo';
@@ -30,7 +31,7 @@ export default async function Casais({ params }: { params: Promise<{ id: string 
               {casais.map((c) => (
                 <div key={c.id}>
                   <span><b>{nome(c.a.apelido)}</b> e <b>{nome(c.b.apelido)}</b>{c.esperando ? <span className="sub" style={{ display: 'block' }}>Vale quando as duas pessoas entrarem.</span> : null}</span>
-                  {edita && <BotaoDeAcao acao={apagarCasal} campos={{ grupoId: id, id: String(c.id) }} rotulo="Tirar da lista" enviando="Tirando" className="btn-link" />}
+                  {edita && <BotaoDeIcone acao={apagarCasal} campos={{ grupoId: id, id: String(c.id) }} rotulo={c.a.apelido && c.b.apelido ? `Tirar ${c.a.apelido} e ${c.b.apelido} da lista` : 'Tirar este par da lista'} icone={<IconeLixeira />} perigo />}
                 </div>
               ))}
             </div>

@@ -36,12 +36,23 @@ grupo; quem escreve vem sempre da sessão.
 | `silenciarConversa` | `mensagens.ts` | Quem foi tirado | |
 | `enviarMensagemPrivada` | `mensagens-privadas.ts` | Membro, para outra pessoa do mesmo grupo, sem bloqueio entre as duas. Recusa sem motivo a mostrar responde "Não deu para enviar." | 30/hora por pessoa |
 | `bloquearNasMensagens`, `desbloquearNasMensagens` | `mensagens-privadas.ts` | Membro, sobre outra pessoa do mesmo grupo | |
+| `carregarCaixa`, `abrirConversa`, `carregarNovaMensagem` | `chat.ts` | Só leitura, pela sessão. O alvo vindo do navegador é conferido no formato (`alvoValido`) e no servidor como conversa da pessoa; o anônimo leva só grupo e lado. `abrirConversa` marca como lido o que a pessoa recebeu | 900/hora por pessoa (`chat-leitura:`) |
+| `ligarAmigosKids`, `desligarAmigosKids` | `kids.ts` | Organizadora. Desligar exige digitar "desligar" e recusa com o sorteio das crianças feito | |
+| `cadastrarCrianca` | `kids.ts` | Membro, com o Amigos Kids ligado e aberto, com o aceite marcado. Até 6 crianças por pessoa e 100 por grupo | 10/hora por pessoa |
+| `editarCrianca` | `kids.ts` | Responsável aceito pela criança, grupo não encerrado | |
+| `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
 | `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP; código que não existe soma nos códigos errados e recebe o mesmo sucesso, sem gravar nada |
 | `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
 | `denunciarMensagemPrivada` | `denuncias.ts` | Quem recebeu a mensagem com nome, ainda no grupo. Copia só o texto | 5/hora por IP |
+| `denunciarItem` | `denuncias.ts` | Logada, sobre um item que ela vê (recado do mural, grupo, desejo de quem ela tirou, apelido, capa). Quem denuncia um desejo não fica gravado, nem a dona do desejo | 5/hora por IP e 10/hora por pessoa |
 | `resolverDenuncia` | `denuncias.ts` | Administrador, conferido no Supabase Auth a cada chamada | |
+| `enviarAtendimento` | `fale-conosco.ts` | Qualquer pessoa. Sem login, só os assuntos conta e LGPD, com e-mail de contato | Sem login: 3/hora e 10/dia por IP; logada: 5/hora e 20/dia por pessoa |
+| `consultarPessoa` | `admin-usuarios.ts` | Administrador. Busca por e-mail exato ou id, com motivo; toda consulta vai para a auditoria | 30/hora e 200/dia por administrador |
+| `aplicarMedidaNaPessoa`, `desfazerMedidaDaPessoa` | `admin-usuarios.ts` | Administrador, com motivo e consulta auditada nos últimos 30 minutos. Ninguém aplica medida em administrador nem em si mesmo | 30/hora por administrador |
+| `darPapelDeAdministrador`, `tirarPapelDeAdministrador` | `admin-equipe.ts` | Só o dono (conta do `ADMIN_EMAIL`). Até 3 administradores além do dono | 10/hora |
+| `responderAoAtendimento`, `arquivarOAtendimento`, `verEmailDoAtendimento` | `admin-atendimentos.ts` | Administrador. Ver o e-mail de contato pede motivo e vai para a auditoria | 60/hora por administrador |
 | `entrarDeTeste` | `teste.ts` | Só fora de produção, com `LOGIN_DE_TESTE=ligado` | 5 a cada 15 min por e-mail |
 
 ## Route Handlers
@@ -56,6 +67,7 @@ Todos `GET`. Nenhum muda estado, menos os dois indicados.
 | `/grupos/[id]/capa` | Capa para os membros | Sessão e membro |
 | `/administracao/denuncias/[id]/capa` | Capa do grupo denunciado | Administrador |
 | `/minha-conta/exportar-dados` | JSON com os dados da pessoa | Sessão; 5 por dia |
+| `/sessao-encerrada` | Encerra a sessão local de quem teve a saída forçada pela administração e leva para `/entrar` | Sessão; só limpa o cookie, não muda dados |
 
 Exemplo da tarefa diária no ambiente local:
 

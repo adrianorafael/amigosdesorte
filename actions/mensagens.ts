@@ -2,6 +2,7 @@
 /** Mensagens anônimas e silêncio (RN-33, RN-35). Nunca registra o texto em log. */
 import { revalidatePath } from 'next/cache';
 import { exigirMembro } from '@/lib/acesso';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { enviarMensagem, silenciar, type Lado } from '@/lib/dados/mensagens-anonimas';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
@@ -15,6 +16,8 @@ export async function enviarMensagemAnonima(_: Resultado | null, dados: FormData
   if (!grupoId || !LADOS.includes(lado)) return { erro: ERRO_INESPERADO };
   const { sessao, membro } = await exigirMembro(grupoId);
   if (!membro.participaSorteio) return { erro: 'Quem só organiza não participa das mensagens.' };
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
   const conteudo = texto(dados, 'texto').trim();
   if (!conteudo) return { erro: 'Escreva a mensagem antes de enviar.' };
   if (conteudo.length > 500) return { erro: 'A mensagem passou de 500 caracteres. Encurte um pouco.' };

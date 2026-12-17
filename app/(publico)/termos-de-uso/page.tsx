@@ -18,7 +18,7 @@ export default function Termos() {
       <h2>O que é o site</h2>
       <p>O Amigos de Sorte organiza amigo secreto (amigo oculto) entre pessoas que se conhecem. Todas as funções são gratuitas. Não há plano pago nem anúncio.</p>
       <h2>Sua conta</h2>
-      <p>Você entra com uma conta do Google, do Facebook ou da Microsoft. Informe um nome verdadeiro, pelo qual a turma te reconheça. Menores de 13 anos só usam o site com um responsável.</p>
+      <p>Você entra com uma conta do Google, do Facebook ou da Microsoft. Informe um nome verdadeiro, pelo qual a turma te reconheça. Menores de 13 anos só usam o site com um responsável. Crianças não usam o site. No Amigos Kids, quem usa é o responsável, que declara cuidar da criança ao cadastrá-la.</p>
       <h2>O que não pode</h2>
       <ul>
         <li>Usar o site para ofender, ameaçar, enganar ou expor alguém, inclusive pelas mensagens anônimas.</li>
@@ -26,7 +26,9 @@ export default function Termos() {
         <li>Tentar adivinhar códigos de convite, burlar limites ou acessar dados de grupos dos quais você não participa.</li>
       </ul>
       <h2>Denúncias</h2>
-      <p>Qualquer pessoa pode denunciar um grupo pela página do convite e uma mensagem anônima pela conversa. Grupos e capas que desrespeitarem estes termos podem ser removidos.</p>
+      <p>Qualquer pessoa pode denunciar um grupo pela página do convite. Dentro do site, a bandeira ao lado de recados, desejos, apelidos, capas e mensagens serve para denunciar. Também dá para escrever pelo <Link href={rota.faleConosco()}>Fale conosco</Link>. Grupos e capas que desrespeitarem estes termos podem ser removidos.</p>
+      <h2>Medidas da administração</h2>
+      <p>Quem desrespeitar estes termos pode ter o envio pausado (restrição), a conta suspensa por um tempo ou a conta banida. Com o banimento, a pessoa sai dos grupos e não pode voltar com outra conta. Toda medida tem um motivo registrado e você vê o prazo e a categoria. Se achar que foi um engano, peça a revisão pelo Fale conosco e a equipe olha de novo.</p>
       <h2>Responsabilidade</h2>
       <p>O site organiza o sorteio e as mensagens. A compra e a entrega dos presentes são combinadas entre as pessoas do grupo. O serviço pode ficar fora do ar por algum tempo, e fazemos o possível para que isso não aconteça em dezembro.</p>
       <h2>Seus dados</h2>

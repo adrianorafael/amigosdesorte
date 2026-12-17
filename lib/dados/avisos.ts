@@ -6,7 +6,9 @@ export type TipoAviso =
   | 'membro_entrou' | 'grupo_cheio' | 'sorteio_feito' | 'sorteio_refeito' | 'sorteio_desfeito'
   | 'mensagem_anonima' | 'removido' | 'organizacao_transferida' | 'grupo_excluido'
   | 'grupo_reaberto' | 'lembrete_lista' | 'lembrete_sortear' | 'lembrete_porta' | 'lembrete_troca'
-  | 'mensagem_privada';
+  | 'mensagem_privada'
+  | 'conta_restrita' | 'alerta_administracao' | 'atendimento_respondido'
+  | 'kids_ligado' | 'kids_desligado';
 
 export type Aviso = {
   usuarioId: string;

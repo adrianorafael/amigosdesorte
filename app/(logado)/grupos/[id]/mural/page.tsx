@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation';
 import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { listarRecados, marcarMuralVisto } from '@/lib/dados/membros';
-import { BotaoDeAcao } from '@/components/botao-de-acao';
+import { BotaoDeIcone } from '@/components/botao-de-icone';
+import { IconeLixeira } from '@/components/icones';
 import { FormRecado } from '@/components/form-recado';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
 import { apagarRecado } from '@/actions/conteudo';
+import { BotaoDenunciar } from '@/components/botao-denunciar';
 
-export const metadata: Metadata = { title: 'Mural do grupo' };
+export const metadata: Metadata = { title: 'Mural' };
 
 function quando(data: Date): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(data);
@@ -26,7 +28,7 @@ export default async function Mural({ params }: { params: Promise<{ id: string }
   await marcarMuralVisto(id, sessao.usuarioId);
   return (
     <div className="tela-grupo">
-      <TopoDoGrupo grupoId={id} nome={grupo.nome} titulo="Mural do grupo" quemVe="Recado para todo mundo do grupo, com o seu nome." />
+      <TopoDoGrupo naAba grupoId={id} nome={grupo.nome} titulo="Mural" quemVe="Recado para todo mundo do grupo, com o seu nome." />
       <div className="sheet">
         <div className="wrap miolo">
           <div className="mural" style={{ marginTop: 0 }}>
@@ -37,10 +39,15 @@ export default async function Mural({ params }: { params: Promise<{ id: string }
                 {mural.recados.map((r) => (
                   <div key={r.id}>
                     <p><b>{r.apelido}</b>{r.texto} <small>{quando(r.criadoEm)}</small></p>
-                    {(souOrg || r.autorId === sessao.usuarioId) && !encerrado && (
-                      <BotaoDeAcao acao={apagarRecado} campos={{ grupoId: id, id: String(r.id) }} rotulo="Apagar" enviando="Apagando" className="btn-link"
-                        confirmar={{ botao: 'Apagar recado', texto: <p>O recado some para todo mundo.</p> }} />
-                    )}
+                    <span className="acoes-da-linha">
+                      {(souOrg || r.autorId === sessao.usuarioId) && !encerrado && (
+                        <BotaoDeIcone acao={apagarRecado} campos={{ grupoId: id, id: String(r.id) }} rotulo={`Apagar o recado de ${r.apelido}`} icone={<IconeLixeira />} perigo
+                          confirmar={{ titulo: 'Apagar este recado?', texto: <p>O recado some para todo mundo.</p>, botao: 'Apagar recado', enviando: 'Apagando' }} />
+                      )}
+                      {r.autorId !== sessao.usuarioId && (
+                        <BotaoDenunciar tipo="recado" oQue="este recado" campos={{ grupoId: id, id: String(r.id) }} />
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>

@@ -6,6 +6,7 @@
 import { NextResponse } from 'next/server';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { env } from '@/lib/env';
+import { sql } from '@/lib/db';
 import { rodarTarefaDiaria } from '@/lib/dados/tarefa-diaria';
 import { hojeEmSaoPaulo } from '@/lib/servicos/datas';
 
@@ -28,6 +29,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: true, ...relatorio });
   } catch (e) {
     console.error('[tarefa-diaria] falhou', e instanceof Error ? e.message : e);
+    await sql`insert into public.auditoria (usuario_id, acao, alvo) values (null, 'tarefa.diaria.falhou', null)`.catch(() => undefined);
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

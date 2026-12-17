@@ -1,15 +1,23 @@
 import { Cabecalho } from '@/components/cabecalho';
-import { exigirSessao } from '@/lib/acesso';
+import { exigirSessao, lerPerfil } from '@/lib/acesso';
+import { fraseDaRestricao } from '@/lib/dados/medidas';
 import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
+import { PainelDeMensagens } from '@/components/chat/painel-de-mensagens';
 
 /** Área logada: exige sessão e cadastro completo (RN-05). */
 export default async function LayoutLogado({ children }: { children: React.ReactNode }) {
   const sessao = await exigirSessao();
-  const logado = await dadosDoCabecalho(sessao);
+  const [logado, perfil] = await Promise.all([dadosDoCabecalho(sessao), lerPerfil(sessao.usuarioId)]);
   return (
     <>
       <Cabecalho logado={logado} />
-      <main id="conteudo" className="pagina">{children}</main>
+      <main id="conteudo" className="pagina">
+        {perfil.medida?.tipo === 'restricao' && (
+          <p className="faixa-restricao" role="status">{fraseDaRestricao(perfil.medida.ate)}</p>
+        )}
+        {children}
+      </main>
+      {logado && <PainelDeMensagens novas={logado.conversasNovas} />}
     </>
   );
 }

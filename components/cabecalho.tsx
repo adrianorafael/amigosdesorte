@@ -4,13 +4,16 @@ import { GavetaDeNavegacao, type GrupoDoMenu } from './gaveta-de-navegacao';
 import { IconeSino } from './icones';
 import { LinkDoCabecalho } from './link-do-cabecalho';
 import { MenuDaConta } from './menu-da-conta';
+import { BotaoDoChat } from './chat/botao-do-chat';
 
-export type Logado = { apelido: string | null; naoLidos: number; admin: boolean; grupos: GrupoDoMenu[] };
+/** `conversasNovas`: conversas (com nome e anônimas) com mensagem nova, para o balão do chat. */
+export type Logado = { apelido: string | null; naoLidos: number; admin: boolean; grupos: GrupoDoMenu[]; conversasNovas: number };
 
 /**
- * Cabeçalho. Logado, em todas as larguras: à esquerda o botão Menu (gaveta de navegação
- * com Meus grupos, o grupo em foco, os outros grupos, Criar, Avisos e Ajuda) e o logo; à
- * direita o sino de avisos (só ícone) e o apelido, que abre a conta e o perfil.
+ * Cabeçalho. Logado: à esquerda o botão Menu (gaveta com Meus grupos e os grupos, Criar grupo,
+ * Entrar com código, Ajuda e Fale conosco) e o logo; à direita conversas, avisos (só ícones) e
+ * o apelido, que abre a conta. A partir de 1100px o menu vira barra lateral de altura total com
+ * o logo, e este cabeçalho fica só sobre a área de conteúdo, sem o botão e sem o logo.
  * Deslogado: Como funciona, Ajuda e Entrar. O item atual sai da rota (aria-current).
  */
 export function Cabecalho({ logado }: { logado?: Logado | null }) {
@@ -18,13 +21,14 @@ export function Cabecalho({ logado }: { logado?: Logado | null }) {
   return (
     <header className={`wrap topbar${logado ? ' logada' : ''}`} style={{ viewTransitionName: 'site-header' }}>
       <div className="left">
-        {logado && <GavetaDeNavegacao grupos={logado.grupos} naoLidos={n} />}
+        {logado && <GavetaDeNavegacao grupos={logado.grupos} />}
         <Link className="logo" transitionTypes={['nav-fade']} href={logado ? rota.grupos() : rota.inicio()}>
           Amigos de Sorte
         </Link>
       </div>
       {logado ? (
         <div className="right">
+          <BotaoDoChat novas={logado.conversasNovas} />
           <LinkDoCabecalho className="sino" href={rota.avisos()}>
             <IconeSino />
             <span className="rotulo">Avisos</span>

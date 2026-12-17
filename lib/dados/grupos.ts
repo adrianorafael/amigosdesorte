@@ -70,6 +70,8 @@ export type ItemMeusGrupos = {
   revelei: boolean | null;
   tirei: string | null;
   sorteadoEm: Date | null;
+  /** Amigos Kids ligado no grupo (spec 0002). Nada mais do Amigos Kids sai daqui. */
+  kids: boolean;
 };
 
 /**
@@ -81,12 +83,14 @@ export const listarMeusGrupos = cache(async function listarMeusGrupos(usuarioId:
     id: string; nome: string; capa_arte: Arte; capa_tipo: string; capa_caminho: string | null; status: StatusGrupo;
     total_membros: number; limite: number; data_troca: string | null; papel: string; participa_sorteio: boolean;
     sem_lista: number; revelado_em: Date | null; tem_par: boolean; tirei: string | null; sorteado_em: Date | null;
+    kids: boolean;
   }[]>`
     select g.id, g.nome, g.capa_arte, g.capa_tipo, g.capa_caminho, g.status, g.total_membros, g.limite,
            to_char(g.data_troca, 'YYYY-MM-DD') as data_troca, m.papel, m.participa_sorteio,
            (select count(*)::int from public.membros x where x.grupo_id = g.id and x.participa_sorteio and x.total_desejos = 0) as sem_lista,
            a.revelado_em, (a.id is not null) as tem_par, s.criado_em as sorteado_em,
-           case when g.status = 'encerrado' or a.revelado_em is not null then p.apelido end as tirei
+           case when g.status = 'encerrado' or a.revelado_em is not null then p.apelido end as tirei,
+           exists (select 1 from public.kids_rodas k where k.grupo_id = g.id) as kids
       from public.membros m
       join public.grupos g on g.id = m.grupo_id
       left join lateral (
@@ -113,6 +117,7 @@ export const listarMeusGrupos = cache(async function listarMeusGrupos(usuarioId:
     revelei: l.tem_par ? Boolean(l.revelado_em) : null,
     tirei: l.tirei,
     sorteadoEm: l.sorteado_em,
+    kids: l.kids,
   }));
 });
 

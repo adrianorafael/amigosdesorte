@@ -3,7 +3,9 @@
  * próximo passo. O destino é sempre um caminho interno fixo (RN-11).
  */
 import { NextResponse, type NextRequest } from 'next/server';
-import { criarClienteServidor } from '@/lib/supabase/server';
+import { criarClienteAdmin, criarClienteServidor } from '@/lib/supabase/server';
+import { sql } from '@/lib/db';
+import { contaNovaDeIdentidadeBanida } from '@/lib/dados/medidas';
 import { lerPerfil } from '@/lib/acesso';
 import { lerCodigoPendente } from '@/lib/convite-pendente';
 import { rota } from '@/lib/rotas';
@@ -15,6 +17,13 @@ export async function GET(request: NextRequest) {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.exchangeCodeForSession(codigo);
   if (error || !data.user) return destino(rota.entrarFalhou());
+  if (await contaNovaDeIdentidadeBanida(data.user.id)) {
+    // Spec 0003, RN-210: identidade banida não cria conta nova. A frase é a comum.
+    await sql`insert into public.auditoria (usuario_id, acao, alvo) values (null, 'conta.identidade_banida_recusada', null)`;
+    await criarClienteAdmin().auth.admin.deleteUser(data.user.id);
+    await supabase.auth.signOut();
+    return destino(rota.entrarFalhou());
+  }
   const perfil = await lerPerfil(data.user.id);
   if (!perfil.cadastroCompleto) return destino(rota.concluirCadastro());
   if (await lerCodigoPendente()) return destino(rota.entrarNoGrupo());

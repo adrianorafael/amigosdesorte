@@ -21,7 +21,17 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
 - Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
   bloqueio e denúncia. Para quem a pessoa tirou, a conversa abre anônima por padrão.
+- Amigos Kids: quem organiza liga um amigo secreto só das crianças dentro do grupo, e cada
+  responsável cadastra as crianças da casa (primeiro nome e idade, com aceite). O sorteio das
+  crianças chega nas próximas versões.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
+- Fale conosco: pedidos sobre a conta, pedidos da LGPD (com prazo de 15 dias), denúncias e
+  outros assuntos, cada um com número de atendimento. Sem login, só conta e LGPD.
+- Bandeira de denunciar ao lado de recados, grupo, desejos, apelidos e capa.
+- Administração para uma equipe de até 3 pessoas além do dono: painel, busca de uma conta
+  só por e-mail exato ou id (com motivo e auditoria), restringir, suspender, banir e
+  encerrar sessões, e a fila de atendimentos. Ninguém da administração vê quem tirou quem
+  nem quem escreveu uma mensagem anônima.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
 - Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para
   chamar a turma e, para a organizadora, para organizar o grupo.
@@ -33,10 +43,13 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 
 | Rota | O que mostra | Quem abre |
 | --- | --- | --- |
-| `/grupos/{id}` | Seu próximo passo e a lista "Neste grupo" | Membro |
+| `/grupos/{id}` | Início: contagem, dados da troca, seu próximo passo e o resumo. Abas: Início, Minha lista, Quem tirei, Mural, Turma | Membro |
 | `/grupos/{id}/mural` | Recados do grupo | Membro |
 | `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
-| `/grupos/{id}/organizacao` | Sorteio, dados do grupo, encerrar e excluir | Organizadora (os demais recebem 404) |
+| `/grupos/{id}/organizacao` | Sorteio, dados do grupo, Amigos Kids, encerrar e excluir | Organizadora (os demais recebem 404) |
+| `/grupos/{id}/amigos-kids` | Crianças do Amigos Kids, com nome, idade e responsáveis | Membro, com o Amigos Kids ligado |
+| `/grupos/{id}/amigos-kids/cadastrar-crianca` | Cadastro de uma criança, com o aceite do responsável | Membro, com o Amigos Kids ligado |
+| `/grupos/{id}/amigos-kids/{criancaId}` e `.../editar` | Ficha da criança, editar e tirar | Responsáveis pela criança |
 
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 

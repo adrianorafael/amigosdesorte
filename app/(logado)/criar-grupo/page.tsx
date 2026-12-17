@@ -11,7 +11,7 @@ export default function CriarGrupo() {
     <div className="tela-criar">
       <div className="wrap">
         <section className="head">
-          <h1 className="slab h2">Montar o calendário do grupo</h1>
+          <h1 className="slab h2">Criar grupo</h1>
           <p className="lead">Dá pra mudar tudo depois, menos o tamanho máximo abaixo de quem já entrou.</p>
         </section>
         <FormGrupo

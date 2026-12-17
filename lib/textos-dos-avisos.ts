@@ -1,6 +1,7 @@
 /** Texto de cada aviso (spec 2.8). Nunca traz par de sorteio nem quem escreveu mensagem. */
 import type { AvisoLido } from '@/lib/dados/avisos';
 import { rota } from '@/lib/rotas';
+import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 
 /**
  * Monta a frase e o link de um aviso.
@@ -46,5 +47,22 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `Você ainda não abriu a sua porta em ${g}.`, link: a.grupoId ? rota.minhaPorta(a.grupoId) : null };
     case 'lembrete_troca':
       return { texto: `Faltam 3 dias para a troca de ${g}. Já comprou o presente?`, link };
+    case 'conta_restrita': {
+      const ate = typeof a.dados.ate === 'string' ? formatarData(hojeEmSaoPaulo(new Date(a.dados.ate))) : null;
+      return {
+        texto: ate
+          ? `O envio de recados e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e a sua porta.`
+          : 'O envio de recados e mensagens da sua conta está pausado. Você continua vendo seus grupos e a sua porta.',
+        link: null,
+      };
+    }
+    case 'alerta_administracao':
+      return { texto: 'Uma conta da equipe chegou ao limite de ações da administração. Confira a auditoria.', link: rota.adminAuditoria() };
+    case 'atendimento_respondido':
+      return { texto: `Respondemos o seu atendimento nº ${a.dados.numero ?? ''}.`, link: rota.faleConosco() };
+    case 'kids_ligado':
+      return { texto: `${g} agora tem Amigos Kids. Cadastre as crianças da sua casa.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_desligado':
+      return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
   }
 }

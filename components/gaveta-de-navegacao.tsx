@@ -5,32 +5,27 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { StatusGrupo } from '@/lib/dados/grupos';
 import { rota } from '@/lib/rotas';
 import { IconeFechar, IconeMenu } from './icones';
+import { IconeAjuda, IconeCodigo, IconeCriar, IconeEnvelope, IconeGrupos } from './icones-de-navegacao';
 
 /**
- * O que a gaveta sabe de cada grupo. Nada do sorteio (regra 2): `mensagensNovas` conta só
- * as mensagens com nome não lidas, que não têm relação com o sorteio.
+ * O que o menu sabe de cada grupo: só id, nome e status, para trocar de grupo. Nada do
+ * sorteio (regra 2). O que é de cada grupo mora nas abas do grupo (AbasDoGrupo).
  */
-export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo; organizo: boolean; participo: boolean; mensagensNovas: number };
+export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo };
 
-const MAX_OUTROS = 5;
+const MAX_GRUPOS = 6;
 const nada = () => () => {};
 
-/** Grupo da rota atual, se for da pessoa; senão o único grupo não encerrado; senão nenhum. */
-function grupoEmFoco(caminho: string, grupos: GrupoDoMenu[]): GrupoDoMenu | null {
-  const id = caminho.match(/^\/grupos\/([0-9a-f-]{36})(\/|$)/)?.[1];
-  const daRota = id ? grupos.find((g) => g.id === id) : undefined;
-  if (daRota) return daRota;
-  const ativos = grupos.filter((g) => g.status !== 'encerrado');
-  return ativos.length === 1 ? (ativos[0] ?? null) : null;
-}
-
 /**
- * Menu de navegação, sempre à esquerda. Em tela larga (CSS, a partir de 1100px) fica aberto
- * como barra lateral fixa e o botão some. Em tela menor, o botão é um link para Meus grupos
- * (funciona sem JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque no
- * fundo, o botão Fechar, escolher um item ou mudar de rota fecham. Sem role="menu".
+ * Menu de navegação, só com o que troca de contexto: Meus grupos e a lista dos grupos (o atual
+ * em negrito), Criar grupo, Entrar com código, Ajuda e Fale conosco. As páginas do grupo ficam
+ * nas abas do grupo; avisos, no sino; conversas, no balão; Minha conta e Administração, no
+ * menu da conta. Em tela larga (CSS, a partir de 1100px) fica aberto como barra lateral de
+ * altura total, com o logo no topo, e o botão some. Em tela menor, o botão é um link para Meus
+ * grupos (funciona sem JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque
+ * no fundo, o botão Fechar, escolher um item ou mudar de rota fecham. Sem role="menu".
  */
-export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[]; naoLidos: number }) {
+export function GavetaDeNavegacao({ grupos }: { grupos: GrupoDoMenu[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const caminho = usePathname();
   const [aberta, setAberta] = useState(false);
@@ -57,94 +52,50 @@ export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[];
     if (!dentro) el.close();
   }
 
-  const foco = grupoEmFoco(caminho, grupos);
-  const outros = grupos.filter((g) => g.status !== 'encerrado' && g.id !== foco?.id);
+  const idAtual = caminho.match(/^\/grupos\/([0-9a-f-]{36})(\/|$)/)?.[1];
+  // Os grupos não encerrados, e o atual mesmo se encerrado.
+  const lista = grupos.filter((g) => g.status !== 'encerrado' || g.id === idAtual);
   const sob = (p: string) => caminho === p || caminho.startsWith(p + '/');
 
-  const item = (href: string, texto: React.ReactNode, on: boolean) => (
+  const item = (href: string, icone: React.ReactNode, texto: React.ReactNode, on: boolean) => (
     <li>
       <Link href={href} transitionTypes={['nav-fade']} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined} onClick={fechar}>
-        {texto}
+        {icone}
+        <span className="texto">{texto}</span>
       </Link>
     </li>
   );
 
   const navegacao = (
     <nav aria-label="Principal">
-      <ul>{item(rota.grupos(), 'Meus grupos', caminho === rota.grupos())}</ul>
-
-      {foco && (
-        <>
-          <h2 className="gaveta-secao">{foco.nome}</h2>
-          <ul>
-            {item(
-              rota.grupo(foco.id),
-              'Página do grupo',
-              [rota.grupo(foco.id), rota.participantes(foco.id), rota.mural(foco.id)].includes(caminho),
-            )}
-            {foco.participo && item(rota.listaDeDesejos(foco.id), 'Minha lista de desejos', sob(rota.listaDeDesejos(foco.id)))}
-            {foco.participo && foco.status !== 'aberto' && item(rota.minhaPorta(foco.id), 'Minha porta', sob(rota.minhaPorta(foco.id)))}
-            {item(
-              rota.mensagens(foco.id),
-              <>
-                Mensagens
-                {foco.mensagensNovas > 0 && (
-                  <>
-                    <span className="n" aria-hidden="true">{foco.mensagensNovas > 9 ? '9+' : foco.mensagensNovas}</span>
-                    <span className="sr-only">, {foco.mensagensNovas} sem ler</span>
-                  </>
-                )}
-              </>,
-              sob(rota.mensagens(foco.id)),
-            )}
-            {foco.status === 'aberto' && item(rota.chamarATurma(foco.id), 'Chame a turma', sob(rota.chamarATurma(foco.id)))}
-            {foco.organizo &&
-              item(
-                rota.organizacao(foco.id),
-                <>
-                  Organizar o grupo <small>só você vê</small>
-                </>,
-                [rota.organizacao(foco.id), rota.editarGrupo(foco.id), rota.casais(foco.id), rota.copiarGrupo(foco.id)].some(sob),
-              )}
-          </ul>
-        </>
-      )}
-
-      {outros.length > 0 && (
-        <>
-          <h2 className="gaveta-secao">{foco ? 'Outros grupos' : 'Seus grupos'}</h2>
-          <ul>
-            {outros.slice(0, MAX_OUTROS).map((g) => (
+      <ul>{item(rota.grupos(), <IconeGrupos />, 'Meus grupos', caminho === rota.grupos())}</ul>
+      {lista.length > 0 && (
+        <ul className="gaveta-grupos" aria-label="Seus grupos">
+          {lista.slice(0, MAX_GRUPOS).map((g) => {
+            const atual = g.id === idAtual;
+            return (
               <li key={g.id}>
-                <Link href={rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}>
+                <Link href={rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}
+                  className={atual ? 'on' : undefined}
+                  aria-current={caminho === rota.grupo(g.id) ? 'page' : atual ? 'true' : undefined}>
                   <span className="nome">{g.nome}</span>
                 </Link>
               </li>
-            ))}
-            {outros.length > MAX_OUTROS && item(rota.grupos(), 'Ver todos os grupos', false)}
-          </ul>
-        </>
+            );
+          })}
+          {lista.length > MAX_GRUPOS && (
+            <li><Link href={rota.grupos()} transitionTypes={['nav-fade']} onClick={fechar}><span className="nome">Ver todos</span></Link></li>
+          )}
+        </ul>
       )}
-
       <ul className="gaveta-fim">
-        {item(rota.criarGrupo(), 'Criar um grupo novo', sob(rota.criarGrupo()))}
+        {item(rota.criarGrupo(), <IconeCriar />, 'Criar grupo', sob(rota.criarGrupo()))}
+        {item(rota.entrarComCodigo(), <IconeCodigo />, 'Entrar com código', false)}
       </ul>
       <hr className="gaveta-divisa" />
       <ul>
-        {item(
-          rota.avisos(),
-          <>
-            Avisos
-            {naoLidos > 0 && (
-              <>
-                <span className="n" aria-hidden="true">{naoLidos > 9 ? '9+' : naoLidos}</span>
-                <span className="sr-only">, {naoLidos} sem ler</span>
-              </>
-            )}
-          </>,
-          sob(rota.avisos()),
-        )}
-        {item(rota.ajuda(), 'Ajuda', sob(rota.ajuda()))}
+        {item(rota.ajuda(), <IconeAjuda />, 'Ajuda', sob(rota.ajuda()))}
+        {item(rota.faleConosco(), <IconeEnvelope />, 'Fale conosco', sob(rota.faleConosco()))}
       </ul>
     </nav>
   );
@@ -152,6 +103,7 @@ export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[];
   return (
     <>
       <aside className="barra-lateral" aria-label="Menu de navegação">
+        <Link className="logo barra-logo" transitionTypes={['nav-fade']} href={rota.grupos()}>Amigos de Sorte</Link>
         {navegacao}
       </aside>
       <Link

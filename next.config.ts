@@ -44,9 +44,14 @@ const nextConfig: NextConfig = {
         headers: [...naoIndexar, { key: 'Referrer-Policy', value: 'no-referrer' }, { key: 'Cache-Control', value: 'private, no-store' }],
       },
       ...['/grupos/:path*', '/grupos', '/criar-grupo', '/avisos', '/minha-conta/:path*', '/minha-conta', '/administracao/:path*',
-        '/entrar', '/concluir-cadastro', '/entrar-no-grupo', '/conta-excluida', '/entrar-de-teste'].map((source) => ({
+        '/entrar', '/concluir-cadastro', '/entrar-no-grupo', '/conta-excluida', '/entrar-de-teste', '/conta-suspensa', '/sessao-encerrada'].map((source) => ({
         source,
         headers: naoIndexar,
+      })),
+      // Administração e conta suspensa (spec 0003): nada fica em cache.
+      ...['/administracao/:path*', '/conta-suspensa'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       })),
     ];
   },

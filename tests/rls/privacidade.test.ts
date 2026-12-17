@@ -143,6 +143,18 @@ describe('dentro do grupo', () => {
     expect((await cliente.org.from('mensagens_anonimas').select('id').eq('grupo_id', grupo)).data).toHaveLength(1);
     expect((await cliente.c.from('mensagens_anonimas').select('id').eq('grupo_id', grupo)).data).toEqual([]);
   });
+
+  it('a leitura da conversa anônima (caixa de mensagens) não vira confirmação de leitura pela API', async () => {
+    // O servidor marca lida_em quando a pessoa abre a conversa; o outro lado nunca vê nem grava isso.
+    await sql`update public.mensagens_anonimas set lida_em = now() where grupo_id = ${grupo}`;
+    for (const quem of [cliente.org, cliente.b]) {
+      const r = await quem.from('mensagens_anonimas').select('lida_em').eq('grupo_id', grupo);
+      expect(r.error).not.toBeNull();
+      await quem.from('mensagens_anonimas').update({ lida_em: null }).eq('grupo_id', grupo);
+    }
+    const [m] = await sql<{ lida: boolean }[]>`select lida_em is not null as lida from public.mensagens_anonimas where grupo_id = ${grupo}`;
+    expect(m!.lida).toBe(true);
+  });
 });
 
 describe('escrita pela API', () => {
@@ -174,16 +186,22 @@ describe('escrita pela API', () => {
 });
 
 describe('administração', () => {
-  it('denúncias: só quem tem papel em app_metadata, nunca em user_metadata', async () => {
-    expect((await cliente.b.from('denuncias').select('id')).data).toEqual([]);
-    expect((await cliente['falso-admin'].from('denuncias').select('id')).data).toEqual([]);
-    const { data } = await cliente.admin.from('denuncias').select('id').eq('motivo', 'teste rls');
-    expect(data).toHaveLength(1);
+  // Spec 0003, RN-226: nenhuma política confia na claim do token. Denúncias e auditoria
+  // ficam sem grant: a API recusa todo mundo, inclusive o token de administrador. A
+  // administração lê pela via 2, depois de conferir o papel no Supabase Auth.
+  it('denúncias: a API não entrega a ninguém, nem a token de administrador', async () => {
+    for (const c of [cliente.b, cliente['falso-admin'], cliente.admin]) {
+      const r = await c.from('denuncias').select('id').eq('motivo', 'teste rls');
+      expect(r.data ?? []).toEqual([]);
+      expect(r.error).not.toBeNull();
+    }
   });
 
-  it('auditoria e limites de taxa não são lidos por ninguém comum', async () => {
-    expect((await cliente.b.from('auditoria').select('id')).data).toEqual([]);
-    expect((await cliente.b.from('eventos_limite').select('id')).data ?? []).toEqual([]);
+  it('auditoria e limites de taxa não são lidos pela API', async () => {
+    for (const c of [cliente.b, cliente.admin]) {
+      expect((await c.from('auditoria').select('id')).data ?? []).toEqual([]);
+      expect((await c.from('eventos_limite').select('id')).data ?? []).toEqual([]);
+    }
   });
 });
 

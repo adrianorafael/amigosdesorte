@@ -12,6 +12,14 @@ por outras, e o par do sorteio é segredo.
 5. Quem recebe mensagem anônima não descobre quem escreveu.
 6. Mensagem com nome entre duas pessoas do grupo é lida só pelas duas, e nada nela indica
    quem tirou quem.
+7. Amigos Kids (spec 0002): criança não tem conta e nada dela aparece fora do grupo. Dentro
+   do grupo, aparecem só o primeiro nome, a idade e os responsáveis. Ninguém vê quem tirou
+   quem entre as crianças. Sair do grupo, desligar o Amigos Kids ou excluir a conta apaga os
+   dados da criança.
+8. A administração (spec 0003) também não vê quem tirou quem nem o autor de mensagem
+   anônima. Ela vê o mínimo para tratar denúncias e atendimentos, sempre com motivo
+   registrado. O autor de recado ou de mensagem com nome denunciada só aparece por uma ação
+   com motivo; quem recebeu e quem denunciou nunca aparecem.
 
 ## Como cada promessa é cumprida
 
@@ -25,7 +33,13 @@ por outras, e o par do sorteio é segredo.
 | Anonimato | `mensagens_anonimas` não tem coluna de autor; texto cifrado (AES-256-GCM) com `CHAVE_CIFRA_MENSAGENS` (ou a chave derivada da `SUPABASE_SECRET_KEY`, ADR 0005); resposta só com texto, data e `minha` |
 | Mensagens com nome | `mensagens_privadas` não tem coluna, marca nem referência a sorteio; política só para remetente e destinatário que ainda são do grupo, sem `lida_em` no grant; texto cifrado como as anônimas. A linha de quem eu tirei, em Mensagens, só muda para mim e só depois de eu abrir a porta; a ordem da lista é a mesma para todos. Gatilho `privado.conferir_mensagem_privada` recusa mensagem com bloqueio ou com gente de fora do grupo, mesmo pela via 2. Quem foi bloqueado recebe "Não deu para enviar." e não lê `bloqueios_mensagens`. 30 mensagens por hora por pessoa. A denúncia copia só o texto |
 
-Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos),
+| Amigos Kids (fatia 1) | `kids_rodas`, `kids_criancas` e `kids_responsaveis` não aceitam escrita pela API; leitura só com `privado.eh_membro()`, sem o aceite, quem cadastrou e o total de desejos no grant. Toda página e ação passa por `exigirKidsAtivo` (desligado dá 404) e, na ficha e na edição, por `exigirResponsavel` (`lib/acesso-kids.ts`), que confere a criança da URL contra a sessão. Só nome e idade são coletados; aceite com versão e data. Gatilhos seguram 2 responsáveis por criança, 6 crianças por responsável e 100 por grupo, e apagam a criança que fica sem responsável aceito. Auditoria e avisos guardam só ids, nunca nome de criança. A página pública do convite não consulta nenhuma tabela `kids_*` |
+
+| Administração (spec 0003, fatias 1 e 1b) | `exigirAdmin()` e `exigirDono()` em `lib/acesso.ts` conferem o papel no Supabase Auth (`getUser`) a cada requisição; sem o papel, 404. `sancoes`, `identidades_banidas`, `denuncias` e `auditoria` sem política e sem grant: só a via 2 lê. Nenhum arquivo de `lib/admin/`, `lib/dados/admin/` ou `actions/admin-*` lê pares, desejos ou mensagens anônimas (`scripts/scan/scan-admin-sigilo.sh`). Consulta de pessoa só por e-mail exato ou id, com motivo, limite e auditoria; a ficha só abre depois dessa consulta. E-mail e código nunca na URL. `check` no banco: denúncia de mensagem anônima ou de desejo não guarda o denunciado; denúncia de desejo não guarda quem denunciou (as duas pontas juntas seriam o par); medida em pessoa nunca nasce de denúncia de mensagem anônima (gatilho). Toda ação `admin.*` vai para a auditoria com motivo, na mesma transação do efeito |
+| Medidas | Suspensão e banimento: `privado.eh_membro` devolve falso na hora (a API para de entregar dado com o token ainda válido) e `exigirSessao()` manda para `/conta-suspensa`. Restrição: `recusaDeEscrita()` em toda ação de escrita. Encerrar as sessões: marco em `sancoes` (token emitido antes não vale) mais as linhas de `auth.sessions` apagadas pela via 2. Banimento: `ban_duration` no Supabase Auth e HMAC-SHA-256 da identidade (segredo derivado do `SAL_DO_IP`) por 24 meses; conta nova com a mesma identidade é apagada no retorno do login |
+| Fale conosco | `atendimentos`: cada pessoa lê só os próprios, sem `email_contato` nem `respondido_por`; escrita só pela via 2. Sem login: só conta e LGPD, 3 por hora e 10 por dia por IP. O código de convite opcional não vira oráculo. O e-mail de contato só aparece ao administrador por ação com motivo |
+
+Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos), `tests/rls/administracao.test.ts` (12 casos), `tests/unit/administracao.test.ts`, `tests/e2e/administracao.spec.ts`, `tests/rls/kids.test.ts` (18 casos), `tests/e2e/amigos-kids.spec.ts`,
 `tests/rls/mensagens-privadas.test.ts` (10 casos), `tests/e2e/fluxo-completo.spec.ts` e
 `tests/e2e/mensagens-privadas.spec.ts`.
 
@@ -71,6 +85,8 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos),
 | Revisor humano é o próprio dono | Projeto pessoal | Revisão pelo autor do pedido; o dono leu e aceitou |
 | Squad sequencial numa sessão só, sem subagentes | Pedido do dono | Quem escreveu também revisou; mitigado com testes de RLS e E2E automáticos (veja [`squad.md`](squad.md)) |
 | Repositório público | Escolha do dono | Nenhum segredo no repositório; scanners no `pre-commit` |
+| O dono tem o painel do Supabase e a chave secreta | Inerente a quem opera o site | Tecnicamente, o dono lê o banco inteiro. A promessa vale para o produto (nenhum caminho do site entrega par) e para a conduta do dono, que se compromete a nunca consultar `atribuicoes` nem decifrar mensagens (spec 0003, seção 1) |
+| Verificação em duas etapas da administração só na fatia 7 | Decisão do dono | Até lá, o dono e a equipe ligam a verificação em duas etapas no Google (ou Microsoft, Facebook) que usam para entrar |
 | Tarefa diária por rota pública com segredo | A spec pediu assim | Rota protegida por `CRON_SECRET` em tempo constante; trocar por alvo `function` do Vercel Schedules é melhoria futura |
 
 ## Backup
@@ -87,6 +103,8 @@ Cópias guardadas por até 30 dias, como diz a Política de privacidade.
 - Conferir Site URL e Redirect URLs do Auth: só o domínio de produção com
   `/autenticacao/retorno`.
 - Fazer e testar o backup.
+- Ligar a verificação em duas etapas na conta do Google (ou Microsoft, Facebook) que usa
+  para entrar, e pedir o mesmo a quem entrar na equipe.
 
 ## Como reportar uma falha
 

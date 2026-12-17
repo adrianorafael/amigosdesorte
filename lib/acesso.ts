@@ -13,12 +13,20 @@ export type Sessao = {
   usuarioId: string;
   email: string | null;
   papel: 'admin' | null;
+  /** `iat` do token, em segundos. Serve para a saída forçada (RN-211). */
+  emitidaEm: number | null;
 };
+
+export type MedidaAtiva = { tipo: 'restricao' | 'suspensao' | 'banimento'; ate: Date | null };
 
 export type Perfil = {
   nomeCompleto: string | null;
   apelido: string | null;
   cadastroCompleto: boolean;
+  /** Restrição, suspensão ou banimento valendo agora (spec 0003, RN-207 a RN-209). */
+  medida: MedidaAtiva | null;
+  /** Marco da última saída forçada: token emitido antes dele não vale (RN-211). */
+  saidaForcadaEm: Date | null;
 };
 
 export type Membro = {
@@ -44,28 +52,57 @@ export const lerSessao = cache(async (): Promise<Sessao | null> => {
     usuarioId: claims.sub,
     email: typeof claims.email === 'string' ? claims.email : null,
     papel: meta.papel === 'admin' ? 'admin' : null,
+    emitidaEm: typeof claims.iat === 'number' ? claims.iat : null,
   };
 });
 
+/** Perfil e medida ativa numa consulta só (RN-208). */
 export const lerPerfil = cache(async (usuarioId: string): Promise<Perfil> => {
-  const [linha] = await sql<{ nome_completo: string | null; apelido: string | null; cadastro_completo_em: Date | null }[]>`
-    select nome_completo, apelido, cadastro_completo_em from public.perfis where id = ${usuarioId}
+  const [linha] = await sql<{
+    nome_completo: string | null; apelido: string | null; cadastro_completo_em: Date | null;
+    medida_tipo: MedidaAtiva['tipo'] | null; medida_ate: Date | null; saida_forcada_em: Date | null;
+  }[]>`
+    select p.nome_completo, p.apelido, p.cadastro_completo_em, m.tipo as medida_tipo, m.ate as medida_ate,
+           (select max(f.inicio) from public.sancoes f
+             where f.usuario_id = p.id and f.tipo = 'saida_forcada' and f.desfeita_em is null) as saida_forcada_em
+      from public.perfis p
+      left join lateral (
+        select s.tipo, s.ate from public.sancoes s
+         where s.usuario_id = p.id and s.tipo in ('restricao', 'suspensao', 'banimento')
+           and s.desfeita_em is null and s.inicio <= now() and (s.ate is null or s.ate > now())
+         order by case s.tipo when 'banimento' then 0 when 'suspensao' then 1 else 2 end, s.ate desc nulls first
+         limit 1
+      ) m on true
+     where p.id = ${usuarioId}
   `;
   return {
     nomeCompleto: linha?.nome_completo ?? null,
     apelido: linha?.apelido ?? null,
     cadastroCompleto: Boolean(linha?.cadastro_completo_em),
+    medida: linha?.medida_tipo ? { tipo: linha.medida_tipo, ate: linha.medida_ate } : null,
+    saidaForcadaEm: linha?.saida_forcada_em ?? null,
   };
 });
 
-/** Exige login; sem sessão vai para /entrar. Com `cadastro`, exige também o cadastro completo. */
-export async function exigirSessao(opcoes: { cadastro?: boolean } = { cadastro: true }): Promise<Sessao> {
+/** Token emitido antes da última saída forçada não vale (RN-211). */
+export function sessaoEncerradaPelaAdministracao(sessao: Sessao, perfil: Perfil): boolean {
+  if (!perfil.saidaForcadaEm || sessao.emitidaEm === null) return false;
+  return sessao.emitidaEm * 1000 < perfil.saidaForcadaEm.getTime();
+}
+
+/**
+ * Exige login; sem sessão vai para /entrar. Com `cadastro`, exige também o cadastro completo.
+ * Sessão encerrada pela administração vai para a saída (RN-211). Conta suspensa ou banida
+ * vai para /conta-suspensa (RN-208), a não ser com `suspensa: true`, usado só pelas saídas
+ * que a suspensão mantém: baixar os dados, excluir a conta e a própria página.
+ */
+export async function exigirSessao(opcoes: { cadastro?: boolean; suspensa?: boolean } = { cadastro: true }): Promise<Sessao> {
   const sessao = await lerSessao();
   if (!sessao) redirect(rota.entrar());
-  if (opcoes.cadastro !== false) {
-    const perfil = await lerPerfil(sessao.usuarioId);
-    if (!perfil.cadastroCompleto) redirect(rota.concluirCadastro());
-  }
+  const perfil = await lerPerfil(sessao.usuarioId);
+  if (sessaoEncerradaPelaAdministracao(sessao, perfil)) redirect(rota.sessaoEncerrada());
+  if (!opcoes.suspensa && perfil.medida && perfil.medida.tipo !== 'restricao') redirect(rota.contaSuspensa());
+  if (opcoes.cadastro !== false && !perfil.cadastroCompleto) redirect(rota.concluirCadastro());
   return sessao;
 }
 
@@ -98,10 +135,40 @@ export async function exigirOrganizador(grupoId: string): Promise<{ sessao: Sess
  * Auth, então quem perdeu o papel perde o acesso na hora.
  */
 export async function exigirPapel(papel: 'admin'): Promise<Sessao> {
-  const sessao = await exigirSessao();
-  if (!(await papelConfirmado(sessao, papel))) notFound();
-  return sessao;
+  // Só existe o papel 'admin'; continua como apelido de exigirAdmin() (spec 0003, RN-200).
+  if (papel !== 'admin') notFound();
+  return (await exigirAdmin()).sessao;
 }
+
+/**
+ * RN-200. Papel conferido no Supabase Auth (getUser), nunca só na claim. `ehDono` vem da
+ * mesma resposta: `app_metadata.dono === true`, que só o seed grava (ADMIN_EMAIL).
+ * Sem o papel, 404.
+ */
+export async function exigirAdmin(): Promise<{ sessao: Sessao; ehDono: boolean }> {
+  const sessao = await exigirSessao();
+  const papel = await lerPapelConfirmado(sessao);
+  if (!papel.admin) notFound();
+  return { sessao, ehDono: papel.dono };
+}
+
+/** Só o dono; os outros, inclusive administradores, recebem 404. */
+export async function exigirDono(): Promise<Sessao> {
+  const r = await exigirAdmin();
+  if (!r.ehDono) notFound();
+  return r.sessao;
+}
+
+const lerPapelConfirmado = cache(async (sessao: Sessao): Promise<{ admin: boolean; dono: boolean }> => {
+  if (sessao.papel !== 'admin') return { admin: false, dono: false };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.auth.getUser();
+  const usuario = data?.user;
+  if (error || !usuario || usuario.id !== sessao.usuarioId) return { admin: false, dono: false };
+  const meta = (usuario.app_metadata ?? {}) as Record<string, unknown>;
+  const admin = meta.papel === 'admin';
+  return { admin, dono: admin && meta.dono === true };
+});
 
 /**
  * Confere o papel no Supabase Auth (ida ao servidor), não só no token: quem perdeu o papel
@@ -109,10 +176,6 @@ export async function exigirPapel(papel: 'admin'): Promise<Sessao> {
  */
 export async function papelConfirmado(sessao: Sessao | null, papel: 'admin'): Promise<boolean> {
   if (!sessao || sessao.papel !== papel) return false;
-  const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.auth.getUser();
-  const usuario = data?.user;
-  if (error || !usuario || usuario.id !== sessao.usuarioId) return false;
-  const meta = (usuario.app_metadata ?? {}) as Record<string, unknown>;
-  return meta.papel === papel;
+  if (sessaoEncerradaPelaAdministracao(sessao, await lerPerfil(sessao.usuarioId))) return false;
+  return (await lerPapelConfirmado(sessao)).admin;
 }

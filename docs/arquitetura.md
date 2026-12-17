@@ -21,13 +21,18 @@ Navegador ──> Vercel (Next.js 16, região gru1)
 | Pasta | O que tem |
 | --- | --- |
 | `app/(publico)` | Início e páginas institucionais, indexáveis |
-| `app/(acesso)` | Entrar, concluir cadastro, entrar no grupo, login de teste |
+| `app/(acesso)` | Entrar, concluir cadastro, entrar no grupo, login de teste, conta suspensa |
+| `app/(logado)/administracao` | Área de administração (spec 0003); o layout chama `exigirAdmin()` |
+| `app/sessao-encerrada` | Saída forçada pela administração (só encerra quando o marco vale) |
 | `app/(logado)` | Área logada; o layout chama `exigirSessao()` |
 | `app/convite/[codigo]` | Página pública do convite e a capa pública |
 | `app/api/tarefas/diaria` | Tarefa diária chamada pelo agendamento da Vercel |
 | `actions/` | Server Actions. Cada arquivo exporta **só** ações |
 | `components/` | Componentes React; `'use client'` só nas folhas com estado |
-| `lib/acesso.ts` | `lerSessao`, `exigirSessao`, `exigirMembro`, `exigirOrganizador`, `exigirPapel` |
+| `lib/acesso.ts` | `lerSessao`, `exigirSessao` (com medida ativa e saída forçada), `exigirMembro`, `exigirOrganizador`, `exigirAdmin`, `exigirDono`, `exigirPapel` |
+| `lib/admin/` | Auditoria com motivo (`auditarAdmin`) e limites da administração |
+| `lib/dados/admin/` | Leituras e medidas da administração. Nunca leem par, desejo nem mensagem anônima (scanner `scan-admin-sigilo.sh`) |
+| `lib/acesso-kids.ts` | Amigos Kids: `lerRodaKids`, `exigirKidsAtivo` (desligado dá 404), `exigirResponsavel` |
 | `lib/dados/` | Acesso a dados por assunto (grupos, sorteio, segredo, mensagens, conta) |
 | `lib/servicos/` | Regras puras, testadas sem banco: sorteio, código do convite, cifra, datas |
 | `lib/esquemas/` | Validação com Zod |
@@ -78,8 +83,20 @@ Dois canais, separados de propósito:
 A central `/grupos/[id]/mensagens` junta os dois. Só a página consulta o par
 (`lib/dados/segredo.ts`), e só para mudar a linha de quem a pessoa tirou depois de abrir a
 porta: a linha passa a levar ao canal anônimo, com "Mandar com meu nome" ao lado. Para
-qualquer outra pessoa, a lista é igual e na mesma ordem. A gaveta mostra "Mensagens" para
-todo membro, com o número de mensagens com nome não lidas.
+qualquer outra pessoa, a lista é igual e na mesma ordem. As conversas ficam no balão do
+topo (chat), não no menu.
+
+## Amigos Kids
+
+O amigo secreto das crianças dentro do grupo (spec 0002), publicado em fatias. A fatia 1
+liga e desliga (`actions/kids.ts`, seção em "Organizar o grupo"), cadastra, edita e tira
+crianças. Tudo é gravado pela via 2 (`lib/dados/kids.ts`), com a roda travada
+(`FOR UPDATE`) no cadastro para não estourar os limites. A regra pura (idade, aceite)
+fica em `lib/servicos/kids.ts` e a validação em `lib/esquemas/kids.ts`. O Início do grupo mostra
+a linha "Amigos Kids" só com ele ligado. Rotas: `/grupos/[id]/amigos-kids`, `.../cadastrar-crianca`,
+`.../[criancaId]` e `.../[criancaId]/editar`; `[criancaId]` é sempre uma criança da própria
+pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
+nas fatias seguintes.
 
 ## Interface
 
@@ -93,11 +110,24 @@ Navegação:
   de Avisos e o menu da conta (`components/menu-da-conta.tsx`, `<details>` com JS mínimo
   para fechar ao navegar, com Escape e ao tocar fora). No celular, o menu também leva a
   Meus grupos e Ajuda. Denúncias aparece só para admin. O item atual sai da rota.
-- **Página do grupo**: o hero, um cartão "Seu próximo passo" com uma única ação principal
-  (conforme o estado do grupo e o papel) e a lista "Neste grupo". O resto mora em
-  subpáginas: `lista-de-desejos`, `participantes`, `mural`, `chamar-a-turma`, `mensagens`,
-  `minha-porta` e `organizacao` (só quem organiza: sorteio, dados do grupo, encerrar e
-  excluir).
+- **Menu** (`components/gaveta-de-navegacao.tsx`): só o que troca de contexto (Meus
+  grupos e os grupos, Criar grupo, Entrar com código, Ajuda, Fale conosco). Abaixo de
+  1100px é uma gaveta (`<dialog>`); a partir daí, barra lateral branca de altura total com
+  o logo, e o cabeçalho verde fica só sobre o conteúdo. Recebe de cada grupo só id, nome e
+  status (`lib/dados-do-cabecalho.ts`).
+- **Grupo** (`app/(logado)/grupos/[id]/layout.tsx`): o layout confere o membro com
+  `exigirMembro` antes de ler o grupo (404 para quem não é do grupo, sem `loading.tsx` nem
+  Suspense) e monta o cabeçalho do grupo com as abas (`components/abas-do-grupo.tsx`, client,
+  `aria-current` pela rota): Início (`/grupos/{id}`), Minha lista (`lista-de-desejos`),
+  Quem tirei (`minha-porta`, trancada antes do sorteio), Mural e Turma (`participantes`).
+  Minha lista e Quem tirei só para quem participa do sorteio. Das portas, as abas só sabem
+  se a própria pessoa já abriu a dela (regra 2). Layout não renderiza de novo ao trocar de
+  aba; a contagem do mural some no cliente depois de passar por ele. Subpáginas (`organizacao`,
+  `editar`, `copiar`, `casais`, `chamar-a-turma`, `mensagens`, `amigos-kids`) não mostram
+  as abas e têm o próprio topo com Voltar (`components/voltar-ao-grupo.tsx`).
+- **Início do grupo**: contagem e dados da troca, um cartão "Seu próximo passo" com uma
+  única ação principal (para quem organiza, o passo da organização vem antes e o pessoal
+  vira linha clicável) e o resumo do grupo.
 - Telas de primeiro nível têm "Voltar para Meus grupos"; subpáginas do grupo, "Voltar para
   {nome}".
 - **Transições** (`components/transicao-de-pagina.tsx`, no layout raiz): `<ViewTransition>`
@@ -108,3 +138,23 @@ Navegação:
   há `loading.tsx` na área logada: ele faria a página de grupo alheio responder 200 em vez
   de 404. O CSS fica no fim de
   `app/globals.css` e respeita `prefers-reduced-motion`.
+
+## Administração e Fale conosco
+
+Spec [0003](../specs/0003-administracao.md). Toda página em `/administracao` passa pelo
+layout com `exigirAdmin()`, que confere `app_metadata.papel` no Supabase Auth com `getUser()`
+(não só a claim do token); `exigirDono()` lê `app_metadata.dono` na mesma resposta. Cada
+ação (`actions/admin-*.ts`) faz: guarda, validação, limite (`lib/admin/limites.ts`) e efeito
+com `auditarAdmin()` na mesma transação.
+
+As medidas chegam ao resto do site por três pontos: `lerPerfil()` lê a medida ativa e o
+marco de saída forçada na mesma consulta do perfil; `exigirSessao()` manda a conta suspensa
+ou banida para `/conta-suspensa` e a sessão encerrada para `/sessao-encerrada`; e
+`recusaDeEscrita()` (`lib/dados/medidas.ts`) recusa escrita de quem está restrito. No banco,
+`privado.conta_liberada` corta a leitura pela API.
+
+O Fale conosco (`/fale-conosco`) grava em `atendimentos` pela via 2; a tela Atendimentos
+junta esses pedidos e as denúncias. O botão de denunciar (`components/botao-denunciar.tsx`)
+chama `denunciarItem`, que copia só o texto do alvo e nunca guarda par: denúncia de desejo
+lê o texto por `textoDoDesejoParaDenuncia` (`lib/dados/segredo.ts`) e grava sem quem
+denunciou.

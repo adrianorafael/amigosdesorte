@@ -24,9 +24,9 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 2. Em Meus grupos, toque em "Criar grupo".
 3. Nome: `Natal da Família`. Limite: `4`. Escolha a capa "Foto", envie um JPEG qualquer.
 4. Toque em "Criar grupo e pegar o link".
-5. **Confira:** a página do grupo abre; a capa mostra a foto; o bloco "Chame a turma"
-   mostra o código em 8 portinhas no formato `XXXX-XXXX`.
-6. Toque em "Copiar link". **Confira:** aparece "Link copiado.".
+5. **Confira:** a página do grupo abre; a capa mostra a foto; em "Convidar"
+   (próximo passo do Início) aparece o código em 8 portinhas no formato `XXXX-XXXX`.
+6. Toque no ícone de copiar ao lado do link ("Copiar link"). **Confira:** aparece "Link copiado.".
 
 ### CT-004 · Código seguro
 1. Anote o código do CT-002. Crie outro grupo qualquer e anote o código.
@@ -64,7 +64,8 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 3. Ponha `6` e salve. **Confira:** volta para o grupo com "4 de 6".
 
 ### CT-005 · Código novo
-1. Como Ana, no bloco "Chame a turma", toque em "Gerar código novo" e confirme.
+1. Como Ana, em "Convidar", toque no ícone de setas ao lado do código ("Gerar código novo")
+   e confirme.
 2. Abra o código antigo numa janela anônima. **Confira:** página "Essa porta não abre", com
    a frase sobre convite trocado. É exatamente a mesma página de `/convite/ABCD2345`.
 
@@ -97,14 +98,15 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
    vê só o número de itens, nunca os títulos.
 
 ### CT-021 · Mural
-1. Como Carla, em "Neste grupo", abra "Mural do grupo" e publique `Troca no sábado?`.
-   **Confira:** aparece com "Carla". Como Bruno, a página do grupo mostra "1 recado novo"
-   até ele abrir o mural.
-2. Como Ana (organizadora), apague o recado. **Confira:** some para todos.
+1. Como Carla, toque na aba "Mural" e publique `Troca no sábado?`.
+   **Confira:** aparece com "Carla". Como Bruno, a aba Mural mostra a bolinha com "1" até
+   ele abrir o mural.
+2. Como Ana (organizadora), toque na lixeira do recado e confirme. **Confira:** some para todos.
 
 ### CT-010 · Sair, remover, transferir
-1. Como Nina, toque em "Sair do grupo" e confirme. **Confira:** volta para Meus grupos.
-2. Como Ana, abra Participantes, remova Carla e confirme. **Confira:** Carla some da lista e
+1. Como Nina, na página do grupo, toque em ⋮ ("Opções do grupo"), ao lado do nome do grupo,
+   escolha "Sair do grupo" e confirme. **Confira:** volta para Meus grupos.
+2. Como Ana, abra a aba Turma, remova Carla e confirme. **Confira:** Carla some da lista e
    aparece em "Bloqueados". Como Carla, abra o convite: **confira** que ela não consegue entrar.
 3. Como Ana, libere Carla. Como Carla, entre de novo pelo convite.
 4. Como Ana, transfira a organização para Bruno. **Confira:** Bruno passa a ver os botões
@@ -112,7 +114,7 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 5. Transfira de volta para Ana (como Bruno).
 
 ### CT-012 · Excluir grupo
-1. Como Ana, crie um grupo `Descartável`, abra "Organizar o grupo" e toque em "Excluir o grupo".
+1. Como Ana, crie um grupo `Descartável`, toque na engrenagem "Organizar" e toque em "Excluir o grupo".
 2. Digite um nome diferente. **Confira:** o botão fica desabilitado.
 3. Digite `Descartável` e confirme. **Confira:** volta para Meus grupos sem o grupo.
 
@@ -121,16 +123,16 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisar).
 
 ### CT-040 · Casal e sorteio
-1. Como Ana, abra "Organizar o grupo", depois "Casais que não se tiram", e marque Bruno e
+1. Como Ana, toque na engrenagem "Organizar", depois "Casais que não se tiram", e marque Bruno e
    Carla.
-2. Volte a "Organizar o grupo", toque em "Fazer o sorteio agora" e confirme.
+2. Volte a "Organizar", toque em "Fazer o sorteio agora" e confirme.
 3. **Confira:** aparece "Sorteio número 1 feito" e o botão de avisar no WhatsApp.
 4. Entre como cada um dos quatro e abra a própria porta.
 5. **Confira:** ninguém tirou a si mesmo; Bruno não tirou Carla e Carla não tirou Bruno;
    os quatro nomes tirados são diferentes.
 
 ### CT-043 · A porta guarda o segredo
-1. Como Davi, abra "Minha porta" e, antes de tocar, veja o código-fonte.
+1. Como Davi, abra a aba "Quem tirei" e, antes de tocar, veja o código-fonte.
 2. **Confira:** o nome tirado não está no HTML.
 3. Toque na porta. **Confira:** ela abre e mostra apelido, nome completo e a lista de desejos.
 4. Com o sistema em "reduzir movimento", repita. **Confira:** a porta abre sem animação.
@@ -187,8 +189,8 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 
 ### CT-070 · Administração
 1. Numa janela anônima, abra um convite e denuncie o grupo.
-2. Como `bruno@example.com`, abra `/administracao/denuncias`. **Confira:** 404.
-3. Como `admin@example.com`, abra a mesma página. **Confira:** a denúncia aparece com nome,
+2. Como `bruno@example.com`, abra `/administracao/atendimentos`. **Confira:** 404.
+3. Como `admin@example.com`, abra a mesma página e escolha Denúncias. **Confira:** a denúncia aparece com nome,
    descrição, capa e número de pessoas, e nenhum participante, par ou conversa.
 4. Toque em "Remover capa" e confirme. **Confira:** o grupo volta para a arte padrão.
 
@@ -199,13 +201,31 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 
 ### CT-073 · Menu da conta e navegação
 1. No celular, toque em "Menu". **Confira:** aparecem "Você entrou como {apelido}", Meus
-   grupos, Minha conta, Ajuda e Sair da conta. Como `admin@example.com`, aparece também
-   "Denúncias"; como Bruno, não aparece.
+   grupos, Minha conta, Ajuda e Sair da conta. Como `admin@example.com`, aparecem também
+   "Painel" e "Atendimentos"; como Bruno, não aparecem.
 2. Pelo teclado, abra o menu com Enter e feche com Escape. **Confira:** o foco volta ao
    botão do menu. Toque fora do menu aberto: ele fecha.
 3. Escolha Minha conta. **Confira:** a página abre e o menu já está fechado.
-4. Em Avisos, Minha conta e Denúncias, **confira** o link "Voltar para Meus grupos".
+4. Em Avisos, Minha conta e Atendimentos, **confira** o link "Voltar para Meus grupos".
 5. Como Bruno, abra `/grupos/{id}/organizacao` de um grupo que Ana organiza. **Confira:** 404.
+
+### CT-088 · Abas do grupo e menu novo
+1. No celular, como Carla, abra um grupo aberto. **Confira:** barra no rodapé com Início,
+   Minha lista, Quem tirei (com cadeado), Mural e Turma; Início marcado; nada da página fica
+   escondido atrás da barra ao rolar até o fim. Sem engrenagem para Carla.
+2. Toque em Quem tirei. **Confira:** cadeado e "Abre depois do sorteio", com "Ver a minha lista".
+3. Toque em "Menu". **Confira:** Meus grupos, a lista dos grupos com o atual em negrito,
+   Criar grupo, Entrar com código, Ajuda e Fale conosco. Não aparecem Avisos nem páginas do
+   grupo. "Entrar com código" leva ao campo de código em Meus grupos.
+4. Como Ana, no mesmo grupo. **Confira:** engrenagem "Organizar o grupo" ao lado do nome; o
+   próximo passo do Início é o dela (Convidar ou Fazer o sorteio), e "Escreva a sua lista de
+   desejos" aparece como linha abaixo, se a lista dela estiver vazia. Em Turma, botão "Convidar".
+5. No computador (1280px). **Confira:** barra lateral branca de cima a baixo, com o logo no
+   topo; o cabeçalho verde só à direita dela; título, abas e folha alinhados na mesma linha
+   vertical, a 48px da barra; abas sob o nome do grupo, com sublinhado dourado na ativa.
+   Abaixo de 1100px volta a gaveta com o logo no cabeçalho.
+6. Como Eva (fora do grupo), abra `/grupos/{id}` e `/grupos/{id}/mural`. **Confira:** 404 nos
+   dois, sem o nome do grupo.
 
 ### CT-072 · Tarefa diária protegida
 1. Abra `/api/tarefas/diaria` no navegador. **Confira:** 503 se `CRON_SECRET` não estiver na
@@ -240,7 +260,7 @@ o último caractere de um código válido.
    mensagem: "Denúncia recebida. Obrigado por avisar."
 2. Copie o formulário de denúncia para um código que não existe (pelas ferramentas do
    navegador, troque o campo `codigo` antes de enviar). **Confira:** a mesma mensagem.
-3. Como `admin@example.com`, abra `/administracao/denuncias`. **Confira:** só a denúncia do
+3. Como `admin@example.com`, abra Atendimentos, filtro Denúncias. **Confira:** só a denúncia do
    passo 1 aparece.
 
 ### CT-077 · Cookies de sessão protegidos
@@ -250,18 +270,18 @@ o último caractere de um código válido.
 3. No console, rode `document.cookie`. **Confira:** nenhum cookie `sb-` aparece.
 
 ### CT-078 · Admin rebaixado perde o acesso na hora
-1. Entre como `admin@example.com` e abra `/administracao/denuncias`. **Confira:** a lista
+1. Entre como `admin@example.com` e abra `/administracao`. **Confira:** o Painel
    abre.
 2. Sem sair, peça a quem executa o banco para tirar o `papel` do `app_metadata` desse
    usuário no Supabase Auth.
 3. Recarregue a página. **Confira:** 404 na hora, sem esperar o login vencer; o menu da
-   conta pode ainda mostrar "Denúncias" até o login renovar, mas o link dá 404.
+   conta pode ainda mostrar "Painel" até o login renovar, mas o link dá 404.
 
 ### CT-079 · Par do ano passado sem sinal em grupo pequeno
 1. Num grupo encerrado com sorteio feito, como Ana toque em "Copiar grupo", deixe ligada a
    regra de não repetir o par do ano passado e salve.
 2. Faça entrar no grupo novo só mais duas pessoas do grupo antigo (3 no total).
-3. Como Ana, em "Organizar o grupo", faça o sorteio. **Confira:** aparece só "Sorteio
+3. Como Ana, em "Organizar", faça o sorteio. **Confira:** aparece só "Sorteio
    número 1 feito. Avise a turma para abrir a porta.", sem nenhuma frase dizendo que não deu
    para evitar os pares do ano passado. A dica fixa "Quando dá, o sorteio evita repetir os
    pares do ano passado." pode aparecer: ela é igual em todo grupo copiado.
@@ -284,32 +304,88 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 `20261217000003_cria_mensagens_privadas`.
 
 ### CT-081 · Mensagem com nome
-1. Como Carla, abra o menu, "Mensagens". **Confira:** a frase "As conversas anônimas com o
-   seu amigo secreto abrem depois do sorteio." e a lista com Ana e Bruno, sem a Carla.
+1. Como Carla, toque no balão do topo e no lápis (Nova mensagem). **Confira:** no grupo, a
+   lista com Ana e Bruno, sem a Carla e sem conversa anônima (ainda não houve sorteio).
 2. Toque em Bruno e envie `Vai ter chocolate na troca?`, e depois `Outra pergunta`.
 3. Como Bruno, abra o sino. **Confira:** um aviso só, "Carla te mandou mensagem em <grupo>.";
-   no menu, "Mensagens" com o número 2.
+   no balão do topo, a bolinha com 1 (uma conversa com mensagem nova).
 4. Toque no aviso. **Confira:** as duas mensagens com "Carla" embaixo de cada uma; voltando
-   a "Mensagens", a linha da Carla não tem mais mensagens novas.
+   para Mensagens, a linha da Carla não tem mais mensagens novas.
 5. Como Ana, abra a conversa com Bruno. **Confira:** a conversa da Carla com o Bruno não
    aparece.
 
 ### CT-083 · Bloquear e desbloquear
-1. Como Bruno, na conversa com a Carla, toque em "Bloquear Carla" e confirme. **Confira:**
+1. Como Bruno, na conversa com a Carla, abra o ⋮ do topo, toque em "Bloquear Carla" e confirme. **Confira:**
    "Você bloqueou Carla neste grupo." e o campo de escrever some.
 2. Como Carla, envie outra mensagem ao Bruno. **Confira:** "Não deu para enviar.", sem
    nenhuma palavra sobre bloqueio, e a mensagem não aparece para o Bruno.
-3. Como Bruno, toque em "Desbloquear Carla". Como Carla, envie de novo. **Confira:** chega.
+3. Como Bruno, no ⋮, toque em "Desbloquear Carla" e confirme. Como Carla, envie de novo.
+   **Confira:** chega.
 
 ### CT-084 · Denunciar mensagem com nome
-1. Como Bruno, toque em "Denunciar" numa mensagem da Carla e confirme. **Confira:**
-   "Denúncia recebida."
+1. Como Bruno, toque na bandeira ao lado de uma mensagem da Carla e confirme. **Confira:**
+   o diálogo fecha sem erro e a mensagem continua na conversa.
 2. Como admin, abra Denúncias. **Confira:** tipo "Mensagem com nome", só com o texto e os
    dados do grupo; nem "Carla" nem "Bruno" aparecem.
 
 ### CT-085 · Conversa com quem não é do grupo
 1. Como Carla, troque o final do endereço da conversa pelo id de alguém de fora do grupo, por
    um texto qualquer e pelo próprio id dela. **Confira:** 404 nos três.
+
+### CT-089 · Chat: balão do topo, caixa de mensagens e painel
+Use o grupo sorteado do CT-044 e o grupo do CT-081.
+1. No celular, como Bruno, **confira** o balão ao lado do sino com a bolinha de conversas com
+   mensagem nova. Toque nele. **Confira:** a tela Mensagens com todas as conversas de todos os
+   grupos, da mais recente para a mais antiga: nome (ou "Seu amigo secreto" / "Quem você
+   tirou" com a etiqueta Anônimo), nome do grupo, prévia, hora e o número de novas.
+2. Toque numa conversa. **Confira:** tela cheia, sem o cabeçalho do site: seta de voltar,
+   nome, ⋮ no topo; seus balões à direita, os da outra pessoa à esquerda com a bandeira; o
+   campo de escrever preso no rodapé, com o botão de enviar em ícone. Envie e **confira** que
+   o balão aparece sem recarregar a página.
+3. Como a outra pessoa, responda. Volte ao Bruno e espere até 20 s com a conversa aberta.
+   **Confira:** a resposta aparece sozinha (com leitor de tela, ela é anunciada).
+4. Na tela Mensagens, toque no lápis (Nova mensagem). **Confira:** os grupos abertos, cada um
+   com as conversas anônimas (se há sorteio) e as pessoas do grupo; escolher abre a conversa.
+5. Antes de abrir a porta, **confira** que a conversa anônima com quem a pessoa tirou se chama
+   "Quem você tirou", sem nome. Depois de abrir, ela mostra o nome. Como a pessoa tirada,
+   **confira** que a conversa aparece só como "Seu amigo secreto", sem nome nem apelido de quem
+   escreve, em nenhum lugar da tela nem do código da página.
+6. No computador (1280 px), **confira** a barra "Mensagens" no canto inferior direito, com o
+   contador, sem cobrir botões do fim das páginas. Clique: abre a lista. Clique numa conversa,
+   envie uma mensagem e volte para a lista pela seta, tudo sem sair da página.
+7. Recarregue a página. **Confira:** o painel continua aberto na mesma conversa. Aperte Esc.
+   **Confira:** recolhe e o foco fica na barra. Clique no balão do topo: o painel abre, sem
+   trocar de página.
+8. Com o painel aberto, troque de aba do navegador por um minuto e volte. **Confira** (aba de
+   rede das ferramentas do navegador) que não houve busca enquanto a aba estava escondida, e
+   que com o painel recolhido nenhuma busca acontece.
+9. Saia da conta e abra a página de um convite. **Confira:** nem o balão nem o painel aparecem.
+
+### CT-086 · Ações por ícone
+1. Como Ana, abra Casais, Mural, Convidar, Turma e a folha "Editar desejo".
+   **Confira:** tirar casal e apagar recado são lixeiras, copiar link e gerar código novo são
+   ícones, subir e descer são setas, e as opções de cada pessoa ficam no ⋮. Nenhuma ação é
+   texto sublinhado.
+2. No computador, pare o mouse sobre cada ícone. **Confira:** aparece a dica com o nome da
+   ação. Com leitor de tela, **confira** que o nome é lido (por exemplo "Tirar Bruno e Carla
+   da lista").
+3. Pelo teclado, abra o ⋮ com Enter, navegue com as setas e feche com Escape. **Confira:** o
+   foco volta ao ⋮. Abra uma confirmação e cancele: o foco volta ao ícone que a abriu.
+4. Em qualquer subpágina, **confira** que o voltar ("‹ nome") é uma seta sem sublinhado e
+   que a área de toque tem pelo menos 44px.
+
+### CT-087 · Página não encontrada, Meus grupos e Minha conta
+1. Logada como Ana, abra `/nao-existe` e `/grupos/00000000-0000-0000-0000-000000000000`.
+   **Confira:** um cabeçalho só (o logado, com o seu apelido), a folha branca até o fim da
+   tela e um botão dourado "Meus grupos" com texto legível. Deslogada, `/nao-existe` mostra
+   o cabeçalho público e o botão "Ir para o início".
+2. Em Meus grupos, **confira:** cada grupo é uma linha inteira clicável com seta, nome em
+   destaque e um selo de estado ("Falta sortear", "Esperando o sorteio", "Falta abrir a
+   porta" ou "Sorteio feito"); o rótulo "Código do convite" se lê bem sobre o papel.
+3. Em Minha conta, **confira:** "Salvar" afastado da dica de cima e os botões com a mesma
+   largura (largura total no celular). Em "Excluir minha conta", "Cancelar" fecha a confirmação.
+4. Na Ajuda, no celular, **confira:** perguntas separadas por um fio e nenhuma palavra
+   quebrada com hífen.
 
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de abrir a porta.
@@ -325,6 +401,147 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 ### CT-SEC-127 a 130 · Mensagens com nome no banco
 Rodam em `npm run test:rls` (`tests/rls/mensagens-privadas.test.ts`) e no
 `tests/e2e/mensagens-privadas.spec.ts` (texto cifrado no banco). **Confira:** todos passam.
+
+## Amigos Kids, fatia 1 (spec 0002)
+
+Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migração
+`20261217000010_cria_kids_rodas_criancas_e_responsaveis`. Os números são os da spec 0002.
+
+### 0002 CT-080 · Ligar e desligar
+1. Como Bruno, abra o grupo e o menu. **Confira:** nada de "Amigos Kids"; o endereço
+   `/grupos/<id>/amigos-kids` dá 404.
+2. Como Ana, em "Organizar", toque em "Ligar o Amigos Kids". **Confira:** a seção
+   mostra "Crianças cadastradas" e "Desligar o Amigos Kids".
+3. Como Bruno, abra o sino. **Confira:** "<grupo> agora tem Amigos Kids. Cadastre as
+   crianças da sua casa."; no grupo, o atalho "Amigos Kids" com "0 crianças até agora"; no
+   menu, o item "Amigos Kids".
+4. No fim do roteiro, como Ana, toque em "Desligar o Amigos Kids". **Confira:** o botão só
+   habilita depois de digitar `desligar`; depois, o atalho e o item somem, quem tinha criança
+   recebe o aviso de desligado e a rota volta a dar 404.
+
+### 0002 CT-081 · Cadastrar, editar e tirar
+1. Como Bruno, toque em "Cadastrar uma criança", escreva `Pedro`, idade `7` anos, sem marcar
+   o aceite. **Confira:** o erro aponta a caixa e nada aparece na lista.
+2. Troque a idade para `13`. **Confira:** "O Amigos Kids é para crianças de até 12 anos.".
+   Troque para `24` meses. **Confira:** pede de 0 a 23 meses.
+3. Volte para `7` anos, marque o aceite e cadastre. **Confira:** vai para a ficha "Pedro",
+   com "7 anos" e "Responsável: você".
+4. Em "Editar dados de Pedro", troque para `8` e salve. **Confira:** "Dados salvos.".
+5. Toque em "Tirar Pedro do Amigos Kids" e confirme. **Confira:** volta à lista, sem o Pedro.
+
+### 0002 CT-083 · Quem vê a lista
+1. Como Bruno, cadastre `Lia`, 4 anos. Como Carla, que não tem criança, abra o Amigos Kids.
+   **Confira:** "Lia, 4 anos" e "Responsável: Bruno", sem sobrenome, data ou foto; a linha
+   "Só as pessoas deste grupo veem esta lista. Fora do grupo, ninguém."
+2. Como Carla, abra o endereço da ficha da Lia (copie do Bruno) e o de editar. **Confira:**
+   404 nos dois.
+3. Sem login, abra a página do convite. **Confira:** nenhuma palavra sobre Amigos Kids ou
+   criança, nem no título nem na prévia do WhatsApp.
+4. Como Ana, na lista, toque na lixeira "Tirar Lia" e confirme. **Confira:** a Lia sai da lista.
+
+### 0002 CT-087 · Saída do responsável
+1. Como Bruno, cadastre `Caio`, 9 anos. Como Ana, remova o Bruno do grupo. **Confira:** o
+   Caio some da lista do Amigos Kids.
+2. Como Carla, cadastre `Theo`, 8 meses, e abra "Minha conta". **Confira:** a seção de
+   excluir conta diz que Theo sai junto.
+
+### 0002 CT-SEC-131 e 132 · Amigos Kids no banco
+Rodam em `npm run test:rls` (`tests/rls/kids.test.ts`) e em
+`tests/e2e/amigos-kids.spec.ts`. **Confira:** todos passam.
+
+## Administração e Fale conosco (spec 0003, fatias 1 e 1b)
+
+Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, use também
+`bruno@example.com` e `carla@example.com`. Os casos automáticos estão em
+`tests/e2e/administracao.spec.ts`, `tests/rls/administracao.test.ts` e
+`tests/unit/administracao.test.ts`.
+
+### 0003 CT-210 · Só administrador entra
+1. Sem login, abra `/administracao`. **Confira:** vai para `/entrar`.
+2. Como Bruno, abra `/administracao`, `/administracao/usuarios`, `/administracao/equipe` e
+   `/administracao/atendimentos`. **Confira:** 404 em todas.
+3. Abra `/administracao/denuncias` como `admin@example.com`. **Confira:** cai em
+   Atendimentos, filtro Denúncias e abertos.
+
+### 0003 CT-211 · Achar uma pessoa
+1. Como `admin@example.com`, abra Usuários. Digite o e-mail exato da Carla, sem motivo, e
+   toque em "Abrir a ficha". **Confira:** o campo de motivo é exigido.
+2. Escolha um motivo e repita. **Confira:** a ficha abre com apelido, datas, grupos (só
+   nome e quantas pessoas) e medidas; a URL tem só o id, nunca o e-mail.
+3. Digite parte do e-mail (`carla@`). **Confira:** "Ninguém com esse e-mail.", sem lista
+   de parecidos. Digite só `Carla`. **Confira:** "Não buscamos por nome."
+4. Abra Auditoria. **Confira:** as duas consultas aparecem com o motivo.
+5. **Confira:** a ficha não mostra quem a Carla tirou, quem tirou a Carla, desejos nem
+   mensagens.
+
+### 0003 CT-212 · Restringir
+1. Na ficha da Carla, toque no ⋮ ao lado do nome ("Medidas para Carla"). **Confira:** as
+   opções Restringir, Suspender, Encerrar as sessões e, por último em vermelho, Banir.
+   Escolha "Restringir", categoria Spam, 7 dias, escreva o motivo e confirme no diálogo.
+2. Como Carla, **confira** a faixa no topo com a data de volta. Tente publicar no mural e
+   mandar mensagem com nome. **Confira:** a frase "Seu envio está pausado até ...".
+3. **Confira:** a Carla ainda abre a porta, lê a lista de quem tirou e as mensagens.
+4. Como admin, no ⋮ da medida, escolha "Desfazer a medida" e confirme com motivo. **Confira:** a faixa some para a Carla.
+
+### 0003 CT-213 · Suspender
+1. Pelo ⋮, suspenda a Carla por 30 dias. **Confira:** Carla cai em `/conta-suspensa` em qualquer
+   página, com a data, o motivo em categoria e o caminho para Fale conosco.
+2. Em `/conta-suspensa`, toque em "Baixar meus dados". **Confira:** o JSON baixa.
+3. Como Ana, **confira** que o grupo sorteado segue igual: a porta de quem tirou a Carla
+   ainda abre.
+4. Desfaça a suspensão. **Confira:** a Carla volta a usar tudo.
+
+### 0003 CT-214 · Banir e desfazer
+1. Use uma conta de teste que esteja num grupo sem sorteio. Pelo ⋮, escolha Banir, digite
+   o apelido e o motivo.
+2. **Confira:** a pessoa sai dos grupos abertos, a sessão cai na próxima página e o login de
+   novo com a mesma conta vai para `/entrar/nao-deu-certo`.
+3. Desfaça o banimento em menos de 30 dias. **Confira:** a pessoa entra de novo (os grupos
+   não voltam; ela entra pelo convite).
+
+### 0003 CT-215 · Encerrar sessões
+1. Com a Carla logada em duas janelas, escolha "Encerrar as sessões" no ⋮ da ficha.
+2. Na janela da Carla, navegue. **Confira:** vai para `/entrar`, sem erro.
+
+### 0003 CT-220 · Equipe
+1. Como `admin@example.com`, abra Equipe e dê o papel ao Bruno com motivo. **Confira:** o
+   Bruno vê o Painel; Bruno não vê Equipe (404).
+2. Como Bruno, tente aplicar medida no admin. **Confira:** recusa.
+3. Como dono, no ⋮ da linha do Bruno, escolha "Tirar o papel" e confirme com motivo. **Confira:** a próxima página do Bruno em
+   `/administracao` dá 404.
+4. Dê o papel a 3 pessoas e tente a quarta. **Confira:** "A equipe já tem 3 pessoas".
+
+### 0003 CT-221 · Nada de par nem de autor na rede
+1. Com as ferramentas do navegador abertas na aba Rede, percorra Painel, Usuários, uma
+   ficha, Atendimentos e Auditoria.
+2. **Confira:** nenhuma resposta contém `quem_tira_id`, `quem_recebe_id`, `presenteado_id`,
+   `denunciante_id` ou e-mail de terceiros (fora do e-mail que o próprio admin consultou).
+
+### 0003 CT-230 · Fale conosco sem login
+1. Numa janela anônima, abra Fale conosco pelo rodapé. **Confira:** só os assuntos Conta e
+   LGPD, com campo de e-mail.
+2. Escolha LGPD, "Excluir meus dados", digite um e-mail e envie. **Confira:**
+   "Atendimento nº ..." com o número.
+3. Envie mais 3 vezes na mesma hora. **Confira:** a quarta é recusada pelo limite.
+
+### 0003 CT-231 · Fale conosco logada e resposta
+1. Como Bruno, abra Fale conosco pelo menu (ao lado de Ajuda). **Confira:** os quatro
+   assuntos e nenhum campo de e-mail.
+2. Escolha "Outro" e envie um texto.
+3. Como admin, abra Atendimentos, filtro Outro. Abra o atendimento, responda.
+   **Confira:** o Bruno recebe o aviso e vê a resposta.
+4. Abra o atendimento LGPD do CT-230. **Confira:** o prazo de 15 dias aparece em destaque
+   quando faltam 3 dias ou menos; o e-mail só aparece depois de "Ver o e-mail para responder", com motivo,
+   e a Auditoria registra.
+
+### 0003 CT-232 · Botão de denunciar
+1. Como Bruno, no mural, toque na bandeira ao lado de um recado. **Confira:** o nome
+   acessível é "Denunciar recado" e o alvo do toque tem 44 px.
+2. Escolha "Golpe ou spam" e envie. **Confira:** "Recebemos. Obrigado por avisar."
+3. Repita na página do grupo, num apelido em Participantes, na capa (foto) e num desejo da
+   pessoa que o Bruno tirou, na porta.
+4. Como admin, abra Atendimentos, filtro Denúncias. **Confira:** as denúncias aparecem;
+   a do desejo mostra só o texto do desejo, sem dona nem quem denunciou.
 
 ## Acessibilidade e desempenho (a cada release)
 

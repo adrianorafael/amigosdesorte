@@ -1,19 +1,21 @@
 import type { Metadata } from 'next';
-import Link from '@/components/link';
+import { NaoEncontrada as Miolo } from '@/components/nao-encontrada';
 import { PaginaInstitucional } from '@/components/pagina-institucional';
-import { rota } from '@/lib/rotas';
+import { lerSessao } from '@/lib/acesso';
+import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 
 export const metadata: Metadata = { title: 'Página não encontrada', robots: { index: false } };
 
-/** 404 único do site. O convite inexistente e o revogado caem aqui, com a mesma frase (RN-10). */
-export default function NaoEncontrada() {
+/**
+ * 404 do site para endereço que não existe. O convite inexistente e o revogado caem aqui, com a
+ * mesma frase (RN-10). Com sessão, mostra o cabeçalho logado no lugar do público. O `notFound()`
+ * das páginas logadas cai em `app/(logado)/not-found.tsx`, dentro do layout logado.
+ */
+export default async function NaoEncontrada() {
+  const logado = await dadosDoCabecalho(await lerSessao());
   return (
-    <PaginaInstitucional titulo="Essa porta não abre" chamada="Não achamos esta página.">
-      <p>Se você veio por um convite, o código pode estar errado ou já ter sido trocado. Peça o link de novo para quem organiza o grupo.</p>
-      <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <Link className="btn btn-green" href={rota.inicio()}>Ir para o início</Link>
-        <Link className="btn btn-outline" href={rota.grupos()}>Meus grupos</Link>
-      </p>
+    <PaginaInstitucional titulo="Essa porta não abre" chamada="Não achamos esta página." logado={logado}>
+      <Miolo logada={Boolean(logado)} />
     </PaginaInstitucional>
   );
 }

@@ -40,13 +40,13 @@ export function FormExcluirConta({ grupos }: { grupos: GrupoQueOrganizo[] }) {
         <label className="label" htmlFor="confirmacao-conta">Para confirmar, digite EXCLUIR</label>
         <input id="confirmacao-conta" name="confirmacao" className="input" autoComplete="off" value={digitado} onChange={(e) => setDigitado(e.target.value)} />
       </div>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div className="acoes-form">
+        <button type="button" className="btn btn-outline" onClick={() => setAberto(false)}>Cancelar</button>
         {pode ? (
           <BotaoEnviar className="btn btn-red" enviando="Excluindo">Excluir para sempre</BotaoEnviar>
         ) : (
           <button type="button" className="btn btn-red" disabled aria-disabled>Excluir para sempre</button>
         )}
-        <button type="button" className="btn btn-outline" onClick={() => setAberto(false)}>Voltar</button>
       </div>
     </form>
   );

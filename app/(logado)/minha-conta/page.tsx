@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { exigirSessao, lerPerfil } from '@/lib/acesso';
 import { gruposQueOrganizo } from '@/lib/dados/conta';
+import { criancasQueSaemComAConta } from '@/lib/dados/kids';
 import { FormConta } from '@/components/form-conta';
 import { FormExcluirConta } from '@/components/form-excluir-conta';
 import { BotaoEnviar } from '@/components/botao-enviar';
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: 'Minha conta' };
 
 export default async function MinhaConta() {
   const sessao = await exigirSessao();
-  const [perfil, organizo] = await Promise.all([lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId)]);
+  const [perfil, organizo, criancasQueSaem] = await Promise.all([lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId), criancasQueSaemComAConta(sessao.usuarioId)]);
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
@@ -21,7 +22,7 @@ export default async function MinhaConta() {
         <h1 className="slab h2">Minha conta</h1>
         {sessao.email && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
       </div>
-      <div className="sheet">
+      <div className="sheet tela-conta">
         <div className="wrap miolo secoes">
           <section aria-labelledby="t-dados">
             <h2 className="slab h3" id="t-dados">Seu perfil</h2>
@@ -45,7 +46,7 @@ export default async function MinhaConta() {
           {sessao.papel === 'admin' && (
             <section aria-labelledby="t-admin">
               <h2 className="slab h3" id="t-admin">Administração</h2>
-              <p><Link className="link" href={rota.denuncias()}>Abrir as denúncias</Link></p>
+              <p><Link className="link" href={rota.painelAdmin()}>Abrir o painel da administração</Link></p>
             </section>
           )}
 
@@ -55,6 +56,12 @@ export default async function MinhaConta() {
               Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os recados que você deixou no mural ficam, sem o seu nome.
               {organizo.length > 0 && ' Nos grupos que você organiza, escolha quem assume; se ninguém assumir, o grupo é excluído.'}
             </p>
+            {criancasQueSaem.length > 0 && (
+              <p>
+                No Amigos Kids, estas crianças saem junto, porque só você cuida delas:{' '}
+                {criancasQueSaem.map((c) => `${c.nome} (${c.grupo})`).join(', ')}.
+              </p>
+            )}
             <p>Cópias de segurança do site podem guardar esses dados por até {PRAZO_DO_BACKUP}, e depois são apagadas. Veja a <Link className="link" href={rota.privacidade()}>Política de privacidade</Link>.</p>
             <FormExcluirConta grupos={organizo} />
           </section>

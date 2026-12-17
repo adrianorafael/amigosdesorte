@@ -17,6 +17,7 @@ export function BotaoDeAcao<E extends Estado>({
   confirmar,
   sucesso,
   digitarParaConfirmar,
+  icone,
 }: {
   acao: (estado: E | null, dados: FormData) => Promise<E>;
   campos: Record<string, string>;
@@ -26,6 +27,8 @@ export function BotaoDeAcao<E extends Estado>({
   confirmar?: { texto: React.ReactNode; botao: string; className?: string };
   sucesso?: React.ReactNode;
   digitarParaConfirmar?: { rotulo: string; esperado: string };
+  /** Ícone decorativo antes do rótulo, para ação secundária com texto (classe btn-com-icone). */
+  icone?: React.ReactNode;
 }) {
   const [estado, executar] = useActionState<E | null, FormData>(acao, null);
   const [aberto, setAberto] = useState(false);
@@ -40,7 +43,7 @@ export function BotaoDeAcao<E extends Estado>({
   if (confirmar && !aberto) {
     return (
       <div>
-        <button type="button" className={className} onClick={() => setAberto(true)}>{rotulo}</button>
+        <button type="button" className={className} onClick={() => setAberto(true)}>{icone}{rotulo}</button>
         {mensagem}
       </div>
     );
@@ -67,7 +70,7 @@ export function BotaoDeAcao<E extends Estado>({
           </div>
         </div>
       )}
-      {!confirmar && <BotaoEnviar className={className} enviando={enviando}>{rotulo}</BotaoEnviar>}
+      {!confirmar && <BotaoEnviar className={className} enviando={enviando}>{icone}{rotulo}</BotaoEnviar>}
       {mensagem}
     </form>
   );
