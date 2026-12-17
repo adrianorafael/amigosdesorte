@@ -1098,8 +1098,11 @@ main.pagina > .faixa-restricao { width: 100%; }
 .convite-avisos-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .convite-avisos-acoes .btn { flex: 1 1 auto; }
 .convite-avisos :focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
+.convite-avisos-fundo { position: fixed; inset: 0; z-index: 34; background: rgb(0 0 0 / .5); animation: convite-avisos-fundo .2s ease both; }
+@keyframes convite-avisos-fundo { from { opacity: 0; } }
+html:has(.convite-avisos-fundo) { overflow: hidden; }
 @keyframes convite-avisos-entra { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .convite-avisos { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .convite-avisos, .convite-avisos-fundo { animation: none; } }
 @media (min-width: 900px) {
   .convite-avisos { left: auto; right: max(24px, calc((100vw - 1080px) / 2)); top: 72px; margin: 0; width: 400px; }
   .convite-avisos-acoes .btn { flex: 0 0 auto; }

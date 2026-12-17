@@ -233,10 +233,10 @@ Pré-requisito: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` no amb
 Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não anônima).
 1. Como Eva, entre no site. **Confira:** o cartão "Avisos no navegador" aparece no topo, logo
    abaixo do cabeçalho, com "Ligar avisos no navegador" e "Agora não", sem cobrir o menu, o
-   sino nem a conta; o navegador ainda não perguntou nada.
+   sino nem a conta; o resto da tela fica escurecido; o navegador ainda não perguntou nada.
 2. Sem responder, feche a aba e abra o site de novo. **Confira:** o cartão volta.
-3. Toque em "Agora não", recarregue e abra Mensagens. **Confira:** o cartão não volta neste
-   aparelho.
+3. Toque em "Agora não". **Confira:** o cartão e o fundo escuro somem juntos. Recarregue e
+   abra Mensagens: o cartão não volta neste aparelho.
 
 ### CT-091 · Avisos no navegador: ligar, receber e desligar
 1. Como Carla, toque em "Ligar avisos no navegador" e aceite no navegador. **Confira:**

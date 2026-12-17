@@ -68,7 +68,10 @@ export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
 
   const fechar = <button type="button" className="btn btn-outline btn-small" onClick={() => setFase(null)}>Fechar</button>;
 
+  // Fundo escuro de modal: destaca o convite e sai junto com ele. Toque no fundo não responde.
   return (
+    <>
+    <div className="convite-avisos-fundo" aria-hidden="true" />
     <section className="convite-avisos" aria-labelledby="convite-avisos-titulo" data-fase={fase}>
       <span className="convite-avisos-icone"><IconeSino /></span>
       <div className="convite-avisos-texto" aria-live="polite">
@@ -114,5 +117,6 @@ export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
         )}
       </div>
     </section>
+    </>
   );
 }

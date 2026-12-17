@@ -18,6 +18,8 @@ test('CT-090: o convite aparece ao abrir o site até a pessoa responder', async 
   await p.evaluate(() => localStorage.removeItem('amigos:avisos-no-navegador:dispensado'));
   await p.reload();
   await expect(p.getByRole('heading', { name: 'Avisos no navegador' })).toBeVisible({ timeout: 10_000 });
+  // O resto da tela fica escurecido enquanto o convite está aberto.
+  await expect(p.locator('.convite-avisos-fundo')).toBeVisible();
   // Sem resposta, ele volta na próxima vez que o site abre.
   await p.goto('/ajuda');
   await p.goto('/grupos');
@@ -28,6 +30,7 @@ test('CT-090: o convite aparece ao abrir o site até a pessoa responder', async 
 
   await p.getByRole('button', { name: 'Agora não' }).click();
   await expect(p.locator(CONVITE)).toHaveCount(0);
+  await expect(p.locator('.convite-avisos-fundo')).toHaveCount(0);
   await p.reload();
   await p.waitForTimeout(1500);
   await expect(p.locator(CONVITE)).toHaveCount(0);
