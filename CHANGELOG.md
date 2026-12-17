@@ -323,6 +323,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Convite sem login (`/convite/{codigo}`): o topo perde o "Entrar" (fica "Como funciona" e
+  "Ajuda"). O botão dourado passa a ser "Entrar com email", com envelope, e a entrada pelo
+  celular vira "Entrar com número de telefone", verde com texto e ícone brancos, à direita do
+  dourado e com a mesma altura (no celular estreito, um embaixo do outro). O verde é o do
+  WhatsApp escurecido (#168040), para o texto branco ter contraste de 5:1. Logada, o botão
+  continua "Entrar no grupo".
 - Início do grupo: no Resumo, a linha "Turma" virou atalho para a aba Turma, com a seta.
 
 - Chat sem tela própria: tudo acontece na janela do balão (painel do canto no computador, tela

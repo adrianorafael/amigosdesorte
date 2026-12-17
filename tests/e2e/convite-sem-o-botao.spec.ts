@@ -1,6 +1,6 @@
 /**
  * RN-11: quem abre o link do convite e faz login por outro caminho (o "Entrar" do topo, ou o
- * Google direto), sem tocar em "Entrar no grupo", ainda entra no grupo depois do cadastro e
+ * Google direto), sem tocar em "Entrar com email", ainda entra no grupo depois do cadastro e
  * do celular. Conta e grupo montados direto no Supabase local.
  */
 import { readFileSync } from 'node:fs';
@@ -43,11 +43,13 @@ test.afterAll(async () => {
   await sql.end();
 });
 
-test('abre o convite, entra pelo login sem tocar em "Entrar no grupo", e o grupo aparece depois do cadastro e do celular', async ({ browser }) => {
+test('abre o convite, entra pelo login sem tocar em "Entrar com email", e o grupo aparece depois do cadastro e do celular', async ({ browser }) => {
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
   await p.goto(`/convite/${codigo}`);
-  await expect(p.getByRole('button', { name: 'Entrar no grupo' })).toBeVisible();
+  await expect(p.getByRole('button', { name: 'Entrar com email' })).toBeVisible();
+  // O topo do convite não repete o "Entrar": as entradas ficam no corpo.
+  await expect(p.locator('header').first().getByRole('link', { name: 'Entrar', exact: true })).toHaveCount(0);
 
   // Vai para o login por fora do botão do convite.
   await p.goto('/entrar-de-teste');

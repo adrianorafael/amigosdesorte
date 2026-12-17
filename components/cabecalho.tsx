@@ -21,8 +21,9 @@ export type Logado = {
  * Entrar com código, Ajuda e Fale conosco) e o logo; à direita conversas, avisos (só ícones) e
  * o apelido, que abre a conta. O menu é a mesma gaveta retrátil no celular e no computador.
  * Deslogado: Como funciona, Ajuda e Entrar. O item atual sai da rota (aria-current).
+ * `semEntrar`: a página já oferece as entradas no corpo (o convite), e o topo não repete.
  */
-export function Cabecalho({ logado }: { logado?: Logado | null }) {
+export function Cabecalho({ logado, semEntrar = false }: { logado?: Logado | null; semEntrar?: boolean }) {
   const n = logado?.naoLidos ?? 0;
   return (
     <header className={`wrap topbar${logado ? ' logada' : ''}`} style={{ viewTransitionName: 'site-header' }}>
@@ -44,7 +45,7 @@ export function Cabecalho({ logado }: { logado?: Logado | null }) {
             <LinkDoCabecalho href={rota.comoFunciona()}>Como funciona</LinkDoCabecalho>
             <LinkDoCabecalho href={rota.ajuda()}>Ajuda</LinkDoCabecalho>
           </span>
-          <Link href={rota.entrar()}>Entrar</Link>
+          {!semEntrar && <Link href={rota.entrar()}>Entrar</Link>}
         </nav>
       )}
     </header>

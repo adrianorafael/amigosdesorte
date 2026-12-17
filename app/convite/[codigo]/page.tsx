@@ -8,7 +8,7 @@ import { lerSessao, lerMembro } from '@/lib/acesso';
 import { Cabecalho } from '@/components/cabecalho';
 import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Lembrete } from '@/components/lembrete';
-import { IconeCadeado } from '@/components/icones';
+import { IconeCadeado, IconeCelular } from '@/components/icones';
 import { DenunciarGrupo } from '@/components/denunciar-grupo';
 import { FormEntrarNoGrupo } from '@/components/form-entrar-no-grupo';
 import { rota } from '@/lib/rotas';
@@ -66,9 +66,17 @@ export default async function Convite({ params }: Props) {
   const ocupados = Math.round((Math.min(grupo.totalMembros, grupo.limite) / grupo.limite) * quadrinhos);
   const fundoFoto = grupo.temFoto ? { backgroundImage: `url(${JSON.stringify(rota.capaDoConvite(codigo))})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined;
 
+  const celular = !sessao && grupo.entrarPeloCelular;
+  const botaoDoCelular = (
+    <Link className="btn btn-whatsapp" href={rota.entrarPeloCelular(codigo)}>
+      <IconeCelular />
+      Entrar com número de telefone
+    </Link>
+  );
+
   return (
     <div className="tela-convite">
-      <Cabecalho logado={await dadosDoCabecalho(sessao)} />
+      <Cabecalho logado={await dadosDoCabecalho(sessao)} semEntrar />
       <main id="conteudo">
         <section className="wrap split">
           <div className={`capa ${grupo.temFoto ? '' : `art-${grupo.capaArte}`}`} style={fundoFoto} aria-hidden="true">
@@ -84,13 +92,22 @@ export default async function Convite({ params }: Props) {
               <p><b>{grupo.totalMembros}</b>de {grupo.limite} participantes</p>
             </div>
             <div className="cta">
-              {aviso ? <p className="alerta" role="status">{aviso}</p> : <FormEntrarNoGrupo codigo={codigo} />}
-              {/* Spec 0004, RF-236: só sem login e com a opção ligada. Também com o grupo sorteado ou cheio, para quem já está nele voltar com o PIN. */}
-              {!sessao && grupo.entrarPeloCelular && (
-                <p className="entrar-celular">
-                  {aviso ? <span>Já está no grupo pelo celular?</span> : null}
-                  <Link className="btn btn-ghost" href={rota.entrarPeloCelular(codigo)}>Entrar com o celular</Link>
-                </p>
+              {/* Spec 0004, RF-236: o celular só aparece sem login e com a opção ligada. Também com o grupo sorteado ou cheio, para quem já está nele voltar com o PIN. */}
+              {aviso ? (
+                <>
+                  <p className="alerta" role="status">{aviso}</p>
+                  {celular && (
+                    <p className="entrar-celular">
+                      <span>Já está no grupo pelo celular?</span>
+                      {botaoDoCelular}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className={`entradas${celular ? ' duas' : ''}`}>
+                  <FormEntrarNoGrupo codigo={codigo} comEmail={!sessao} />
+                  {celular && botaoDoCelular}
+                </div>
               )}
             </div>
           </div>

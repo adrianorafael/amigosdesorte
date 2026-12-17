@@ -45,7 +45,8 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
    abre normalmente.
 
 ### CT-001 · Entrar pelo convite sem conta
-1. Na janela anônima do CT-006, toque em "Entrar no grupo".
+1. Na janela anônima do CT-006, toque em "Entrar com email" (botão dourado, com envelope).
+   **Confira:** o topo do convite não tem "Entrar", só "Como funciona" e "Ajuda".
 2. **Confira:** vai para `/entrar`, com os botões Google, Facebook e Microsoft.
 3. Abra `/entrar-de-teste` e entre como `novo@example.com`.
 4. **Confira:** cai em "Concluir cadastro". Preencha nome `Nina Souza`, apelido `Nina`,
@@ -461,8 +462,9 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    justificado, no celular e no computador.
 3. No rodapé de qualquer página pública, **confira:** os links sem sublinhado, que só
    aparece com o mouse em cima ou no foco do teclado.
-4. Abra o convite de um grupo aberto no celular. **Confira:** "Entrar no grupo" dourado, de
-   largura total, preso ao pé da tela enquanto o topo verde aparece; os passos com número
+4. Abra o convite de um grupo aberto no celular, sem login. **Confira:** "Entrar com email"
+   dourado, de largura total (com a entrada pelo celular ligada, "Entrar com número de telefone"
+   verde logo abaixo), preso ao pé da tela enquanto o topo verde aparece; os passos com número
    em círculo; "Denunciar este grupo" como botão pequeno com bandeira; e "Conhecer o Amigos
    de Sorte" no rodapé, sem sublinhado.
 5. Em Entrar, **confira:** "‹ Voltar" com seta. Em Concluir cadastro, **confira:** a barra
@@ -847,14 +849,17 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
    continua guardada em Organizar.
 
 ### 0004 CT-223 · Onde a entrada pelo celular aparece
-1. Sem login, abra o convite de um grupo com a opção desligada. **Confira:** só "Entrar no
-   grupo"; `/convite/{codigo}/celular` dá página não encontrada.
+1. Sem login, abra o convite de um grupo com a opção desligada. **Confira:** só "Entrar com
+   email"; `/convite/{codigo}/celular` dá página não encontrada.
 2. Abra a página inicial e `/entrar`. **Confira:** nenhuma das duas oferece o celular.
-3. Abra o convite do grupo da Ana (opção ligada), sem login. **Confira:** "Entrar com o
-   celular" abaixo de "Entrar no grupo". Logada, a opção some.
+3. Abra o convite do grupo da Ana (opção ligada), sem login. **Confira:** no computador,
+   "Entrar com email" (dourado, envelope) à esquerda e "Entrar com número de telefone" (verde,
+   texto e celular brancos) à direita, na mesma linha e com a mesma altura; no celular
+   estreito, um embaixo do outro, cada um de largura total. Logada, a opção some e o botão
+   volta a ser "Entrar no grupo".
 
 ### 0004 CT-224 · Primeiro acesso
-1. Numa janela anônima no celular, abra o convite e toque em "Entrar com o celular".
+1. Numa janela anônima no celular, abra o convite e toque em "Entrar com número de telefone".
    **Confira:** o teclado numérico e a máscara enquanto digita; 0 no começo não entra.
 2. Digite um número da lista. **Confira:** "Falta pouco", com o número e "Trocar".
 3. Tente o PIN 123456 e envie sem aceitar os Termos. **Confira:** "Esse PIN é fácil de
@@ -869,7 +874,7 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 2. Digite um número com 8 depois do DDD. **Confira:** "Celular começa com 9 depois do DDD."
 
 ### 0004 CT-226 · Segundo acesso em outro navegador
-1. Em outro navegador, convite, "Entrar com o celular", o número da Bia. **Confira:** "Digite
+1. Em outro navegador, convite, "Entrar com número de telefone", o número da Bia. **Confira:** "Digite
    o seu PIN" e "Esqueci meu PIN", que mostra "Peça para quem organiza o grupo zerar o seu PIN."
 2. PIN errado. **Confira:** "Não deu para entrar com esse celular e PIN."
 3. PIN certo. **Confira:** o grupo da Bia; Minha conta diz "Você entra pelo celular" com o
@@ -1193,9 +1198,9 @@ Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu ·
 4. Envie um arquivo com uma palavra no meio (ex.: "Tia" antes de um número na linha 2).
    **Confira:** o arquivo é recusado com "Confira a linha 2." e nenhuma linha muda.
 
-### CT-254 · Convite sem tocar em "Entrar no grupo"
-1. Numa janela anônima, abra o link de um convite. Não toque em "Entrar no grupo": use o
-   "Entrar" do topo e entre com uma conta Google nova.
+### CT-254 · Convite sem tocar em "Entrar com email"
+1. Numa janela anônima, abra o link de um convite. Não toque em "Entrar com email": digite
+   `/entrar` na barra de endereço e entre com uma conta Google nova.
 2. Conclua o cadastro. **Confira:** o botão diz "Concluir e entrar no grupo".
 3. Informe o celular. **Confira:** a pessoa cai dentro do grupo, e o grupo aparece em Meus grupos.
 

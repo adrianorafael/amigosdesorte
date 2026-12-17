@@ -70,7 +70,7 @@ Opcional por grupo (`grupos.entrar_pelo_celular`). Quem organiza cuida da lista 
 Só Brasil: o número é guardado com 11 dígitos, validado em `lib/celular.ts` e de novo no
 `check` do banco.
 
-1. Sem login, no convite de um grupo com a opção ligada, "Entrar com o celular" leva a
+1. Sem login, no convite de um grupo com a opção ligada, "Entrar com número de telefone" leva a
    `/convite/{codigo}/celular`. Sem a opção, a rota dá 404; a página inicial e `/entrar`
    nunca oferecem o celular.
 2. `informarCelular` (`actions/entrar-pelo-celular.ts`) confere o formato, o limite por IP

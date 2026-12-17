@@ -166,12 +166,12 @@ test('CT-223: sem a opção ligada, o convite não mostra a entrada pelo celular
   const g = await novoGrupo(`Celular E2E desligado ${sufixo}`, false);
   const p = await semLogin(browser);
   await p.goto(`/convite/${g.codigo}`);
-  await expect(p.getByRole('button', { name: /Entrar no grupo/ })).toBeVisible();
-  await expect(p.getByText('Entrar com o celular')).toHaveCount(0);
+  await expect(p.getByRole('button', { name: 'Entrar com email' })).toBeVisible();
+  await expect(p.getByText('Entrar com número de telefone')).toHaveCount(0);
   expect((await p.goto(`/convite/${g.codigo}/celular`))?.status()).toBe(404);
   for (const caminho of ['/', '/entrar']) {
     await p.goto(caminho);
-    await expect(p.getByText('Entrar com o celular')).toHaveCount(0);
+    await expect(p.getByText('Entrar com número de telefone')).toHaveCount(0);
   }
   await p.context().close();
 });
@@ -186,7 +186,7 @@ async function tentarPin(p: Page, pin: string) {
 
 async function digitarNumero(p: Page, n: string) {
   await p.goto(`/convite/${codigo}`);
-  await p.getByRole('link', { name: 'Entrar com o celular' }).click();
+  await p.getByRole('link', { name: 'Entrar com número de telefone' }).click();
   await p.waitForURL(`/convite/${codigo}/celular`);
   await p.getByLabel('Seu celular').fill(n);
   await expect(p.getByLabel('Seu celular')).toHaveValue(formatar(n));

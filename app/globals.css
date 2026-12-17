@@ -1198,6 +1198,8 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-celular .lembrete-pin { margin-top: 8px; text-align: center; font-size: 16px; color: var(--ink); }
 .tela-celular .sheet .btn-link { width: auto; margin-top: 0; }
 .tela-convite .entrar-celular { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; color: var(--g-text); }
+.tela-convite .entrar-celular .btn { width: 100%; }
+@media (min-width: 600px) { .tela-convite .entrar-celular .btn { width: auto; } }
 
 /* Spec 0004: o celular da conta completa e "Este número ainda é seu?". */
 .tela-cadastro .ainda-e-seu h2 { margin-bottom: 8px; }
@@ -1370,11 +1372,22 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .institucional .passos-acao { margin-top: 24px; }
 @media (min-width: 600px) { .institucional .passos-acao { display: inline-flex; min-width: 240px; } }
 
-/* Convite: "Entrar no grupo" de largura total; no celular fica preso no rodapé enquanto o topo aparece. */
+/* Convite: as entradas de largura total; no celular ficam presas no rodapé enquanto o topo aparece.
+   Com o celular ligado, "Entrar com email" e "Entrar com número de telefone" ficam lado a lado
+   e com a mesma altura a partir de 600px; abaixo disso, empilham. */
 .tela-convite .cta form .btn { display: flex; width: 100%; }
+.tela-convite .entradas { display: grid; gap: 10px; }
+.tela-convite .entradas form { display: flex; flex-direction: column; }
+.tela-convite .entradas .btn { display: flex; width: 100%; padding: 8px 18px; line-height: 1.25; }
+.tela-convite .entradas form .btn { flex: 1; }
+@media (min-width: 600px) { .tela-convite .entradas.duas { grid-template-columns: 1fr 1fr; align-items: stretch; } }
 @media (max-width: 899px) {
-  .tela-convite .cta form { position: sticky; bottom: 0; z-index: 5; margin: 0 -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: var(--g); }
+  .tela-convite .entradas { position: sticky; bottom: 0; z-index: 5; margin: 0 -22px; padding: 12px 22px calc(12px + env(safe-area-inset-bottom)); background: var(--g); }
 }
+/* Verde do WhatsApp escurecido (#168040) para o texto branco passar de 4.5:1 (5.0:1). */
+.btn-whatsapp { background: #168040; color: #fff; }
+.btn-whatsapp:hover { background: #136c36; }
+.btn-whatsapp svg, .btn .icone-branco { color: #fff; flex: 0 0 auto; }
 .tela-convite .sheet .passos { margin-top: 4px; }
 .tela-convite .sheet .passos p { color: var(--ink-2); }
 .denunciar-convite { margin-top: 24px; }

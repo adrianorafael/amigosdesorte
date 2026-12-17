@@ -105,3 +105,10 @@ export const IconeSair = ({ className }: P) => (
     <path d="M9 4H5a1.5 1.5 0 00-1.5 1.5v11A1.5 1.5 0 005 18h4M14 7l4 4-4 4M18 11H8.5" />
   </svg>
 );
+/** Celular em pé: entrar pelo número de telefone. */
+export const IconeCelular = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <rect x="6" y="2.5" width="10" height="17" rx="2" />
+    <path d="M10 16.5h2" />
+  </svg>
+);
