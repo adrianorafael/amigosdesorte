@@ -7,6 +7,22 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Amigos Kids, fatia 4, lista de desejos da criança (spec 0002, RF-091, RN-64): na página da
+  criança, o responsável abre "Escrever a lista de Alice" (`/grupos/[id]/amigos-kids/[criancaId]/lista-de-desejos`)
+  e mantém até 20 desejos, com os mesmos campos e a mesma folha da lista dos adultos
+  (`ListaDeDesejos` e `FormDesejo` recebem as ações e os textos; o esquema do desejo foi para
+  `lib/esquemas/desejo.ts`). A ajuda diz "Vale tamanho de roupa, personagem preferido, o que
+  Alice já tem. Não escreva endereço nem dado de saúde." Só os responsáveis aceitos veem a
+  lista e, depois do sorteio das crianças, os responsáveis de quem a tirou; nem quem organiza,
+  nem o resto do grupo, nem convite pendente. A leitura para quem tirou fica pronta em
+  `listaDaCriancaSorteada` (`lib/dados/kids-desejos.ts`, pela RLS) para a página da criança
+  sorteada. Ações em `actions/kids-desejos.ts` (`salvarDesejoKids`, até 120 por hora;
+  `apagarDesejoKids`; `reordenarDesejosKids`). A exportação de dados inclui a lista das
+  crianças de que a pessoa cuida; a tarefa diária apaga a lista 90 dias depois do fim do grupo.
+  Migração `20261218000121_cria_kids_desejos` (expandir): `kids_desejos` com RLS (política
+  `kids_desejos_select`), sem grant de escrita, gatilhos de limite e de grupo encerrado,
+  `kids_criancas.total_desejos` mantido por gatilho, e as funções `privado.cuido_de` e
+  `privado.kids_tirei_no_grupo` (esta consulta o sorteio kids só se as tabelas dele existirem).
 - Amigos Kids, fatia 2, dividir o cuidado (spec 0002, RF-084, RN-54): em "Dados de Alice", o
   responsável vê quem cuida e convida outra pessoa do grupo ("Dividir o cuidado de Alice"). A
   pessoa recebe o aviso "Marina quer dividir com você o cuidado de Alice no Amigos Kids de

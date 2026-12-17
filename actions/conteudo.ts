@@ -1,36 +1,16 @@
 'use server';
 /** Lista de desejos, mural e casais que não se tiram. */
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
 import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { sql } from '@/lib/db';
 import { lerGrupo } from '@/lib/dados/grupos';
-import { reaisParaCentavos } from '@/lib/esquemas/grupo';
+import { esquemaDesejo } from '@/lib/esquemas/desejo';
 import { consumir, MINUTO } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
 import { ERRO_INESPERADO, ERRO_LIMITE, errosPorCampo, type Resultado } from '@/lib/resultado';
-
-const esquemaDesejo = z.object({
-  titulo: z.string().trim().min(1, 'Escreva o que você quer ganhar.').max(80, 'Use até 80 caracteres.'),
-  observacao: z.string().trim().max(200, 'Use até 200 caracteres.').transform((v) => v || null),
-  preco: z.string().transform((v, ctx) => {
-    const c = reaisParaCentavos(v);
-    if (c === 'invalido' || (c !== null && c > 10000000)) {
-      ctx.addIssue({ code: 'custom', message: 'Use só números, como 59,90.' });
-      return z.NEVER;
-    }
-    return c;
-  }),
-  link: z
-    .string()
-    .trim()
-    .max(500, 'O link é longo demais.')
-    .refine((v) => v === '' || /^https:\/\/[^\s]+$/i.test(v), 'Cole um link que comece com https://')
-    .transform((v) => v || null),
-});
 
 /** Adiciona ou altera um desejo (RN-23). Pela via 1: a RLS confere a dona. */
 export async function salvarDesejo(_: Resultado | null, dados: FormData): Promise<Resultado> {

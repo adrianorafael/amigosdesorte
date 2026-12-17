@@ -46,6 +46,7 @@ grupo; quem escreve vem sempre da sessão.
 | `cancelarConviteKids` | `kids-cuidado.ts` | Responsável aceito pela criança; só apaga o convite pendente | |
 | `responderConviteKids` | `kids-cuidado.ts` | A pessoa convidada (o convite é procurado pela sessão). Aceitar exige a caixa do aceite e o Amigos Kids aberto; recusar vale sempre | |
 | `deixarDeCuidar` | `kids-cuidado.ts` | Responsável aceito, com o Amigos Kids aberto. O último responsável leva a criança junto (gatilho da fatia 1) | |
+| `salvarDesejoKids`, `apagarDesejoKids`, `reordenarDesejosKids` | `kids-desejos.ts` | Responsável aceito pela criança (`exigirResponsavel`), grupo não encerrado. Gravação pela via 2 com a criança travada; até 20 itens | Salvar: 120/hora por pessoa |
 | `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |

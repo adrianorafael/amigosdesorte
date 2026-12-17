@@ -93,6 +93,11 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
     delete from public.kids_criancas c using public.grupos g
      where g.id = c.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '24 months' returning c.id
   `).length;
+  // Amigos Kids, fatia 4: a lista de desejos da criança, 90 dias depois do fim.
+  r.desejosKidsApagados = (await sql`
+    delete from public.kids_desejos d using public.grupos g
+     where g.id = d.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '90 days' returning d.id
+  `).length;
   // Entrar pelo celular (spec 0004, seção 6): a lista de números sai com as conversas.
   r.listasDeCelularApagadas = (await sql`
     delete from public.grupo_celulares c using public.grupos g

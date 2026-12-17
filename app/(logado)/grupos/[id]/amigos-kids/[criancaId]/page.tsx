@@ -5,6 +5,7 @@ import { ehUuid } from '@/lib/acesso';
 import { exigirKidsAtivo } from '@/lib/acesso-kids';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { lerCrianca } from '@/lib/dados/kids';
+import { listarDesejosDaCrianca } from '@/lib/dados/kids-desejos';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
 import { Avatar } from '@/components/avatar';
 import { GradeDeAvatares } from '@/components/grade-de-avatares';
@@ -32,6 +33,8 @@ export default async function PerfilDaCrianca({ params }: { params: Promise<{ id
   const responsaveis = crianca.responsaveis.map((r) => (r.usuarioId === sessao.usuarioId ? 'você' : r.apelido));
   const encerrado = grupo.status === 'encerrado';
   const pessoa = { id: crianca.id, nome: crianca.nome, apelido: null, avatar: crianca.avatar };
+  // RF-091: só quem cuida vê a lista; para o resto do grupo, nem a contagem.
+  const desejos = crianca.minha ? (await listarDesejosDaCrianca(id, criancaId, sessao.usuarioId)).length : 0;
 
   return (
     <div className="tela-grupo">
@@ -71,6 +74,7 @@ export default async function PerfilDaCrianca({ params }: { params: Promise<{ id
               )}
               <nav aria-label={`Atalhos de ${crianca.nome}`}>
                 <ul className="rows atalhos">
+                  <li><Link href={rota.listaDaCrianca(id, criancaId)}><span className="nm">{desejos ? `Lista de desejos de ${crianca.nome}` : `Escrever a lista de ${crianca.nome}`}</span><span className="v">{desejos === 1 ? '1 desejo' : desejos ? `${desejos} desejos` : 'vazia'}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                   <li><Link href={rota.editarCrianca(id, criancaId)}><span className="nm">Editar dados de {crianca.nome}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                   <li><Link href={rota.amigosKids(id)}><span className="nm">Ver todas as crianças</span><span className="seta" aria-hidden="true">›</span></Link></li>
                 </ul>

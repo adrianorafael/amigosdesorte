@@ -516,6 +516,26 @@ Aplique antes `20261218000120_kids_dividir_o_cuidado`.
 9. Com Alice com 2 responsáveis, abra a edição. **Confira:** sem a lista para convidar mais
    alguém (máximo de 2).
 
+### 0002 CT-085 (parte da lista) · Lista de desejos da criança (fatia 4)
+Aplique antes `20261218000121_cria_kids_desejos`.
+1. Como Bruno, na página de Alice, toque em "Escrever a lista de Alice". **Confira:** "A lista
+   de Alice está vazia. Quem tirar vai agradecer uma dica.", a ajuda sobre tamanho de roupa e
+   endereço, e a linha "Só os responsáveis por Alice veem esta lista...".
+2. Toque em "Adicionar um desejo", escreva `Bicicleta aro 16`, detalhes `azul`, preço `350`,
+   e salve. **Confira:** o item aparece com "azul · R$ 350,00"; na página de Alice, "Lista de
+   desejos de Alice · 1 desejo".
+3. Inclua mais um item e use "Subir na lista" e a lixeira. **Confira:** a ordem muda e o item
+   excluído some.
+4. Como Carla (sem criança) e como Ana (organiza), abra o endereço da lista. **Confira:** 404,
+   e a página de Alice não mostra a lista nem a contagem.
+5. Com um convite pendente para Carla cuidar de Alice, abra o endereço da lista como Carla.
+   **Confira:** 404. Depois de aceitar, a lista aparece igual para ela.
+6. Com o sorteio das crianças no ar (fatia 3), quem cuida da criança que tirou Alice vê a
+   lista na página de quem a criança tirou; ninguém mais.
+
+### 0002 CT-SEC-136 e 139 · Lista da criança no banco
+Rodam em `npm run test:rls` (`tests/rls/kids-desejos.test.ts`). **Confira:** todos passam.
+
 ### 0002 CT-SEC-131 e 132 · Amigos Kids no banco
 Rodam em `npm run test:rls` (`tests/rls/kids.test.ts`) e em
 `tests/e2e/amigos-kids.spec.ts`. **Confira:** todos passam.

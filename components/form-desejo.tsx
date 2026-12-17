@@ -1,9 +1,12 @@
 'use client';
 import { useActionState, useEffect, useRef } from 'react';
 import { salvarDesejo } from '@/actions/conteudo';
+import type { Resultado } from '@/lib/resultado';
 import { Campo } from './campo';
 import { BotaoEnviar } from './botao-enviar';
 import { MensagemDoFormulario } from './mensagem-do-formulario';
+
+export type AcaoDeDesejo = (estado: Resultado | null, dados: FormData) => Promise<Resultado>;
 
 export type DesejoEditavel = { id?: number; titulo: string; observacao: string; preco: string; link: string };
 
@@ -16,13 +19,21 @@ export function FormDesejo({
   desejo,
   aoSalvar,
   aoCancelar,
+  salvar = salvarDesejo,
+  campos = {},
+  rotuloTitulo = 'O que você quer ganhar',
 }: {
   grupoId: string;
   desejo?: DesejoEditavel;
   aoSalvar?: () => void;
   aoCancelar?: () => void;
+  /** A ação que grava. Padrão: a lista da própria pessoa; o Amigos Kids passa a da criança. */
+  salvar?: AcaoDeDesejo;
+  /** Campos ocultos a mais (no Amigos Kids, o id da criança). */
+  campos?: Record<string, string>;
+  rotuloTitulo?: string;
 }) {
-  const [estado, acao] = useActionState(salvarDesejo, null);
+  const [estado, acao] = useActionState(salvar, null);
   const erros = estado && 'campos' in estado ? (estado.campos ?? {}) : {};
   const novo = !desejo?.id;
   const ultimo = useRef(estado);
@@ -35,9 +46,10 @@ export function FormDesejo({
   return (
     <form action={acao} className="pilha ld-form" noValidate>
       <input type="hidden" name="grupoId" value={grupoId} />
+      {Object.entries(campos).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {desejo?.id ? <input type="hidden" name="id" value={desejo.id} /> : null}
       <MensagemDoFormulario estado={estado && !estado.ok ? estado : null} />
-      <Campo id={`${pre}-titulo`} rotulo="O que você quer ganhar" dica={novo ? 'Por exemplo: caneca térmica, meia de lã, um livro.' : undefined} erro={erros.titulo}>
+      <Campo id={`${pre}-titulo`} rotulo={rotuloTitulo} dica={novo ? 'Por exemplo: caneca térmica, meia de lã, um livro.' : undefined} erro={erros.titulo}>
         {(p) => <input {...p} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required autoFocus autoComplete="off" />}
       </Campo>
       <Campo id={`${pre}-obs`} rotulo="Detalhes" opcional dica="Tamanho, cor, modelo." erro={erros.observacao}>
