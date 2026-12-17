@@ -5,6 +5,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Corrigido
+
+- "Abrir convite" sem código não deforma mais o botão: largura estável e o erro aparece
+  embaixo do campo, também em Meus grupos.
+
 ### Segurança
 
 - A capa do grupo só é gravada pelo servidor, depois do tratamento da imagem; a organizadora

@@ -298,7 +298,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-grupos .g .v b { display: block; font-family: var(--slab); font-weight: 400; font-size: 22px; color: var(--gold); line-height: 1.1; }
 .tela-grupos .sheet { margin-top: 34px; }
 .tela-grupos .sheet h2 { margin-bottom: 12px; }
-.tela-grupos .codigo { display: flex; gap: 8px; margin-top: 12px; }
+.tela-grupos .codigo { margin-top: 12px; }
+.tela-grupos .codigo .cap { display: block; margin-bottom: 8px; }
 .tela-grupos .codigo .input { letter-spacing: .12em; }
 .tela-grupos .codigo .btn { flex: 0 0 auto; }
 .tela-grupos .sheet .rows { margin-top: 22px; }
@@ -558,3 +559,9 @@ a:not(.btn):active, .btn-link:active, summary:active { opacity: .55; }
   .btn:active:not(:disabled) { transform: none; }
   .link-progresso { animation: none; transform: scaleX(.6); }
 }
+
+/* Campo de código: botão com largura estável (não encolhe com "Abrindo" nem com o erro). */
+.codigo .row { align-items: stretch; }
+.codigo .row .input { min-width: 0; }
+.codigo .row .btn { flex: 0 0 auto; min-width: 9.5em; white-space: nowrap; }
+.codigo .erro:empty { display: none; }
