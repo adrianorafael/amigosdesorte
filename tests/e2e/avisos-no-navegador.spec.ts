@@ -4,8 +4,8 @@
  * pedida sozinha; Minha conta mostra o estado.
  * Não testa a entrega de verdade (isso depende do serviço de push do navegador).
  */
-import { expect, test } from '@playwright/test';
-import { conectar, entrar } from './ajuda';
+import { chromium, expect, test } from '@playwright/test';
+import { conectar, entrar, senhaDeTeste } from './ajuda';
 
 const CONVITE = 'section.convite-avisos';
 
@@ -40,13 +40,38 @@ test('CT-090: o convite aparece ao abrir o site até a pessoa responder', async 
   await p.context().close();
 });
 
-test('CT-091: com a permissão já dada e sem inscrição, o convite aparece ao abrir o site', async ({ browser }) => {
-  const p = await entrar(browser, 'eva@example.com');
-  await p.context().grantPermissions(['notifications']);
-  await p.evaluate(() => localStorage.removeItem('amigos:avisos-no-navegador:dispensado'));
-  await p.goto('/grupos');
-  await expect(p.getByRole('button', { name: 'Ligar avisos no navegador' })).toBeVisible({ timeout: 10_000 });
-  await p.context().close();
+test('CT-091: com a permissão já dada no navegador, o aparelho liga sozinho, sem convite', async ({ baseURL }, testInfo) => {
+  // Push não funciona em janela anônima (o contexto padrão do Playwright): perfil persistente.
+  const pasta = testInfo.outputPath('perfil');
+  const ctx = await chromium.launchPersistentContext(pasta, { channel: 'chromium', baseURL });
+  try {
+    const p = ctx.pages()[0] ?? (await ctx.newPage());
+    await p.goto('/entrar-de-teste');
+    await p.fill('#email', 'eva@example.com');
+    await p.fill('#senha', senhaDeTeste());
+    await p.click('button[type=submit]');
+    await p.waitForURL(/\/grupos$/);
+    await ctx.grantPermissions(['notifications'], { origin: baseURL });
+    await p.evaluate(() => {
+      localStorage.removeItem('amigos:avisos-no-navegador:dispensado');
+      localStorage.removeItem('amigos:avisos-no-navegador:desligado');
+    });
+    await p.reload();
+    await p.waitForTimeout(5000);
+    await expect(p.locator(CONVITE)).toHaveCount(0);
+    await p.goto('/minha-conta');
+    const interruptor = p.getByRole('switch', { name: 'Avisos neste aparelho' });
+    await expect(interruptor).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+    // Desligar em Minha conta é respeitado: abrir o site de novo não religa.
+    await interruptor.click();
+    await expect(interruptor).toHaveAttribute('aria-checked', 'false', { timeout: 15_000 });
+    await p.goto('/grupos');
+    await p.waitForTimeout(3000);
+    await p.goto('/minha-conta');
+    await expect(p.getByRole('switch', { name: 'Avisos neste aparelho' })).toHaveAttribute('aria-checked', 'false', { timeout: 15_000 });
+  } finally {
+    await ctx.close();
+  }
 });
 
 test('CT-090: o convite aparece logo depois de entrar num grupo', async ({ browser }) => {
@@ -79,6 +104,8 @@ test('CT-090: o convite aparece logo depois de entrar num grupo', async ({ brows
 test('CT-092: Minha conta mostra os avisos deste aparelho com interruptor', async ({ browser }) => {
   const p = await entrar(browser, 'eva@example.com');
   await p.context().grantPermissions(['notifications']);
+  // A pessoa desligou neste aparelho: o site não liga sozinho e o interruptor mostra desligado.
+  await p.evaluate(() => localStorage.setItem('amigos:avisos-no-navegador:desligado', '1'));
   await p.goto('/minha-conta');
   await expect(p.getByRole('heading', { name: 'Avisos no navegador' })).toBeVisible();
   const interruptor = p.getByRole('switch', { name: 'Avisos neste aparelho' });

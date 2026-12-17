@@ -237,6 +237,9 @@ Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não
 2. Sem responder, feche a aba e abra o site de novo. **Confira:** o cartão volta.
 3. Toque em "Agora não". **Confira:** o cartão e o fundo escuro somem juntos. Recarregue e
    abra Mensagens: o cartão não volta neste aparelho.
+4. Em outro aparelho Android, libere as notificações do site nas configurações do Chrome, sem
+   tocar no convite, e abra o site. **Confira:** o convite não aparece e Minha conta mostra
+   "Avisos neste aparelho" ligado. Desligue ali e abra o site de novo: continua desligado.
 
 ### CT-091 · Avisos no navegador: ligar, receber e desligar
 1. Como Carla, toque em "Ligar avisos no navegador" e aceite no navegador. **Confira:**

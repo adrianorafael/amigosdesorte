@@ -11,6 +11,8 @@ export type DesfechoAoLigar = 'ligado' | 'bloqueado' | 'cancelado' | 'erro';
 
 /** O convite foi dispensado neste aparelho ("Agora não"). */
 export const CHAVE_CONVITE_DISPENSADO = 'amigos:avisos-no-navegador:dispensado';
+/** A pessoa desligou os avisos neste aparelho em Minha conta: o site não religa sozinho. */
+const CHAVE_DESLIGADO_PELA_PESSOA = 'amigos:avisos-no-navegador:desligado';
 /** Evento que outras partes da tela disparam num bom momento para o convite. */
 export const EVENTO_MOMENTO_DO_CONVITE = 'amigos:momento-avisos-no-navegador';
 
@@ -80,6 +82,7 @@ export async function ligar(chavePublica: string): Promise<DesfechoAoLigar> {
     }
     inscricao ??= await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave });
     const r = await ligarAvisosNoNavegador(inscricao.toJSON());
+    if (r.ok) guardarDesligadoPelaPessoa(false);
     return r.ok ? 'ligado' : 'erro';
   } catch {
     return 'erro';
@@ -88,6 +91,7 @@ export async function ligar(chavePublica: string): Promise<DesfechoAoLigar> {
 
 /** Para de receber neste aparelho: apaga no servidor e cancela a inscrição do navegador. */
 export async function desligar(): Promise<void> {
+  guardarDesligadoPelaPessoa(true);
   const inscricao = await inscricaoDoNavegador();
   if (!inscricao) return;
   await desligarAvisosNoNavegador(inscricao.endpoint);
@@ -108,4 +112,32 @@ export function dispensarConvite(): void {
   } catch {
     // Sem localStorage (modo privado antigo): o convite pode voltar, sem problema.
   }
+}
+
+function guardarDesligadoPelaPessoa(sim: boolean): void {
+  try {
+    if (sim) window.localStorage.setItem(CHAVE_DESLIGADO_PELA_PESSOA, '1');
+    else window.localStorage.removeItem(CHAVE_DESLIGADO_PELA_PESSOA);
+  } catch {
+    // Sem localStorage: só não dá para lembrar a escolha.
+  }
+}
+
+function desligadoPelaPessoa(): boolean {
+  try {
+    return window.localStorage.getItem(CHAVE_DESLIGADO_PELA_PESSOA) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Permissão já dada no navegador (por exemplo, nas configurações do site) e aparelho ainda
+ * não inscrito: inscreve sem perguntar nada, porque a pessoa já disse sim ao navegador. Não
+ * faz nada se ela desligou os avisos em Minha conta. Devolve true se o aparelho ficou ligado.
+ */
+export async function sincronizarComPermissaoDada(chavePublica: string): Promise<boolean> {
+  if (!suporta() || Notification.permission !== 'granted' || desligadoPelaPessoa()) return false;
+  if ((await lerEstado()) === 'ligado') return true;
+  return (await ligar(chavePublica)) === 'ligado';
 }

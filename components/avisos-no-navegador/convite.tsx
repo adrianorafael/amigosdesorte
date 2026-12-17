@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { COOKIE_MOMENTO_DO_CONVITE } from '@/lib/textos-do-push';
-import { conviteDispensado, dispensarConvite, EVENTO_MOMENTO_DO_CONVITE, lerEstado, ligar } from './aparelho';
+import { conviteDispensado, dispensarConvite, EVENTO_MOMENTO_DO_CONVITE, lerEstado, ligar, sincronizarComPermissaoDada } from './aparelho';
 
 type Fase = 'convite' | 'iphone' | 'ligando' | 'ligado' | 'bloqueado' | 'erro';
 
@@ -26,7 +26,10 @@ export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
   const [fase, setFase] = useState<Fase | null>(null);
 
   const avaliar = useCallback(async () => {
-    if (!chave || conviteDispensado()) return;
+    if (!chave) return;
+    // Permissão já dada no navegador: liga o aparelho sem convite.
+    if (await sincronizarComPermissaoDada(chave)) return;
+    if (conviteDispensado()) return;
     const estado = await lerEstado();
     if (estado === 'desligado') setFase((f) => f ?? 'convite');
     else if (estado === 'instalar-no-iphone') setFase((f) => f ?? 'iphone');

@@ -251,6 +251,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Corrigido
 
+- Avisos no navegador: com a notificação já liberada nas configurações do navegador, o aparelho não
+  era registrado e os avisos não chegavam. Agora o site registra o aparelho sozinho ao abrir, sem
+  convite. Se a pessoa desligou em Minha conta, ele não religa.
 - Menu da conta não fica mais por baixo das portinhas; apelido visível no celular; logo em
   320 px; contador do sino no desktop; respiro do lembrete; nomes de grupo em Meus grupos
   no celular; "1 pessoa"; alvos de toque de 44 px; faixa verde no fim das páginas.

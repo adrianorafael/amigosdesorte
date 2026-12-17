@@ -21,6 +21,11 @@ export function conectar() {
 }
 
 /** Abre um contexto novo e entra pela tela de teste (só existe fora de produção). */
+/** Senha dos usuários de teste, para quem monta o próprio contexto (perfil persistente). */
+export function senhaDeTeste(): string {
+  return env.SENHA_USUARIOS_DE_TESTE!;
+}
+
 export async function entrar(browser: Browser, email: string): Promise<Page> {
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
