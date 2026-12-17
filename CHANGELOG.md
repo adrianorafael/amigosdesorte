@@ -94,6 +94,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Menu no computador: volta a ser a gaveta retrátil do celular, aberta pelo botão de menu. Sai a
+  barra lateral fixa, e o conteúdo volta a ficar centralizado.
 - Mensagens no celular: o ícone do topo virou um botão redondo flutuante no canto inferior
   direito. Ele abre o chat na tela toda, com um X para fechar. No computador nada muda.
 - Avisos: o sino do topo abre um balão com os oito avisos mais recentes, no mesmo desenho do

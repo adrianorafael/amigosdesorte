@@ -719,27 +719,6 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .amigos-kids .lista-criancas > li { align-items: flex-start; }
 .amigos-kids .lista-criancas > li > span { min-width: 0; overflow-wrap: anywhere; }
 
-/* ---- Barra lateral: em tela larga o menu fica aberto; a gaveta é só para telas menores ---- */
-/* Casco do computador (a partir de 1100px): barra branca de altura total com o logo no topo e
-   borda direita fina; o cabeçalho verde e o conteúdo ficam à direita dela. */
-.barra-lateral { display: none; }
-@media (min-width: 1100px) {
-  .topbar.logada { max-width: calc(1080px + 96px); margin-left: 260px; margin-right: 0; width: auto; padding-left: 48px; padding-right: 48px; }
-  .topbar.logada .botao-menu, .topbar.logada .left > .logo { display: none; }
-  .barra-lateral { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; width: 260px; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 24px; background: #fff; color: var(--ink); border-right: 1px solid var(--line); }
-  .barra-lateral .barra-logo { display: flex; align-items: center; flex: 0 0 auto; height: 68px; padding: 0 24px; color: var(--g); font-size: 23px; white-space: nowrap; }
-  body:has(.barra-lateral) main.pagina { margin-left: 260px; }
-  .barra-lateral nav { padding-top: 8px; }
-  .barra-lateral nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0 12px; padding: 8px 12px; border-radius: 10px; font-weight: 500; color: var(--ink-2); transition: background-color .15s ease, color .15s ease; }
-  .barra-lateral nav a:hover { background: oklch(96% 0.01 165); color: var(--ink); }
-  .barra-lateral nav a.on { font-weight: 800; color: var(--ink); background: none; }
-  .barra-lateral nav a svg { flex: 0 0 auto; color: var(--ink-2); }
-  .barra-lateral nav a.on svg { color: var(--g); }
-  .barra-lateral nav a .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .barra-lateral .gaveta-divisa { border: 0; border-top: 1px solid var(--line); margin: 8px 24px; }
-  .barra-lateral :focus-visible { outline: 3px solid var(--g); outline-offset: -3px; }
-}
-
 /* ---- Ações por ícone ---- */
 /* Ação de linha vira botão de ícone (44px, nome acessível e dica no title); várias viram um ⋮. */
 .botao-icone { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
@@ -999,10 +978,6 @@ main.pagina > .faixa-restricao { width: 100%; }
 .gaveta nav .gaveta-grupos a.on { color: var(--ink); font-weight: 800; }
 .gaveta-fim::before { content: ''; display: block; margin: 8px 20px; border-top: 1px solid var(--line); }
 .gaveta .gaveta-divisa { margin: 8px 20px; }
-@media (min-width: 1100px) {
-  .barra-lateral nav .gaveta-grupos a { min-height: 38px; padding-left: 46px; font-size: 15px; }
-  .barra-lateral .gaveta-fim::before { margin: 8px 24px; }
-}
 
 /* Cabeçalho do grupo: nome, engrenagem de Organizar e ações do grupo. */
 .grupo-topo { padding-top: 4px; padding-bottom: 20px; }
@@ -1080,19 +1055,6 @@ main.pagina > .faixa-restricao { width: 100%; }
 .porta-trancada .lead { margin: 12px 0 8px; }
 .porta-trancada .cap { margin-bottom: 24px; }
 
-/* Casco do computador: o conteúdo começa a 48px da barra lateral, numa grade de até 1080px,
-   e título, folha e colunas ficam na mesma linha vertical. */
-@media (min-width: 1100px) {
-  :where(main.pagina) .wrap { margin-left: 0; margin-right: auto; padding-left: 48px; padding-right: 48px; }
-  :where(main.pagina) .wrap:where(:not(.miolo, .estreito)) { max-width: calc(1080px + 96px); }
-  /* Molde de coluna: listas, formulários, conta e avisos em 640px de conteúdo. */
-  :where(main.pagina) .miolo { max-width: calc(640px + 96px); }
-  .grupo-voltar { display: none !important; }
-  main.pagina .sheet { border-radius: 0; }
-  /* Caixa de mensagens: na mesma grade das outras páginas de coluna, sem cartão centralizado. */
-  .tela-caixa .sheet { max-width: none; margin: 0; border-radius: 0; }
-  .tela-caixa .tela-caixa-topo, .tela-caixa > .wrap { max-width: calc(640px + 96px); }
-}
 /* Administração: ⋮ ao lado do título e das linhas, paginação com ‹ › */
 .titulo-com-opcoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .linha-com-opcoes { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }

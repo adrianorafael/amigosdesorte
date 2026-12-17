@@ -12,8 +12,7 @@ export type Logado = { apelido: string | null; naoLidos: number; admin: boolean;
 /**
  * Cabeçalho. Logado: à esquerda o botão Menu (gaveta com Meus grupos e os grupos, Criar grupo,
  * Entrar com código, Ajuda e Fale conosco) e o logo; à direita conversas, avisos (só ícones) e
- * o apelido, que abre a conta. A partir de 1100px o menu vira barra lateral de altura total com
- * o logo, e este cabeçalho fica só sobre a área de conteúdo, sem o botão e sem o logo.
+ * o apelido, que abre a conta. O menu é a mesma gaveta retrátil no celular e no computador.
  * Deslogado: Como funciona, Ajuda e Entrar. O item atual sai da rota (aria-current).
  */
 export function Cabecalho({ logado }: { logado?: Logado | null }) {

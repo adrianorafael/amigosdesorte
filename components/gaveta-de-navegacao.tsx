@@ -20,8 +20,7 @@ const nada = () => () => {};
  * Menu de navegação, só com o que troca de contexto: Meus grupos e a lista dos grupos (o atual
  * em negrito), Criar grupo, Entrar com código, Ajuda e Fale conosco. As páginas do grupo ficam
  * nas abas do grupo; avisos, no sino; conversas, no balão; Minha conta e Administração, no
- * menu da conta. Em tela larga (CSS, a partir de 1100px) fica aberto como barra lateral de
- * altura total, com o logo no topo, e o botão some. Em tela menor, o botão é um link para Meus
+ * menu da conta. Em qualquer largura é a mesma gaveta retrátil: o botão é um link para Meus
  * grupos (funciona sem JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque
  * no fundo, o botão Fechar, escolher um item ou mudar de rota fecham. Sem role="menu".
  */
@@ -102,10 +101,6 @@ export function GavetaDeNavegacao({ grupos }: { grupos: GrupoDoMenu[] }) {
 
   return (
     <>
-      <aside className="barra-lateral" aria-label="Menu de navegação">
-        <Link className="logo barra-logo" transitionTypes={['nav-fade']} href={rota.grupos()}>Amigos de Sorte</Link>
-        {navegacao}
-      </aside>
       <Link
         href={rota.grupos()}
         className="botao-menu"
