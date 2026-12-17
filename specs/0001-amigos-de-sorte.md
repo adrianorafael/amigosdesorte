@@ -1217,3 +1217,96 @@ No portão da spec, apresente estas decisões. As propostas já estão aplicadas
 | **Por** | dono do produto |
 | **Forma** | aprovada sem revisão item a item ("Aprovar tudo") |
 | **Alterações pedidas** | nenhuma. Regra reforçada pelo dono: tudo é gratuito. |
+
+## Adendo 1. Mensagens privadas (17/12/2026)
+
+Pedido do dono: "deveria permitir eu mandar mensagens privadas para participantes, e se for meu amigo secreto as mensagens por default são anônimas (remetente recebe o nome Meu amigo secreto)." Decisões tomadas pelo dono em 17/12/2026, já aplicadas abaixo: (1) só entre pessoas do **mesmo grupo**, dentro do grupo, apagadas 90 dias depois do encerramento, como as anônimas; (2) para quem eu tirei, a conversa abre **anônima** (o canal da RN-33), e "Mandar com meu nome" abre a conversa com nome, com o alerta "Isso não revela que você tirou essa pessoa, mas o que você escrever pode."; (3) quem recebe **bloqueia** o remetente naquele grupo e **denuncia** a mensagem. Este adendo acrescenta e, onde diz, substitui linhas das seções anteriores. As regras inegociáveis 2 e 3 do `AGENTS.md` continuam valendo sem exceção.
+
+### A1.1 Requisitos funcionais
+
+| # | Requisito |
+| --- | --- |
+| RF-052 | Quem é do grupo manda mensagem com o próprio nome para outra pessoa do mesmo grupo, antes ou depois do sorteio. Só as duas pessoas leem a conversa; nem quem organiza nem o administrador. |
+| RF-053 | Em Mensagens, a linha de quem eu tirei (depois de abrir a porta) leva por padrão à conversa anônima; "Mandar com meu nome" leva à conversa com nome, com o alerta da decisão 2. A linha e a conversa com nome não mostram nenhum sinal do sorteio a ninguém além de quem tirou. |
+| RF-054 | Quem recebe bloqueia o remetente naquele grupo e desbloqueia quando quiser. Quem foi bloqueado não é avisado: o envio dele falha com "Não deu para enviar." |
+| RF-055 | Quem recebe denuncia uma mensagem com nome. A denúncia copia só o texto, como na mensagem anônima. |
+
+### A1.2 Regras de negócio
+
+- **RN-41.** Conversa com nome. A conversa é o par (grupo, eu, a outra pessoa), na rota `/grupos/[id]/mensagens/com/[membroId]`. O `membroId` é validado no servidor: `uuid`, diferente de quem está logado e membro do mesmo grupo; qualquer outro caso dá **404**. Quem escreve vem da sessão (`exigirMembro`), nunca do formulário. Vale para qualquer membro, inclusive quem só organiza. Texto de 1 a 500 caracteres, cifrado como na RN-34 (mesma chave). Com o grupo `encerrado`, só leitura. Ao abrir a conversa, as mensagens recebidas ficam lidas e o aviso dela também.
+- **RN-42.** Nenhum sinal do sorteio no canal com nome. A tabela `mensagens_privadas` não tem coluna, marca ou referência a sorteio ou atribuição. A lista de pessoas em Mensagens tem a mesma ordem para todos (apelido em ordem alfabética, depois a data de entrada). A linha de quem eu tirei só muda **para mim** e **só depois de eu abrir a porta** (antes disso, mudar a linha revelaria o nome). Para quem recebe, a conversa com nome de quem a tirou é igual a qualquer outra.
+- **RN-43.** Bloqueio. `bloqueios_mensagens (grupo_id, quem_bloqueou, bloqueado)`, gravado pela via 2 a partir da sessão. Com o bloqueio, nenhum dos dois manda mensagem com nome ao outro naquele grupo; quem bloqueou vê "Você bloqueou <apelido> neste grupo." e o botão "Desbloquear <apelido>"; se tentar escrever por outro caminho, recebe "Você bloqueou esta pessoa neste grupo. Para escrever, tire o bloqueio primeiro." Quem foi bloqueado recebe só "Não deu para enviar.", a mesma frase de qualquer recusa sem motivo a mostrar. Um gatilho no banco recusa a mensagem quando há bloqueio ou quando uma das pessoas não é do grupo, mesmo que a conferência do servidor falhe. O bloqueio não mexe na conversa anônima (que tem o silenciar da RN-35).
+- **RN-44.** Denúncia de mensagem com nome: só uma mensagem **recebida** pela pessoa, no grupo; copia o texto em `denuncias.alvo_texto` com `tipo = 'mensagem_privada'`. O administrador vê o texto e o grupo, nunca quem escreveu nem quem recebeu.
+- **RN-45.** Limite: **30 mensagens com nome por hora por pessoa**, somando todas as conversas. Estourou: "Você mandou muitas mensagens na última hora. Espere um pouco e tente de novo."
+
+### A1.3 Modelo de dados
+
+**mensagens_privadas**: `id`, `grupo_id` (FK `grupos` cascade), `remetente_id` e `destinatario_id` (FK `perfis` cascade, `check` diferentes), `texto_cifrado` (até 2000), `lida_em` (nulo), `criado_em`. Índices `(grupo_id, remetente_id, destinatario_id, criado_em)`, `(destinatario_id)` e parcial `(destinatario_id, grupo_id) where lida_em is null`. Gatilho `before insert` (`privado.conferir_mensagem_privada`): recusa se uma das pessoas não é membro do grupo ou se há bloqueio entre as duas no grupo.
+
+**bloqueios_mensagens**: `grupo_id` (FK cascade), `quem_bloqueou`, `bloqueado` (FK `perfis` cascade, `check` diferentes), `criado_em`. PK `(grupo_id, quem_bloqueou, bloqueado)`, índice `(bloqueado)`.
+
+`notificacoes.tipo` ganha `mensagem_privada`; `denuncias.tipo` ganha `mensagem_privada` (o `check` só cresce, compatível com o código anterior).
+
+| Tabela | SELECT pela API | Escrita pela API | Escrita pelo servidor |
+| --- | --- | --- | --- |
+| `mensagens_privadas` | Colunas `id, grupo_id, remetente_id, destinatario_id, texto_cifrado, criado_em` (sem `lida_em`), só se eu sou remetente ou destinatário **e** ainda sou do grupo | Nenhuma | Via 2 (cifra, limite, bloqueio, estado do grupo) |
+| `bloqueios_mensagens` | Só as linhas em que eu bloqueei; quem foi bloqueado não lê | Nenhuma | Via 2 |
+
+`anon` não tem grant em nenhuma das duas.
+
+### A1.4 Telas e rotas
+
+| Rota | O que faz | Acesso |
+| --- | --- | --- |
+| `/grupos/[id]/mensagens` | **Substitui a linha da seção 2.6.** Central de mensagens: as duas conversas anônimas (quando há sorteio e a pessoa participa) e "Mensagens privadas", a lista das outras pessoas do grupo com o número de mensagens novas | Membro |
+| `/grupos/[id]/mensagens/com/[membroId]` | Conversa com nome | Membro, com `membroId` do mesmo grupo |
+
+Ações novas em `actions/mensagens-privadas.ts`: `enviarMensagemPrivada`, `bloquearNasMensagens`, `desbloquearNasMensagens`; em `actions/denuncias.ts`: `denunciarMensagemPrivada`. Na gaveta, "Mensagens" aparece para todo membro do grupo em foco, em qualquer estado, com o número de mensagens com nome não lidas.
+
+Estados da conversa com nome: vazio "Nenhuma mensagem ainda. Combine o que quiser, só vocês dois leem."; erro: o texto fica no campo com o motivo; sucesso: a mensagem entra na conversa.
+
+Aviso `mensagem_privada`: "<apelido> te mandou mensagem em <grupo>.", no máximo um não lido por remetente e grupo, com link para a conversa. Na tarefa diária, a retenção apaga `mensagens_privadas` e `bloqueios_mensagens` de grupos encerrados há mais de 90 dias. A exportação de dados (RN-39) inclui as mensagens com nome que a pessoa escreveu, com o apelido de quem recebeu. A exclusão da conta apaga, por cascata, as conversas com nome em que a pessoa está.
+
+### A1.5 Critérios de aceite
+
+```
+RF-052  DADO a Carla e o Bruno no mesmo grupo, antes do sorteio
+        QUANDO a Carla abre Mensagens, toca em Bruno e envia "Vai ter amigo secreto de chocolate?"
+        ENTÃO o Bruno vê a mensagem com o apelido "Carla" e um aviso; a Ana, organizadora, não lê a conversa
+
+RF-053  DADO o Bruno, que tirou a Carla e já abriu a porta
+        QUANDO ele abre Mensagens
+        ENTÃO a linha da Carla leva à conversa anônima e mostra "Mandar com meu nome";
+          a Carla e as outras pessoas veem a lista na mesma ordem e sem marca nenhuma
+
+RF-054  DADO o Bruno, que recebeu mensagem com nome da Carla
+        QUANDO ele bloqueia a Carla e ela tenta enviar outra mensagem
+        ENTÃO o envio falha com "Não deu para enviar." e nada é gravado
+
+RF-055  DADO o Bruno com uma mensagem recebida da Carla
+        QUANDO ele toca em "Denunciar"
+        ENTÃO a denúncia guarda só o texto, e a tela do administrador não mostra Carla nem Bruno
+```
+
+### A1.6 Casos de teste
+
+A numeração continua a do roteiro de QA, que já usa CT-072 a CT-080 para a versão 0.2.0.
+
+| Caso | Cobre |
+| --- | --- |
+| CT-081 | RF-052: mensagem com nome chega com o apelido e gera um aviso só, mesmo com várias mensagens |
+| CT-082 | RF-053: depois do sorteio e da porta aberta, a linha de quem tirei leva ao anônimo e tem "Mandar com meu nome"; antes da porta, a linha é igual às outras |
+| CT-083 | RF-054: bloqueio, envio recusado com "Não deu para enviar.", desbloqueio |
+| CT-084 | RF-055: denúncia de mensagem com nome copia só o texto |
+| CT-085 | RN-41: `membroId` de fora do grupo, inválido ou o próprio id dá 404 |
+| CT-SEC-127 | `mensagens_privadas` pela API: quem é de fora e terceiro membro recebem vazio; não há `lida_em` nem coluna de sorteio |
+| CT-SEC-128 | Gatilho recusa mensagem com bloqueio ou com pessoa de fora do grupo, mesmo pela via 2 |
+| CT-SEC-129 | `bloqueios_mensagens` pela API: quem foi bloqueado não lê; `anon` não lê nada; escrita pela API é recusada |
+| CT-SEC-130 | A linha de `mensagens_privadas` lida direto no banco não contém o texto em claro |
+
+### Aprovação do adendo
+
+| | |
+| --- | --- |
+| **Aprovado em** | 17/12/2026 |
+| **Por** | dono do produto, pelas três decisões acima |

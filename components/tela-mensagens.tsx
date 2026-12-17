@@ -52,7 +52,7 @@ export async function TelaMensagens({ grupoId, lado }: { grupoId: string; lado: 
     <div className="tela-mensagens">
       <div className="wrap split">
         <section className="head">
-          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupo(grupoId)} aria-label={`Voltar para ${grupo.nome}`}><span aria-hidden="true">‹</span>&nbsp;{grupo.nome}</Link>
+          <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.mensagens(grupoId)} aria-label="Voltar para Mensagens"><span aria-hidden="true">‹</span>&nbsp;Mensagens</Link>
           <h1 className="slab h2" style={{ marginTop: 10 }}>Mensagens anônimas</h1>
           <p className="lead">Pergunte o tamanho, a cor, o que a pessoa já tem. Ninguém vê o seu nome, nem quem organiza.</p>
           <nav className="doors" aria-label="Conversas">
@@ -70,6 +70,11 @@ export async function TelaMensagens({ grupoId, lado }: { grupoId: string; lado: 
           <span className="hint">
             {lado === 'para-quem-tirei' ? `${apelidoTirado ?? 'A pessoa'} vê "Seu amigo secreto" no lugar do seu nome.` : 'Você não sabe quem é, e a pessoa sabe que é você. Responda à vontade.'}
           </span>
+          {lado === 'para-quem-tirei' && par.revelado && !encerrado && (
+            <p className="hint">
+              Prefere assinar? <Link className="link" href={rota.conversaPrivada(grupoId, par.presenteadoId)}>Mandar com meu nome</Link>
+            </p>
+          )}
           {lado === 'para-quem-tirei' && !par.revelado && (
             <p className="alerta">Abra a sua porta primeiro para saber com quem está falando. <Link className="link" href={rota.minhaPorta(grupoId)}>Abrir a porta</Link></p>
           )}

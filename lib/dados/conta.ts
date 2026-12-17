@@ -4,6 +4,7 @@ import { sql } from '@/lib/db';
 import { cancelarSorteioAtivo } from '@/lib/dados/sorteio';
 import { transferirOrganizacao, excluirGrupo } from '@/lib/dados/membresia';
 import { mensagensQueEscrevi } from '@/lib/dados/mensagens-anonimas';
+import { mensagensPrivadasQueEscrevi } from '@/lib/dados/mensagens-privadas';
 
 export type GrupoQueOrganizo = {
   id: string;
@@ -129,5 +130,6 @@ export async function exportarDados(usuarioId: string, email: string | null) {
     }),
     recadosNoMural: recados.map((r) => ({ grupo: r.nome, texto: r.texto, criadoEm: r.criado_em })),
     mensagensAnonimasQueVoceEscreveu: await mensagensQueEscrevi(usuarioId),
+    mensagensComNomeQueVoceEscreveu: await mensagensPrivadasQueEscrevi(usuarioId),
   };
 }

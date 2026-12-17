@@ -10,6 +10,8 @@ por outras, e o par do sorteio é segredo.
 3. Os dados dos participantes só são vistos por quem está no grupo.
 4. Ninguém vê quem tirou quem, nem a organizadora, nem o administrador do site.
 5. Quem recebe mensagem anônima não descobre quem escreveu.
+6. Mensagem com nome entre duas pessoas do grupo é lida só pelas duas, e nada nela indica
+   quem tirou quem.
 
 ## Como cada promessa é cumprida
 
@@ -21,9 +23,11 @@ por outras, e o par do sorteio é segredo.
 | Sigilo do par | Política de `atribuicoes` só para quem tira; nome revelado só no toque da porta, nunca no HTML inicial |
 | Par do ano anterior | A regra de não repetir o par só entra com 6 pessoas ou mais e quando, com ela, cada um ainda tem 3 opções; fora disso é ignorada antes de sortear. Nenhuma resposta, tela ou coluna diz se ela valeu, para que remover gente e sortear de novo não revele quem tirou quem no ano anterior. Teste: `tests/unit/sorteio.test.ts` |
 | Anonimato | `mensagens_anonimas` não tem coluna de autor; texto cifrado (AES-256-GCM) com `CHAVE_CIFRA_MENSAGENS` (ou a chave derivada da `SUPABASE_SECRET_KEY`, ADR 0005); resposta só com texto, data e `minha` |
+| Mensagens com nome | `mensagens_privadas` não tem coluna, marca nem referência a sorteio; política só para remetente e destinatário que ainda são do grupo, sem `lida_em` no grant; texto cifrado como as anônimas. A linha de quem eu tirei, em Mensagens, só muda para mim e só depois de eu abrir a porta; a ordem da lista é a mesma para todos. Gatilho `privado.conferir_mensagem_privada` recusa mensagem com bloqueio ou com gente de fora do grupo, mesmo pela via 2. Quem foi bloqueado recebe "Não deu para enviar." e não lê `bloqueios_mensagens`. 30 mensagens por hora por pessoa. A denúncia copia só o texto |
 
-Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
-`tests/e2e/fluxo-completo.spec.ts`.
+Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos),
+`tests/rls/mensagens-privadas.test.ts` (10 casos), `tests/e2e/fluxo-completo.spec.ts` e
+`tests/e2e/mensagens-privadas.spec.ts`.
 
 ## Outras defesas
 

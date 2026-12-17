@@ -19,6 +19,8 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `desejos` | Lista de desejos | A dona e quem a tirou no sorteio ativo | A dona (via 1, com gatilho de limite) |
 | `mural_recados` | Recados do grupo | Membros | Via 2; apagar pela via 1 |
 | `mensagens_anonimas` | Conversas, cifradas, **sem autor** | Os dois lados da conversa | Via 2 |
+| `mensagens_privadas` | Conversas com nome, cifradas, **sem nada do sorteio** | Remetente e destinatário, enquanto são do grupo (sem `lida_em`) | Via 2, com gatilho de membro e de bloqueio |
+| `bloqueios_mensagens` | Quem bloqueou quem nas mensagens com nome | Só quem bloqueou | Via 2 |
 | `notificacoes` | Avisos | A dona | Via 2; a dona só marca `lida_em` |
 | `denuncias` | Denúncias | Só o administrador (`app_metadata.papel`) | Via 2 |
 | `auditoria` | Ações sensíveis | Só o administrador | Via 2 |
@@ -55,12 +57,14 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `…11_cria_denuncias_e_auditoria` | `denuncias`, `auditoria` |
 | `…12_cria_eventos_limite` | `eventos_limite` |
 | `…13_cria_bucket_capas` | Bucket `capas` e as políticas dele |
+| `20261217000003_cria_mensagens_privadas` | `mensagens_privadas`, `bloqueios_mensagens`, o gatilho `privado.conferir_mensagem_privada` e os tipos `mensagem_privada` em `notificacoes` e `denuncias` |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).
 
 ## Retenção
 
-A tarefa diária apaga: mensagens anônimas 90 dias depois do encerramento do grupo; pares 24
+A tarefa diária apaga: mensagens anônimas, mensagens com nome e bloqueios 90 dias depois do
+encerramento do grupo; pares 24
 meses depois do encerramento; avisos com mais de 90 dias; denúncias e auditoria com mais de
 12 meses; limites de taxa com mais de 2 dias; capas órfãs no Storage.

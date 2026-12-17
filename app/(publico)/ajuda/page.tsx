@@ -17,6 +17,7 @@ const perguntas: [string, string][] = [
   ['O sorteio já foi feito e alguém ficou de fora.', 'Quem organiza desfaz o sorteio, a pessoa entra pelo convite e o sorteio é feito de novo. Todo mundo é avisado de que o nome anterior não vale mais.'],
   ['Posso trocar de nome?', 'Pode, em Minha conta. O nome novo aparece em todos os seus grupos.'],
   ['A mensagem anônima é mesmo anônima?', 'É. O texto é guardado cifrado e ninguém, nem quem organiza nem quem cuida do site, vê quem mandou. Se alguém abusar, silencie a conversa ou denuncie a mensagem.'],
+  ['Dá para mandar mensagem com o meu nome?', 'Dá. Em Mensagens, escolha alguém do grupo. Só vocês dois leem. Para quem você tirou, a conversa abre anônima, e "Mandar com meu nome" abre a conversa assinada. Se alguém te incomodar, bloqueie a pessoa ou denuncie a mensagem.'],
   ['Como saio de um grupo?', 'Na página do grupo, em "Sair do grupo". Depois do sorteio, só quem organiza pode tirar alguém.'],
   ['Como apago a minha conta?', 'Em Minha conta, "Excluir minha conta". Antes, você pode baixar os seus dados.'],
 ];

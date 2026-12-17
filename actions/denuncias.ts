@@ -7,6 +7,7 @@ import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
 import { consumir, hashDoIp, HORA } from '@/lib/limite';
 import { codigoErradoEstourou, registrarCodigoErrado } from '@/lib/fluxo-convite';
 import { textoDaMensagemParaDenuncia } from '@/lib/dados/mensagens-anonimas';
+import { textoDaMensagemPrivadaParaDenuncia } from '@/lib/dados/mensagens-privadas';
 import { removerFoto, apagarArquivos } from '@/lib/dados/capas';
 import { excluirGrupo } from '@/lib/dados/membresia';
 import { texto, uuidDe } from '@/lib/form';
@@ -52,6 +53,26 @@ export async function denunciarMensagem(_: Resultado | null, dados: FormData): P
   await sql`
     insert into public.denuncias (tipo, grupo_id, alvo_texto, motivo, denunciante_id)
     values ('mensagem_anonima', ${grupoId}, ${conteudo.slice(0, 500)}, ${texto(dados, 'motivo').trim().slice(0, 500)}, ${sessao.usuarioId})
+  `;
+  return { ok: true };
+}
+
+/**
+ * Denuncia uma mensagem com nome recebida no grupo (adendo 1, RN-44). Copia só o texto:
+ * nem quem escreveu nem quem recebeu chegam ao administrador.
+ */
+export async function denunciarMensagemPrivada(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const sessao = await exigirSessao();
+  const grupoId = uuidDe(dados, 'grupoId');
+  const id = Number(texto(dados, 'id'));
+  if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
+  const ip = await hashDoIp();
+  if (!(await consumir(`denuncia:${ip}`, 5, HORA))) return { erro: ERRO_LIMITE };
+  const conteudo = await textoDaMensagemPrivadaParaDenuncia(grupoId, id, sessao.usuarioId);
+  if (!conteudo) return { erro: 'Só dá para denunciar uma mensagem que você recebeu.' };
+  await sql`
+    insert into public.denuncias (tipo, grupo_id, alvo_texto, motivo, denunciante_id)
+    values ('mensagem_privada', ${grupoId}, ${conteudo.slice(0, 500)}, ${texto(dados, 'motivo').trim().slice(0, 500)}, ${sessao.usuarioId})
   `;
   return { ok: true };
 }

@@ -12,8 +12,8 @@ nada. Cada caso vem da spec (`specs/0001-amigos-de-sorte.md`, seção de casos d
 - **Regra de ouro:** se qualquer tela mostrar quem tirou quem para alguém que não seja a
   própria pessoa, pare e registre como DEF de severidade crítica.
 
-Automatizados que cobrem parte disto: `npm test` (23 unitários), `npm run test:rls`
-(16 de RLS no banco local) e `npm run test:e2e` (4 de ponta a ponta).
+Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:rls`
+(29 de RLS no banco local) e `npm run test:e2e` (6 de ponta a ponta).
 
 ---
 
@@ -266,6 +266,54 @@ o último caractere de um código válido.
 4. Ligue "reduzir movimento" no sistema (ou emule `prefers-reduced-motion: reduce` nas
    ferramentas do navegador) e repita os passos 1 e 2. **Confira:** a página troca sem
    deslizar; a barra do passo 3 aparece parada, sem animar.
+
+## Mensagens com nome (adendo 1 da spec)
+
+Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migração
+`20261217000003_cria_mensagens_privadas`.
+
+### CT-081 · Mensagem com nome
+1. Como Carla, abra o menu, "Mensagens". **Confira:** a frase "As conversas anônimas com o
+   seu amigo secreto abrem depois do sorteio." e a lista com Ana e Bruno, sem a Carla.
+2. Toque em Bruno e envie `Vai ter chocolate na troca?`, e depois `Outra pergunta`.
+3. Como Bruno, abra o sino. **Confira:** um aviso só, "Carla te mandou mensagem em <grupo>.";
+   no menu, "Mensagens" com o número 2.
+4. Toque no aviso. **Confira:** as duas mensagens com "Carla" embaixo de cada uma; voltando
+   a "Mensagens", a linha da Carla não tem mais mensagens novas.
+5. Como Ana, abra a conversa com Bruno. **Confira:** a conversa da Carla com o Bruno não
+   aparece.
+
+### CT-083 · Bloquear e desbloquear
+1. Como Bruno, na conversa com a Carla, toque em "Bloquear Carla" e confirme. **Confira:**
+   "Você bloqueou Carla neste grupo." e o campo de escrever some.
+2. Como Carla, envie outra mensagem ao Bruno. **Confira:** "Não deu para enviar.", sem
+   nenhuma palavra sobre bloqueio, e a mensagem não aparece para o Bruno.
+3. Como Bruno, toque em "Desbloquear Carla". Como Carla, envie de novo. **Confira:** chega.
+
+### CT-084 · Denunciar mensagem com nome
+1. Como Bruno, toque em "Denunciar" numa mensagem da Carla e confirme. **Confira:**
+   "Denúncia recebida."
+2. Como admin, abra Denúncias. **Confira:** tipo "Mensagem com nome", só com o texto e os
+   dados do grupo; nem "Carla" nem "Bruno" aparecem.
+
+### CT-085 · Conversa com quem não é do grupo
+1. Como Carla, troque o final do endereço da conversa pelo id de alguém de fora do grupo, por
+   um texto qualquer e pelo próprio id dela. **Confira:** 404 nos três.
+
+### CT-082 · Quem eu tirei, depois do sorteio
+1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de abrir a porta.
+   **Confira:** todas as linhas iguais, na mesma ordem de antes.
+2. Abra a porta e volte a "Mensagens". **Confira:** só a linha de quem a Carla tirou mudou:
+   leva à conversa anônima ("Anônimo: você aparece como Seu amigo secreto") e tem "Mandar
+   com meu nome" ao lado.
+3. Toque em "Mandar com meu nome". **Confira:** o alerta "Isso não revela que você tirou essa
+   pessoa, mas o que você escrever pode."
+4. Entre como a pessoa que a Carla tirou e abra "Mensagens". **Confira:** a linha da Carla é
+   igual às outras, sem "Anônimo" nem link extra, e a ordem é a mesma de antes.
+
+### CT-SEC-127 a 130 · Mensagens com nome no banco
+Rodam em `npm run test:rls` (`tests/rls/mensagens-privadas.test.ts`) e no
+`tests/e2e/mensagens-privadas.spec.ts` (texto cifrado no banco). **Confira:** todos passam.
 
 ## Acessibilidade e desempenho (a cada release)
 

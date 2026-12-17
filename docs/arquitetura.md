@@ -65,6 +65,22 @@ casais e, se pedido, os pares do ano anterior. `lib/dados/sorteio.ts` grava tudo
 transação com o grupo travado. A resposta da ação traz só o número do sorteio. A porta
 (`actions/porta.ts`) lê o par pela via 1, então só quem tirou consegue ler.
 
+## Mensagens
+
+Dois canais, separados de propósito:
+
+- **Anônimo** (`lib/dados/mensagens-anonimas.ts`, `actions/mensagens.ts`): as duas conversas
+  do sorteio, resolvidas pela sessão, sem autor na tabela.
+- **Com nome** (`lib/dados/mensagens-privadas.ts`, `actions/mensagens-privadas.ts`): entre
+  duas pessoas do mesmo grupo, em `/grupos/[id]/mensagens/com/[membroId]`, com bloqueio
+  (`bloqueios_mensagens`) e denúncia. Este canal não lê `atribuicoes` em nenhuma consulta.
+
+A central `/grupos/[id]/mensagens` junta os dois. Só a página consulta o par
+(`lib/dados/segredo.ts`), e só para mudar a linha de quem a pessoa tirou depois de abrir a
+porta: a linha passa a levar ao canal anônimo, com "Mandar com meu nome" ao lado. Para
+qualquer outra pessoa, a lista é igual e na mesma ordem. A gaveta mostra "Mensagens" para
+todo membro, com o número de mensagens com nome não lidas.
+
 ## Interface
 
 O visual é o do protótipo `prototipo/` (direção "Calendário do Advento"): fundo verde,

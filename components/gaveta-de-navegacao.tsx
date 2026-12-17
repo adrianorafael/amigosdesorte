@@ -6,8 +6,11 @@ import type { StatusGrupo } from '@/lib/dados/grupos';
 import { rota } from '@/lib/rotas';
 import { IconeFechar, IconeMenu } from './icones';
 
-/** O que a gaveta sabe de cada grupo. Nada do sorteio (regra 2). */
-export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo; organizo: boolean; participo: boolean };
+/**
+ * O que a gaveta sabe de cada grupo. Nada do sorteio (regra 2): `mensagensNovas` conta só
+ * as mensagens com nome não lidas, que não têm relação com o sorteio.
+ */
+export type GrupoDoMenu = { id: string; nome: string; status: StatusGrupo; organizo: boolean; participo: boolean; mensagensNovas: number };
 
 const MAX_OUTROS = 5;
 const nada = () => () => {};
@@ -110,7 +113,19 @@ export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[];
                 )}
                 {foco.participo && item(rota.listaDeDesejos(foco.id), 'Minha lista de desejos', sob(rota.listaDeDesejos(foco.id)))}
                 {foco.participo && foco.status !== 'aberto' && item(rota.minhaPorta(foco.id), 'Minha porta', sob(rota.minhaPorta(foco.id)))}
-                {foco.participo && foco.status === 'sorteado' && item(rota.mensagens(foco.id), 'Mensagens anônimas', sob(rota.mensagens(foco.id)))}
+                {item(
+                  rota.mensagens(foco.id),
+                  <>
+                    Mensagens
+                    {foco.mensagensNovas > 0 && (
+                      <>
+                        <span className="n" aria-hidden="true">{foco.mensagensNovas > 9 ? '9+' : foco.mensagensNovas}</span>
+                        <span className="sr-only">, {foco.mensagensNovas} sem ler</span>
+                      </>
+                    )}
+                  </>,
+                  sob(rota.mensagens(foco.id)),
+                )}
                 {foco.status === 'aberto' && item(rota.chamarATurma(foco.id), 'Chame a turma', sob(rota.chamarATurma(foco.id)))}
                 {foco.organizo &&
                   item(

@@ -5,6 +5,23 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Adicionado
+
+- Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio
+  (`/grupos/[id]/mensagens/com/[membroId]`). "Mensagens" virou a central do grupo: as duas
+  conversas anônimas no topo e a lista da turma com as mensagens novas de cada pessoa. Para
+  quem a pessoa tirou, a linha leva à conversa anônima, com "Mandar com meu nome" ao lado e
+  o alerta "Isso não revela que você tirou essa pessoa, mas o que você escrever pode."
+- Bloquear e desbloquear alguém nas mensagens com nome do grupo (quem foi bloqueado só vê
+  "Não deu para enviar.") e denunciar uma mensagem com nome, copiando só o texto.
+- Aviso "<apelido> te mandou mensagem em <grupo>.", um por pessoa até ser lido; contador de
+  mensagens novas no item "Mensagens" da gaveta, que agora aparece para todo membro.
+- Limite de 30 mensagens com nome por hora por pessoa; retenção de 90 dias depois do
+  encerramento do grupo; mensagens com nome na exportação de dados.
+- Migração `20261217000003_cria_mensagens_privadas` (tabelas `mensagens_privadas` e
+  `bloqueios_mensagens`, com RLS, e tipos novos de aviso e de denúncia). Compatível com o
+  código anterior; aplicar antes de publicar este código.
+
 ### Alterado
 
 - Capa "presente": ganhou um laço dourado no centro, no cruzamento das fitas.

@@ -25,6 +25,7 @@ export const rota = {
   mensagens: (id: string) => `/grupos/${id}/mensagens`,
   paraQuemTirei: (id: string) => `/grupos/${id}/mensagens/para-quem-tirei`,
   deQuemMeTirou: (id: string) => `/grupos/${id}/mensagens/de-quem-me-tirou`,
+  conversaPrivada: (id: string, membroId: string) => `/grupos/${id}/mensagens/com/${membroId}`,
   capaDoGrupo: (id: string) => `/grupos/${id}/capa`,
   mural: (id: string) => `/grupos/${id}/mural`,
   chamarATurma: (id: string) => `/grupos/${id}/chamar-a-turma`,

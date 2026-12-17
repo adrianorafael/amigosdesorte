@@ -12,6 +12,14 @@ const env = Object.fromEntries(
 /** Banco local, só para preparar e limpar o cenário. */
 export const sql = postgres(env.POSTGRES_URL!, { prepare: false, max: 1 });
 
+/**
+ * Conexão própria com o banco local, para o arquivo de teste que roda no mesmo processo
+ * depois de outro ter encerrado `sql` no afterAll.
+ */
+export function conectar() {
+  return postgres(env.POSTGRES_URL!, { prepare: false, max: 1 });
+}
+
 /** Abre um contexto novo e entra pela tela de teste (só existe fora de produção). */
 export async function entrar(browser: Browser, email: string): Promise<Page> {
   const ctx = await browser.newContext();

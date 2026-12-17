@@ -19,6 +19,8 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 - Lista de desejos, mural do grupo e casais que não se tiram.
 - Sorteio feito pela organizadora, que pode refazer ou desfazer.
 - Mensagens anônimas nos dois sentidos entre quem tirou e quem foi tirado.
+- Mensagens privadas com nome entre pessoas do mesmo grupo, antes e depois do sorteio, com
+  bloqueio e denúncia. Para quem a pessoa tirou, a conversa abre anônima por padrão.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
 - Copiar o grupo do ano passado; exportar os próprios dados; excluir a conta.
 - Página do grupo enxuta, com o próximo passo de cada um, e subpáginas para o mural, para

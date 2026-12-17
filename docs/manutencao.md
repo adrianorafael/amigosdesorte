@@ -12,6 +12,7 @@
 | Prazo das cópias de segurança | `PRAZO_DO_BACKUP` em `lib/textos-legais.ts` |
 | Versão dos termos | `VERSAO_DOS_TERMOS` em `lib/termos.ts` (muda o aceite pedido) |
 | Texto dos avisos | `lib/textos-dos-avisos.ts` |
+| Limite de mensagens com nome (30 por hora) | `LIMITE_POR_HORA` em `lib/dados/mensagens-privadas.ts` e o texto do erro em `actions/mensagens-privadas.ts` |
 | Horário da tarefa diária | `vercel.json`, chave `schedules.tarefa-diaria` (não renomeie a chave) |
 | Rotas | `lib/rotas.ts` |
 

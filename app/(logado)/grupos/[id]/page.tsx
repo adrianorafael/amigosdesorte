@@ -146,7 +146,7 @@ export default async function PaginaDoGrupo({ params }: { params: Promise<{ id: 
         return (
           <Passo titulo="Você já sabe quem tirou" frase="Dá para abrir de novo quando quiser.">
             <Link className="btn btn-outline" href={rota.minhaPorta(id)}>Ver quem eu tirei</Link>
-            <Link className="edit" href={rota.mensagens(id)}>Mandar mensagem anônima</Link>
+            <Link className="edit" href={rota.paraQuemTirei(id)}>Mandar mensagem anônima</Link>
           </Passo>
         );
       }

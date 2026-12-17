@@ -25,6 +25,11 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return a.dados.lado === 'de-quem-me-tirou'
         ? { texto: `Seu amigo secreto te escreveu em ${g}.`, link: a.grupoId ? rota.deQuemMeTirou(a.grupoId) : null }
         : { texto: `${a.dados.apelido ?? 'Quem você tirou'} respondeu em ${g}.`, link: a.grupoId ? rota.paraQuemTirei(a.grupoId) : null };
+    case 'mensagem_privada':
+      return {
+        texto: `${a.dados.apelido ?? 'Alguém do grupo'} te mandou mensagem em ${g}.`,
+        link: a.grupoId && typeof a.dados.de === 'string' ? rota.conversaPrivada(a.grupoId, a.dados.de) : a.grupoId ? rota.mensagens(a.grupoId) : null,
+      };
     case 'removido':
       return { texto: `Quem organiza ${g} tirou você do grupo.`, link: null };
     case 'organizacao_transferida':

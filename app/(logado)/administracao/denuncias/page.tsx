@@ -8,7 +8,7 @@ import { resolverDenuncia } from '@/actions/denuncias';
 
 export const metadata: Metadata = { title: 'Denúncias' };
 
-const TIPO = { grupo: 'Grupo', mensagem_anonima: 'Mensagem anônima', recado: 'Recado do mural' } as const;
+const TIPO = { grupo: 'Grupo', mensagem_anonima: 'Mensagem anônima', recado: 'Recado do mural', mensagem_privada: 'Mensagem com nome' } as const;
 
 function quando(d: Date) {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(d);

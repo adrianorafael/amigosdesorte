@@ -20,6 +20,8 @@ const campos: [string, string, string][] = [
   ['Recados do mural', 'Combinar a troca', 'Ficam no grupo; sem o seu nome depois da exclusão da conta'],
   ['Quem você tirou no sorteio', 'Você saber quem tirou; evitar repetir o par no ano seguinte', '24 meses depois do fim do grupo, ou quando o sorteio é desfeito'],
   ['Mensagens anônimas (guardadas cifradas)', 'Tirar dúvidas sobre o presente', '90 dias depois do fim do grupo, ou quando o sorteio é desfeito'],
+  ['Mensagens com nome entre pessoas do grupo (guardadas cifradas)', 'Conversar com alguém da turma', '90 dias depois do fim do grupo, ou quando você ou a outra pessoa exclui a conta'],
+  ['Quem você bloqueou nas mensagens com nome', 'Impedir que a pessoa te escreva no grupo', 'Até você desbloquear, ou 90 dias depois do fim do grupo'],
   ['Foto de capa do grupo', 'Identificar o grupo no convite. Removemos a localização e os outros dados da foto no envio', 'Até a capa ser trocada ou o grupo excluído'],
   ['Avisos', 'Informar você do que acontece no grupo', '90 dias'],
   ['Denúncias', 'Tratar abuso', '12 meses'],
@@ -44,7 +46,7 @@ export default function Privacidade() {
       <h2>O que não pedimos</h2>
       <p>CPF, telefone, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes.</p>
       <h2>Quem vê o quê</h2>
-      <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas.</p>
+      <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas. A mensagem com nome é lida só por você e pela pessoa com quem você conversa.</p>
       <h2>Cookies</h2>
       <p>Só os essenciais: o da sua sessão e o que guarda o convite por duas horas enquanto você faz o login. Não usamos cookie de publicidade nem de rastreio.</p>
       <h2>Seus direitos</h2>

@@ -3,7 +3,8 @@
 Toda escrita é uma Server Action em `actions/`. Toda ação valida a entrada com Zod, confere
 a sessão e a permissão no servidor e devolve `{ ok, dados }` ou `{ erro, campos }`, com
 mensagens em português prontas para a tela. Nenhuma resposta traz par de sorteio ou autor
-de mensagem anônima.
+de mensagem anônima. A conversa com nome confere no servidor que a outra pessoa é do mesmo
+grupo; quem escreve vem sempre da sessão.
 
 ## Server Actions
 
@@ -33,10 +34,13 @@ de mensagem anônima.
 | `abrirPorta` | `porta.ts` | Quem tirou (via 1) | |
 | `enviarMensagemAnonima` | `mensagens.ts` | Os dois lados da conversa | 30/dia por lado |
 | `silenciarConversa` | `mensagens.ts` | Quem foi tirado | |
+| `enviarMensagemPrivada` | `mensagens-privadas.ts` | Membro, para outra pessoa do mesmo grupo, sem bloqueio entre as duas. Recusa sem motivo a mostrar responde "Não deu para enviar." | 30/hora por pessoa |
+| `bloquearNasMensagens`, `desbloquearNasMensagens` | `mensagens-privadas.ts` | Membro, sobre outra pessoa do mesmo grupo | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
 | `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP; código que não existe soma nos códigos errados e recebe o mesmo sucesso, sem gravar nada |
 | `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
+| `denunciarMensagemPrivada` | `denuncias.ts` | Quem recebeu a mensagem com nome, ainda no grupo. Copia só o texto | 5/hora por IP |
 | `resolverDenuncia` | `denuncias.ts` | Administrador, conferido no Supabase Auth a cada chamada | |
 | `entrarDeTeste` | `teste.ts` | Só fora de produção, com `LOGIN_DE_TESTE=ligado` | 5 a cada 15 min por e-mail |
 

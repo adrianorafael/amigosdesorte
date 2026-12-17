@@ -72,6 +72,14 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
     delete from public.mensagens_anonimas m using public.grupos g
      where g.id = m.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '90 days' returning m.id
   `).length;
+  r.mensagensPrivadasApagadas = (await sql`
+    delete from public.mensagens_privadas m using public.grupos g
+     where g.id = m.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '90 days' returning m.id
+  `).length;
+  r.bloqueiosApagados = (await sql`
+    delete from public.bloqueios_mensagens b using public.grupos g
+     where g.id = b.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '90 days' returning 1
+  `).length;
   r.paresApagados = (await sql`
     delete from public.atribuicoes a using public.grupos g
      where g.id = a.grupo_id and g.status = 'encerrado' and g.encerrado_em < now() - interval '24 months' returning a.id
