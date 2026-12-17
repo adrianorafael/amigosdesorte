@@ -13,6 +13,11 @@ const sufixo = String(Date.now()).slice(-4);
 const numero = (ddd: string, meio: string) => `${ddd}9${meio}${sufixo}`;
 const formatar = (n: string) => `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
 let grupoId = '';
+let codigo = '';
+const NUMERO_A = numero('11', '0000');
+const PIN = '274913';
+const PIN_NOVO = '815302';
+let convidadaId = '';
 
 
 async function idDe(email: string): Promise<string> {
@@ -43,11 +48,20 @@ test.beforeAll(async () => {
   await sql`delete from public.grupos where nome like 'Celular E2E %'`;
   const g = await novoGrupo(`Celular E2E ${sufixo}`, false);
   grupoId = g.id;
+  codigo = g.codigo;
+});
 
+// A página do convite (20 por minuto por IP) e o login de teste (5 por e-mail) têm limite; o teste abre muitas seguidas.
+test.beforeEach(async () => {
+  await sql`delete from public.eventos_limite where chave like 'convite:%' or chave like 'teste:%'`;
 });
 
 test.afterAll(async () => {
   await sql`delete from public.grupos where nome like 'Celular E2E %'`;
+  // Contas de convidado criadas por esta execução (e-mail interno, nunca enviado).
+  // scan-secrets:allow (domínio interno fictício, não é e-mail de ninguém)
+  await sql`delete from auth.users u using public.celulares c where c.usuario_id = u.id and c.numero like ${'%' + sufixo} and u.email like '%@celular.invalid'`;
+  if (convidadaId) await sql`delete from auth.users where id = ${convidadaId}`;
   await sql.end();
 });
 
@@ -65,7 +79,7 @@ test('CT-222: quem organiza liga a opção e cola 3 números, um inválido', asy
   await chave.click();
   await expect(chave).toHaveAttribute('aria-checked', 'true');
 
-  const a = numero('11', '0000');
+  const a = NUMERO_A;
   const b = numero('21', '0000');
   await ana.getByLabel('Celulares').fill(`${formatar(a)}\n${b}\n20900001234`);
   await ana.getByRole('button', { name: 'Adicionar à lista' }).click();
@@ -113,3 +127,201 @@ test('CT-223: sem a opção ligada, o convite não mostra a entrada pelo celular
   await p.context().close();
 });
 
+
+/** Envia um PIN e espera a resposta (o botão volta de "Entrando" para "Entrar"). */
+async function tentarPin(p: Page, pin: string) {
+  await p.getByLabel('Digite o seu PIN').fill(pin);
+  await p.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(p.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();
+}
+
+async function digitarNumero(p: Page, n: string) {
+  await p.goto(`/convite/${codigo}`);
+  await p.getByRole('link', { name: 'Entrar com o celular' }).click();
+  await p.waitForURL(`/convite/${codigo}/celular`);
+  await p.getByLabel('Seu celular').fill(n);
+  await expect(p.getByLabel('Seu celular')).toHaveValue(formatar(n));
+  await p.getByRole('button', { name: 'Continuar' }).click();
+}
+
+test('CT-224: primeiro acesso com número da lista entra no grupo e quem organiza vê o nome', async ({ browser }) => {
+  const p = await semLogin(browser);
+  await digitarNumero(p, NUMERO_A);
+  await p.waitForURL(`/convite/${codigo}/celular/primeiro-acesso`);
+  await expect(p.getByText(formatar(NUMERO_A))).toBeVisible();
+  await p.getByLabel('Como você quer ser chamado?').fill('Bia');
+  // PIN fraco e PINs diferentes voltam com o motivo (RN-237).
+  await p.getByLabel('Crie um PIN de 6 números').fill('123456');
+  await p.getByLabel('Repita o PIN').fill('123456');
+  await p.getByRole('button', { name: 'Entrar no grupo' }).click();
+  await expect(p.getByText('Esse PIN é fácil de adivinhar.', { exact: false })).toBeVisible();
+  await expect(p.getByText('Para continuar, aceite os Termos')).toBeVisible();
+  await p.getByLabel('Crie um PIN de 6 números').fill(PIN);
+  await p.getByLabel('Repita o PIN').fill(PIN);
+  await p.getByRole('checkbox').check();
+  await p.getByRole('button', { name: 'Entrar no grupo' }).click();
+  await p.waitForURL(`/grupos/${grupoId}`);
+  const [u] = await sql<{ id: string; convidado: boolean; apelido: string; email: string }[]>`
+    select p.id, p.conta_de_convidado as convidado, p.apelido, u.email from public.celulares c
+      join public.perfis p on p.id = c.usuario_id join auth.users u on u.id = p.id where c.numero = ${NUMERO_A}`;
+  expect(u?.convidado).toBe(true);
+  expect(u?.apelido).toBe('Bia');
+  expect(u?.email).toMatch(/@celular\.invalid$/);
+  convidadaId = u!.id;
+  const [l] = await sql<{ usuario_id: string }[]>`select usuario_id from public.grupo_celulares where grupo_id = ${grupoId} and numero = ${NUMERO_A}`;
+  expect(l?.usuario_id).toBe(convidadaId);
+  // O PIN só existe como bcrypt no banco.
+  const [h] = await sql<{ pin_hash: string }[]>`select pin_hash from public.celulares where usuario_id = ${convidadaId}`;
+  expect(h?.pin_hash).toMatch(/^\$2a\$10\$/);
+  expect(h?.pin_hash).not.toContain(PIN);
+
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/organizacao/celulares`);
+  await expect(ana.locator('.lista-celulares')).toContainText('Entrou como Bia');
+  await ana.context().close();
+  await p.context().close();
+});
+
+test('CT-225: número fora da lista e número já usado recebem a mesma mensagem', async ({ browser }) => {
+  const carla = await idDe('carla@example.com');
+  const usado = numero('31', '0000');
+  await sql`insert into public.grupo_celulares (grupo_id, numero, usuario_id) values (${grupoId}, ${usado}, ${carla})`;
+  const p = await semLogin(browser);
+  const frase = 'Esse número não está na lista deste grupo. Fale com quem organiza.';
+  for (const n of [numero('41', '0000'), usado]) {
+    await digitarNumero(p, n);
+    await expect(p.getByRole('status').filter({ hasText: frase })).toBeVisible();
+    await expect(p).toHaveURL(`/convite/${codigo}/celular`);
+  }
+  // Formato errado: as mensagens de RN-231.
+  await p.getByLabel('Seu celular').fill('11800000000');
+  await p.getByRole('button', { name: 'Continuar' }).click();
+  await expect(p.getByRole('status').filter({ hasText: 'Celular começa com 9 depois do DDD.' })).toBeVisible();
+  await sql`delete from public.grupo_celulares where grupo_id = ${grupoId} and numero = ${usado}`;
+  await p.context().close();
+});
+
+test('CT-226: segundo acesso em outro navegador entra na mesma conta com o PIN', async ({ browser }) => {
+  const p = await semLogin(browser);
+  await digitarNumero(p, NUMERO_A);
+  await p.waitForURL(`/convite/${codigo}/celular/pin`);
+  await p.getByRole('button', { name: 'Esqueci meu PIN' }).click();
+  await expect(p.getByText('Peça para quem organiza o grupo zerar o seu PIN.')).toBeVisible();
+  await p.getByLabel('Digite o seu PIN').fill('999111');
+  await p.getByRole('button', { name: 'Entrar' }).click();
+  await expect(p.getByRole('status').filter({ hasText: 'Não deu para entrar com esse celular e PIN.' })).toBeVisible();
+  await p.getByLabel('Digite o seu PIN').fill(PIN);
+  await p.getByRole('button', { name: 'Entrar' }).click();
+  await p.waitForURL(`/grupos/${grupoId}`);
+  await p.goto('/minha-conta');
+  await expect(p.getByText(`Você entra pelo celular ${formatar(NUMERO_A)}`)).toBeVisible();
+  await expect(p.getByText('@celular.invalid')).toHaveCount(0);
+  await p.context().close();
+});
+
+test('CT-SEC-208: 5 PINs errados bloqueiam o número; o limite por IP recusa a 31ª tentativa', async ({ browser }) => {
+  const p = await semLogin(browser);
+  await digitarNumero(p, NUMERO_A);
+  await p.waitForURL(`/convite/${codigo}/celular/pin`);
+  for (let i = 0; i < 5; i++) {
+    await tentarPin(p, `90812${i}`);
+    await expect(p.getByRole('status').filter({ hasText: 'Não deu para entrar com esse celular e PIN.' })).toBeVisible();
+  }
+  const [b] = await sql<{ bloqueado: boolean }[]>`select bloqueado_ate > now() + interval '14 minutes' as bloqueado from public.celulares where numero = ${NUMERO_A}`;
+  expect(b?.bloqueado).toBe(true);
+  // Bloqueado, nem o PIN certo entra, e a mensagem é a mesma.
+  await tentarPin(p, PIN);
+  await expect(p.getByRole('status').filter({ hasText: 'Não deu para entrar com esse celular e PIN.' })).toBeVisible();
+  await expect(p).toHaveURL(`/convite/${codigo}/celular/pin`);
+  await sql`update public.celulares set bloqueado_ate = null, pin_erros = 0 where numero = ${NUMERO_A}`;
+
+  // Limite por IP: completa 30 eventos na chave deste IP e tenta de novo.
+  const [c] = await sql<{ chave: string; n: number }[]>`
+    select chave, count(*)::int as n from public.eventos_limite where chave like 'celular:ip:%' group by chave order by max(criado_em) desc limit 1`;
+  for (let i = c!.n; i < 30; i++) await sql`insert into public.eventos_limite (chave) values (${c!.chave})`;
+  await tentarPin(p, PIN);
+  await expect(p.getByRole('status').filter({ hasText: 'Muitas tentativas.' })).toBeVisible();
+  await sql`delete from public.eventos_limite where chave like 'celular:ip:%'`;
+  await p.context().close();
+});
+
+test('CT-227 e CT-SEC-211: a conta de convidado não cria grupo, não organiza e não muda o nome', async ({ browser }) => {
+  const p = await semLogin(browser);
+  await digitarNumero(p, NUMERO_A);
+  await p.getByLabel('Digite o seu PIN').fill(PIN);
+  await p.getByRole('button', { name: 'Entrar' }).click();
+  await p.waitForURL(`/grupos/${grupoId}`);
+  await expect(p.getByRole('link', { name: 'Organizar o grupo' })).toHaveCount(0);
+  await p.getByRole('button', { name: 'Menu' }).click();
+  await expect(p.getByRole('link', { name: 'Meus grupos' }).first()).toBeVisible();
+  await expect(p.getByRole('link', { name: 'Criar grupo' })).toHaveCount(0);
+  await p.keyboard.press('Escape');
+  await p.goto('/criar-grupo');
+  await expect(p.getByText('Para criar um grupo, complete a sua conta com o Google.')).toBeVisible();
+  await expect(p.locator('#nome')).toHaveCount(0);
+  expect((await p.goto(`/grupos/${grupoId}/organizacao`))?.status()).toBe(404);
+  await p.goto('/minha-conta');
+  await expect(p.locator('input[name=apelido]')).toHaveCount(0);
+
+  // A ação chamada direto pela conta de convidado: o formulário da Ana, enviado com a sessão da convidada.
+  const sessaoDaConvidada = await p.context().cookies();
+  const casos = [
+    { caminho: '/criar-grupo', campo: '#nome', valor: `Celular E2E proibido ${sufixo}`, botao: 'main button[type=submit]' },
+    { caminho: '/minha-conta', campo: 'input[name=apelido]', valor: 'Invasora', botao: 'form:has(input[name=apelido]) button[type=submit]' },
+  ];
+  for (const c of casos) {
+    const ana = await entrar(browser, 'ana@example.com');
+    await ana.goto(c.caminho);
+    await ana.fill(c.campo, c.valor);
+    await ana.context().clearCookies();
+    await ana.context().addCookies(sessaoDaConvidada);
+    await ana.locator(c.botao).click();
+    await expect(ana.getByRole('status').filter({ hasText: 'Para isso, complete a sua conta com o Google em Minha conta.' })).toBeVisible();
+    await ana.context().close();
+  }
+  const [g] = await sql<{ n: number }[]>`select count(*)::int as n from public.grupos where nome = ${`Celular E2E proibido ${sufixo}`}`;
+  expect(g!.n).toBe(0);
+  const [pf] = await sql<{ apelido: string }[]>`select apelido from public.perfis where id = ${convidadaId}`;
+  expect(pf?.apelido).toBe('Bia');
+  await p.context().close();
+});
+
+test('CT-233: zerar o PIN; o próximo acesso cria um PIN novo e a conta é a mesma', async ({ browser }) => {
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/organizacao/celulares`);
+  await ana.getByRole('button', { name: `Opções para ${formatar(NUMERO_A)}` }).click();
+  await ana.getByRole('menuitem', { name: 'Zerar o PIN' }).click();
+  await ana.locator('dialog[open]').getByRole('button', { name: 'Zerar o PIN' }).click();
+  await expect(ana.locator('dialog[open]')).toHaveCount(0);
+  await ana.context().close();
+
+  const p = await semLogin(browser);
+  await digitarNumero(p, NUMERO_A);
+  await p.waitForURL(`/convite/${codigo}/celular/primeiro-acesso`);
+  await expect(p.getByRole('heading', { name: 'Crie um PIN novo' })).toBeVisible();
+  await expect(p.getByLabel('Como você quer ser chamado?')).toHaveCount(0);
+  await p.getByLabel('Crie um PIN de 6 números').fill(PIN_NOVO);
+  await p.getByLabel('Repita o PIN').fill(PIN_NOVO);
+  await p.getByRole('button', { name: 'Salvar o PIN e entrar' }).click();
+  await p.waitForURL(`/grupos/${grupoId}`);
+  const [c] = await sql<{ usuario_id: string }[]>`select usuario_id from public.celulares where numero = ${NUMERO_A}`;
+  expect(c?.usuario_id).toBe(convidadaId);
+  await p.context().close();
+});
+
+test('CT-232: liberar o número de novo tira a pessoa do grupo e o número volta para a lista', async ({ browser }) => {
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${grupoId}/organizacao/celulares`);
+  await ana.getByRole('button', { name: `Opções para ${formatar(NUMERO_A)}` }).click();
+  await ana.getByRole('menuitem', { name: 'Liberar o número de novo' }).click();
+  const dialogo = ana.locator('dialog[open]');
+  await expect(dialogo).toContainText('Bia sai do grupo e o número volta para a lista.');
+  await dialogo.getByRole('button', { name: 'Liberar o número' }).click();
+  await expect(dialogo).toHaveCount(0);
+  await expect(ana.locator('.lista-celulares')).toContainText('Ainda não entrou');
+  const [m] = await sql<{ n: number }[]>`select count(*)::int as n from public.membros where grupo_id = ${grupoId} and usuario_id = ${convidadaId}`;
+  expect(m!.n).toBe(0);
+  const [c] = await sql<{ n: number }[]>`select count(*)::int as n from public.celulares where numero = ${NUMERO_A}`;
+  expect(c!.n).toBe(0);
+  await ana.context().close();
+});

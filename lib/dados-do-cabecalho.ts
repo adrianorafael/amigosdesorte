@@ -25,5 +25,6 @@ export async function dadosDoCabecalho(sessao: Sessao | null): Promise<Logado | 
     admin: sessao.papel === 'admin',
     conversasNovas,
     grupos: meus.map((g) => ({ id: g.id, nome: g.nome, status: g.status })),
+    convidado: perfil.contaDeConvidado,
   };
 }

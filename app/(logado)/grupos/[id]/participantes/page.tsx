@@ -73,14 +73,15 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                     !p.organizador
                       ? (
                         <MenuDeOpcoes rotulo={`Opções para ${p.apelido}`} itens={[
-                          {
+                          // A conta de convidado não recebe a organização (spec 0004, RF-239).
+                          ...(p.convidado ? [] : [{
                             rotulo: 'Passar a organização',
                             confirmar: {
                               acao: transferirOrganizacao, campos: { grupoId: id, usuarioId: p.usuarioId },
                               titulo: `Passar a organização para ${p.apelido}?`, botao: 'Passar a organização', enviando: 'Passando', classeBotao: 'btn btn-green',
                               texto: <p>{p.apelido} passa a organizar o grupo e você vira participante. Só {p.apelido} poderá desfazer isso.</p>,
                             },
-                          },
+                          }]),
                           {
                             rotulo: 'Remover do grupo', perigo: true,
                             confirmar: {

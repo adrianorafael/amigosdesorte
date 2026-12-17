@@ -10,11 +10,13 @@ export type Participante = {
   participa: boolean;
   listaPronta: boolean;
   entrouEm: Date;
+  /** Conta de convidado (spec 0004): não recebe a organização. */
+  convidado: boolean;
 };
 
 export async function listarParticipantes(grupoId: string): Promise<Participante[]> {
-  const linhas = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean; total_desejos: number; entrou_em: Date }[]>`
-    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em
+  const linhas = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean; total_desejos: number; entrou_em: Date; conta_de_convidado: boolean }[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado
       from public.membros m join public.perfis p on p.id = m.usuario_id
      where m.grupo_id = ${grupoId}
      order by m.papel = 'organizador' desc, lower(p.apelido), m.entrou_em
@@ -27,6 +29,7 @@ export async function listarParticipantes(grupoId: string): Promise<Participante
     participa: l.participa_sorteio,
     listaPronta: l.total_desejos > 0,
     entrouEm: l.entrou_em,
+    convidado: l.conta_de_convidado,
   }));
 }
 

@@ -13,6 +13,8 @@ export type GrupoPublico = {
   totalMembros: number;
   limite: number;
   status: 'aberto' | 'sorteado' | 'encerrado';
+  /** Spec 0004, RF-236: o convite oferece "Entrar com o celular". Não aparece na tela como dado. */
+  entrarPeloCelular: boolean;
 };
 
 /** Busca pelo código ativo. Código revogado ou inexistente devolvem o mesmo null. */
@@ -21,9 +23,10 @@ export async function buscarGrupoPorCodigo(codigo: string): Promise<GrupoPublico
     {
       id: string; nome: string; descricao: string; capa_tipo: 'arte' | 'foto'; capa_arte: Arte;
       capa_caminho: string | null; total_membros: number; limite: number; status: GrupoPublico['status'];
+      entrar_pelo_celular: boolean;
     }[]
   >`
-    select g.id, g.nome, g.descricao, g.capa_tipo, g.capa_arte, g.capa_caminho, g.total_membros, g.limite, g.status
+    select g.id, g.nome, g.descricao, g.capa_tipo, g.capa_arte, g.capa_caminho, g.total_membros, g.limite, g.status, g.entrar_pelo_celular
       from public.convites c join public.grupos g on g.id = c.grupo_id
      where c.codigo = ${codigo} and c.revogado_em is null
   `;
@@ -38,6 +41,7 @@ export async function buscarGrupoPorCodigo(codigo: string): Promise<GrupoPublico
     totalMembros: g.total_membros,
     limite: g.limite,
     status: g.status,
+    entrarPeloCelular: g.entrar_pelo_celular,
   };
 }
 

@@ -85,6 +85,13 @@ export default async function Convite({ params }: Props) {
             </div>
             <div className="cta">
               {aviso ? <p className="alerta" role="status">{aviso}</p> : <FormEntrarNoGrupo codigo={codigo} />}
+              {/* Spec 0004, RF-236: só sem login e com a opção ligada. Também com o grupo sorteado ou cheio, para quem já está nele voltar com o PIN. */}
+              {!sessao && grupo.entrarPeloCelular && (
+                <p className="entrar-celular">
+                  {aviso ? <span>Já está no grupo pelo celular?</span> : null}
+                  <Link className="btn btn-ghost" href={rota.entrarPeloCelular(codigo)}>Entrar com o celular</Link>
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -93,7 +100,7 @@ export default async function Convite({ params }: Props) {
             <div>
               <h2 className="slab h3">Como funciona</h2>
               <div className="rows">
-                <div><span className="n">1</span><p>Entre com Google, Facebook ou Microsoft e confirme o seu nome.</p></div>
+                <div><span className="n">1</span><p>{grupo.entrarPeloCelular ? 'Entre com Google, Facebook ou Microsoft, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com Google, Facebook ou Microsoft e confirme o seu nome.'}</p></div>
                 <div><span className="n">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></div>
                 <div><span className="n">3</span><p>Quando quem organiza sortear, abra a sua porta e descubra quem você tirou.</p></div>
               </div>

@@ -12,6 +12,10 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 
 - Login com Google, Facebook ou Microsoft; quem chega por um convite entra no grupo
   sozinho ao terminar o cadastro.
+- Entrar pelo celular (spec 0004), opcional por grupo: quem organiza cadastra os celulares e
+  manda o mesmo link; quem está na lista entra com o número e um PIN de 6 números, numa conta
+  de convidado que participa mas não cria nem organiza grupos até completar a conta com o
+  Google.
 - Grupo de 3 a 200 pessoas, com capa (arte ou foto), descrição, data, valor e local.
 - Convite por código de 8 caracteres, aleatório e não sequencial. Ninguém pesquisa grupos:
   só entra quem tem o link ou o código.
@@ -52,9 +56,18 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/grupos/{id}/mural` | Recados do grupo | Membro |
 | `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
 | `/grupos/{id}/organizacao` | Sorteio, dados do grupo, Amigos Kids, encerrar e excluir | Organizadora (os demais recebem 404) |
+| `/grupos/{id}/organizacao/celulares` | Entrar pelo celular: a opção, a lista de números e quem entrou com cada um | Organizadora (os demais recebem 404) |
 | `/grupos/{id}/amigos-kids` | Crianças do Amigos Kids, com nome, idade e responsáveis | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/cadastrar-crianca` | Cadastro de uma criança, com o aceite do responsável | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/{criancaId}` e `.../editar` | Ficha da criança, editar e tirar | Responsáveis pela criança |
+
+### Entrar pelo celular (spec 0004)
+
+| Rota | O que mostra | Quem abre |
+| --- | --- | --- |
+| `/convite/{codigo}/celular` | O número do celular | Quem não está logado, só no convite de um grupo com a opção ligada (os outros recebem 404) |
+| `/convite/{codigo}/celular/primeiro-acesso` | Nome, PIN e aceite; ou só o PIN novo, depois de zerado | Quem passou pelo número |
+| `/convite/{codigo}/celular/pin` | O PIN e "Esqueci meu PIN" | Quem passou pelo número |
 
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 

@@ -7,7 +7,11 @@ import { MenuDeAvisos } from './menu-de-avisos';
 import { BotaoDoChat } from './chat/botao-do-chat';
 
 /** `conversasNovas`: conversas (com nome e anônimas) com mensagem nova, para o balão do chat. */
-export type Logado = { apelido: string | null; naoLidos: number; admin: boolean; grupos: GrupoDoMenu[]; conversasNovas: number };
+export type Logado = {
+  apelido: string | null; naoLidos: number; admin: boolean; grupos: GrupoDoMenu[]; conversasNovas: number;
+  /** Conta de convidado (spec 0004): o menu não oferece Criar grupo. */
+  convidado?: boolean;
+};
 
 /**
  * Cabeçalho. Logado: à esquerda o botão Menu (gaveta com Meus grupos e os grupos, Criar grupo,
@@ -20,7 +24,7 @@ export function Cabecalho({ logado }: { logado?: Logado | null }) {
   return (
     <header className={`wrap topbar${logado ? ' logada' : ''}`} style={{ viewTransitionName: 'site-header' }}>
       <div className="left">
-        {logado && <GavetaDeNavegacao grupos={logado.grupos} />}
+        {logado && <GavetaDeNavegacao grupos={logado.grupos} podeCriar={!logado.convidado} />}
         <Link className="logo" transitionTypes={['nav-fade']} href={logado ? rota.grupos() : rota.inicio()}>
           Amigos de Sorte
         </Link>

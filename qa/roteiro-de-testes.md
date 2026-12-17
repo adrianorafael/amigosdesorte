@@ -600,6 +600,60 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 5. No ⋮ de um número, "Remover da lista", e confirme. **Confira:** ele sai da lista.
 6. Como Carla (participante), abra o endereço da página. **Confira:** página não encontrada.
 
+### 0004 CT-223 · Onde a entrada pelo celular aparece
+1. Sem login, abra o convite de um grupo com a opção desligada. **Confira:** só "Entrar no
+   grupo"; `/convite/{codigo}/celular` dá página não encontrada.
+2. Abra a página inicial e `/entrar`. **Confira:** nenhuma das duas oferece o celular.
+3. Abra o convite do grupo da Ana (opção ligada), sem login. **Confira:** "Entrar com o
+   celular" abaixo de "Entrar no grupo". Logada, a opção some.
+
+### 0004 CT-224 · Primeiro acesso
+1. Numa janela anônima no celular, abra o convite e toque em "Entrar com o celular".
+   **Confira:** o teclado numérico e a máscara enquanto digita; 0 no começo não entra.
+2. Digite um número da lista. **Confira:** "Falta pouco", com o número e "Trocar".
+3. Tente o PIN 123456 e envie sem aceitar os Termos. **Confira:** "Esse PIN é fácil de
+   adivinhar" e o pedido do aceite; o nome digitado continua no campo.
+4. Preencha "Bia", um PIN bom, a repetição e aceite. **Confira:** você cai no grupo.
+5. Como Ana, abra a lista. **Confira:** "Entrou como Bia" no número.
+
+### 0004 CT-225 · Mesma resposta para fora da lista e número usado
+1. Sem login, digite um número fora da lista. Depois, um número que já entrou com outra
+   conta. **Confira:** os dois recebem "Esse número não está na lista deste grupo. Fale com
+   quem organiza."
+2. Digite um número com 8 depois do DDD. **Confira:** "Celular começa com 9 depois do DDD."
+
+### 0004 CT-226 · Segundo acesso em outro navegador
+1. Em outro navegador, convite, "Entrar com o celular", o número da Bia. **Confira:** "Digite
+   o seu PIN" e "Esqueci meu PIN", que mostra "Peça para quem organiza o grupo zerar o seu PIN."
+2. PIN errado. **Confira:** "Não deu para entrar com esse celular e PIN."
+3. PIN certo. **Confira:** o grupo da Bia; Minha conta diz "Você entra pelo celular" com o
+   número e não mostra e-mail.
+
+### 0004 CT-227 · O que a conta de convidado não faz
+1. Como Bia, abra o Menu. **Confira:** sem "Criar grupo". `/criar-grupo` explica que é
+   preciso completar a conta com o Google.
+2. Na página do grupo, **confira:** sem a engrenagem Organizar; `/grupos/{id}/organizacao`
+   dá página não encontrada.
+3. Em Minha conta, **confira:** o nome sem campo para editar, com a explicação.
+4. Como Ana, em Turma, abra o ⋮ da Bia. **Confira:** sem "Passar a organização".
+
+### 0004 CT-232 · Liberar o número de novo
+1. Como Ana, na lista, ⋮ do número da Bia, "Liberar o número de novo". **Confira:** o
+   diálogo diz que a Bia sai do grupo e que o sorteio, se feito, precisa ser refeito.
+2. Confirme. **Confira:** "Ainda não entrou" no número e a Bia fora de Turma. Com o grupo
+   sorteado, o sorteio é desfeito e a turma é avisada.
+
+### 0004 CT-233 · Zerar o PIN
+1. Como Ana, ⋮ de um número que já entrou, "Zerar o PIN", e confirme.
+2. Em outro navegador, entre com esse número. **Confira:** "Crie um PIN novo", sem o campo
+   do nome; depois do PIN novo, a mesma conta, nos mesmos grupos.
+
+### 0004 CT-SEC-208 · Tentativas de PIN
+1. Erre o PIN 5 vezes seguidas. **Confira:** a mesma frase a cada vez; na sexta, nem o PIN
+   certo entra por 15 minutos.
+2. De um mesmo IP, passe de 30 tentativas em uma hora (número e PIN somados). **Confira:**
+   "Muitas tentativas. Espere alguns minutos e tente de novo."
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

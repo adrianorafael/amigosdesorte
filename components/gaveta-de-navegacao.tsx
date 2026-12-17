@@ -18,13 +18,13 @@ const nada = () => () => {};
 
 /**
  * Menu de navegação, só com o que troca de contexto: Meus grupos e a lista dos grupos (o atual
- * em negrito), Criar grupo, Entrar com código, Ajuda e Fale conosco. As páginas do grupo ficam
+ * em negrito), Criar grupo (não na conta de convidado), Entrar com código, Ajuda e Fale conosco. As páginas do grupo ficam
  * nas abas do grupo; avisos, no sino; conversas, no balão; Minha conta e Administração, no
  * menu da conta. Em qualquer largura é a mesma gaveta retrátil: o botão é um link para Meus
  * grupos (funciona sem JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque
  * no fundo, o botão Fechar, escolher um item ou mudar de rota fecham. Sem role="menu".
  */
-export function GavetaDeNavegacao({ grupos }: { grupos: GrupoDoMenu[] }) {
+export function GavetaDeNavegacao({ grupos, podeCriar = true }: { grupos: GrupoDoMenu[]; podeCriar?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const caminho = usePathname();
   const [aberta, setAberta] = useState(false);
@@ -88,7 +88,7 @@ export function GavetaDeNavegacao({ grupos }: { grupos: GrupoDoMenu[] }) {
         </ul>
       )}
       <ul className="gaveta-fim">
-        {item(rota.criarGrupo(), <IconeCriar />, 'Criar grupo', sob(rota.criarGrupo()))}
+        {podeCriar && item(rota.criarGrupo(), <IconeCriar />, 'Criar grupo', sob(rota.criarGrupo()))}
         {item(rota.entrarComCodigo(), <IconeCodigo />, 'Entrar com código', false)}
       </ul>
       <hr className="gaveta-divisa" />

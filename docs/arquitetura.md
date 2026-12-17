@@ -63,6 +63,43 @@ sorteios ao mesmo tempo. A decisão está em [`decisoes/0001-via-2-para-escritas
 3. Depois do login, `/autenticacao/retorno` troca o código pela sessão (PKCE) e manda para
    `/concluir-cadastro` ou `/entrar-no-grupo`, que lê o cookie e faz a entrada.
 
+## Entrar pelo celular (spec 0004)
+
+Opcional por grupo (`grupos.entrar_pelo_celular`). Quem organiza cuida da lista em
+`/grupos/{id}/organizacao/celulares` (`actions/celulares.ts`, `lib/dados/celulares.ts`).
+Só Brasil: o número é guardado com 11 dígitos, validado em `lib/celular.ts` e de novo no
+`check` do banco.
+
+1. Sem login, no convite de um grupo com a opção ligada, "Entrar com o celular" leva a
+   `/convite/{codigo}/celular`. Sem a opção, a rota dá 404; a página inicial e `/entrar`
+   nunca oferecem o celular.
+2. `informarCelular` (`actions/entrar-pelo-celular.ts`) confere o formato, o limite por IP
+   (30 por hora, somando número e PIN) e a situação do número na lista do grupo
+   (`situacaoDoNumero`): fora da lista ou já usado por outra pessoa dão a mesma frase;
+   número de conta completa pede o Google; senão o número vai para o cookie
+   `celular_pendente` (15 minutos, `HttpOnly`) e a pessoa segue para `primeiro-acesso` ou
+   `pin`. O cookie só carrega o número: cada ação confere tudo de novo.
+3. Primeiro acesso: o servidor cria o usuário no Supabase Auth pela API de administração,
+   com o e-mail interno `<uuid>@celular.invalid` e `app_metadata.conta_de_convidado`, grava
+   o perfil (apelido, aceite, `conta_de_convidado`) e o celular com o PIN em bcrypt
+   (`extensions.crypt`, custo 10) numa transação. Se o número ganhou dono nesse meio tempo,
+   o usuário é apagado.
+4. A sessão abre em `lib/sessao-pelo-celular.ts`: `auth.admin.generateLink({ type:
+   'magiclink' })` gera o `hashed_token`, que o cliente de servidor confere com
+   `auth.verifyOtp({ token_hash, type: 'magiclink' })`, e o `@supabase/ssr` grava os cookies.
+   O link nunca é enviado e vale uma vez. Funciona com o provedor de e-mail desligado (como
+   em produção): provado no Supabase local.
+5. Acessos seguintes: o PIN é conferido no banco com a linha travada (`conferirPin`): 5
+   erros seguidos bloqueiam o número por 15 minutos; a frase de erro é sempre a mesma.
+6. Com a sessão aberta, a pessoa entra no grupo pela mesma `entrarPeloCodigo` do convite
+   (RN-12) e a lista marca quem entrou com o número.
+
+A conta de convidado (`perfis.conta_de_convidado`) participa como qualquer pessoa, mas o
+servidor recusa criar grupo (`criarGrupo`), organizar (`exigirOrganizador` dá 404), receber
+a organização (`transferirOrganizacao` e a exclusão de conta pulam convidados) e mudar o
+nome (`salvarConta` e a política `perfis_update_dono`). A interface também esconde esses
+caminhos.
+
 ## Fluxo do sorteio
 
 `lib/servicos/sorteio.ts` monta um ciclo aleatório com `crypto.randomInt`, respeitando

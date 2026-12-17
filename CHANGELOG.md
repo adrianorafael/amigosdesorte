@@ -23,6 +23,17 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   número de novo (a pessoa sai do grupo pela regra de remoção, que desfaz o sorteio, e a conta
   de convidado perde o número) e Zerar o PIN. A conta de convidado nunca organiza: não recebe
   a organização nem na exclusão da conta de quem organiza.
+- Entrar pelo celular, fatia 3: no convite de um grupo com a opção ligada e sem login,
+  "Entrar com o celular" (`/convite/{codigo}/celular`), com máscara `(00) 00000-0000` e
+  teclado numérico. Número da lista e livre: primeiro acesso com "Como você quer ser
+  chamado?", PIN de 6 números, a repetição e o aceite dos Termos; a conta de convidado é
+  criada no Supabase Auth com um e-mail interno que nunca recebe nada, a sessão abre por um
+  link mágico gerado e conferido no servidor, e a pessoa entra no grupo. Acessos seguintes:
+  número e PIN, de qualquer aparelho; 5 PINs errados bloqueiam o número por 15 minutos e o
+  IP tem 30 tentativas por hora; a frase de erro nunca diz se o número existe. "Esqueci meu
+  PIN" explica que quem organiza zera o PIN. A conta de convidado não vê Criar grupo, vê o
+  nome sem edição em Minha conta e não aparece como opção para receber a organização.
+  Política de privacidade com o celular, o PIN e a lista do grupo.
 
 - Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
   pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",

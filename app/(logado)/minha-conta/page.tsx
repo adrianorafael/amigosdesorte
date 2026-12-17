@@ -11,26 +11,44 @@ import { rota } from '@/lib/rotas';
 import { PRAZO_DO_BACKUP } from '@/lib/textos-legais';
 import { chavePublicaDoPush } from '@/lib/push';
 import { SecaoAvisosNoNavegador } from '@/components/avisos-no-navegador/secao-da-conta';
+import { lerCelularDaConta } from '@/lib/dados/celulares';
+import { formatarCelular } from '@/lib/celular';
+import { ehEmailInterno } from '@/lib/sessao-pelo-celular';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
 export default async function MinhaConta() {
   const sessao = await exigirSessao();
-  const [perfil, organizo, criancasQueSaem] = await Promise.all([lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId), criancasQueSaemComAConta(sessao.usuarioId)]);
+  const [perfil, organizo, criancasQueSaem, celular] = await Promise.all([
+    lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId), criancasQueSaemComAConta(sessao.usuarioId), lerCelularDaConta(sessao.usuarioId),
+  ]);
+  const convidado = perfil.contaDeConvidado;
   const chaveDoPush = chavePublicaDoPush();
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
         <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
         <h1 className="slab h2">Minha conta</h1>
-        {sessao.email && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
+        {sessao.email && !ehEmailInterno(sessao.email) && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
+        {convidado && celular && <p className="cap" style={{ marginTop: 8 }}>Você entra pelo celular {formatarCelular(celular)}, com o seu PIN.</p>}
       </div>
       <div className="sheet tela-conta">
         <div className="wrap miolo secoes">
           <section aria-labelledby="t-dados">
             <h2 className="slab h3" id="t-dados">Seu perfil</h2>
-            <p>O apelido é como a turma vê você nos grupos.</p>
-            <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
+            {convidado ? (
+              <>
+                <div className="rows">
+                  <div><span>Como te chamam</span><span className="v">{perfil.apelido}</span></div>
+                </div>
+                <p style={{ marginTop: 12 }}>Na conta de convidado, o nome não muda, e você não cria nem organiza grupos. Para isso, complete a conta com o Google.</p>
+              </>
+            ) : (
+              <>
+                <p>O apelido é como a turma vê você nos grupos.</p>
+                <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
+              </>
+            )}
           </section>
 
           {chaveDoPush && (

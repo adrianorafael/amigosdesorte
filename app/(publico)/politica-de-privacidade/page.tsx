@@ -15,6 +15,9 @@ const campos: [string, string, string][] = [
   ['Nome completo', 'Quem te tirou saber quem você é; lista de participantes do grupo', 'Até você excluir a conta'],
   ['Como te chamam (apelido)', 'Nome mostrado no grupo, na porta e no mural', 'Até você excluir a conta'],
   ['Aceite dos termos (versão e data)', 'Provar o seu consentimento', 'Até você excluir a conta'],
+  ['Celular (só o DDD e o número, sem o código do país)', 'Entrar pelo celular nos grupos em que quem organiza liberou essa opção. Nunca aparece para outra pessoa do grupo, e não mandamos mensagem para ele', 'Até você excluir a conta'],
+  ['PIN de quem entra pelo celular (guardado só como um resumo cifrado, que não dá para reverter)', 'Conferir que é você ao entrar pelo celular', 'Até completar a conta com o Google ou excluir a conta'],
+  ['Celulares cadastrados por quem organiza um grupo, e quem entrou com cada um', 'Saber quem pode entrar pelo celular naquele grupo. Só quem organiza vê', 'Até quem organiza tirar o número da lista, a pessoa excluir a conta, o grupo ser excluído ou 90 dias depois do fim do grupo'],
   ['Participação em grupos', 'Funcionamento do grupo', 'Até você sair, ser removido, o grupo ser excluído ou a conta ser excluída'],
   ['Lista de desejos', 'Orientar o presente', 'Apagada quando você sai do grupo ou exclui a conta'],
   ['Recados do mural', 'Combinar a troca', 'Ficam no grupo; sem o seu nome depois da exclusão da conta'],
@@ -51,7 +54,7 @@ export default function Privacidade() {
         </tbody>
       </table>
       <h2>O que não pedimos</h2>
-      <p>CPF, telefone, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes.</p>
+      <p>CPF, telefone fixo, endereço, data de nascimento, sexo, foto de perfil, contatos e localização. Também não guardamos a sua senha nem publicamos nada nas suas redes. O celular só entra quando você entra pelo celular num grupo que liberou essa opção.</p>
       <h2>Quem vê o quê</h2>
       <p>Fora do grupo, só aparecem o nome do grupo, a capa, a descrição e o número de participantes, e apenas para quem tem o link ou o código. Dentro do grupo, quem participa vê os nomes da turma, o mural e se cada lista de desejos está pronta. A sua lista é vista só por você e por quem te tirou. Ninguém, nem quem organiza nem quem cuida do site, vê quem tirou quem ou lê as mensagens anônimas. A mensagem com nome é lida só por você e pela pessoa com quem você conversa.</p>
       <h2>O que a administração vê</h2>
@@ -61,9 +64,9 @@ export default function Privacidade() {
       <h2>Avisos no navegador</h2>
       <p>São opcionais e ligados por aparelho, só quando você aceita no navegador. Como o aviso aparece na tela do celular, mesmo bloqueada, ele nunca traz o texto da mensagem, quem escreveu uma mensagem anônima nem quem você tirou: diz só o grupo e que tem novidade, ou o apelido de quem te mandou uma mensagem com nome. Para entregar o aviso, o seu navegador usa o serviço de avisos da empresa dele (Google, Apple, Mozilla ou Microsoft), que recebe o aviso cifrado. Você desliga em Minha conta ou nos ajustes do navegador.</p>
       <h2>Cookies</h2>
-      <p>Só os essenciais: o da sua sessão, o que guarda o convite por duas horas enquanto você faz o login, um de dez minutos depois de entrar num grupo, que só decide quando mostrar o convite dos avisos no navegador, e, se você ligar esses avisos, um que lembra qual aparelho é este, para desligá-los quando você sair da conta. Não usamos cookie de publicidade nem de rastreio.</p>
+      <p>Só os essenciais: o da sua sessão, o que guarda o convite por duas horas enquanto você faz o login, um de 15 minutos que leva o número do celular de uma tela para a seguinte quando você entra pelo celular, um de dez minutos depois de entrar num grupo, que só decide quando mostrar o convite dos avisos no navegador, e, se você ligar esses avisos, um que lembra qual aparelho é este, para desligá-los quando você sair da conta. Não usamos cookie de publicidade nem de rastreio.</p>
       <h2>Seus direitos</h2>
-      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. Para os outros pedidos da LGPD, use o Fale conosco: respondemos em até 15 dias. A exclusão apaga o seu cadastro, as suas participações, listas, pares, conversas em que você foi presenteado e os avisos no navegador de todos os aparelhos. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
+      <p>Em Minha conta você corrige o nome, baixa todos os seus dados num arquivo e exclui a conta. Na conta criada pelo celular, o nome muda depois de completar a conta com o Google. Para os outros pedidos da LGPD, use o Fale conosco: respondemos em até 15 dias. A exclusão apaga o seu cadastro, as suas participações, listas, pares, conversas em que você foi presenteado e os avisos no navegador de todos os aparelhos. Cópias de segurança do banco são guardadas por até {PRAZO_DO_BACKUP} e depois descartadas.</p>
       <h2>Onde ficam os dados</h2>
       <p>Num banco de dados do Supabase e em servidores da Vercel, que hospedam o site.</p>
     </PaginaInstitucional>

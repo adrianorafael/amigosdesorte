@@ -111,3 +111,9 @@ export async function zerarPin(grupoId: string, organizadoraId: string, numero: 
     return true;
   });
 }
+
+/** O celular da própria conta, para Minha conta. Só com o id da sessão. */
+export async function lerCelularDaConta(usuarioId: string): Promise<string | null> {
+  const [c] = await sql<{ numero: string }[]>`select numero from public.celulares where usuario_id = ${usuarioId}`;
+  return c?.numero ?? null;
+}
