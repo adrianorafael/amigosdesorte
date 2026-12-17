@@ -495,7 +495,8 @@ Aplique antes `20261218000120_kids_dividir_o_cuidado`.
 1. Como Bruno, cadastre `Alice`, 5 anos, e abra "Editar dados de Alice". **Confira:** a seção
    "Quem cuida de Alice" com "Você · Responsável" e a lista "Quem vai cuidar junto".
 2. Escolha Carla e toque em "Dividir o cuidado de Alice". **Confira:** "Convite enviado para
-   Carla." e a linha "Carla · Convite enviado", com "Cancelar o convite".
+   Carla. Até a resposta, o convite aparece nos avisos dessa pessoa.", a linha "Carla ·
+   Convite enviado" e "Cancelar o convite".
 3. Como Carla, abra o endereço da ficha de Alice com `/editar`. **Confira:** 404 (convite
    pendente não abre a ficha).
 4. Como Carla, abra Avisos. **Confira:** "Bruno quer dividir com você o cuidado de Alice no
@@ -506,8 +507,9 @@ Aplique antes `20261218000120_kids_dividir_o_cuidado`.
    você e Bruno" (ou "Bruno e você"); Bruno recebe "Carla aceitou dividir com você o cuidado
    de Alice em <grupo>."
 6. Como Bruno, cadastre `Theo`, 8 meses, convide Ana e, como Ana, toque em "Recusar o
-   convite". **Confira:** o convite some; Bruno recebe "Ana recusou o convite para cuidar de
-   Theo em <grupo>."; Theo continua só com Bruno.
+   convite". **Confira:** os botões somem e o aviso passa a dizer "Bruno convidou você para
+   dividir o cuidado de Theo em <grupo>. Esse convite já foi respondido ou cancelado."; Bruno
+   recebe "Ana recusou o convite para cuidar de Theo em <grupo>."; Theo continua só com Bruno.
 7. Como Carla, em "Editar dados de Alice", toque em "Deixar de cuidar de Alice" e confirme.
    **Confira:** volta ao Amigos Kids; Alice continua, só com Bruno.
 8. Como Bruno, em Theo, toque em "Deixar de cuidar de Theo". **Confira:** a confirmação diz
@@ -534,7 +536,8 @@ Aplique antes `20261218000121_cria_kids_desejos`.
    lista na página de quem a criança tirou; ninguém mais.
 
 ### 0002 CT-SEC-136 e 139 · Lista da criança no banco
-Rodam em `npm run test:rls` (`tests/rls/kids-desejos.test.ts`). **Confira:** todos passam.
+Rodam em `npm run test:rls` (`tests/rls/kids-desejos.test.ts`) e em
+`tests/e2e/amigos-kids-cuidado.spec.ts` (CT-082 e a lista). **Confira:** todos passam.
 
 ### 0002 CT-SEC-131 e 132 · Amigos Kids no banco
 Rodam em `npm run test:rls` (`tests/rls/kids.test.ts`) e em

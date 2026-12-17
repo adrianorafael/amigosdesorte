@@ -26,7 +26,9 @@ describe('avisos de dividir o cuidado', () => {
   });
 
   it('sem a criança (apagada ou fora do grupo), o texto não tem nome e o link cai no Amigos Kids', () => {
-    expect(textoDoAviso(aviso('kids_convite_responsavel', null)).texto).toContain('cuidado de uma criança no');
+    expect(textoDoAviso(aviso('kids_convite_responsavel', null, true)).texto).toContain('cuidado de uma criança no');
+    expect(textoDoAviso(aviso('kids_convite_responsavel', null)).texto).toBe(
+      'Marina convidou você para dividir o cuidado de uma criança em Natal. Esse convite já foi respondido ou cancelado.');
     const a = textoDoAviso(aviso('kids_convite_aceito', null));
     expect(a.texto).toBe('Marina aceitou dividir com você o cuidado de uma criança sua em Natal.');
     expect(a.link).toBe(rota.amigosKids(G));

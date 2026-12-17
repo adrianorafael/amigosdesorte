@@ -66,7 +66,9 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
     case 'kids_convite_responsavel':
       return {
-        texto: `${a.dados.apelido ?? 'Alguém do grupo'} quer dividir com você o cuidado de ${a.crianca ?? 'uma criança'} no Amigos Kids de ${g}.`,
+        texto: a.convitePendente
+          ? `${a.dados.apelido ?? 'Alguém do grupo'} quer dividir com você o cuidado de ${a.crianca ?? 'uma criança'} no Amigos Kids de ${g}.`
+          : `${a.dados.apelido ?? 'Alguém do grupo'} convidou você para dividir o cuidado de ${a.crianca ?? 'uma criança'} em ${g}. Esse convite já foi respondido ou cancelado.`,
         link: a.grupoId ? rota.amigosKids(a.grupoId) : null,
       };
     case 'kids_convite_aceito':
@@ -81,6 +83,10 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
+    default:
+      // Tipo gravado por uma versão mais nova do site (por exemplo, depois de voltar uma
+      // publicação): a tela de avisos não quebra.
+      return { texto: `Tem novidade em ${g}.`, link };
   }
 }
 

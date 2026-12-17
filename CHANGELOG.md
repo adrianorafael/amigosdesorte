@@ -359,6 +359,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Corrigido
 
+- Avisos: um tipo de aviso que o código não conhece (gravado por uma versão mais nova, por
+  exemplo depois de voltar uma publicação) não derruba mais a tela de avisos; aparece como
+  "Tem novidade em <grupo>.".
+- Amigos Kids, dividir o cuidado: o aviso de convite já respondido ou cancelado diz isso e
+  perde os botões; em "Dados de Alice", "Convite enviado para Carla." fica na tela até a
+  resposta.
 - `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
   conta (spec 0004).
 

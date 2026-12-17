@@ -62,7 +62,7 @@ export default async function EditarCrianca({ params }: { params: Promise<{ id: 
             </div>
             {cuidado.pendente && aberto && (
               <div style={{ marginTop: 14 }}>
-                <p className="hint">{cuidado.pendente.apelido} ainda não respondeu. O convite aparece nos avisos dessa pessoa.</p>
+                <p className="sucesso" role="status">Convite enviado para {cuidado.pendente.apelido}. Até a resposta, o convite aparece nos avisos dessa pessoa.</p>
                 <BotaoDeAcao acao={cancelarConviteKids} campos={{ grupoId: id, criancaId }} className="btn btn-outline btn-small"
                   rotulo="Cancelar o convite" enviando="Cancelando" />
               </div>
