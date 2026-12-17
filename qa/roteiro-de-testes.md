@@ -722,6 +722,34 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
    escreveu e das pessoas; as conversas anônimas continuam com o "?" ou a letra no selo verde,
    nunca com as iniciais coloridas de alguém.
 
+### 0005 CT-235 · Perfil de outra pessoa
+1. Como Bruno, em Turma, toque no nome da Carla. **Confira:** o perfil com o avatar grande, o
+   apelido, o nome completo, "Lista pronta, com N desejos" (ou "Ainda sem lista"), "Mandar
+   mensagem" e "Denunciar o apelido Carla"; nenhum desejo aparece.
+2. Toque em "Turma", no topo. **Confira:** a volta para a lista.
+
+### 0005 CT-236 · Quem tirou vê a lista no perfil
+1. Depois do sorteio, como a pessoa que tirou a Carla, abra o perfil dela antes de abrir a
+   porta. **Confira:** igual ao do passo 1 do CT-235, sem a lista.
+2. Abra a porta e toque no nome da Carla. **Confira:** o perfil dela com "A lista de Carla",
+   os desejos com os links das lojas e o botão de denunciar cada desejo.
+
+### 0005 CT-237 · O próprio perfil
+1. Como Carla, abra o próprio perfil em Turma. **Confira:** "(você)", "A sua lista" com os
+   desejos e "Editar a minha lista"; sem "Mandar mensagem" nem denúncia.
+
+### 0005 CT-SEC-213 · Perfil fora do grupo
+1. Copie o endereço do perfil da Carla. Como Eva, que não é do grupo, abra o endereço.
+   **Confira:** página não encontrada, sem o nome da Carla.
+2. Como Ana, troque no endereço o id da Carla pelo id de alguém de outro grupo, e depois por
+   um id inventado. **Confira:** página não encontrada nos dois casos.
+3. Remova o Bruno do grupo e abra o perfil dele. **Confira:** página não encontrada.
+
+### 0005 CT-SEC-214 · O perfil não dá pista do sorteio
+1. Antes do sorteio, como Bruno, abra o perfil da Carla e salve o HTML da página (Ctrl+S).
+2. Sorteie e, como Bruno (que não tirou a Carla), salve de novo. **Confira:** o miolo da
+   página é igual nos dois arquivos; nada diz se a Carla tirou alguém nem quem a tirou.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

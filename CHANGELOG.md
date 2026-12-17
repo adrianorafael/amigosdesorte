@@ -7,6 +7,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Perfil e avatar, fatia 2: cada pessoa tem um perfil no grupo,
+  `/grupos/[id]/participantes/[pessoa]`, com avatar, apelido, nome completo, "organiza" e a
+  situação da lista ("Lista pronta, com N desejos" ou "Ainda sem lista"), "Mandar mensagem" e
+  "Denunciar o apelido" (RF-247, RF-250). Em Turma, cada nome leva ao perfil (RF-251), e na
+  porta, depois de abrir, o nome de quem você tirou também (RF-248). Quem tirou a pessoa e já
+  abriu a porta vê a lista inteira no perfil dela; a própria pessoa vê a sua, com "Editar a
+  minha lista" (RF-249). Para os outros, a página é igual com ou sem sorteio (RN-253). Quem
+  não é do grupo, saiu ou foi removido recebe 404 (RN-254).
 - Perfil na turma e avatar (spec 0005, aprovada em 18/12/2026), fatia 1: o avatar padrão são
   as iniciais (`lib/iniciais.ts`), uma letra para quem tem um nome só e duas para quem tem dois
   ou mais, sem contar "da", "de", "do", "das", "dos" e "e", com o acento mantido e "?" sem

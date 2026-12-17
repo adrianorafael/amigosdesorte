@@ -52,7 +52,7 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                   <Avatar id={p.usuarioId} nome={p.nomeCompleto} apelido={p.apelido} />
                   <span className="quem">
                     <span className="nm">
-                      {p.apelido}
+                      <Link className="nome-perfil" href={rota.perfilNoGrupo(id, p.usuarioId)}>{p.apelido}</Link>
                       {eu ? <span className="voce"> (você)</span> : null}
                       {!eu && <BotaoDenunciar tipo="apelido" oQue={`o apelido ${p.apelido}`} campos={{ grupoId: id, id: p.usuarioId }} />}
                       {p.organizador ? <span className="pilula organiza">organiza</span> : null}

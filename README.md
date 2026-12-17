@@ -54,6 +54,7 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | --- | --- | --- |
 | `/grupos/{id}` | Início: contagem, dados da troca, seu próximo passo e o resumo. Abas: Início, Minha lista, Quem tirei, Mural, Turma | Membro |
 | `/grupos/{id}/mural` | Recados do grupo | Membro |
+| `/grupos/{id}/participantes/{pessoa}` | Perfil na turma: avatar, apelido, nome, situação da lista, mandar mensagem e denunciar o apelido. A lista de desejos só para a própria pessoa e para quem a tirou, depois de abrir a porta | Membro (pessoa de fora do grupo, ou que saiu, dá 404) |
 | `/grupos/{id}/chamar-a-turma` | Link e código do convite, prontos para mandar no WhatsApp | Membro |
 | `/grupos/{id}/organizacao` | Sorteio, dados do grupo, Amigos Kids, encerrar e excluir | Organizadora (os demais recebem 404) |
 | `/grupos/{id}/organizacao/celulares` | Entrar pelo celular: a opção, a lista de números e quem entrou com cada um | Organizadora (os demais recebem 404) |

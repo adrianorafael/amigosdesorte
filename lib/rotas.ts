@@ -25,6 +25,8 @@ export const rota = {
   grupo: (id: string) => `/grupos/${id}`,
   editarGrupo: (id: string) => `/grupos/${id}/editar`,
   participantes: (id: string) => `/grupos/${id}/participantes`,
+  /** Spec 0005, RF-247: o perfil de uma pessoa na turma do grupo. */
+  perfilNoGrupo: (id: string, pessoa: string) => `/grupos/${id}/participantes/${pessoa}`,
   casais: (id: string) => `/grupos/${id}/casais`,
   listaDeDesejos: (id: string) => `/grupos/${id}/lista-de-desejos`,
   minhaPorta: (id: string) => `/grupos/${id}/minha-porta`,

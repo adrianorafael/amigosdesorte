@@ -454,6 +454,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .tela-porta .inside { position: absolute; inset: 0; background: var(--paper); border-radius: 14px; color: var(--ink); padding: 26px 20px 22px 124px; display: flex; flex-direction: column; justify-content: center; }
 .tela-porta .inside small { font-size: 16px; color: var(--ink-2); }
 .tela-porta .inside .nm { font-family: var(--slab); font-size: 32px; line-height: 1.05; color: var(--red); margin: 6px 0 10px; }
+.tela-porta .inside .nm .nome-perfil { color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .tela-porta .inside p { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 .tela-porta .leaf { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; background: var(--red); border-radius: 14px 4px 4px 14px; transform: perspective(600px) rotateY(-28deg); transform-origin: left; box-shadow: 10px 0 24px -10px oklch(10% 0.05 165 / .7); font-family: var(--slab); color: var(--paper); font-size: 34px; padding: 14px; }
 .tela-porta .wl { margin-top: 26px; }
@@ -695,11 +696,24 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .lista-pessoas .quem { flex: 1 1 auto; min-width: 0; }
 .lista-pessoas .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .lista-pessoas .voce { font-weight: 500; color: var(--ink-2); margin-left: -4px; }
+.lista-pessoas .nome-perfil { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lista-pessoas .nome-perfil:hover { text-decoration-color: var(--g); }
 .sheet .lista-pessoas .sub { font-size: 14px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
 .pilula { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; background: oklch(95% 0.01 165); color: var(--ink-2); }
 .pilula.ok { background: oklch(93% 0.05 160); color: oklch(36% 0.09 160); }
 .pilula.no { background: oklch(95% 0.03 27); color: oklch(45% 0.14 27); }
 .pilula.organiza { background: var(--mint); color: var(--g); min-height: 22px; font-size: 12px; }
+
+/* Perfil na turma (spec 0005): avatar grande, nome e selos; as ações logo abaixo */
+.perfil .perfil-cabeca { display: flex; align-items: center; gap: 18px; }
+.perfil .perfil-dados { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.perfil .perfil-nome { font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.perfil .perfil-nome .voce { font-weight: 500; color: var(--ink-2); }
+.perfil .perfil-sub { color: var(--ink-2); overflow-wrap: anywhere; }
+.perfil .perfil-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.perfil .perfil-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.perfil .perfil-acoes .btn svg { width: 20px; height: 20px; margin-right: 8px; }
+.perfil .ld-lista { margin: 14px 0 18px; }
 .lista-pessoas .estado-largo { flex: 0 0 auto; display: flex; }
 .lista-pessoas .estado-estreito { display: none; }
 @media (max-width: 520px) { .lista-pessoas .estado-largo { display: none; } .lista-pessoas .estado-estreito { display: flex; margin-top: 4px; } }

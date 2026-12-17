@@ -4,6 +4,8 @@
  */
 import 'server-only';
 import { sql } from '@/lib/db';
+import { criarClienteServidor } from '@/lib/supabase/server';
+import type { Desejo } from '@/lib/dados/membros';
 
 export type MeuPar = { sorteioId: number; atribuicaoId: number; presenteadoId: string; revelado: boolean };
 
@@ -45,4 +47,29 @@ export async function textoDoDesejoParaDenuncia(grupoId: string, desejoId: numbe
   `;
   if (!d) return null;
   return [d.titulo, d.observacao, d.link].filter(Boolean).join(' · ').slice(0, 500);
+}
+
+/**
+ * A lista de desejos de uma pessoa, para o perfil dela (spec 0005, RF-248): só quando quem
+ * pede a tirou no sorteio ativo e já abriu a porta. A leitura é pela API, com a RLS de
+ * `desejos` (a dona ou quem a tirou) como segunda camada, a mesma da porta.
+ *
+ * @returns null em qualquer outro caso, sem dizer por quê: quem pede não fica sabendo se
+ * a pessoa foi sorteada nem quem a tirou (RN-253).
+ */
+export async function listaDeQuemEuTirei(grupoId: string, usuarioId: string, pessoaId: string): Promise<Desejo[] | null> {
+  const par = await quemEuTirei(grupoId, usuarioId);
+  if (!par || !par.revelado || par.presenteadoId !== pessoaId) return null;
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase
+    .from('desejos')
+    .select('id, titulo, observacao, preco_centavos, link, ordem')
+    .eq('grupo_id', grupoId)
+    .eq('usuario_id', pessoaId)
+    .order('ordem')
+    .order('id');
+  if (error) return null;
+  return (data ?? []).map((d) => ({
+    id: Number(d.id), titulo: d.titulo, observacao: d.observacao, precoCentavos: d.preco_centavos, link: d.link, ordem: d.ordem,
+  }));
 }

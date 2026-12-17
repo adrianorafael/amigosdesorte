@@ -9,28 +9,57 @@ export type Participante = {
   organizador: boolean;
   participa: boolean;
   listaPronta: boolean;
+  /** Quantos desejos a lista tem. Todo o grupo vê o número, nunca os itens (RF-031). */
+  totalDesejos: number;
   entrouEm: Date;
   /** Conta de convidado (spec 0004): não recebe a organização. */
   convidado: boolean;
 };
 
-export async function listarParticipantes(grupoId: string): Promise<Participante[]> {
-  const linhas = await sql<{ usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean; total_desejos: number; entrou_em: Date; conta_de_convidado: boolean }[]>`
-    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado
-      from public.membros m join public.perfis p on p.id = m.usuario_id
-     where m.grupo_id = ${grupoId}
-     order by m.papel = 'organizador' desc, lower(p.apelido), m.entrou_em
-  `;
-  return linhas.map((l) => ({
+type LinhaDoParticipante = {
+  usuario_id: string; apelido: string | null; nome_completo: string | null; papel: string; participa_sorteio: boolean;
+  total_desejos: number; entrou_em: Date; conta_de_convidado: boolean;
+};
+
+function paraParticipante(l: LinhaDoParticipante): Participante {
+  return {
     usuarioId: l.usuario_id,
     apelido: l.apelido ?? 'Sem nome',
     nomeCompleto: l.nome_completo ?? '',
     organizador: l.papel === 'organizador',
     participa: l.participa_sorteio,
     listaPronta: l.total_desejos > 0,
+    totalDesejos: l.total_desejos,
     entrouEm: l.entrou_em,
     convidado: l.conta_de_convidado,
-  }));
+  };
+}
+
+/** Turma do grupo: quem organiza primeiro, depois por apelido. Chame depois de `exigirMembro`. */
+export async function listarParticipantes(grupoId: string): Promise<Participante[]> {
+  const linhas = await sql<LinhaDoParticipante[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado
+      from public.membros m join public.perfis p on p.id = m.usuario_id
+     where m.grupo_id = ${grupoId}
+     order by m.papel = 'organizador' desc, lower(p.apelido), m.entrou_em
+  `;
+  return linhas.map(paraParticipante);
+}
+
+/**
+ * Uma pessoa do grupo, para o perfil na turma (spec 0005, RF-247). Só o que Turma já mostra.
+ * Chame depois de `exigirMembro(grupoId)`: o id da URL é só o alvo.
+ *
+ * @returns null quando a pessoa não é membro deste grupo (saiu, foi removida, é de outro grupo
+ * ou o id não existe): a página responde 404 do mesmo jeito em todos os casos (RN-254).
+ */
+export async function lerParticipante(grupoId: string, pessoaId: string): Promise<Participante | null> {
+  const [l] = await sql<LinhaDoParticipante[]>`
+    select m.usuario_id, p.apelido, p.nome_completo, m.papel, m.participa_sorteio, m.total_desejos, m.entrou_em, p.conta_de_convidado
+      from public.membros m join public.perfis p on p.id = m.usuario_id
+     where m.grupo_id = ${grupoId} and m.usuario_id = ${pessoaId}
+  `;
+  return l ? paraParticipante(l) : null;
 }
 
 export type Desejo = { id: number; titulo: string; observacao: string | null; precoCentavos: number | null; link: string | null; ordem: number };
