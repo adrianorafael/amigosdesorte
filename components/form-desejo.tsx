@@ -4,6 +4,7 @@ import { salvarDesejo } from '@/actions/conteudo';
 import { Campo } from './campo';
 import { BotaoEnviar } from './botao-enviar';
 import { MensagemDoFormulario } from './mensagem-do-formulario';
+import { completarLink, formatarReaisDigitados } from '@/lib/mascaras';
 
 export type DesejoEditavel = { id?: number; titulo: string; observacao: string; preco: string; link: string };
 
@@ -37,21 +38,29 @@ export function FormDesejo({
       <input type="hidden" name="grupoId" value={grupoId} />
       {desejo?.id ? <input type="hidden" name="id" value={desejo.id} /> : null}
       <MensagemDoFormulario estado={estado && !estado.ok ? estado : null} />
-      <Campo id={`${pre}-titulo`} rotulo="O que você quer ganhar" dica={novo ? 'Por exemplo: caneca térmica, meia de lã, um livro.' : undefined} erro={erros.titulo}>
-        {(p) => <input {...p} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required autoFocus autoComplete="off" />}
+      <Campo id={`${pre}-titulo`} rotulo="O que você quer ganhar" erro={erros.titulo}>
+        {(p) => <input {...p} name="titulo" className="input" maxLength={80} defaultValue={desejo?.titulo} required autoFocus autoComplete="off"
+          placeholder={novo ? 'Caneca térmica, meia de lã, um livro' : undefined} />}
       </Campo>
-      <Campo id={`${pre}-obs`} rotulo="Detalhes" opcional dica="Tamanho, cor, modelo." erro={erros.observacao}>
-        {(p) => <input {...p} name="observacao" className="input" maxLength={200} defaultValue={desejo?.observacao} autoComplete="off" />}
+      <Campo id={`${pre}-obs`} rotulo="Detalhes" opcional erro={erros.observacao}>
+        {(p) => <input {...p} name="observacao" className="input" maxLength={200} defaultValue={desejo?.observacao} autoComplete="off" placeholder="Tamanho, cor, modelo" />}
       </Campo>
-      <Campo id={`${pre}-preco`} rotulo="Preço aproximado" opcional dica="Em reais, como 59,90." erro={erros.preco}>
-        {(p) => <input {...p} name="preco" className="input" inputMode="decimal" maxLength={12} defaultValue={desejo?.preco} autoComplete="off" />}
+      <Campo id={`${pre}-preco`} rotulo="Preço aproximado" opcional erro={erros.preco}>
+        {(p) => (
+          <span className="campo-reais">
+            <span className="prefixo" aria-hidden="true">R$</span>
+            <input {...p} name="preco" className="input" inputMode="decimal" maxLength={12} defaultValue={desejo?.preco} autoComplete="off"
+              onBlur={(e) => { e.currentTarget.value = formatarReaisDigitados(e.currentTarget.value); }} />
+          </span>
+        )}
       </Campo>
-      <Campo id={`${pre}-link`} rotulo="Link da loja" opcional dica="Começa com https://" erro={erros.link}>
-        {(p) => <input {...p} name="link" type="url" className="input" maxLength={500} defaultValue={desejo?.link} autoComplete="off" />}
+      <Campo id={`${pre}-link`} rotulo="Link da loja" opcional dica="Cole o endereço da página do produto." erro={erros.link}>
+        {(p) => <input {...p} name="link" type="url" inputMode="url" className="input" maxLength={500} defaultValue={desejo?.link} autoComplete="off"
+          onBlur={(e) => { e.currentTarget.value = completarLink(e.currentTarget.value); }} />}
       </Campo>
       <div className="ld-botoes">
         <button type="button" className="btn btn-outline" onClick={aoCancelar}>Cancelar</button>
-        <BotaoEnviar className="btn btn-green" enviando="Salvando">Salvar</BotaoEnviar>
+        <BotaoEnviar className="btn btn-gold" enviando="Salvando">Salvar</BotaoEnviar>
       </div>
     </form>
   );

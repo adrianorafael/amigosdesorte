@@ -126,7 +126,7 @@ export function ListaDeDesejos({ grupoId, desejos, edita }: { grupoId: string; d
       {vazia ? (
         <div className="ld-vazia">
           <p>Sua lista está vazia. Quem tirar você vai usar ela como dica.</p>
-          {edita && botao(NOVO, 'btn btn-green', 'Adicionar o primeiro desejo', undefined, true)}
+          {edita && botao(NOVO, 'btn btn-gold', 'Adicionar o primeiro desejo', undefined, true)}
         </div>
       ) : (
         <ul className="ld-lista">

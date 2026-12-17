@@ -8,6 +8,7 @@ import { criarClienteServidor } from '@/lib/supabase/server';
 import { sql } from '@/lib/db';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { reaisParaCentavos } from '@/lib/esquemas/grupo';
+import { completarLink } from '@/lib/mascaras';
 import { consumir, MINUTO } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
@@ -28,7 +29,7 @@ const esquemaDesejo = z.object({
     .string()
     .trim()
     .max(500, 'O link é longo demais.')
-    .refine((v) => v === '' || /^https:\/\/[^\s]+$/i.test(v), 'Cole um link que comece com https://')
+    .refine((v) => v === '' || /^https:\/\/[^\s]+$/i.test(v), 'Use um link seguro, que comece com https://')
     .transform((v) => v || null),
 });
 
@@ -42,7 +43,7 @@ export async function salvarDesejo(_: Resultado | null, dados: FormData): Promis
     titulo: texto(dados, 'titulo'),
     observacao: texto(dados, 'observacao'),
     preco: texto(dados, 'preco'),
-    link: texto(dados, 'link'),
+    link: completarLink(texto(dados, 'link')),
   });
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   const supabase = await criarClienteServidor();

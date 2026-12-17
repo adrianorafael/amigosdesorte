@@ -484,6 +484,14 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 3. Com alguém removido, **confira** a seção recolhida "Fora do grupo (1)", que abre com
    "Liberar". No fim da folha, a linha com cadeado sobre quem vê a lista.
 
+### CT-098 · Ajustes de usabilidade em Minha lista
+1. Como Carla, abra Minha lista e o "+". **Confira:** só o campo do link tem dica; "Salvar" é
+   dourado; o preço tem "R$" fixo e `59,9` vira `59,90` ao sair do campo.
+2. Cole `loja.com.br/caneca` no link e salve. **Confira:** o item abre
+   `https://loja.com.br/caneca` em "Ver na loja". Com `javascript:alert(1)`, **confira** o erro
+   no campo e nada salvo.
+3. **Confira** a linha com cadeado sobre quem vê a lista no fim da folha, e não no topo verde.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

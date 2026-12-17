@@ -194,6 +194,13 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Minha lista: "Salvar" da folha e "Adicionar o primeiro desejo" passam a ser
+  dourados. Das quatro dicas da folha, fica só a do link ("Cole o endereço da página do
+  produto."); os exemplos viram texto de exemplo dentro do campo. O preço tem "R$" fixo e
+  formata ao sair do campo, e o link aceita endereço sem "https://", que entra sozinho (no
+  navegador e em `salvarDesejo`). A frase sobre quem vê a lista desce para uma linha com
+  cadeado no fim da folha.
+
 - Usabilidade, Turma: o selo de lista aparece só para quem organiza e só quando falta
   ("sem lista", em dourado); quem participa não vê selo de lista de ninguém. A bandeirinha
   solta ao lado do nome sai: "Denunciar o apelido ..." vira o último item do ⋮ de cada
