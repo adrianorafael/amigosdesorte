@@ -1,7 +1,7 @@
 /** CT-INT-018: lib/celular.ts (spec 0004, RN-227 a RN-231 e RN-237). Números fictícios. */
 import { describe, expect, it } from 'vitest';
 import {
-  DDDS_VALIDOS, ERRO_CELULAR, ERRO_PIN, dddValido, formatarCelular, mascararCelular,
+  DDDS_VALIDOS, ERRO_CELULAR, ERRO_PIN, LIMITE_DO_ARQUIVO, dddValido, formatarCelular, lerArquivoDeCelulares, mascararCelular,
   normalizarCelular, separarCelulares, validarCelular, validarPin,
 } from '@/lib/celular';
 
@@ -99,3 +99,42 @@ describe('validarPin (RN-237)', () => {
     }
   });
 });
+
+describe('arquivo de telefones', () => {
+  const B = '21900000002';
+  const C = '31900000003';
+  const mascara = (n: string) => `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
+
+  it('aceita vírgula, ponto e vírgula, quebra de linha, +55, máscara e espaços', () => {
+    const r = lerArquivoDeCelulares(`${NUMERO}, +55${B};\r\n${mascara(C)}\n\n  55 ${NUMERO.slice(0, 2)} ${NUMERO.slice(2)}`);
+    expect(r).toEqual({ ok: true, linhas: [
+      { texto: NUMERO, numero: NUMERO },
+      { texto: `+55${B}`, numero: B },
+      { texto: mascara(C), numero: C },
+    ] });
+  });
+
+  it('número que não tem 11 dígitos, ou 13 começando com 55, volta com o motivo', () => {
+    const r = lerArquivoDeCelulares(`12345\n44${B}\n+55 ${B}9`);
+    expect(r.ok && r.linhas.map((l) => l.numero)).toEqual([null, null, null]);
+    expect(r.ok && r.linhas[0]!.erro).toMatch(/11 dígitos/);
+  });
+
+  it('11 dígitos com DDD inexistente volta com o erro do DDD', () => {
+    const r = lerArquivoDeCelulares('20900000001');
+    expect(r.ok && r.linhas[0]!.erro).toBe(ERRO_CELULAR.ddd);
+  });
+
+  it('qualquer outro caractere recusa o arquivo, dizendo a linha', () => {
+    expect(lerArquivoDeCelulares(`${NUMERO}\n${B}\nTia ${C}`)).toEqual({ ok: false, erro: expect.stringContaining('linha 3') });
+    expect(lerArquivoDeCelulares(`${NUMERO}.${B}`).ok).toBe(false);
+    expect(lerArquivoDeCelulares('<script>').ok).toBe(false);
+  });
+
+  it('arquivo vazio ou com mais de 200 números é recusado', () => {
+    expect(lerArquivoDeCelulares(' ,;\n').ok).toBe(false);
+    const muitos = Array.from({ length: LIMITE_DO_ARQUIVO.numeros + 1 }, (_, i) => `119${String(i).padStart(8, '0')}`).join('\n');
+    expect(lerArquivoDeCelulares(muitos)).toEqual({ ok: false, erro: expect.stringContaining('201') });
+  });
+});
+

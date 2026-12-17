@@ -1262,7 +1262,12 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 /* Adicionar celulares: um por linha, com "Mais um celular" embaixo. */
 .celulares-linhas { border: 0; margin: 0; padding: 0; min-width: 0; }
 .celulares-linhas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.celulares-linha { display: flex; align-items: center; gap: 6px; }
+.celulares-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.celulares-linha-mais { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: var(--gold); color: var(--gold-ink); cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.celulares-linha-mais:hover:not(:disabled) { filter: brightness(.96); }
+.celulares-linha-mais:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
+.celulares-linha-erro { flex: 1 0 100%; font-size: 15px; }
+.celulares-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .celulares-linha .input { flex: 1 1 auto; min-width: 0; max-width: 320px; }
 .celulares-linha-tirar { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
 .celulares-linha-tirar:hover, .celulares-linha-tirar:focus-visible { background: var(--mint); color: var(--g); }

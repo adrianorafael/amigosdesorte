@@ -45,7 +45,7 @@ export async function adicionarCelulares(_: Resultado<string> | null, dados: For
   if (r.adicionados) atualizar(grupoId);
 
   const partes: string[] = [];
-  if (r.adicionados) partes.push(`${plural(r.adicionados, 'número entrou', 'números entraram')} na lista.`);
+  if (r.adicionados) partes.push(`Lista salva: ${plural(r.adicionados, 'número entrou', 'números entraram')}.`);
   if (r.repetidos) partes.push(r.repetidos === 1 ? 'Esse número já está na lista.' : `${r.repetidos} números já estavam na lista.`);
   if (r.semVaga) partes.push(`${plural(r.semVaga, 'número ficou', 'números ficaram')} de fora: a lista chegou ao limite de pessoas do grupo.`);
   if (invalidos.length) {

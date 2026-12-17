@@ -7,8 +7,16 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Adicionar números: botão "Enviar arquivo" (.txt ou .csv, até 64 KB e 200 números). O arquivo é
+  lido no próprio navegador, sem subir para o servidor: números separados por vírgula, ponto e
+  vírgula ou quebra de linha, só com dígitos, espaços e `+ ( ) -` (qualquer outro caractere
+  recusa o arquivo, dizendo a linha). Cada número fica só com os dígitos: 11 são do Brasil, 13
+  começando com 55 perdem o 55. Cada um vai para uma linha da tela, para conferir e corrigir; os
+  que não servem aparecem marcados, com o motivo (`lerArquivoDeCelulares` em `lib/celular.ts`).
 - Adicionar números (entrar pelo celular): um celular por linha, cada um com a máscara
-  `(00) 00000-0000`, e o botão "Mais um celular" (ou Enter) abre a próxima linha. Colar vários
+  `(00) 00000-0000`, e o + em círculo amarelo logo depois do campo (ou Enter) abre a próxima linha;
+  as linhas de cima trocam o + pelo X
+  de tirar. O botão do fim se chama "Salvar" e responde "Lista salva: N números entraram". Colar vários
   números num campo espalha cada um na sua linha; os que têm problema voltam, cada um na sua.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.

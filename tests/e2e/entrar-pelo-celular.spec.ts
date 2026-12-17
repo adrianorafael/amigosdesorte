@@ -81,16 +81,21 @@ test('CT-222: quem organiza liga a opção e cola 3 números, um inválido', asy
 
   const a = NUMERO_A;
   const b = numero('21', '0000');
-  // Um celular por linha: "Mais um celular" e Enter abrem a próxima linha, já com a máscara.
+  // Um celular por linha: o + e o Enter abrem a próxima linha, já com a máscara.
   await ana.getByLabel('Celular 1', { exact: true }).fill(a);
   await expect(ana.getByLabel('Celular 1', { exact: true })).toHaveValue(formatar(a));
-  await ana.getByRole('button', { name: 'Mais um celular' }).click();
+  // O + amarelo logo depois do campo abre a linha de baixo; a de cima ganha o X de tirar.
+  const mais = ana.getByRole('button', { name: 'Adicionar mais um celular' });
+  await mais.click();
   await expect(ana.getByLabel('Celular 2', { exact: true })).toBeFocused();
+  await expect(mais).toHaveCount(1);
+  await expect(ana.getByRole('button', { name: 'Tirar o celular 1' })).toBeVisible();
+  await expect(ana.getByRole('button', { name: 'Tirar o celular 2' })).toHaveCount(0);
   await ana.keyboard.type(b);
   await ana.keyboard.press('Enter');
   await ana.getByLabel('Celular 3', { exact: true }).fill('20900001234');
-  await ana.getByRole('button', { name: 'Adicionar à lista' }).click();
-  await expect(ana.getByRole('status').filter({ hasText: '2 números entraram na lista.' })).toBeVisible();
+  await ana.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(ana.getByRole('status').filter({ hasText: 'Lista salva: 2 números entraram.' })).toBeVisible();
   await expect(ana.getByRole('status').filter({ hasText: 'Esse DDD não existe.' })).toBeVisible();
   await expect(ana.getByLabel(/^Celular \d$/)).toHaveCount(1);
   await expect(ana.getByLabel('Celular 1', { exact: true })).toHaveValue('(20) 90000-1234'); // scan-secrets:allow DDD 20 não existe
@@ -101,7 +106,7 @@ test('CT-222: quem organiza liga a opção e cola 3 números, um inválido', asy
 
   // Repetido é ignorado com o aviso (RN-232).
   await ana.getByLabel('Celular 1', { exact: true }).fill(b);
-  await ana.getByRole('button', { name: 'Adicionar à lista' }).click();
+  await ana.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(ana.getByRole('status').filter({ hasText: 'Esse número já está na lista.' })).toBeVisible();
   await expect(lista.locator('li')).toHaveCount(2);
 
@@ -119,6 +124,42 @@ test('CT-SEC-209: participante não abre a lista de números', async ({ browser 
   expect(r?.status()).toBe(404);
   expect(await carla.locator('body').innerText()).not.toContain(sufixo);
   await carla.context().close();
+});
+
+test('CT-253: enviar arquivo de telefones põe cada número numa linha para conferir', async ({ browser }) => {
+  const g = await novoGrupo(`Celular E2E arquivo ${sufixo}`, true);
+  const ana = await entrar(browser, 'ana@example.com');
+  await ana.goto(`/grupos/${g.id}/organizacao/celulares`);
+  const enviar = async (nome: string, texto: string) => {
+    const [escolha] = await Promise.all([ana.waitForEvent('filechooser'), ana.getByRole('button', { name: 'Enviar arquivo' }).click()]);
+    await escolha.setFiles({ name: nome, mimeType: 'text/plain', buffer: Buffer.from(texto) });
+  };
+  // Letra no arquivo: recusado inteiro, com a linha.
+  await enviar('ruim.txt', `${numero('31', '0101')}\nTia Cida ${numero('31', '0102')}`);
+  await expect(ana.getByRole('status').filter({ hasText: 'Confira a linha 2.' })).toBeVisible();
+  await expect(ana.getByLabel(/^Celular \d+$/)).toHaveCount(1);
+
+  // Separadores misturados, +55 na frente, máscara e um número curto.
+  const c = numero('31', '0201');
+  const d = numero('41', '0202');
+  const e = numero('51', '0203');
+  const mascarado = `(${e.slice(0, 2)}) ${e.slice(2, 7)}-${e.slice(7)}`;
+  await enviar('lista.csv', `${c}; +55 ${d}\r\n${mascarado}, 12345\n${c}`);
+  await expect(ana.getByRole('status').filter({ hasText: '4 números lidos do arquivo. 1 precisa de correção' })).toBeVisible();
+  await expect(ana.getByLabel('Celular 1', { exact: true })).toHaveValue(formatar(c));
+  await expect(ana.getByLabel('Celular 2', { exact: true })).toHaveValue(formatar(d));
+  await expect(ana.getByLabel('Celular 3', { exact: true })).toHaveValue(formatar(e));
+  await expect(ana.getByLabel('Celular 4', { exact: true })).toHaveValue('12345');
+  await expect(ana.getByText('Use 11 dígitos (DDD e número) ou 13 começando com 55.')).toBeVisible();
+  // Dá para corrigir na tela antes de adicionar.
+  const f = numero('61', '0204');
+  await ana.getByLabel('Celular 4', { exact: true }).fill(f);
+  await expect(ana.getByText('Use 11 dígitos (DDD e número) ou 13 começando com 55.')).toHaveCount(0);
+  await ana.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await expect(ana.getByRole('status').filter({ hasText: 'Lista salva: 4 números entraram.' })).toBeVisible();
+  await expect(ana.locator('.lista-celulares li')).toHaveCount(4);
+  await ana.context().close();
+  await sql`delete from public.grupos where id = ${g.id}`;
 });
 
 test('CT-223: sem a opção ligada, o convite não mostra a entrada pelo celular', async ({ browser }) => {

@@ -597,8 +597,9 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 1. Como Ana, abra Organizar, "Entrar pelo celular". **Confira:** o interruptor desligado,
    "Nenhum número ainda" e a frase "Só você, que organiza, vê estes números".
 2. Ligue o interruptor. **Confira:** a frase muda para "Ligado".
-3. Cole três números de uma vez, um por linha: dois válidos e um com DDD 20. **Confira:**
-   "2 números entraram na lista", "Esse DDD não existe" para o terceiro, que fica no campo,
+3. Cole três números de uma vez, um por linha: dois válidos e um com DDD 20, e toque em
+   "Salvar". **Confira:** "Lista salva: 2 números entraram.", "Esse DDD não existe" para o
+   terceiro, que fica sozinho na sua linha,
    e os dois na lista como "Ainda não entrou", no formato `(DD) 9XXXX-XXXX`.
 4. Adicione de novo um dos números. **Confira:** "Esse número já está na lista."
 5. No ⋮ de um número, "Remover da lista", e confirme. **Confira:** ele sai da lista.
@@ -879,10 +880,23 @@ Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu ·
 ### CT-252 · Um celular por linha
 1. Como organizadora, em Celulares do grupo, digite um número no campo "Celular 1". **Confira:**
    a máscara `(00) 00000-0000` aparece enquanto digita.
-2. Toque em "Mais um celular". **Confira:** uma linha nova, com o cursor nela. Digite outro e
-   aperte Enter. **Confira:** mais uma linha. Cada linha tem um X para tirar.
-3. Na última linha, digite um número com DDD 20 e toque em "Adicionar à lista". **Confira:** os
+2. Toque no + amarelo logo depois do campo. **Confira:** uma linha nova abaixo, com o cursor
+   nela, e a linha de cima com um X no lugar do +. Digite outro e
+   aperte Enter. **Confira:** mais uma linha. Só a última tem o +; as outras têm o X para tirar.
+3. Na última linha, digite um número com DDD 20 e toque em "Salvar". **Confira:** os
    dois bons entram na lista e só o de DDD 20 volta, sozinho na primeira linha, com o motivo.
 4. Copie três números separados por quebra de linha e cole na linha vazia. **Confira:** cada
    número vai para a sua linha.
+
+### CT-253 · Enviar arquivo de telefones
+1. Num bloco de notas, escreva um arquivo `lista.txt` com: um número só com dígitos; na mesma
+   linha, depois de `;`, outro com `+55` na frente; na linha de baixo, um com máscara
+   `(DD) 9XXXX-XXXX`, uma vírgula e `12345`.
+2. Como organizadora, em Celulares do grupo, toque em "Enviar arquivo" e escolha o arquivo.
+   **Confira:** "4 números lidos do arquivo. 1 precisa de correção"; os três bons aparecem cada
+   um na sua linha, com máscara e sem o 55; o `12345` aparece marcado, com o motivo.
+3. Corrija o `12345` na própria linha. **Confira:** o motivo some. Toque em "Salvar".
+   **Confira:** "Lista salva: 4 números entraram."
+4. Envie um arquivo com uma palavra no meio (ex.: "Tia" antes de um número na linha 2).
+   **Confira:** o arquivo é recusado com "Confira a linha 2." e nenhuma linha muda.
 
