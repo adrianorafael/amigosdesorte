@@ -513,6 +513,14 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 2. Num grupo sorteado, **confira** uma seção "Encerrar ou excluir" com "Encerrar o grupo" e
    "Excluir o grupo" em vermelho, e nenhum "Convite" na lista.
 
+### CT-102 · Minha conta com a seção Sua conta
+1. Como Ana, abra Minha conta. **Confira:** o e-mail aparece em "Seu perfil" com cadeado, sem
+   campo para editar; no fim, "Sua conta" tem as linhas "Baixar meus dados", "Sair da conta" e
+   "Excluir minha conta" (vermelha).
+2. Toque em "Excluir minha conta". **Confira:** abre um diálogo com o texto do que acontece, quem
+   assume cada grupo e o campo EXCLUIR. "Cancelar" e Esc fecham, e o foco volta para a linha.
+3. "Baixar meus dados" baixa o arquivo; "Sair da conta" sai.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

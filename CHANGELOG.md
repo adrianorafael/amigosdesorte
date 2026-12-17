@@ -194,6 +194,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Minha conta: "Baixar os seus dados", "Sair" e "Excluir conta" deixam de ser três
+  seções e viram a seção "Sua conta", com três linhas de ícone: "Baixar meus dados", "Sair da
+  conta" e "Excluir minha conta", em vermelho. Excluir abre um diálogo com o que acontece, quem
+  assume cada grupo e a confirmação digitando EXCLUIR. O e-mail de acesso passa para dentro de
+  "Seu perfil", como linha de leitura com cadeado.
+
 - Usabilidade, Organizar: os atalhos de Dados do grupo ganham ícone à esquerda, e entra
   "Convite" (link e código) enquanto o grupo está aberto. Sai "Ver participantes e remover
   alguém", que é a aba Turma. Encerrar e Excluir viram uma seção só, "Encerrar ou excluir",

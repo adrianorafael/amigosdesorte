@@ -17,6 +17,7 @@ import { ehEmailInterno } from '@/lib/sessao-pelo-celular';
 import { BotaoCompletarComGoogle } from '@/components/botoes-de-login';
 import { GradeDeAvatares } from '@/components/grade-de-avatares';
 import { escolherAvatar } from '@/actions/conta';
+import { IconeBaixar, IconeCadeado, IconeSair } from '@/components/icones';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
@@ -32,7 +33,6 @@ export default async function MinhaConta() {
       <div className="wrap" style={{ paddingBottom: 26 }}>
         <Link className="cap voltar" transitionTypes={['nav-back']} href={rota.grupos()} aria-label="Voltar para Meus grupos"><span aria-hidden="true">‹</span>&nbsp;Meus grupos</Link>
         <h1 className="slab h2">Minha conta</h1>
-        {sessao.email && !ehEmailInterno(sessao.email) && <p className="cap" style={{ marginTop: 8 }}>Você entra com {sessao.email}. Ninguém dos seus grupos vê esse e-mail.</p>}
         {convidado && celular && <p className="cap" style={{ marginTop: 8 }}>Você entra pelo celular {formatarCelular(celular)}, com o seu PIN.</p>}
       </div>
       <div className="sheet tela-conta">
@@ -56,6 +56,13 @@ export default async function MinhaConta() {
               </>
             ) : (
               <>
+                {sessao.email && !ehEmailInterno(sessao.email) && (
+                  <div className="linha-leitura">
+                    <span className="label">E-mail de acesso</span>
+                    <span className="valor"><IconeCadeado />{sessao.email}</span>
+                    <span className="hint">Não muda por aqui. Ninguém dos seus grupos vê esse e-mail.</span>
+                  </div>
+                )}
                 <p>O apelido é como a turma vê você nos grupos.</p>
                 <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
               </>
@@ -88,19 +95,6 @@ export default async function MinhaConta() {
             </section>
           )}
 
-          <section aria-labelledby="t-baixar">
-            <h2 className="slab h3" id="t-baixar">Baixar os seus dados</h2>
-            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os recados, as mensagens que você escreveu, quem você tirou e os aparelhos com avisos no navegador. Quem tirou você não aparece.</p>
-            <a className="btn btn-outline" href={rota.exportarDados()} download>Baixar meus dados</a>
-          </section>
-
-          <section aria-labelledby="t-sair">
-            <h2 className="slab h3" id="t-sair">Sair</h2>
-            <form action={sair}>
-              <BotaoEnviar className="btn btn-outline" enviando="Saindo">Sair da conta</BotaoEnviar>
-            </form>
-          </section>
-
           {sessao.papel === 'admin' && (
             <section aria-labelledby="t-admin">
               <h2 className="slab h3" id="t-admin">Administração</h2>
@@ -108,20 +102,38 @@ export default async function MinhaConta() {
             </section>
           )}
 
-          <section aria-labelledby="t-excluir" className="zona-perigo">
-            <h2 className="slab h3" id="t-excluir">Excluir conta</h2>
-            <p>
-              Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os recados que você deixou no mural ficam, sem o seu nome.
-              {organizo.length > 0 && ' Nos grupos que você organiza, escolha quem assume; se ninguém assumir, o grupo é excluído.'}
-            </p>
-            {criancasQueSaem.length > 0 && (
-              <p>
-                No Amigos Kids, estas crianças saem junto, porque só você cuida delas:{' '}
-                {criancasQueSaem.map((c) => `${c.nome} (${c.grupo})`).join(', ')}.
-              </p>
-            )}
-            <p>Cópias de segurança do site podem guardar esses dados por até {PRAZO_DO_BACKUP}, e depois são apagadas. Veja a <Link className="link" href={rota.privacidade()}>Política de privacidade</Link>.</p>
-            <FormExcluirConta grupos={organizo} />
+          <section aria-labelledby="t-sua-conta">
+            <h2 className="slab h3" id="t-sua-conta">Sua conta</h2>
+            <ul className="linhas-conta">
+              <li>
+                <a className="linha-conta" href={rota.exportarDados()} download aria-describedby="d-baixar">
+                  <IconeBaixar /><span className="nm">Baixar meus dados</span>
+                </a>
+                <p className="hint" id="d-baixar">Um arquivo com o seu cadastro, os grupos, as listas, os recados, as mensagens que você escreveu, quem você tirou e os aparelhos com avisos. Quem tirou você não aparece.</p>
+              </li>
+              <li>
+                <form action={sair}>
+                  <BotaoEnviar className="linha-conta" enviando="Saindo"><IconeSair /><span className="nm">Sair da conta</span></BotaoEnviar>
+                </form>
+              </li>
+              <li>
+                <FormExcluirConta grupos={organizo} comoLinha explicacao={(
+                  <>
+                    <p>
+                      Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os recados que você deixou no mural ficam, sem o seu nome.
+                      {organizo.length > 0 && ' Nos grupos que você organiza, escolha quem assume; se ninguém assumir, o grupo é excluído.'}
+                    </p>
+                    {criancasQueSaem.length > 0 && (
+                      <p>
+                        No Amigos Kids, estas crianças saem junto, porque só você cuida delas:{' '}
+                        {criancasQueSaem.map((c) => `${c.nome} (${c.grupo})`).join(', ')}.
+                      </p>
+                    )}
+                    <p>Cópias de segurança do site podem guardar esses dados por até {PRAZO_DO_BACKUP}, e depois são apagadas. Veja a <Link className="link" href={rota.privacidade()}>Política de privacidade</Link>.</p>
+                  </>
+                )} />
+              </li>
+            </ul>
           </section>
         </div>
       </div>
