@@ -9,7 +9,7 @@ import { rota } from '@/lib/rotas';
 
 const TIPOS: [FiltroTipo, string][] = [['todos', 'Todos'], ['denuncias', 'Denúncias'], ['conta', 'Conta'], ['lgpd', 'LGPD'], ['outros', 'Outros']];
 const TIPO_DA_DENUNCIA: Record<string, string> = {
-  grupo: 'Grupo', capa: 'Capa do grupo', mensagem_anonima: 'Mensagem anônima', recado: 'Recado do mural',
+  grupo: 'Grupo', capa: 'Capa do grupo', mensagem_anonima: 'Mensagem anônima', recado: 'Post do mural', comentario: 'Comentário do mural',
   mensagem_privada: 'Mensagem com nome', apelido: 'Apelido', desejo: 'Desejo da lista',
 };
 

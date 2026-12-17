@@ -92,6 +92,48 @@ export function separarCelulares(texto: string): { validos: string[]; invalidos:
   return { validos, invalidos };
 }
 
+/** Arquivo de telefones: até 64 KB e 200 números, o tamanho máximo de um grupo. */
+export const LIMITE_DO_ARQUIVO = { bytes: 64 * 1024, numeros: 200 } as const;
+
+export type LinhaDoArquivo = { texto: string; numero: string | null; erro?: string };
+
+/**
+ * Lê o texto de um arquivo de telefones. Só valem dígitos, espaços, vírgula, ponto e vírgula,
+ * quebra de linha e `+ ( ) -`; qualquer outro caractere recusa o arquivo inteiro, com a linha
+ * onde ele está. Cada número é separado por vírgula, ponto e vírgula ou quebra de linha e fica
+ * só com os dígitos: 11 dígitos são do Brasil; 13 começando com 55 perdem o 55. O resto volta
+ * com o motivo, para a pessoa corrigir na tela. Repetidos contam uma vez.
+ */
+export function lerArquivoDeCelulares(texto: string): { ok: true; linhas: LinhaDoArquivo[] } | { ok: false; erro: string } {
+  const linhasDoArquivo = texto.split(/\r\n|\r|\n/);
+  const ruim = linhasDoArquivo.findIndex((l) => /[^0-9\s,;+()\-]/.test(l));
+  if (ruim >= 0) {
+    return { ok: false, erro: `O arquivo só pode ter números, espaços, vírgula, ponto e vírgula e os sinais + ( ) -. Confira a linha ${ruim + 1}.` };
+  }
+  const linhas: LinhaDoArquivo[] = [];
+  const vistos = new Set<string>();
+  for (const parte of texto.split(/[\r\n,;]+/)) {
+    const t = parte.trim();
+    if (!t) continue;
+    const digitos = t.replace(/\D/g, '');
+    if (!digitos) continue;
+    const chave = digitos.length === 13 && digitos.startsWith('55') ? digitos.slice(2) : digitos;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    if (chave.length !== 11) {
+      linhas.push({ texto: t, numero: null, erro: 'Use 11 dígitos (DDD e número) ou 13 começando com 55.' });
+      continue;
+    }
+    const v = validarCelular(chave);
+    linhas.push(v.ok ? { texto: t, numero: v.numero } : { texto: t, numero: null, erro: v.erro });
+  }
+  if (!linhas.length) return { ok: false, erro: 'Não achamos nenhum telefone no arquivo.' };
+  if (linhas.length > LIMITE_DO_ARQUIVO.numeros) {
+    return { ok: false, erro: `O arquivo tem ${linhas.length} números. Mande até ${LIMITE_DO_ARQUIVO.numeros} de cada vez.` };
+  }
+  return { ok: true, linhas };
+}
+
 /** Mensagens do PIN (RN-237). */
 export const ERRO_PIN = {
   formato: 'O PIN tem 6 números.',

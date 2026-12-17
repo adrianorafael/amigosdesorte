@@ -14,7 +14,7 @@ import { cookies } from 'next/headers';
 import { sendNotification, WebPushError, type VapidDetails } from 'web-push';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
-import { consumir, HORA } from '@/lib/limite';
+import { consumir, DIA, HORA } from '@/lib/limite';
 import type { TipoAviso } from '@/lib/dados/avisos';
 import { apagarInscricaoVencida, inscricoesParaEnvio, marcarUso, removerInscricaoPorId } from '@/lib/dados/inscricoes-push';
 import { COOKIE_MOMENTO_DO_CONVITE, enderecoDePushAceito, notificacaoDoAviso, type NotificacaoPush } from '@/lib/textos-do-push';
@@ -105,6 +105,27 @@ export function agendarPushDosAvisos(ids: number[]): void {
     for (const a of avisos) {
       const n = notificacaoDoAviso({ tipo: a.tipo, grupoId: a.grupo_id, dados: a.dados ?? {} });
       if (n) porPessoa.set(`${a.usuario_id}|${n.tag}`, n);
+    }
+    for (const [chave, n] of porPessoa) {
+      await enviarParaPessoa(chave.slice(0, chave.indexOf('|')), n, detalhes);
+    }
+  });
+}
+
+/**
+ * Notificação de um aviso que não foi gravado porque a pessoa desligou "No site" e deixou
+ * "No navegador" (spec 0006, RN-262). Sem o registro, a chave única do aviso vira um limite
+ * de um envio por 30 dias, para curtir, descurtir e curtir de novo não avisar duas vezes.
+ */
+export function agendarPushSemAviso(avisos: { usuarioId: string; tipo: TipoAviso; grupoId: string | null; dados: Record<string, string | number | null>; chaveUnica?: string | null }[]): void {
+  const detalhes = vapid();
+  if (!detalhes || !avisos.length) return;
+  depoisDaResposta(async () => {
+    const porPessoa = new Map<string, NotificacaoPush>();
+    for (const a of avisos) {
+      if (a.chaveUnica && !(await consumir(`push-aviso:${a.chaveUnica}`, 1, 30 * DIA))) continue;
+      const n = notificacaoDoAviso({ tipo: a.tipo, grupoId: a.grupoId, dados: a.dados });
+      if (n) porPessoa.set(`${a.usuarioId}|${n.tag}`, n);
     }
     for (const [chave, n] of porPessoa) {
       await enviarParaPessoa(chave.slice(0, chave.indexOf('|')), n, detalhes);

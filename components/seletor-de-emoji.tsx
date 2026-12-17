@@ -16,8 +16,17 @@ export function SeletorDeEmoji({ alvo, className }: { alvo: React.RefObject<HTML
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: PointerEvent) => { if (!caixa.current?.contains(e.target as Node)) setAberto(false); };
+    // Esc fecha de qualquer lugar: depois de escolher, o foco está no campo, fora da caixa.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      const dentro = caixa.current?.contains(document.activeElement);
+      setAberto(false);
+      if (dentro) botao.current?.focus();
+    };
     document.addEventListener('pointerdown', fora);
-    return () => document.removeEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc, true); };
   }, [aberto]);
 
   function inserir(emoji: string) {
@@ -33,8 +42,7 @@ export function SeletorDeEmoji({ alvo, className }: { alvo: React.RefObject<HTML
   }
 
   return (
-    <div className={`seletor-emoji${className ? ` ${className}` : ''}`} ref={caixa}
-      onKeyDown={(e) => { if (e.key === 'Escape' && aberto) { e.stopPropagation(); setAberto(false); botao.current?.focus(); } }}>
+    <div className={`seletor-emoji${className ? ` ${className}` : ''}`} ref={caixa}>
       <button ref={botao} type="button" className="seletor-emoji-botao" aria-label="Emojis" title="Emojis"
         aria-expanded={aberto} aria-controls={idDaGrade} onClick={() => setAberto((a) => !a)}>
         <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

@@ -66,6 +66,7 @@ export function MenuDeAvisos({ naoLidos }: { naoLidos: number }) {
       <div className="painel" role="region" aria-label="Avisos recentes">
         <div className="painel-topo">
           <span className="titulo">Avisos</span>
+          <Link className="o-que-avisar" href={rota.avisosDaConta()} transitionTypes={['nav-fade']} onClick={fechar}>O que avisar</Link>
         </div>
         <div aria-live="polite" aria-busy={carregando}>
           {avisos === null ? (

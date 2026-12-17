@@ -80,6 +80,12 @@ export default async function MinhaConta() {
             </section>
           )}
 
+          <section aria-labelledby="t-o-que-avisar">
+            <h2 className="slab h3" id="t-o-que-avisar">O que avisar</h2>
+            <p>Escolha, para cada tipo de aviso, se ele aparece no sino do site e se chega como notificação no celular ou no computador.</p>
+            <Link className="btn btn-outline" href={rota.avisosDaConta()}>Escolher o que avisar</Link>
+          </section>
+
           {chaveDoPush && (
             <section aria-labelledby="t-avisos-navegador">
               <h2 className="slab h3" id="t-avisos-navegador">Avisos no navegador</h2>
@@ -90,7 +96,7 @@ export default async function MinhaConta() {
 
           <section aria-labelledby="t-baixar">
             <h2 className="slab h3" id="t-baixar">Baixar os seus dados</h2>
-            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os recados, as mensagens que você escreveu, quem você tirou e os aparelhos com avisos no navegador. Quem tirou você não aparece.</p>
+            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os posts do mural, as mensagens que você escreveu, quem você tirou e os aparelhos com avisos no navegador. Quem tirou você não aparece.</p>
             <a className="btn btn-outline" href={rota.exportarDados()} download>Baixar meus dados</a>
           </section>
 
@@ -111,7 +117,7 @@ export default async function MinhaConta() {
           <section aria-labelledby="t-excluir" className="zona-perigo">
             <h2 className="slab h3" id="t-excluir">Excluir conta</h2>
             <p>
-              Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os recados que você deixou no mural ficam, sem o seu nome.
+              Apaga o seu cadastro, as suas participações, as listas de desejos e os avisos. Nos grupos já sorteados em que você participa, o sorteio é desfeito e a turma é avisada. Os posts e comentários que você deixou no mural ficam, sem o seu nome.
               {organizo.length > 0 && ' Nos grupos que você organiza, escolha quem assume; se ninguém assumir, o grupo é excluído.'}
             </p>
             {criancasQueSaem.length > 0 && (

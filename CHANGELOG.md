@@ -22,18 +22,60 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   com o sorteio das crianças feito. Desligar o Amigos Kids fica travado até desfazer o sorteio.
   Avisos novos: sorteio das crianças feito, refeito, desfeito e criança tirada por quem
   organiza, sem nome de criança. A exportação de dados inclui quem cada criança tirou. Sai a
-  frase "O sorteio das crianças chega em breve.". A tela de avisos mostra uma frase genérica
-  para um tipo de aviso que a versão em uso ainda não conhece, em vez de quebrar.
+  frase "O sorteio das crianças chega em breve.".
 - Amigos Kids, fatia 3 (banco): migração `20261218000100_cria_kids_exclusoes_sorteios_e_atribuicoes`
   (expandir), com `kids_exclusoes`, `kids_sorteios` e `kids_atribuicoes`, RLS e grants só de
   leitura (o par só para os responsáveis de quem tira), as funções `privado.cuido_de` e
   `privado.eh_do_kids`, os gatilhos que recusam par de irmãos e desfazem o sorteio quando uma
   criança sorteada sai, e quatro avisos novos. Casos em `tests/rls/kids-sorteio.test.ts`.
+- Adicionar números: botão "Enviar arquivo" (.txt ou .csv, até 64 KB e 200 números). O arquivo é
+  lido no próprio navegador, sem subir para o servidor: números separados por vírgula, ponto e
+  vírgula ou quebra de linha, só com dígitos, espaços e `+ ( ) -` (qualquer outro caractere
+  recusa o arquivo, dizendo a linha). Cada número fica só com os dígitos: 11 são do Brasil, 13
+  começando com 55 perdem o 55. Cada um vai para uma linha da tela, para conferir e corrigir; os
+  que não servem aparecem marcados, com o motivo (`lerArquivoDeCelulares` em `lib/celular.ts`).
+- Adicionar números (entrar pelo celular): um celular por linha, cada um com a máscara
+  `(00) 00000-0000`, e o + em círculo amarelo logo depois do campo (ou Enter) abre a próxima linha;
+  as linhas de cima trocam o + pelo X
+  de tirar. O botão do fim se chama "Salvar" e responde "Lista salva: N números entraram". Colar vários
+  números num campo espalha cada um na sua linha; os que têm problema voltam, cada um na sua.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,
   coroa, flor, vidro de esmalte e espelho de mão (32 no total). Migração
   `20261218000055_mais_avatares` (expandir).
+- Mural como feed, fatia 2: o mural mostra os posts do mais novo para o mais antigo, 20 por
+  vez, com "Ver posts anteriores" (ação `carregarPostsAnteriores`, cursor pelo id, sem query
+  string), avatar, apelido com link para o perfil e há quanto tempo (RF-257). O campo de
+  escrever aceita até 1.000 caracteres, com contador, os botões **B** e *I*, Ctrl+B e Ctrl+I, e
+  uma grade de 64 emojis (RF-258 a RF-260). O texto é guardado como a pessoa escreveu e um
+  analisador próprio (`lib/texto-do-mural.ts`) monta negrito, itálico e quebra de linha em
+  elementos React; HTML, link e qualquer outra coisa ficam como texto (RN-255). Quem organiza
+  fixa um post de qualquer pessoa pelo ⋮ ("Fixar no topo"), um por grupo, com o selo "Fixado
+  por quem organiza", e desafixa (RF-266, RF-267). Post novo avisa os outros membros
+  (`mural_post`, numa só inserção com `insert ... select`, RF-268) e fixar avisa o grupo
+  (`mural_fixado`, RF-271). Limite de 20 posts por hora por pessoa em cada grupo (RN-258).
+  Esqueleto de três posts enquanto o feed carrega. Ações novas em `actions/mural.ts`
+  (`publicarPost`, `apagarPost`, `carregarPostsAnteriores`, `fixarNoTopo`, `desafixar`), no
+  lugar de `publicarRecado` e `apagarRecado`. Na tela, "recado" passa a ser "post". Migração
+  `20261218000070_mural_feed` (expandir): `mural_recados.fixado_em`, índice único de um fixado
+  por grupo e o `check` do texto de 1 a 1.400 caracteres (1.000 à vista, mais as marcações
+  `@[id]`).
+- Mural como feed e escolha dos avisos (spec 0006, aprovada em 18/12/2026), fatia 1: em
+  `/minha-conta/avisos`, "O que avisar", uma linha por tipo de aviso (posts novos, marcações,
+  comentários, curtidas e post fixado no mural, mensagens privadas e anônimas, sorteio,
+  lembretes, quem entrou no grupo e Amigos Kids), cada uma com as caixas "No site" (o aviso no
+  sino) e "No navegador" (a notificação), que salvam na hora (RF-272, ação
+  `salvarEscolhaDeAviso`, até 300 por hora). Sem escolha, vale o padrão da spec: tudo ligado,
+  menos curtidas no navegador. "No site" desligado não grava o aviso; "No navegador" desligado
+  grava sem mandar notificação, também nas mensagens (RN-262). Os avisos que mudam o que a
+  pessoa pode fazer (saída do grupo, grupo excluído ou recomeçado, organização passada, conta
+  restrita, atendimento respondido e alerta da administração) continuam sempre ligados. Link
+  em Minha conta, no balão do sino e na página de avisos. `criarAvisos` agora grava todos os
+  avisos de um evento numa inserção só. Migração `20261218000060_preferencias_avisos`
+  (expandir): tabela `preferencias_avisos` com RLS (cada pessoa lê e muda só as próprias) e os
+  tipos de aviso do mural no `check` de `notificacoes.tipo`. Juntar a conta de convidado leva
+  junto as escolhas que a conta completa ainda não tinha.
 - Perfil e avatar, fatia 4: a criança do Amigos Kids tem perfil em
   `/grupos/[id]/amigos-kids/[criancaId]` para todo o grupo, com avatar, primeiro nome, idade e
   "Filho(a) de" com os responsáveis aceitos (RF-252); na lista, cada nome leva ao perfil. Os
@@ -348,6 +390,9 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
   página do grupo. Links de voltar no formato "‹ Meus grupos".
 
 ### Corrigido
+
+- Avisos: a lista e o contador ignoram tipos de aviso que esta versão não conhece. Antes, um
+  aviso de tipo mais novo (num rollback, por exemplo) derrubava a página de avisos.
 
 - `/entrar` não diz mais que o site não pede telefone: o celular passou a ser pedido de toda
   conta (spec 0004).

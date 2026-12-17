@@ -3,7 +3,7 @@
  * conta de convidado do mesmo número. Só o servidor chama, depois de conferir a sessão.
  */
 import 'server-only';
-import { sql } from '@/lib/db';
+import { sql, type Transacao } from '@/lib/db';
 
 /**
  * De quem é o número, visto pela conta que pede:
@@ -48,6 +48,18 @@ export async function gravarMeuCelular(usuarioId: string, numero: string, trocan
 }
 
 /**
+ * Spec 0006: o que a função do banco ainda não conhece passa aqui, na mesma transação. A
+ * escolha dos avisos do destino vale; a da origem só entra onde o destino não escolheu.
+ */
+async function moverDadosDaSpec0006(tx: Transacao, origem: string, destino: string): Promise<void> {
+  await tx`
+    insert into public.preferencias_avisos (usuario_id, categoria, no_site, no_navegador, atualizado_em)
+    select ${destino}, categoria, no_site, no_navegador, atualizado_em from public.preferencias_avisos where usuario_id = ${origem}
+    on conflict (usuario_id, categoria) do nothing
+  `;
+}
+
+/**
  * RN-245: junta a conta de convidado (origem) na conta completa (destino), pela função do
  * banco, que move tudo numa transação. Só chame depois de conferir o PIN da origem.
  *
@@ -57,6 +69,7 @@ export async function juntarContaDeConvidado(origem: string, destino: string): P
   return sql.begin(async (tx) => {
     const [r] = await tx<{ conflito: string | null }[]>`select privado.juntar_contas(${origem}, ${destino}) as conflito`;
     if (r?.conflito) return r.conflito;
+    await moverDadosDaSpec0006(tx, origem, destino);
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${destino}, 'conta.juntada', null)`;
     return null;
   });

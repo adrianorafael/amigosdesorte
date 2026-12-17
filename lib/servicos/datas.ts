@@ -49,3 +49,20 @@ export function formatarReais(centavos: number): string {
     maximumFractionDigits: 2,
   }).format(reais);
 }
+
+/**
+ * Há quanto tempo, para o feed do mural (spec 0006, RF-257): "agora", "há 5 min", "há 2 h",
+ * "ontem", "há 3 dias" e, de uma semana para trás, a data ("12 de dez.").
+ */
+export function haQuantoTempo(quando: Date, agora: Date = new Date()): string {
+  const segundos = Math.max(0, Math.floor((agora.getTime() - quando.getTime()) / 1000));
+  if (segundos < 60) return 'agora';
+  const minutos = Math.floor(segundos / 60);
+  if (minutos < 60) return `há ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return `há ${horas} h`;
+  const dias = diasEntre(hojeEmSaoPaulo(quando), hojeEmSaoPaulo(agora));
+  if (dias <= 1) return 'ontem';
+  if (dias < 7) return `há ${dias} dias`;
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: 'numeric', month: 'short' }).format(quando);
+}

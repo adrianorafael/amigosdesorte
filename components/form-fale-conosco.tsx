@@ -10,7 +10,7 @@ import { MensagemDoFormulario } from './mensagem-do-formulario';
 const DICA: Record<Assunto, React.ReactNode> = {
   conta: 'Conte o que aconteceu: o que você tentou fazer e o que apareceu na tela.',
   lgpd: null,
-  denuncia: 'Para um recado, uma mensagem, um desejo ou um grupo específico, o caminho mais rápido é o botão com a bandeirinha ao lado dele. Aqui você pode contar o caso e, se quiser, informar o código do convite do grupo.',
+  denuncia: 'Para um post do mural, uma mensagem, um desejo ou um grupo específico, o caminho mais rápido é o botão com a bandeirinha ao lado dele. Aqui você pode contar o caso e, se quiser, informar o código do convite do grupo.',
   outro: 'Ideias, elogios e o que mais quiser dizer.',
 };
 

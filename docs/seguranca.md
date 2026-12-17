@@ -73,6 +73,12 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos), `tests/rl
 - CSP com `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, HSTS e `Permissions-Policy`
   em `next.config.ts`. A CSP completa ainda roda em modo relatório; a parte obrigatória já
   bloqueia molduras, `base-uri` e `object`.
+- Texto livre do mural (spec 0006): limite de tamanho no servidor e no banco, e um analisador
+  próprio (`lib/texto-do-mural.ts`) que só conhece negrito, itálico, quebra de linha e a
+  marcação `@[id]`, montando elementos React. Nada de `dangerouslySetInnerHTML`, nada de link
+  clicável no texto (golpe por link é o risco maior num grupo de família). Marcação de quem
+  não é do grupo vira texto no servidor e não avisa ninguém. A notificação no navegador nunca
+  leva o texto nem o nome de quem postou.
 - Logs sem código de convite, par, texto de mensagem, e-mail ou IP cru.
 - Limites de taxa na tabela `eventos_limite`, com o IP só como hash com sal. Contar e gravar
   rodam numa transação com trava por chave (`pg_advisory_xact_lock`), sem corrida.

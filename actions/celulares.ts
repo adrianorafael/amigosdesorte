@@ -35,7 +35,9 @@ export async function adicionarCelulares(_: Resultado<string> | null, dados: For
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
-  const bruto = texto(dados, 'celulares').slice(0, 10000);
+  // Uma linha por celular (`celular`, repetido); `celulares` é o campo único da versão anterior.
+  const linhas = dados.getAll('celular').filter((v): v is string => typeof v === 'string');
+  const bruto = [...linhas, texto(dados, 'celulares')].join('\n').slice(0, 10000);
   const { validos, invalidos } = separarCelulares(bruto);
   if (!validos.length && !invalidos.length) return { erro: 'Digite pelo menos um celular.', campos: { celulares: 'Digite um celular' } };
   if (!(await consumir(`celulares:grupo:${grupoId}`, 60, HORA))) return { erro: ERRO_LIMITE };
@@ -43,7 +45,7 @@ export async function adicionarCelulares(_: Resultado<string> | null, dados: For
   if (r.adicionados) atualizar(grupoId);
 
   const partes: string[] = [];
-  if (r.adicionados) partes.push(`${plural(r.adicionados, 'número entrou', 'números entraram')} na lista.`);
+  if (r.adicionados) partes.push(`Lista salva: ${plural(r.adicionados, 'número entrou', 'números entraram')}.`);
   if (r.repetidos) partes.push(r.repetidos === 1 ? 'Esse número já está na lista.' : `${r.repetidos} números já estavam na lista.`);
   if (r.semVaga) partes.push(`${plural(r.semVaga, 'número ficou', 'números ficaram')} de fora: a lista chegou ao limite de pessoas do grupo.`);
   if (invalidos.length) {

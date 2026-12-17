@@ -127,8 +127,8 @@ test('fluxo completo do amigo secreto', async ({ browser }) => {
   // Mural em página própria.
   await carla.goto(`/grupos/${grupoId}/mural`);
   await carla.getByLabel('Escrever no mural').fill('Troca no sábado?');
-  await carla.getByRole('button', { name: 'Enviar recado' }).click();
-  await expect(carla.locator('.mural .rows')).toContainText('Troca no sábado?');
+  await carla.getByRole('button', { name: 'Publicar' }).click();
+  await expect(carla.locator('.lista-posts')).toContainText('Troca no sábado?');
   await carla.context().close();
 
   // Sorteio, na página da organização.

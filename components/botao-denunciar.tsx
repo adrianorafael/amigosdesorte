@@ -26,7 +26,7 @@ function IconeBandeira() {
  * 1b). Abre um diálogo curto com motivo opcional. A resposta é sempre a mesma frase neutra,
  * e quem é denunciado nunca sabe quem denunciou.
  *
- * @param oQue o alvo no rótulo: "Denunciar {oQue}", por exemplo "este recado".
+ * @param oQue o alvo no rótulo: "Denunciar {oQue}", por exemplo "o post de Carla".
  * @param campos o que identifica o alvo: grupoId, id ou codigo, conforme o tipo.
  */
 export function BotaoDenunciar({ tipo, oQue, campos, comTexto = false }: { tipo: Tipo; oQue: string; campos: Record<string, string>; comTexto?: boolean }) {

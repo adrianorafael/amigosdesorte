@@ -659,8 +659,9 @@ vontade, com um DDD da lista da Anatel). A Ana organiza um grupo aberto.
 1. Como Ana, abra Organizar, "Entrar pelo celular". **Confira:** o interruptor desligado,
    "Nenhum número ainda" e a frase "Só você, que organiza, vê estes números".
 2. Ligue o interruptor. **Confira:** a frase muda para "Ligado".
-3. Cole três números de uma vez, um por linha: dois válidos e um com DDD 20. **Confira:**
-   "2 números entraram na lista", "Esse DDD não existe" para o terceiro, que fica no campo,
+3. Cole três números de uma vez, um por linha: dois válidos e um com DDD 20, e toque em
+   "Salvar". **Confira:** "Lista salva: 2 números entraram.", "Esse DDD não existe" para o
+   terceiro, que fica sozinho na sua linha,
    e os dois na lista como "Ainda não entrou", no formato `(DD) 9XXXX-XXXX`.
 4. Adicione de novo um dos números. **Confira:** "Esse número já está na lista."
 5. No ⋮ de um número, "Remover da lista", e confirme. **Confira:** ele sai da lista.
@@ -846,6 +847,77 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 1. Em homologação, aplique `20261218000050_perfil_e_avatar` com a versão anterior do site no
    ar. **Confira:** entrar, Turma, mural, mensagens, Minha conta e Amigos Kids seguem iguais.
 
+## Mural como feed e escolha dos avisos (spec 0006)
+
+A Ana organiza um grupo com a Carla e o Bruno. Para os passos "No navegador", ligue os avisos
+no aparelho em Minha conta, "Avisos no navegador".
+
+### 0006 CT-SEC-218 · As escolhas de avisos são só suas
+1. Como Carla, abra Minha conta e toque em "Escolher o que avisar". **Confira:** a tabela "O
+   que avisar" com "No site" e "No navegador" em cada linha, tudo marcado menos "Curtidas nos
+   meus posts: no navegador", e a frase dos avisos que sempre chegam embaixo.
+2. Desmarque "Amigos Kids: no site". **Confira:** "Salvo." logo abaixo; ao recarregar, a caixa
+   continua desmarcada e "Amigos Kids: no navegador" continua marcada.
+3. Como Ana, ligue o Amigos Kids do grupo. **Confira:** o Bruno recebe o aviso no sino; a Carla
+   não.
+4. Pela API do Supabase, com a chave pública e a sessão da Ana, leia e tente gravar
+   `preferencias_avisos` da Carla. **Confira:** nada volta na leitura e a gravação é recusada.
+5. Desligue a internet e toque numa caixa. **Confira:** a caixa volta como estava e aparece o
+   motivo.
+
+### 0006 CT-241 · Post com formatação
+1. Como Ana, abra o Mural. **Confira:** "Ninguém postou ainda. Combine o lugar e a hora por
+   aqui." num grupo sem posts.
+2. Escreva `Troca no sábado`, selecione "sábado" e toque em **B**; depois escreva ` _às 20h_`,
+   pule uma linha, escreva `Tragam <b>doce</b>` e escolha a árvore de Natal no botão de emoji.
+   **Confira:** o contador "N de 1.000 caracteres".
+3. Toque em "Publicar". **Confira:** "sábado" em negrito, "às 20h" em itálico, a quebra de
+   linha, a árvore, e `<b>doce</b>` aparecendo como texto, sem negrito. O campo volta vazio.
+4. No computador, abra a grade de emojis e ande pelas setas; Escape fecha e volta ao botão.
+
+### 0006 CT-243 · Post novo avisa os outros
+1. Depois do CT-241, como Carla e como Bruno, abra o sino. **Confira:** "Ana postou no mural
+   de {grupo}.", que leva ao mural. Como Ana, nenhum aviso do próprio post.
+2. Com os avisos no navegador ligados, confira a notificação: "Novidade no mural de {grupo}.",
+   sem nome e sem o texto do post.
+
+### 0006 CT-248 · O que avisar com posts novos
+1. Como Bruno, em "O que avisar", desmarque "Posts novos no mural: no site". Como Carla,
+   publique um post. **Confira:** o Bruno não recebe aviso no sino; a Ana recebe.
+2. Como Bruno, marque de novo "no site" e desmarque "no navegador". Como Carla, publique
+   outro. **Confira:** o aviso aparece no sino do Bruno e nenhuma notificação chega no
+   aparelho dele.
+
+### 0006 CT-246 · Fixar no topo
+1. Como Ana (organiza), no ⋮ de um post da Carla, toque em "Fixar no topo" e confirme.
+   **Confira:** o post acima do feed com "Fixado por quem organiza", sem repetir na lista; a
+   Carla e o Bruno recebem "Quem organiza {grupo} fixou um post no topo do mural.".
+2. Fixe outro post. **Confira:** o novo fica no topo e o anterior volta para a lista.
+3. No ⋮ do fixado, toque em "Desafixar". **Confira:** nenhum post no topo.
+
+### 0006 CT-247 · Participante não fixa
+1. Como Carla, abra o ⋮ de um post dela. **Confira:** só "Apagar post", sem "Fixar no topo".
+   Num post do Bruno, a Carla não tem o ⋮.
+2. Pelas ferramentas do navegador, chame a ação de fixar com a sessão da Carla. **Confira:**
+   recusada (página não encontrada) e nada muda.
+
+### 0006 CT-250 · Ver posts anteriores
+1. Num grupo com 45 posts, abra o Mural. **Confira:** 20 posts e "Ver posts anteriores".
+2. Toque duas vezes. **Confira:** 40 e depois 45 posts, nenhum repetido, e o botão some.
+
+### 0006 RN-259 · Grupo encerrado
+1. Encerre o grupo e abra o Mural. **Confira:** "O mural fica só para leitura.", sem campo de
+   escrever, sem ⋮, e os posts continuam aparecendo.
+
+### 0006 CT-INT-020 · O analisador do texto
+1. Rode `npm test -- texto-do-mural`. **Confira:** os casos de `**a**`, `_a_`, marcas sem par,
+   marcas aninhadas, `@[id]` válido, inválido e de quem saiu, HTML e `javascript:` passam.
+
+### 0006 CT-MIG-015 · A migração com o código anterior
+1. Em homologação, aplique `20261218000060_preferencias_avisos` e
+   `20261218000070_mural_feed` com a versão anterior do site no ar. **Confira:** o mural antigo
+   lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e
@@ -866,4 +938,27 @@ Nenhum registrado nesta versão. Formato: `DEF-001 · caso · o que aconteceu ·
 2. Toque no presente. **Confira:** o 🎁 entra no fim do texto e o cursor continua no campo.
 3. Aperte Esc (ou toque fora). **Confira:** a grade fecha. Envie. **Confira:** o balão mostra
    o texto com o 🎁, e no celular de quem recebe também.
+
+### CT-252 · Um celular por linha
+1. Como organizadora, em Celulares do grupo, digite um número no campo "Celular 1". **Confira:**
+   a máscara `(00) 00000-0000` aparece enquanto digita.
+2. Toque no + amarelo logo depois do campo. **Confira:** uma linha nova abaixo, com o cursor
+   nela, e a linha de cima com um X no lugar do +. Digite outro e
+   aperte Enter. **Confira:** mais uma linha. Só a última tem o +; as outras têm o X para tirar.
+3. Na última linha, digite um número com DDD 20 e toque em "Salvar". **Confira:** os
+   dois bons entram na lista e só o de DDD 20 volta, sozinho na primeira linha, com o motivo.
+4. Copie três números separados por quebra de linha e cole na linha vazia. **Confira:** cada
+   número vai para a sua linha.
+
+### CT-253 · Enviar arquivo de telefones
+1. Num bloco de notas, escreva um arquivo `lista.txt` com: um número só com dígitos; na mesma
+   linha, depois de `;`, outro com `+55` na frente; na linha de baixo, um com máscara
+   `(DD) 9XXXX-XXXX`, uma vírgula e `12345`.
+2. Como organizadora, em Celulares do grupo, toque em "Enviar arquivo" e escolha o arquivo.
+   **Confira:** "4 números lidos do arquivo. 1 precisa de correção"; os três bons aparecem cada
+   um na sua linha, com máscara e sem o 55; o `12345` aparece marcado, com o motivo.
+3. Corrija o `12345` na própria linha. **Confira:** o motivo some. Toque em "Salvar".
+   **Confira:** "Lista salva: 4 números entraram."
+4. Envie um arquivo com uma palavra no meio (ex.: "Tia" antes de um número na linha 2).
+   **Confira:** o arquivo é recusado com "Confira a linha 2." e nenhuma linha muda.
 
