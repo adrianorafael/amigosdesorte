@@ -784,6 +784,24 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 1. Em homologação, aplique `20261218000050_perfil_e_avatar` com a versão anterior do site no
    ar. **Confira:** entrar, Turma, mural, mensagens, Minha conta e Amigos Kids seguem iguais.
 
+## Mural como feed e escolha dos avisos (spec 0006)
+
+A Ana organiza um grupo com a Carla e o Bruno. Para os passos "No navegador", ligue os avisos
+no aparelho em Minha conta, "Avisos no navegador".
+
+### 0006 CT-SEC-218 · As escolhas de avisos são só suas
+1. Como Carla, abra Minha conta e toque em "Escolher o que avisar". **Confira:** a tabela "O
+   que avisar" com "No site" e "No navegador" em cada linha, tudo marcado menos "Curtidas nos
+   meus posts: no navegador", e a frase dos avisos que sempre chegam embaixo.
+2. Desmarque "Amigos Kids: no site". **Confira:** "Salvo." logo abaixo; ao recarregar, a caixa
+   continua desmarcada e "Amigos Kids: no navegador" continua marcada.
+3. Como Ana, ligue o Amigos Kids do grupo. **Confira:** o Bruno recebe o aviso no sino; a Carla
+   não.
+4. Pela API do Supabase, com a chave pública e a sessão da Ana, leia e tente gravar
+   `preferencias_avisos` da Carla. **Confira:** nada volta na leitura e a gravação é recusada.
+5. Desligue a internet e toque numa caixa. **Confira:** a caixa volta como estava e aparece o
+   motivo.
+
 ## Acessibilidade e desempenho (a cada release)
 
 1. Navegue o CT-002 e o CT-044 só pelo teclado. **Confira:** todo controle é alcançável e

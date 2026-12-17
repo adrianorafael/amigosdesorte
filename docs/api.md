@@ -45,6 +45,7 @@ grupo; quem escreve vem sempre da sessão.
 | `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
+| `salvarEscolhaDeAviso` | `preferencias-avisos.ts` | Logada, só a própria escolha. Categoria da lista fechada e canal `no_site` ou `no_navegador`; a outra caixa da linha não muda | 300/hora por pessoa |
 | `denunciarGrupo` | `denuncias.ts` | Qualquer pessoa | 5/hora por IP; código que não existe soma nos códigos errados e recebe o mesmo sucesso, sem gravar nada |
 | `denunciarMensagem` | `denuncias.ts` | Quem recebeu a mensagem | 5/hora por IP |
 | `denunciarMensagemPrivada` | `denuncias.ts` | Quem recebeu a mensagem com nome, ainda no grupo. Copia só o texto | 5/hora por IP |

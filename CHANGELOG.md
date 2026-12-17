@@ -7,6 +7,21 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Mural como feed e escolha dos avisos (spec 0006, aprovada em 18/12/2026), fatia 1: em
+  `/minha-conta/avisos`, "O que avisar", uma linha por tipo de aviso (posts novos, marcações,
+  comentários, curtidas e post fixado no mural, mensagens privadas e anônimas, sorteio,
+  lembretes, quem entrou no grupo e Amigos Kids), cada uma com as caixas "No site" (o aviso no
+  sino) e "No navegador" (a notificação), que salvam na hora (RF-272, ação
+  `salvarEscolhaDeAviso`, até 300 por hora). Sem escolha, vale o padrão da spec: tudo ligado,
+  menos curtidas no navegador. "No site" desligado não grava o aviso; "No navegador" desligado
+  grava sem mandar notificação, também nas mensagens (RN-262). Os avisos que mudam o que a
+  pessoa pode fazer (saída do grupo, grupo excluído ou recomeçado, organização passada, conta
+  restrita, atendimento respondido e alerta da administração) continuam sempre ligados. Link
+  em Minha conta, no balão do sino e na página de avisos. `criarAvisos` agora grava todos os
+  avisos de um evento numa inserção só. Migração `20261218000060_preferencias_avisos`
+  (expandir): tabela `preferencias_avisos` com RLS (cada pessoa lê e muda só as próprias) e os
+  tipos de aviso do mural no `check` de `notificacoes.tipo`. Juntar a conta de convidado leva
+  junto as escolhas que a conta completa ainda não tinha.
 - Perfil e avatar, fatia 4: a criança do Amigos Kids tem perfil em
   `/grupos/[id]/amigos-kids/[criancaId]` para todo o grupo, com avatar, primeiro nome, idade e
   "Filho(a) de" com os responsáveis aceitos (RF-252); na lista, cada nome leva ao perfil. Os

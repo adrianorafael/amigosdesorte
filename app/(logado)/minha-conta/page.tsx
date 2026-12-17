@@ -80,6 +80,12 @@ export default async function MinhaConta() {
             </section>
           )}
 
+          <section aria-labelledby="t-o-que-avisar">
+            <h2 className="slab h3" id="t-o-que-avisar">O que avisar</h2>
+            <p>Escolha, para cada tipo de aviso, se ele aparece no sino do site e se chega como notificação no celular ou no computador.</p>
+            <Link className="btn btn-outline" href={rota.avisosDaConta()}>Escolher o que avisar</Link>
+          </section>
+
           {chaveDoPush && (
             <section aria-labelledby="t-avisos-navegador">
               <h2 className="slab h3" id="t-avisos-navegador">Avisos no navegador</h2>

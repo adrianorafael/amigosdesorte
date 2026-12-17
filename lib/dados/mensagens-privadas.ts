@@ -10,6 +10,7 @@ import { env } from '@/lib/env';
 import { cifrar, decifrar } from '@/lib/servicos/cifra';
 import { criarAvisos } from '@/lib/dados/avisos';
 import { agendarPushDeMensagem } from '@/lib/push';
+import { escolhaDaPessoa } from '@/lib/dados/preferencias-avisos';
 import { notificacaoDeMensagemPrivada } from '@/lib/textos-do-push';
 import { consumir, HORA } from '@/lib/limite';
 
@@ -132,7 +133,8 @@ export async function enviarMensagemPrivada(grupoId: string, usuarioId: string, 
     throw e;
   }
   // No navegador, a cada mensagem: o apelido de quem escreveu e o grupo, nunca o texto.
-  agendarPushDeMensagem(outroId, notificacaoDeMensagemPrivada({ grupoId, grupo: g.nome, apelido }));
+  // Spec 0006, RN-262: "No navegador" desligado para mensagens, nada de notificação.
+  if ((await escolhaDaPessoa(outroId, 'mensagem_privada')).no_navegador) agendarPushDeMensagem(outroId, notificacaoDeMensagemPrivada({ grupoId, grupo: g.nome, apelido }));
   return 'ok';
 }
 

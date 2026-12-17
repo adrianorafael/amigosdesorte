@@ -11,6 +11,7 @@ import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null } {
   const g = String(a.dados.grupo ?? 'seu grupo');
   const link = a.grupoId ? rota.grupo(a.grupoId) : null;
+  const mural = a.grupoId ? rota.mural(a.grupoId) : null;
   switch (a.tipo) {
     case 'membro_entrou':
       return { texto: `${a.dados.apelido ?? 'Alguém'} entrou em ${g}.`, link };
@@ -66,5 +67,16 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       return { texto: `O Amigos Kids de ${g} foi desligado. As crianças cadastradas e os dados delas foram apagados.`, link };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
+    // Spec 0006, RN-261: no sino pode ir o apelido de quem fez; o texto do post nunca vai.
+    case 'mural_post':
+      return { texto: `${a.dados.apelido ?? 'Alguém'} postou no mural de ${g}.`, link: mural };
+    case 'mural_mencao':
+      return { texto: `${a.dados.apelido ?? 'Alguém'} marcou você no mural de ${g}.`, link: mural };
+    case 'mural_comentario':
+      return { texto: `${a.dados.apelido ?? 'Alguém'} comentou o seu post no mural de ${g}.`, link: mural };
+    case 'mural_curtida':
+      return { texto: `${a.dados.apelido ?? 'Alguém'} curtiu o seu post no mural de ${g}.`, link: mural };
+    case 'mural_fixado':
+      return { texto: `Quem organiza ${g} fixou um post no topo do mural.`, link: mural };
   }
 }

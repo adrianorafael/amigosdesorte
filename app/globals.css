@@ -1191,6 +1191,7 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 @media (min-width: 900px) { .menu-avisos .painel { right: 40px; } }
 .menu-avisos .painel-topo { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 16px; border-bottom: 1px solid var(--line); }
 .menu-avisos .titulo { font-family: var(--slab); font-size: 20px; color: var(--g); }
+.menu-avisos .o-que-avisar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 700; color: var(--g); text-decoration: underline; text-underline-offset: 3px; }
 .menu-avisos ul { margin: 0; padding: 4px 0; list-style: none; }
 .menu-avisos li + li { border-top: 1px solid oklch(94% 0.01 165); }
 .menu-avisos li > a, .menu-avisos li > .sem-link { position: relative; display: flex; gap: 10px; padding: 12px 16px 12px 28px; color: var(--ink); }
@@ -1253,3 +1254,14 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .cartao-kids-botao { margin-top: 14px; width: 100%; background: var(--red); color: #fff; border-radius: 999px; }
 @keyframes balao-kids { 50% { transform: translateY(-6px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .cartao-kids-balao { animation: none; } }
+
+/* O que avisar (spec 0006, RF-272): uma linha por tipo, duas caixas. */
+.caixas-avisos { width: 100%; margin-top: 18px; border-collapse: collapse; color: var(--ink); }
+.caixas-avisos th, .caixas-avisos td { padding: 10px 6px; border-top: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.caixas-avisos tr:last-child th, .caixas-avisos tr:last-child td { border-bottom: 1px solid var(--line); }
+.caixas-avisos thead th { font-size: 14px; font-weight: 700; color: var(--ink-2); border-top: 0; width: 6.5em; }
+.caixas-avisos thead th:first-child { width: auto; }
+.caixas-avisos tbody th { text-align: left; font-weight: 600; padding-left: 0; }
+.caixas-avisos input { width: 26px; height: 26px; accent-color: var(--g); cursor: pointer; }
+.caixas-avisos td { width: 6.5em; }
+.sheet .caixas-avisos-estado { min-height: 1.5em; margin-top: 10px; }
