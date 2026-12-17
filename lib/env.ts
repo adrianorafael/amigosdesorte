@@ -12,6 +12,7 @@
 
 import 'server-only';
 import { z } from 'zod';
+import { derivar } from './servicos/segredos.ts';
 
 const ONDE =
   'Configure no painel da Vercel (Project → Settings → Environment Variables), ' +
@@ -40,12 +41,15 @@ const EsquemaServidor = z.object({
   POSTGRES_PASSWORD: z.string().min(1).optional(),
   POSTGRES_DATABASE: z.string().min(1).optional(),
 
-  // Segredos do app.
-  CRON_SECRET: z.string().min(32, 'precisa ter pelo menos 32 caracteres (openssl rand -hex 32)'),
-  SAL_DO_IP: z.string().min(32, 'precisa ter pelo menos 32 caracteres (openssl rand -hex 32)'),
+  // Segredos do app. SAL_DO_IP e CHAVE_CIFRA_MENSAGENS são opcionais: sem eles, cada um é
+  // derivado da SUPABASE_SECRET_KEY (veja derivar(), abaixo). CRON_SECRET é opcional: sem
+  // ele, a tarefa diária fica desligada (a rota responde 503).
+  CRON_SECRET: z.string().min(32, 'precisa ter pelo menos 32 caracteres (openssl rand -hex 32)').optional(),
+  SAL_DO_IP: z.string().min(32, 'precisa ter pelo menos 32 caracteres (openssl rand -hex 32)').optional(),
   CHAVE_CIFRA_MENSAGENS: z
     .string()
-    .refine((v) => Buffer.from(v, 'base64').length === 32, 'precisa ser 32 bytes em base64 (openssl rand -base64 32)'),
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'precisa ser 32 bytes em base64 (openssl rand -base64 32)')
+    .optional(),
 
   // Administrador: a conta social com este e-mail vira administradora pelo seed.
   ADMIN_EMAIL: z.email('precisa ser um e-mail válido').optional(),
@@ -62,14 +66,29 @@ const EsquemaServidor = z.object({
   VERCEL_TOKEN: z.string().min(1).optional(),
 });
 
-export type Env = z.infer<typeof EsquemaServidor>;
+type Lido = z.infer<typeof EsquemaServidor>;
+
+/** O ambiente validado, com os dois segredos derivados sempre presentes. */
+export type Env = Omit<Lido, 'SAL_DO_IP' | 'CHAVE_CIFRA_MENSAGENS'> & {
+  SAL_DO_IP: string;
+  CHAVE_CIFRA_MENSAGENS: string;
+};
+
+function completar(lido: Lido): Env {
+  return {
+    ...lido,
+    SAL_DO_IP: lido.SAL_DO_IP ?? derivar(lido.SUPABASE_SECRET_KEY, 'sal-do-ip/v1').toString('hex'),
+    CHAVE_CIFRA_MENSAGENS:
+      lido.CHAVE_CIFRA_MENSAGENS ?? derivar(lido.SUPABASE_SECRET_KEY, 'chave-cifra-mensagens/v1').toString('base64'),
+  };
+}
 
 /** Os nomes de todas as variáveis, para o teste que compara com o .env.example. */
 export const CHAVES_DO_AMBIENTE = Object.keys(EsquemaServidor.shape);
 
 function carregar(): Env {
   const r = EsquemaServidor.safeParse(process.env);
-  if (r.success) return r.data;
+  if (r.success) return completar(r.data);
   const linhas = r.error.issues.map((problema) => {
     const nome = String(problema.path[0] ?? '(desconhecida)');
     const faltando = process.env[nome] === undefined || process.env[nome] === '';

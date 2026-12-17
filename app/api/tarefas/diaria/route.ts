@@ -1,6 +1,7 @@
 /**
  * Tarefa diária, chamada pelo agendamento da Vercel (vercel.json, `schedules`).
  * Rota pública protegida pelo segredo CRON_SECRET, conferido em tempo constante.
+ * Sem CRON_SECRET configurado, a tarefa fica desligada: a rota responde 503 a todos.
  */
 import { NextResponse } from 'next/server';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -11,14 +12,15 @@ import { hojeEmSaoPaulo } from '@/lib/servicos/datas';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
 
-function autorizado(req: Request): boolean {
+function autorizado(req: Request, segredo: string): boolean {
   const recebido = createHash('sha256').update(req.headers.get('authorization') ?? '').digest();
-  const esperado = createHash('sha256').update(`Bearer ${env.CRON_SECRET}`).digest();
+  const esperado = createHash('sha256').update(`Bearer ${segredo}`).digest();
   return timingSafeEqual(recebido, esperado);
 }
 
 export async function GET(req: Request) {
-  if (!autorizado(req)) return new NextResponse(null, { status: 401 });
+  if (!env.CRON_SECRET) return new NextResponse(null, { status: 503 });
+  if (!autorizado(req, env.CRON_SECRET)) return new NextResponse(null, { status: 401 });
   const inicio = Date.now();
   try {
     const relatorio = await rodarTarefaDiaria(hojeEmSaoPaulo());

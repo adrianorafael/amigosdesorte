@@ -5,6 +5,12 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ## [Não lançado]
 
+### Alterado
+
+- `SAL_DO_IP` e `CHAVE_CIFRA_MENSAGENS` ficaram opcionais: sem elas, o app deriva as duas da
+  `SUPABASE_SECRET_KEY` com HKDF-SHA256 (ADR 0005). `CRON_SECRET` ficou opcional: sem ela, a
+  tarefa diária fica desligada e a rota responde 503.
+
 ## [0.1.0] - 2026-12-16
 
 Primeira versão. Tudo grátis, para todos.

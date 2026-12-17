@@ -19,7 +19,7 @@ por outras, e o par do sorteio é segredo.
 | Página pública mínima | A consulta do convite seleciona só nome, descrição, capa, total, limite e status. `noindex` e `Referrer-Policy: no-referrer` |
 | Dados só para membros | RLS com `privado.eh_membro()`, mais `exigirMembro()` em toda página e ação |
 | Sigilo do par | Política de `atribuicoes` só para quem tira; nome revelado só no toque da porta, nunca no HTML inicial |
-| Anonimato | `mensagens_anonimas` não tem coluna de autor; texto cifrado (AES-256-GCM) com `CHAVE_CIFRA_MENSAGENS`; resposta só com texto, data e `minha` |
+| Anonimato | `mensagens_anonimas` não tem coluna de autor; texto cifrado (AES-256-GCM) com `CHAVE_CIFRA_MENSAGENS` (ou a chave derivada da `SUPABASE_SECRET_KEY`, ADR 0005); resposta só com texto, data e `minha` |
 
 Os testes que provam isso: `tests/rls/privacidade.test.ts` (16 casos) e
 `tests/e2e/fluxo-completo.spec.ts`.

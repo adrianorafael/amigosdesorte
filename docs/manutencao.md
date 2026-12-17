@@ -25,8 +25,8 @@ da variável que falta. Na Vercel, cadastre por ambiente (Production e Preview).
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Não | Supabase, Project Settings, API |
 | `SUPABASE_SECRET_KEY` | **Sim** | Supabase, API Keys, secret |
 | `POSTGRES_URL` | **Sim** | Supabase, Connect, Transaction pooler (porta 6543) |
-| `CRON_SECRET`, `SAL_DO_IP` | **Sim** | `openssl rand -hex 32` |
-| `CHAVE_CIFRA_MENSAGENS` | **Sim** | `openssl rand -base64 32`. **Trocar apaga a leitura das mensagens antigas** |
+| `CRON_SECRET` | **Sim** | Opcional. `openssl rand -hex 32`, ou um gerador de senha com 43 letras e números. Sem ela, a tarefa diária fica desligada |
+| `SAL_DO_IP`, `CHAVE_CIFRA_MENSAGENS` | **Sim** | Opcionais: sem elas, o app deriva as duas da `SUPABASE_SECRET_KEY` ([ADR 0005](decisoes/0005-segredos-derivados.md)). **Trocar a chave das mensagens, ou a `SUPABASE_SECRET_KEY` sem as duas definidas, apaga a leitura das mensagens antigas** |
 | `ADMIN_EMAIL` | Não | O e-mail da sua conta social |
 | `NEXT_PUBLIC_SITE_URL` | Não | O domínio de produção, com `https://` |
 | `LOGIN_DE_TESTE`, `SENHA_USUARIOS_DE_TESTE` | A senha, sim | Só local. Não cadastre na Vercel |

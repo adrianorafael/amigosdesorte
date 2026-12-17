@@ -59,18 +59,13 @@ direto para a `POSTGRES_URL`, nunca para o chat.
 
 ## Passo 2. Cadastrar os segredos do app
 
-Em Vercel, Settings, Environment Variables, crie cada uma para **Production e Preview**,
-tipo **Sensitive**. Gere os valores num terminal:
+`SAL_DO_IP` e `CHAVE_CIFRA_MENSAGENS` não precisam ser cadastradas: o app deriva as duas
+da `SUPABASE_SECRET_KEY` ([ADR 0005](decisoes/0005-segredos-derivados.md)).
 
-| Variável | Comando que gera o valor |
-| --- | --- |
-| `CRON_SECRET` | `openssl rand -hex 32` |
-| `SAL_DO_IP` | `openssl rand -hex 32` (outro valor, diferente do anterior) |
-| `CHAVE_CIFRA_MENSAGENS` | `openssl rand -base64 32` |
-
-Sem terminal, use um gerador de senha de 64 caracteres para as duas primeiras. A terceira
-precisa ser exatamente 32 bytes em base64 (44 caracteres terminando em `=`): sem terminal,
-pare e peça ao dono.
+`CRON_SECRET` liga a tarefa diária (lembretes, encerramento e limpeza). Quem cadastra é o
+dono, nunca o Cowork: em Vercel, Settings, Environment Variables, tipo **Sensitive**, para
+**Production e Preview**, com um valor de um gerador de senha (43 letras e números, sem
+caracteres especiais) ou de `openssl rand -hex 32`. Depois, faça um redeploy.
 
 Crie também, tipo **Plain**, para Production e Preview:
 
@@ -191,7 +186,7 @@ Em Supabase, projeto `amigos-de-sorte`, **Authentication**:
 Responda OK ou FALTOU em cada linha, com o motivo quando faltar. Sem valores de segredo.
 
 - [ ] Vercel: as 4 variáveis do Supabase existem em Production e Preview
-- [ ] Vercel: `CRON_SECRET`, `SAL_DO_IP` e `CHAVE_CIFRA_MENSAGENS` existem, Sensitive, em Production e Preview
+- [ ] Vercel: `CRON_SECRET` existe, Sensitive, em Production e Preview (sem ela, a tarefa diária fica desligada)
 - [ ] Vercel: `ADMIN_EMAIL` existe
 - [ ] Supabase: `db push` aplicou as 13 migrações; as 15 tabelas e o bucket privado `capas` existem
 - [ ] Supabase: Site URL e a única Redirect URL estão certas

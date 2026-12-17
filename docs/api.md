@@ -47,7 +47,7 @@ Todos `GET`. Nenhum muda estado, menos os dois indicados.
 | Rota | O que faz | Proteção |
 | --- | --- | --- |
 | `/autenticacao/retorno` | Troca o código do provedor pela sessão e decide o destino | PKCE do Supabase; destino sempre interno |
-| `/api/tarefas/diaria` | Lembretes, encerramento, retenção | `Authorization: Bearer <CRON_SECRET>`, comparado em tempo constante |
+| `/api/tarefas/diaria` | Lembretes, encerramento, retenção | `Authorization: Bearer <CRON_SECRET>`, comparado em tempo constante. Sem `CRON_SECRET`, responde 503 |
 | `/convite/[codigo]/capa` | Capa pública do convite | Limite por IP; código válido |
 | `/grupos/[id]/capa` | Capa para os membros | Sessão e membro |
 | `/administracao/denuncias/[id]/capa` | Capa do grupo denunciado | Administrador |
