@@ -11,6 +11,7 @@ import { IconeMensagem } from '@/components/icones';
 import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { liberarParticipante, removerParticipante, transferirOrganizacao } from '@/actions/membros';
+import { USUARIO_DESCONHECIDO } from '@/lib/texto-do-mural';
 import { itemDeDenuncia } from '@/components/denuncia-no-menu';
 import { IconeCadeado } from '@/components/icones';
 import { Avatar } from '@/components/avatar';
@@ -82,6 +83,7 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                       {grupo.status === 'sorteado'
                         ? <p>Isso desfaz o sorteio. Você vai precisar sortear de novo, e todo mundo é avisado. A lista de desejos de {p.apelido} neste grupo é apagada.</p>
                         : <p>{p.apelido} sai do grupo e a lista de desejos neste grupo é apagada. A pessoa não volta pelo mesmo convite até você liberar. Se quiser, gere um código novo depois.</p>}
+                      <p>A conta de {p.apelido} no site continua; neste grupo, a pessoa some do chat, e o que ela postou, comentou e curtiu no mural fica como {USUARIO_DESCONHECIDO}.</p>
                       {(criancasQueSaem.get(p.usuarioId)?.length ?? 0) > 0 && (
                         <p>Isso também tira {juntarNomes(criancasQueSaem.get(p.usuarioId)!)} do Amigos Kids e desfaz o sorteio das crianças.</p>
                       )}

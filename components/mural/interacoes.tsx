@@ -9,7 +9,7 @@ import { IconeLixeira } from '@/components/icones';
 import type { Resultado as ResultadoDoMenu } from '@/components/menu-de-opcoes';
 import { apagarComentario, comentar, curtir, verComentarios, verQuemCurtiu } from '@/actions/mural';
 import type { ComentarioDoMural, PessoaDoMural } from '@/lib/dados/mural';
-import { MAXIMO_DO_COMENTARIO } from '@/lib/texto-do-mural';
+import { MAXIMO_DO_COMENTARIO, USUARIO_DESCONHECIDO } from '@/lib/texto-do-mural';
 import { haQuantoTempo } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 import type { Resultado } from '@/lib/resultado';
@@ -36,7 +36,7 @@ export function CurtirDoPost({ contexto, postId, autor, curtidoNoInicio, totalNo
 }) {
   const [curtido, setCurtido] = useState(curtidoNoInicio);
   const [total, setTotal] = useState(totalNoInicio);
-  const [quem, setQuem] = useState<PessoaDoMural[] | null>(null);
+  const [quem, setQuem] = useState<(PessoaDoMural | null)[] | null>(null);
   const [aberto, setAberto] = useState(false);
   const [erro, setErro] = useState('');
   const [ocupado, iniciar] = useTransition();
@@ -97,7 +97,9 @@ export function CurtirDoPost({ contexto, postId, autor, curtidoNoInicio, totalNo
         <div id={idLista} className="quem-curtiu" aria-live="polite" aria-busy={quem === null}>
           {quem === null ? <p>Carregando</p> : (
             <ul aria-label="Quem curtiu">
-              {quem.map((p) => <li key={p.id}><Avatar id={p.id} nome={p.nome} apelido={p.apelido} avatar={p.avatar} tamanho="p" /> {p.apelido}</li>)}
+              {quem.map((p, i) => p
+                ? <li key={p.id}><Avatar id={p.id} nome={p.nome} apelido={p.apelido} avatar={p.avatar} tamanho="p" /> {p.apelido}</li>
+                : <li key={`desconhecido-${i}`}><span className="avatar-pessoa av-p av-cor-0" aria-hidden="true">?</span> {USUARIO_DESCONHECIDO}</li>)}
             </ul>
           )}
         </div>
@@ -163,7 +165,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
       {lista.comentarios.length > 0 && (
         <ul className="lista-comentarios" aria-label={`Comentários do post de ${autor}`}>
           {lista.comentarios.map((c) => {
-            const nome = c.autor?.apelido ?? 'Alguém que saiu';
+            const nome = c.autor?.apelido ?? USUARIO_DESCONHECIDO;
             const meu = c.autor?.id === contexto.eu;
             const noGrupo = c.autor !== null && apelidos.has(c.autor.id);
             return (

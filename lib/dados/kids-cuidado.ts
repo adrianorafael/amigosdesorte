@@ -141,7 +141,7 @@ export async function convidarParaCuidar(grupoId: string, criancaId: string, usu
     const [eu] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${usuarioId}`;
     await criarAvisos(tx, [{
       usuarioId: convidadoId, grupoId, tipo: 'kids_convite_responsavel',
-      dados: { grupo: roda!.grupo_nome, crianca_id: criancaId, apelido: eu?.apelido ?? null },
+      dados: { grupo: roda!.grupo_nome, crianca_id: criancaId, apelido: eu?.apelido ?? null, de: usuarioId },
     }]);
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'kids.convidar_responsavel', ${criancaId})`;
     return { ok: true, apelido: m.apelido ?? 'essa pessoa' } as const;
@@ -204,7 +204,7 @@ export async function responderConvite(grupoId: string, criancaId: string, usuar
     const [eu] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${usuarioId}`;
     await criarAvisos(tx, outros.map((o) => ({
       usuarioId: o.usuario_id, grupoId, tipo: aceitar ? ('kids_convite_aceito' as const) : ('kids_convite_recusado' as const),
-      dados: { grupo: roda?.grupo_nome ?? null, crianca_id: criancaId, apelido: eu?.apelido ?? null },
+      dados: { grupo: roda?.grupo_nome ?? null, crianca_id: criancaId, apelido: eu?.apelido ?? null, de: usuarioId },
     })));
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, ${aceitar ? 'kids.aceitar_cuidado' : 'kids.recusar_cuidado'}, ${criancaId})`;
     return { ok: true } as const;

@@ -1126,8 +1126,8 @@ no aparelho em Minha conta, "Avisos no navegador".
 1. Como Carla, publique `Forjado @[{id de alguém de fora do grupo}]`, e pelas ferramentas do
    navegador troque o campo escondido `marcacoes` pelo id de fora com o apelido "Bruno".
    **Confira:** o post mostra o id como texto, sem destaque, e ninguém recebe aviso.
-2. Num post antigo que marcou alguém que depois saiu do grupo. **Confira:** "@alguém que
-   saiu", sem link.
+2. Num post antigo que marcou alguém que depois saiu do grupo. **Confira:** "@Usuário
+   desconhecido", sem link.
 
 ### 0006 CT-244 · Curtir
 1. Como Carla, toque no coração de um post do Bruno. **Confira:** o coração cheio e "1
@@ -1174,6 +1174,33 @@ no aparelho em Minha conta, "Avisos no navegador".
    `20261218000070_mural_feed`, `20261218000080_curtidas_e_comentarios` e
    `20261218000090_mencoes` com a versão anterior do site no ar. **Confira:** o mural antigo
    lista, grava e apaga recados; os avisos e as mensagens seguem iguais.
+
+## Remover alguém do grupo (spec 0001, RN-17a)
+
+### 0001 RN-17a · O que fica de quem foi removido
+1. Num grupo aberto com Ana (organiza), Carla e Bruno: como Bruno, publique um post no mural,
+   curta e comente um post da Carla, e mande uma mensagem com nome para a Carla. Como Carla,
+   publique um post que marca `@Bruno`.
+2. Como Ana, em Turma, abra o ⋮ do Bruno e toque em "Remover do grupo". **Confira:** a
+   confirmação diz "A conta de Bruno no site continua; neste grupo, a pessoa some do chat, e o
+   que ela postou, comentou e curtiu no mural fica como Usuário desconhecido." Confirme.
+3. Como Carla, abra o Mural. **Confira:** o post do Bruno aparece com "Usuário desconhecido",
+   avatar neutro com "?" e sem link; o comentário diz "Usuário desconhecido comentou:"; a
+   marcação no post dela virou "@Usuário desconhecido"; em "1 curtida", a lista mostra
+   "Usuário desconhecido". O nome do Bruno não aparece em lugar nenhum da página (nem no código
+   da página, pelo "Exibir código-fonte").
+4. Ainda como Carla, abra Avisos. **Confira:** "Usuário desconhecido curtiu o seu post...",
+   "Usuário desconhecido comentou o seu post..." e "Usuário desconhecido te mandou mensagem
+   em...", que leva à lista do chat.
+5. Abra o chat. **Confira:** a conversa com o Bruno sumiu da lista; em "Nova mensagem", o grupo
+   não lista o Bruno. Como Bruno, **confira:** a conversa com a Carla também sumiu, o grupo saiu
+   de Meus grupos, e a conta, o perfil e os outros grupos dele continuam iguais.
+6. Como Ana, em Turma, toque em "Liberar" no Bruno, e faça o Bruno entrar de novo pelo convite.
+   **Confira:** o post antigo dele continua como "Usuário desconhecido", a marcação no post da
+   Carla volta a mostrar "@Bruno", e a conversa com nome entre os dois começa vazia.
+7. Com uma criança cadastrada pelo Bruno e pela Carla (os dois responsáveis aceitos), remova o
+   Bruno. **Confira:** a criança continua no Amigos Kids, com a Carla. Com uma criança só do
+   Bruno, a confirmação avisa que ela sai junto, e ela sai.
 
 ## Acessibilidade e desempenho (a cada release)
 

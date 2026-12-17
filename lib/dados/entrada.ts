@@ -51,7 +51,7 @@ export async function entrarPeloCodigo(codigo: string, usuarioId: string): Promi
     const [perfil] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${usuarioId}`;
     if (org) {
       await criarAvisos(tx, [
-        { usuarioId: org.usuario_id, grupoId: g.id, tipo: 'membro_entrou', dados: { grupo: g.nome, apelido: perfil?.apelido ?? 'Alguém' } },
+        { usuarioId: org.usuario_id, grupoId: g.id, tipo: 'membro_entrou', dados: { grupo: g.nome, apelido: perfil?.apelido ?? 'Alguém', de: usuarioId } },
         ...(total >= g.limite
           ? [{ usuarioId: org.usuario_id, grupoId: g.id, tipo: 'grupo_cheio' as const, dados: { grupo: g.nome }, chaveUnica: `cheio:${g.id}:${total}` }]
           : []),

@@ -5,6 +5,7 @@ import { agendarPushDosAvisos, agendarPushSemAviso } from '@/lib/push';
 import { lerEscolhasDe } from '@/lib/dados/preferencias-avisos';
 import { escolhaDoTipo } from '@/lib/preferencias-de-avisos';
 import { TIPOS_DE_AVISO } from '@/lib/textos-do-push';
+import { semAutor } from '@/lib/textos-dos-avisos';
 
 export type TipoAviso =
   | 'membro_entrou' | 'grupo_cheio' | 'sorteio_feito' | 'sorteio_refeito' | 'sorteio_desfeito'
@@ -87,6 +88,14 @@ export type AvisoLido = {
   convitePendente?: boolean;
 };
 
+const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+
+/** Avisos com o apelido de quem fez a ação no grupo. */
+const TIPOS_COM_AUTOR = [
+  'membro_entrou', 'mensagem_privada', 'mural_post', 'mural_mencao', 'mural_comentario', 'mural_curtida',
+  'kids_convite_responsavel', 'kids_convite_aceito', 'kids_convite_recusado',
+] as const satisfies readonly TipoAviso[];
+
 /**
  * Só os tipos que esta versão sabe escrever: depois de um rollback, um aviso de tipo mais
  * novo fica guardado e volta a aparecer quando o código que o conhece voltar.
@@ -94,10 +103,29 @@ export type AvisoLido = {
 export async function listarAvisos(usuarioId: string): Promise<AvisoLido[]> {
   const linhas = await sql<{
     id: number; grupo_id: string | null; tipo: TipoAviso; dados: Record<string, string | number | null>;
-    lida_em: Date | null; criado_em: Date; crianca: string | null; convite_pendente: boolean | null;
+    lida_em: Date | null; criado_em: Date; crianca: string | null; convite_pendente: boolean | null; autor_desconhecido: boolean | null;
   }[]>`
-    select n.id, n.grupo_id, n.tipo, n.dados, n.lida_em, n.criado_em, k.nome as crianca, k.pendente as convite_pendente
+    select n.id, n.grupo_id, n.tipo, n.dados, n.lida_em, n.criado_em, k.nome as crianca, k.pendente as convite_pendente,
+           (q.autor is not null and not exists (
+              select 1 from public.membros qm
+               where qm.grupo_id = n.grupo_id and qm.usuario_id = q.autor and qm.entrou_em <= n.criado_em)) as autor_desconhecido
       from public.notificacoes n
+      -- Quem fez a ação do aviso: o campo "de" dos dados; nos avisos do mural gravados antes dele,
+      -- sai da chave única (curtida) ou do post e do comentário que a chave aponta.
+      left join lateral (
+        select coalesce(
+          case when n.dados->>'de' ~ ${UUID} then (n.dados->>'de')::uuid end,
+          case when n.tipo = 'mural_curtida' and split_part(n.chave_unica, ':', 3) ~ ${UUID}
+               then split_part(n.chave_unica, ':', 3)::uuid end,
+          (select c.autor_id from public.mural_comentarios c
+            where c.id = case when n.chave_unica ~ '^mural-(comentario|mencao-comentario):[0-9]{1,18}(:|$)'
+                              then split_part(n.chave_unica, ':', 2)::bigint end),
+          (select r.autor_id from public.mural_recados r
+            where r.id = case when n.chave_unica ~ '^mural:[0-9]{1,18}:'
+                              then split_part(n.chave_unica, ':', 2)::bigint end)
+        ) as autor
+         where n.grupo_id is not null and n.tipo in ${sql(TIPOS_COM_AUTOR)}
+      ) q on true
       left join lateral (
         select c.nome,
                exists (select 1 from public.kids_responsaveis r
@@ -112,8 +140,8 @@ export async function listarAvisos(usuarioId: string): Promise<AvisoLido[]> {
      order by n.criado_em desc limit 100
   `;
   return linhas.map((l) => ({
-    id: Number(l.id), grupoId: l.grupo_id, tipo: l.tipo, dados: l.dados, lido: Boolean(l.lida_em), criadoEm: l.criado_em,
-    crianca: l.crianca, convitePendente: Boolean(l.convite_pendente),
+    id: Number(l.id), grupoId: l.grupo_id, tipo: l.tipo, dados: l.autor_desconhecido ? semAutor(l.dados) : l.dados,
+    lido: Boolean(l.lida_em), criadoEm: l.criado_em, crianca: l.crianca, convitePendente: Boolean(l.convite_pendente),
   }));
 }
 

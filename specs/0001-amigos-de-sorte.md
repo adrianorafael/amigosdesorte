@@ -559,6 +559,14 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 | Organizadora sai | Só depois de transferir a organização ou excluir o grupo | Igual | Igual |
 
   Ao sair ou ser removida: apaga o membro, os desejos e as exclusões dela no grupo, subtrai de `total_membros`. Os recados ficam. Remoção grava em `grupo_bloqueios` e avisa a pessoa; a organizadora pode liberar depois. A confirmação sugere gerar um código novo.
+- **RN-17a.** *Acréscimo de 18/12/2026, a pedido do dono.* O que fica de quem não é mais do grupo (saiu, foi removido ou excluiu a conta):
+  - **A conta continua.** Remover tira a pessoa só daquele grupo: perfil, celular, outros grupos e o login não mudam.
+  - **Crianças.** Valem as saídas da RN-56 (spec 0002): a criança cuja única responsável aceita era a pessoa sai do Amigos Kids; a criança que tem outra responsável aceita que continua no grupo fica com ela, com a ficha e a lista de desejos.
+  - **Chat.** A pessoa some das conversas com nome daquele grupo, para os dois lados: caixa de mensagens, "Nova mensagem", contadores e a página da conversa (404). Só aparecem mensagens trocadas depois que os dois entraram no grupo pela última vez. Nada é apagado: as mensagens ficam guardadas, sem aparecer (e somem com o grupo, como hoje). As conversas anônimas não mudam e continuam sem autor.
+  - **Mural.** Posts, comentários, curtidas e marcações da pessoa continuam, mas aparecem como "Usuário desconhecido": sem apelido, sem avatar (o círculo neutro com "?"), sem link para o perfil, e a consulta não devolve nem o id. "Quem curtiu" mostra "Usuário desconhecido"; o @ dela no texto vira "@Usuário desconhecido".
+  - **Avisos e exportação.** Os avisos que trazem o apelido de quem fez a ação (entrou no grupo, mensagem com nome, post, marcação, comentário, curtida, convite para cuidar de criança) mostram "Usuário desconhecido" para quem continua no grupo; o aviso de mensagem leva à central do chat. Na exportação dos dados, quem recebeu uma mensagem com nome e não é mais do grupo sai como "Usuário desconhecido".
+  - **Resolvido na leitura.** Nada é reescrito nem apagado; sem migração. O nome aparece só se a participação **atual** da pessoa no grupo começou antes do que ela fez (`membros.entrou_em` menor ou igual à data do post, comentário, curtida, mensagem ou aviso). Por isso, se quem organiza liberar a pessoa e ela voltar pelo convite, ela entra como pessoa nova: o que fez antes continua como "Usuário desconhecido" e as conversas com nome começam do zero. As marcações seguem quem está no grupo agora: o @ de quem voltou mostra o apelido de novo.
+  - **Confirmação.** O diálogo de remoção na Turma diz, numa frase, que a conta continua no site e que, naquele grupo, a pessoa some do chat e o que postou, comentou e curtiu fica como "Usuário desconhecido".
 - **RN-18.** Transferir organização: a organizadora escolhe um membro e confirma. Os papéis trocam na mesma transação. Com o grupo `aberto`, quem deixa de organizar passa a participar do sorteio. Com `sorteado`, ninguém muda de participação.
 - **RN-19.** "Eu também participo" desligado: a organizadora é membro, conta no limite e na contagem pública, vê mural e participantes, mas não tem porta, lista de desejos nem mensagens. Em nenhum caso ela vê pares.
 - **RN-20.** Excluir grupo: só a organizadora, digitando o nome do grupo. A confirmação nomeia o que se perde (participantes, listas, mural, sorteio e mensagens). Apaga a capa no Storage e depois o grupo, que leva o resto por cascata. Os membros recebem o aviso `grupo_excluido`.
@@ -571,7 +579,7 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 ### Lista de desejos e mural
 
 - **RN-23.** Lista de desejos: até 20 itens por pessoa por grupo. Link só `https://`, exibido com `rel="noopener noreferrer nofollow"` e `target="_blank"`, nunca reescrito. Editável enquanto o grupo não estiver encerrado. Lista "pronta" é ter pelo menos um item.
-- **RN-24.** Mural: texto puro de 1 a 500 caracteres, exibido pelo JSX, sem HTML nem Markdown. 30 recados por página, do mais novo para o mais antigo. 10 recados por minuto por pessoa. Contador de recados novos por `mural_visto_em`. Recado de quem excluiu a conta aparece como "Alguém que saiu".
+- **RN-24.** Mural: texto puro de 1 a 500 caracteres, exibido pelo JSX, sem HTML nem Markdown. 30 recados por página, do mais novo para o mais antigo. 10 recados por minuto por pessoa. Contador de recados novos por `mural_visto_em`. Recado de quem não é mais do grupo aparece como "Usuário desconhecido" (RN-17a).
 
 ### Sorteio
 

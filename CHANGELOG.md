@@ -7,6 +7,22 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- O que fica de quem sai ou é removido do grupo (spec 0001, RN-17a). A conta continua no site,
+  com perfil e outros grupos; as crianças seguem a RN-56 (a que tem outra responsável aceita
+  fica com ela). No grupo, a pessoa some das conversas com nome, para os dois lados (lista,
+  "Nova mensagem", contadores e a página da conversa). No mural, os posts, comentários,
+  curtidas e marcações dela continuam, como "Usuário desconhecido": sem apelido, avatar, link
+  nem id, com o avatar neutro; "Quem curtiu" mostra "Usuário desconhecido" e o @ vira
+  "@Usuário desconhecido" (antes, "@alguém que saiu", e o autor continuava com nome e avatar).
+  Os avisos que traziam o apelido dela (curtida, comentário, marcação, post, mensagem com nome,
+  entrada no grupo, convite do Amigos Kids) mostram "Usuário desconhecido", e a exportação
+  dos dados também. Tudo resolvido na leitura, sem apagar nada: o nome só aparece se a
+  participação atual da pessoa começou antes do que ela fez, então quem é liberado e volta
+  entra como pessoa nova, e as conversas com nome recomeçam do zero. A confirmação de
+  "Remover do grupo" na Turma explica isso numa frase. Os avisos novos de post, comentário,
+  curtida, entrada e convite do Amigos Kids passam a guardar o id de quem fez a ação. Sem
+  migração.
+
 - Sorteio das crianças mais à mão (spec 0002, RN-61b). Na confirmação do sorteio dos adultos
   (no Início do grupo e em "Organizar"), quem organiza o Amigos Kids vê a caixa "Sortear as
   crianças do Amigos Kids junto", marcada quando há pelo menos 3 crianças e o sorteio delas

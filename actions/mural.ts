@@ -115,7 +115,7 @@ export async function curtir(grupoId: string, recadoId: number): Promise<Resulta
 }
 
 /** Quem curtiu (RF-262): tocar no total abre a lista. */
-export async function verQuemCurtiu(grupoId: string, recadoId: number): Promise<Resultado<PessoaDoMural[]>> {
+export async function verQuemCurtiu(grupoId: string, recadoId: number): Promise<Resultado<(PessoaDoMural | null)[]>> {
   const a = alvo(grupoId, recadoId);
   if (!a) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(a.grupoId);
