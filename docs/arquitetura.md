@@ -111,10 +111,11 @@ Navegação:
   para fechar ao navegar, com Escape e ao tocar fora). No celular, o menu também leva a
   Meus grupos e Ajuda. Denúncias aparece só para admin. O item atual sai da rota.
 - **Menu** (`components/gaveta-de-navegacao.tsx`): só o que troca de contexto (Meus
-  grupos e os grupos, Criar grupo, Entrar com código, Ajuda, Fale conosco). Abaixo de
-  1100px é uma gaveta (`<dialog>`); a partir daí, barra lateral branca de altura total com
-  o logo, e o cabeçalho verde fica só sobre o conteúdo. Recebe de cada grupo só id, nome e
-  status (`lib/dados-do-cabecalho.ts`).
+  grupos e os grupos, Criar grupo, Entrar com código, Ajuda, Fale conosco). Em qualquer
+  largura é a mesma gaveta retrátil (`<dialog>`), aberta pelo botão de menu. Recebe de cada
+  grupo só id, nome e status (`lib/dados-do-cabecalho.ts`).
+- **Chat**: no computador, painel no canto inferior direito, recolhível; no celular, botão
+  redondo flutuante no mesmo canto, que abre o chat na tela toda com um X para fechar.
 - **Grupo** (`app/(logado)/grupos/[id]/layout.tsx`): o layout confere o membro com
   `exigirMembro` antes de ler o grupo (404 para quem não é do grupo, sem `loading.tsx` nem
   Suspense) e monta o cabeçalho do grupo com as abas (`components/abas-do-grupo.tsx`, client,

@@ -220,10 +220,11 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 4. Como Ana, no mesmo grupo. **Confira:** engrenagem "Organizar o grupo" ao lado do nome; o
    próximo passo do Início é o dela (Convidar ou Fazer o sorteio), e "Escreva a sua lista de
    desejos" aparece como linha abaixo, se a lista dela estiver vazia. Em Turma, botão "Convidar".
-5. No computador (1280px). **Confira:** barra lateral branca de cima a baixo, com o logo no
-   topo; o cabeçalho verde só à direita dela; título, abas e folha alinhados na mesma linha
-   vertical, a 48px da barra; abas sob o nome do grupo, com sublinhado dourado na ativa.
-   Abaixo de 1100px volta a gaveta com o logo no cabeçalho.
+5. No computador (1280px). **Confira:** botão de menu e logo à esquerda do cabeçalho, como no
+   celular; o menu abre como gaveta pela esquerda e fecha no X, no Esc ou tocando fora; abas
+   sob o nome do grupo, com sublinhado dourado na ativa. No celular (390px), o chat é um botão
+   redondo no canto inferior direito, acima das abas do grupo; ele abre na tela toda e o X fecha.
+   No topo, o sino abre um balão com os avisos recentes e o link Ver todos os avisos.
 6. Como Eva (fora do grupo), abra `/grupos/{id}` e `/grupos/{id}/mural`. **Confira:** 404 nos
    dois, sem o nome do grupo.
 
