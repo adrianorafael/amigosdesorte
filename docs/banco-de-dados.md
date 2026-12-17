@@ -30,6 +30,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `sancoes` | Medidas da administração: restrição, suspensão, banimento, saída forçada (e, nas próximas fatias, medidas em grupo), com categoria, motivo interno, prazo, quem aplicou e quem desfez | Ninguém | Via 2, depois de `exigirAdmin()`; gatilho recusa medida em pessoa ligada a denúncia de mensagem anônima |
 | `identidades_banidas` | Só o HMAC-SHA-256 do e-mail e de cada provedor de quem foi banido, por 24 meses | Ninguém | Via 2 |
 | `atendimentos` | Fale conosco: assunto, pedido da LGPD, texto, prazo, resposta; e-mail de contato só de quem escreveu sem login | A própria pessoa, sem `email_contato` e `respondido_por` | Via 2 |
+| `inscricoes_push` | Avisos no navegador: uma linha por aparelho (endereço do serviço de push, chaves públicas `p256dh` e `auth`, resumo curto do navegador, `criado_em`, `ultimo_uso_em`). No máximo 10 por pessoa; sai com a conta (cascata em `perfis`) e quando o serviço de push responde 404 ou 410 | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/inscricoes-push.ts`) |
 | `eventos_limite` | Limites de taxa (IP só como hash) | Ninguém | Via 2 |
 
 As funções `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` devolvem falso para
@@ -73,6 +74,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 
 | `20261217000020_cria_administracao_fundacao` | Administração, fatia 1: `sancoes` (com o gatilho `privado.conferir_sancao`), `identidades_banidas`, colunas `motivo`, `alvo_tipo` e `detalhes` em `auditoria`, `privado.conta_liberada` e as três funções de membresia reescritas, `privado.ampliar_check`, avisos `conta_restrita` e `alerta_administracao`, e a contração da RN-226 (saem as políticas `denuncias_select_admin` e `auditoria_select_admin` e o `grant select`) |
 | `20261217000021_cria_atendimentos` | Fale conosco: `atendimentos` (protocolo a partir de 1000), colunas `alvo_id` e `denunciado_id` em `denuncias`, tipos `desejo`, `apelido` e `capa`, os `check` `denuncias_sem_autor_anonimo` e `denuncias_desejo_sem_denunciante`, e o aviso `atendimento_respondido` |
+| `20261217000040_cria_inscricoes_push` | Avisos no navegador: `inscricoes_push` (endereço único em https, RLS ligada, nenhum grant para anon e authenticated). Rollback: `drop table public.inscricoes_push;` |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,
 `npx supabase db push --remote=<ref-do-projeto>` (veja [`manutencao.md`](manutencao.md)).
@@ -87,5 +89,7 @@ depois do encerramento; avisos com mais de 90 dias; denúncias e auditoria com m
 identidades banidas vencidas (24 meses); contas banidas há mais de 30 dias (apagadas no
 Supabase Auth, com cascata); o e-mail de contato dos atendimentos 24 meses depois de
 tratados; atendimentos da LGPD com mais de 5 anos e os outros com mais de 24 meses; limites
-de taxa com mais de 2 dias; capas órfãs no Storage. Cada execução grava `tarefa.diaria` (ou
+de taxa com mais de 2 dias; capas órfãs no Storage. As inscrições de avisos no navegador não
+vencem por tempo: saem quando a pessoa desliga, sai da conta no aparelho, exclui a conta ou
+quando o serviço de push diz que a inscrição não existe mais. Cada execução grava `tarefa.diaria` (ou
 `tarefa.diaria.falhou`) na auditoria, que o Painel mostra.

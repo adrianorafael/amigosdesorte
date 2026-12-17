@@ -6,6 +6,7 @@ import { entrarPeloCodigo, TEXTO_DA_RECUSA } from '@/lib/dados/entrada';
 import { lerCodigoPendente, apagarCodigoPendente } from '@/lib/convite-pendente';
 import { rota } from '@/lib/rotas';
 import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { marcarMomentoDoConvite } from '@/lib/push';
 import { ERRO_LIMITE, type Resultado } from '@/lib/resultado';
 
 /** Confere os limites de códigos inexistentes por IP (e por pessoa, se logada). */
@@ -32,6 +33,8 @@ export async function executarEntrada(usuarioId: string): Promise<Resultado<stri
     if (!(await consumir(`entrar:${usuarioId}`, 10, HORA))) return { erro: ERRO_LIMITE };
     const d = await entrarPeloCodigo(codigo, usuarioId);
     if (!d.ok) return { erro: TEXTO_DA_RECUSA[d.motivo] };
+    // Entrou num grupo: bom momento para o convite de ligar os avisos no navegador.
+    await marcarMomentoDoConvite();
     return { ok: true, dados: d.grupoId };
   } finally {
     await apagarCodigoPendente();

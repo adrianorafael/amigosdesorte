@@ -7,6 +7,22 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Avisos no navegador (Web Push), por aparelho e só para quem liga. A permissão nunca é
+  pedida ao carregar: um convite discreto ("Ligar avisos no navegador" e "Agora não",
+  lembrado no aparelho) aparece depois de abrir os avisos, as mensagens ou o painel de
+  mensagens, ou logo depois de entrar num grupo. Minha conta ganhou a seção "Avisos no
+  navegador", com interruptor e o estado do aparelho (ligado, desligado, bloqueado no
+  navegador com o caminho para liberar, não suportado, ou iPhone fora da tela de início).
+  O aviso sai a cada aviso do site e a cada mensagem nova, anônima ou com nome, depois da
+  resposta (`after`), com até 30 por pessoa por hora e uma notificação por grupo ou por
+  conversa. O texto é genérico porque aparece na tela bloqueada: nunca o texto da mensagem,
+  quem escreveu uma anônima ou quem a pessoa tirou, e sem id de pessoa no conteúdo. Service
+  worker em `public/sw.js`, manifesto em `app/manifest.ts` (com ícones), tabela
+  `inscricoes_push` (migração `20261217000040`, fechada para a API, até 10 aparelhos por
+  pessoa, apagada no 404/410, na saída da conta no aparelho e na exclusão da conta, e
+  incluída na exportação de dados), biblioteca `web-push` 4.0.0 e as variáveis opcionais
+  `VAPID_PUBLIC_KEY` (ou `NEXT_PUBLIC_VAPID_PUBLIC_KEY`), `VAPID_PRIVATE_KEY` e
+  `VAPID_SUBJECT`. Sem elas, o recurso fica desligado. Política de privacidade atualizada.
 - Chat. Balão de conversas no topo, ao lado do sino, com a bolinha de conversas com mensagem
   nova (com nome e anônimas). No celular abre `/mensagens`, a caixa de mensagens de todos os
   grupos, da mais recente para a mais antiga (nome ou "Seu amigo secreto"/"Quem você tirou",

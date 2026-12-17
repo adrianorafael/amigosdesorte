@@ -25,6 +25,11 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
   responsável cadastra as crianças da casa (primeiro nome e idade, com aceite). O sorteio das
   crianças chega nas próximas versões.
 - Avisos dentro do site, lembretes automáticos e texto pronto para o WhatsApp.
+- Avisos no navegador (Web Push), só para quem liga: um convite discreto aparece depois de
+  abrir os avisos, as mensagens ou de entrar num grupo, e Minha conta tem o interruptor por
+  aparelho. A notificação diz só o grupo e que tem novidade, nunca o texto da mensagem, quem
+  escreveu uma mensagem anônima ou quem a pessoa tirou. No iPhone, só com o site na tela de
+  início.
 - Fale conosco: pedidos sobre a conta, pedidos da LGPD (com prazo de 15 dias), denúncias e
   outros assuntos, cada um com número de atendimento. Sem login, só conta e LGPD.
 - Bandeira de denunciar ao lado de recados, grupo, desejos, apelidos e capa.
@@ -78,6 +83,13 @@ cp .env.example .env.local
 Preencha o `.env.local` com o que o `supabase start` mostrou (URL, chaves e banco) e gere os
 segredos com `openssl rand -hex 32`. Para usar a tela de login de teste, ponha
 `LOGIN_DE_TESTE="ligado"` e uma senha em `SENHA_USUARIOS_DE_TESTE`.
+
+Os avisos no navegador são opcionais. Para ligá-los, gere um par de chaves VAPID com
+`npx web-push generate-vapid-keys` e preencha `VAPID_PUBLIC_KEY` (ou
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`), `VAPID_PRIVATE_KEY` (secreta) e `VAPID_SUBJECT`
+(`mailto:` ou `https://`). Sem as três, o recurso fica desligado e a tela não oferece. Use
+um par por ambiente e não troque o de produção à toa: trocar a chave desliga os avisos de
+todo mundo até cada pessoa ligar de novo.
 
 ```bash
 npx supabase db reset

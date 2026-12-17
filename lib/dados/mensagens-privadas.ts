@@ -9,6 +9,8 @@ import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
 import { cifrar, decifrar } from '@/lib/servicos/cifra';
 import { criarAvisos } from '@/lib/dados/avisos';
+import { agendarPushDeMensagem } from '@/lib/push';
+import { notificacaoDeMensagemPrivada } from '@/lib/textos-do-push';
 import { consumir, HORA } from '@/lib/limite';
 
 /** Mensagens com nome por hora por pessoa, somando todas as conversas (RN-45). */
@@ -103,6 +105,7 @@ export async function enviarMensagemPrivada(grupoId: string, usuarioId: string, 
   if (!(await consumir(`msg-privada:${usuarioId}`, LIMITE_POR_HORA, HORA))) return 'limite';
 
   const cifrado = cifrar(texto, env.CHAVE_CIFRA_MENSAGENS);
+  let apelido: string | null = null;
   try {
     await sql.begin(async (tx) => {
       await tx`
@@ -115,9 +118,10 @@ export async function enviarMensagemPrivada(grupoId: string, usuarioId: string, 
          where usuario_id = ${outroId} and grupo_id = ${grupoId} and tipo = 'mensagem_privada'
            and lida_em is null and dados->>'de' = ${usuarioId}
       `;
+      const [p] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${usuarioId}`;
+      apelido = p?.apelido ?? null;
       if (!pendente) {
-        const [p] = await tx<{ apelido: string | null }[]>`select apelido from public.perfis where id = ${usuarioId}`;
-        await criarAvisos(tx, [{ usuarioId: outroId, grupoId, tipo: 'mensagem_privada', dados: { grupo: g.nome, apelido: p?.apelido ?? null, de: usuarioId } }]);
+        await criarAvisos(tx, [{ usuarioId: outroId, grupoId, tipo: 'mensagem_privada', dados: { grupo: g.nome, apelido, de: usuarioId } }]);
       }
     });
   } catch (e) {
@@ -125,6 +129,8 @@ export async function enviarMensagemPrivada(grupoId: string, usuarioId: string, 
     if (e instanceof Error && /mensagem_privada_(bloqueada|fora_do_grupo)/.test(e.message)) return 'recusada';
     throw e;
   }
+  // No navegador, a cada mensagem: o apelido de quem escreveu e o grupo, nunca o texto.
+  agendarPushDeMensagem(outroId, notificacaoDeMensagemPrivada({ grupoId, grupo: g.nome, apelido }));
   return 'ok';
 }
 

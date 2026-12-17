@@ -4,6 +4,7 @@
  */
 import 'server-only';
 import { sql } from '@/lib/db';
+import { agendarPushDosAvisos } from '@/lib/push';
 import { apagarArquivos } from '@/lib/dados/capas';
 import { criarClienteAdmin } from '@/lib/supabase/server';
 
@@ -67,6 +68,8 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
     on conflict (chave_unica) do nothing returning id
   `;
   r.lembreteTroca = troca.length;
+  // No navegador, depois da resposta, para quem ligou os avisos (lib/push.ts).
+  agendarPushDosAvisos([...sortear, ...lista, ...porta, ...troca].map((l) => Number(l.id)));
 
   // Retenção (seção 2.11).
   r.mensagensApagadas = (await sql`

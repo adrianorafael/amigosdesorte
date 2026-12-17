@@ -9,12 +9,15 @@ import { BotaoEnviar } from '@/components/botao-enviar';
 import { sair } from '@/actions/conta';
 import { rota } from '@/lib/rotas';
 import { PRAZO_DO_BACKUP } from '@/lib/textos-legais';
+import { chavePublicaDoPush } from '@/lib/push';
+import { SecaoAvisosNoNavegador } from '@/components/avisos-no-navegador/secao-da-conta';
 
 export const metadata: Metadata = { title: 'Minha conta' };
 
 export default async function MinhaConta() {
   const sessao = await exigirSessao();
   const [perfil, organizo, criancasQueSaem] = await Promise.all([lerPerfil(sessao.usuarioId), gruposQueOrganizo(sessao.usuarioId), criancasQueSaemComAConta(sessao.usuarioId)]);
+  const chaveDoPush = chavePublicaDoPush();
   return (
     <>
       <div className="wrap" style={{ paddingBottom: 26 }}>
@@ -30,9 +33,17 @@ export default async function MinhaConta() {
             <FormConta nome={perfil?.nomeCompleto ?? ''} apelido={perfil?.apelido ?? ''} />
           </section>
 
+          {chaveDoPush && (
+            <section aria-labelledby="t-avisos-navegador">
+              <h2 className="slab h3" id="t-avisos-navegador">Avisos no navegador</h2>
+              <p>Receba um aviso no celular ou no computador quando chegar mensagem ou novidade nos seus grupos, mesmo com o site fechado. Cada aparelho liga separado. O aviso mostra só o nome do grupo, nunca o texto da mensagem nem quem você tirou.</p>
+              <SecaoAvisosNoNavegador chave={chaveDoPush} />
+            </section>
+          )}
+
           <section aria-labelledby="t-baixar">
             <h2 className="slab h3" id="t-baixar">Baixar os seus dados</h2>
-            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os recados, as mensagens que você escreveu e quem você tirou. Quem tirou você não aparece.</p>
+            <p>Um arquivo com o seu cadastro, os grupos, as listas de desejos, os recados, as mensagens que você escreveu, quem você tirou e os aparelhos com avisos no navegador. Quem tirou você não aparece.</p>
             <a className="btn btn-outline" href={rota.exportarDados()} download>Baixar meus dados</a>
           </section>
 

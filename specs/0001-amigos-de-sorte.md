@@ -122,6 +122,7 @@ Quem organiza um amigo secreto cria um grupo, manda um link no WhatsApp e faz o 
 | RF-064 | A pessoa vê os grupos encerrados dela e, em cada um, quem ela tirou. |
 | RF-065 | A organizadora copia um grupo encerrado: o grupo novo nasce com os mesmos dados, código novo e só ela dentro, e as pessoas do grupo antigo são avisadas para entrar. |
 | RF-066 | Dados antigos são apagados nos prazos da seção 2.11. |
+| RF-067 | Quem quiser liga, por aparelho, avisos no navegador para avisos e mensagens novas, sem que o texto da notificação revele mensagem, autor anônimo ou par (seção 2.8). |
 
 **F. Administração e páginas institucionais**
 
@@ -668,7 +669,14 @@ Cada limite vale no servidor (Zod na ação e `check` ou gatilho no banco). Vali
 
 ## 2.8 Avisos e tarefa diária
 
-Não há e-mail nem push. Todo aviso é uma linha em `notificacoes`, gravada na mesma transação do evento, com `chave_unica` para não duplicar. O cabeçalho da área logada mostra o sino com o contador.
+Não há e-mail. Todo aviso é uma linha em `notificacoes`, gravada na mesma transação do evento, com `chave_unica` para não duplicar. O cabeçalho da área logada mostra o sino com o contador.
+
+**Avisos no navegador (Web Push, opcional, adicionado em 17/12/2026).** Quem quiser liga, por aparelho, um aviso do navegador que chega mesmo com o site fechado (RF-067). Regras:
+
+- A permissão do navegador nunca é pedida ao carregar uma página. Um convite discreto ("Ligar avisos no navegador" e "Agora não") aparece só depois de uma ação com sentido: abrir os avisos, abrir as mensagens (página ou painel) ou entrar num grupo. "Agora não" fica lembrado no aparelho. Em Minha conta, a seção "Avisos no navegador" tem o interruptor do aparelho e o estado: ligado, desligado, bloqueado no navegador (com o caminho para liberar) ou não suportado. No iPhone e no iPad, o aviso só funciona com o site instalado na tela de início, e a tela explica isso.
+- Sai a cada aviso gravado (inclusive os lembretes da tarefa diária) e a cada mensagem nova, anônima ou com nome. Conversa silenciada ou bloqueada não grava mensagem, então não avisa. Até 30 por pessoa por hora; avisos do mesmo grupo e mensagens da mesma conversa substituem o anterior em vez de empilhar.
+- O texto aparece na tela bloqueada, então é sempre genérico: "Novidade no grupo {grupo}." para avisos; "Mensagem nova do seu amigo secreto no grupo {grupo}." e "Resposta nova de quem você tirou no grupo {grupo}." para as anônimas; "Mensagem nova de {apelido} no grupo {grupo}." só para a conversa com nome. Nunca o texto da mensagem, nunca quem escreveu uma anônima, nunca o nome de quem a pessoa tirou. O conteúdo enviado não leva id de pessoa, só o caminho relativo da tela.
+- Sem as chaves VAPID no ambiente, o recurso fica desligado e a interface não oferece.
 
 | Tipo | Quando | Quem recebe |
 | --- | --- | --- |
@@ -793,6 +801,7 @@ Campo sem finalidade escrita aqui não entra em formulário nem em tabela. A pol
 | Mensagens anônimas (cifradas) | Tirar dúvidas sobre o presente | Apagadas 90 dias depois do encerramento, ou quando o sorteio é desfeito |
 | Foto de capa (pode mostrar pessoas) | Identificar o grupo no convite | Até trocar a capa ou excluir o grupo; metadados removidos no envio |
 | Avisos | Informar a pessoa | 90 dias |
+| Inscrição de avisos no navegador (endereço do serviço de push, chaves públicas, navegador resumido) | Mandar o aviso ao aparelho | Até desligar, sair da conta no aparelho, excluir a conta ou o navegador cancelar a inscrição |
 | Denúncias | Tratar abuso | 12 meses |
 | Auditoria | Segurança e prestação de contas | 12 meses |
 | Hash do IP nos limites de taxa | Conter abuso | 2 dias |

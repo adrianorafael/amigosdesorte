@@ -228,6 +228,48 @@ Antes: grupo do CT-002 com Ana, Bruno, Carla e Davi (aumente o limite se precisa
 6. Como Eva (fora do grupo), abra `/grupos/{id}` e `/grupos/{id}/mural`. **Confira:** 404 nos
    dois, sem o nome do grupo.
 
+### CT-090 · Avisos no navegador: convite só depois da ação certa
+Pré-requisito: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` no ambiente. Use o
+Chrome ou o Edge no computador, ou o Chrome no Android, numa janela normal (não anônima).
+1. Como Eva, entre e fique em Meus grupos por alguns segundos. **Confira:** nenhum convite e
+   nenhuma pergunta do navegador sobre notificações.
+2. Abra Avisos. **Confira:** aparece o cartão "Avisos no navegador" com "Ligar avisos no
+   navegador" e "Agora não", sem cobrir o botão do chat nem as abas do grupo; o navegador
+   ainda não perguntou nada.
+3. Toque em "Agora não" e abra Mensagens. **Confira:** o cartão não volta neste aparelho.
+4. Em outro navegador, como Carla, entre num grupo pelo código. **Confira:** o cartão aparece
+   na página do grupo, logo depois da entrada.
+
+### CT-091 · Avisos no navegador: ligar, receber e desligar
+1. Como Carla, toque em "Ligar avisos no navegador" e aceite no navegador. **Confira:**
+   "Pronto. Os avisos chegam neste aparelho."; em Minha conta, "Avisos neste aparelho"
+   ligado.
+2. Feche a aba. Como Bruno, mande uma mensagem com nome para Carla. **Confira:** a
+   notificação diz "Mensagem nova de Bruno no grupo {grupo}." e não mostra o texto. Toque
+   nela: abre as Mensagens do grupo.
+3. Depois do sorteio, como quem tirou Carla, mande uma mensagem anônima. **Confira:** a
+   notificação diz "Mensagem nova do seu amigo secreto no grupo {grupo}.", sem nome nem
+   texto. Carla responde: a notificação de quem a tirou diz "Resposta nova de quem você tirou
+   no grupo {grupo}.", sem o nome de Carla.
+4. Mande três mensagens seguidas. **Confira:** fica uma notificação só por conversa, não três.
+5. Em Minha conta, desligue o interruptor e mande outra mensagem. **Confira:** nenhuma
+   notificação. Ligue de novo, saia da conta e mande outra. **Confira:** nenhuma notificação.
+6. Bloqueie as notificações do site no navegador e abra Minha conta. **Confira:** "Bloqueado
+   no navegador" com o caminho para liberar, sem interruptor.
+
+### CT-092 · Avisos no navegador no iPhone
+1. No Safari do iPhone, fora da tela de início, abra Avisos. **Confira:** o cartão explica que
+   os avisos chegam só com o site na tela de início; em Minha conta, a mesma explicação.
+2. Adicione à Tela de Início, abra pelo ícone, entre e ligue em Minha conta. **Confira:** o
+   iPhone pergunta e, aceito, os avisos chegam como no CT-091.
+
+### CT-SEC-141 · Notificação sem segredo
+1. Rode `npm test`. **Confira:** os casos de `tests/unit/push.test.ts` passam: para cada tipo de
+   aviso e de mensagem, nenhum nome de quem foi tirado, nenhum texto de mensagem, nenhum id de
+   pessoa e só caminho relativo do site.
+2. Rode `npm run test:rls`. **Confira:** `tests/rls/inscricoes-push.test.ts` passa (a tabela
+   não abre para anon nem para authenticated, nem para a própria dona).
+
 ### CT-072 · Tarefa diária protegida
 1. Abra `/api/tarefas/diaria` no navegador. **Confira:** 503 se `CRON_SECRET` não estiver na
    Vercel, 401 se estiver. Nunca 200.

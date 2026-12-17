@@ -1,6 +1,7 @@
 /** Avisos dentro do site (spec 2.8). Gravados na mesma transação do evento. */
 import 'server-only';
 import { sql, type Transacao } from '@/lib/db';
+import { agendarPushDosAvisos } from '@/lib/push';
 
 export type TipoAviso =
   | 'membro_entrou' | 'grupo_cheio' | 'sorteio_feito' | 'sorteio_refeito' | 'sorteio_desfeito'
@@ -18,14 +19,23 @@ export type Aviso = {
   chaveUnica?: string | null;
 };
 
+/**
+ * Grava os avisos na transação do evento e agenda a notificação no navegador para depois
+ * da resposta (lib/push.ts). Os avisos de mensagem ficam de fora: a notificação da
+ * mensagem sai a cada mensagem, pelo envio dela.
+ */
 export async function criarAvisos(tx: Transacao, avisos: Aviso[]): Promise<void> {
+  const novos: number[] = [];
   for (const a of avisos) {
-    await tx`
+    const [linha] = await tx<{ id: string }[]>`
       insert into public.notificacoes (usuario_id, grupo_id, tipo, dados, chave_unica)
       values (${a.usuarioId}, ${a.grupoId}, ${a.tipo}, ${tx.json(a.dados ?? {})}, ${a.chaveUnica ?? null})
       on conflict (chave_unica) do nothing
+      returning id
     `;
+    if (linha && a.tipo !== 'mensagem_anonima' && a.tipo !== 'mensagem_privada') novos.push(Number(linha.id));
   }
+  agendarPushDosAvisos(novos);
 }
 
 export type AvisoLido = {

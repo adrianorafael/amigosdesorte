@@ -17,3 +17,12 @@ WhatsApp, sem nome sorteado.
 
 Quem não abre o site não fica sabendo. Por isso o WhatsApp é o canal principal e os botões
 de texto pronto aparecem depois de sortear e nos lembretes.
+
+## Atualização (2026-12-17): avisos no navegador
+
+O dono pediu avisos no navegador. O Web Push padrão usa o serviço de push do próprio
+navegador (Google, Apple, Mozilla, Microsoft), sem custo e sem conta em serviço de terceiros:
+o servidor assina cada envio com um par de chaves VAPID próprio. Por isso não contraria esta
+decisão, que continua valendo para o e-mail. O aviso dentro do site segue sendo o registro;
+o do navegador é opcional, por aparelho, de melhor esforço e com texto genérico (veja
+`docs/arquitetura.md`, seção "Avisos no navegador").

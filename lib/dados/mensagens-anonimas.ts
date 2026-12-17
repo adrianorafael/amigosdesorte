@@ -8,6 +8,8 @@ import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
 import { cifrar, decifrar } from '@/lib/servicos/cifra';
 import { criarAvisos } from '@/lib/dados/avisos';
+import { agendarPushDeMensagem } from '@/lib/push';
+import { notificacaoDeMensagemAnonima } from '@/lib/textos-do-push';
 import { quemEuTirei, quemMeTirou } from '@/lib/dados/segredo';
 import { consumir, DIA } from '@/lib/limite';
 
@@ -93,6 +95,8 @@ export async function enviarMensagem(grupoId: string, usuarioId: string, lado: L
       await criarAvisos(tx, [{ usuarioId: destinoId, grupoId, tipo: 'mensagem_anonima', dados: { grupo: g.nome, lado: ladoDoDestino, apelido } }]);
     }
   });
+  // No navegador, a cada mensagem, sem nome de ninguém (lib/textos-do-push.ts).
+  agendarPushDeMensagem(destinoId, notificacaoDeMensagemAnonima({ grupoId, grupo: g.nome, lado: ladoDoDestino }));
   return 'ok';
 }
 

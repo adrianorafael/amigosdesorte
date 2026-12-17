@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
-import { exigirSessao, ehUuid } from '@/lib/acesso';
+import { exigirSessao, ehUuid, lerSessao } from '@/lib/acesso';
+import { esquecerInscricaoDesteAparelho } from '@/lib/push';
 import { prepararExclusaoDaConta } from '@/lib/dados/conta';
 import { contaNovaDeIdentidadeBanida } from '@/lib/dados/medidas';
 import { recusarIdentidadeBanida } from '@/lib/dados/identidade-banida';
@@ -84,6 +85,9 @@ export async function salvarConta(_: Resultado | null, dados: FormData): Promise
 }
 
 export async function sair(): Promise<void> {
+  // Este aparelho para de receber os avisos de quem está saindo.
+  const sessao = await lerSessao();
+  if (sessao) await esquecerInscricaoDesteAparelho(sessao.usuarioId);
   const supabase = await criarClienteServidor();
   await supabase.auth.signOut();
   redirect(rota.inicio());

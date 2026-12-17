@@ -48,6 +48,15 @@ const nextConfig: NextConfig = {
         source,
         headers: naoIndexar,
       })),
+      // Service worker dos avisos no navegador: sempre a versão nova, só scripts do site.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
       // Administração e conta suspensa (spec 0003): nada fica em cache.
       ...['/administracao/:path*', '/conta-suspensa'].map((source) => ({
         source,

@@ -5,6 +5,7 @@
  */
 import 'server-only';
 import { sql } from '@/lib/db';
+import { agendarPushDosAvisos } from '@/lib/push';
 import { consumir, DIA, HORA } from '@/lib/limite';
 import { auditarAdmin } from '@/lib/admin/auditoria';
 
@@ -25,13 +26,15 @@ export async function dentroDoLimiteAdmin(adminId: string, familia: FamiliaDeLim
     if (!(await consumir(`admin:${familia}:${janela}:${adminId}`, maximo, janela))) {
       await auditarAdmin(null, { adminId, acao: 'admin.limite_estourado', alvoTipo: null, alvoId: null, motivo: null, detalhes: { tipo: familia } });
       const hora = new Date().toISOString().slice(0, 13);
-      await sql`
+      const avisos = await sql<{ id: string }[]>`
         insert into public.notificacoes (usuario_id, tipo, dados, chave_unica)
         select u.id, 'alerta_administracao', jsonb_build_object('familia', ${familia}::text), 'alerta-admin:' || u.id || ':' || ${hora}::text
           from auth.users u join public.perfis p on p.id = u.id
          where u.raw_app_meta_data ->> 'dono' = 'true'
         on conflict (chave_unica) do nothing
+        returning id
       `;
+      agendarPushDosAvisos(avisos.map((a) => Number(a.id)));
       return false;
     }
   }

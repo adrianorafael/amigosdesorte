@@ -6,6 +6,7 @@ import { transferirOrganizacao, excluirGrupo } from '@/lib/dados/membresia';
 import { mensagensQueEscrevi } from '@/lib/dados/mensagens-anonimas';
 import { mensagensPrivadasQueEscrevi } from '@/lib/dados/mensagens-privadas';
 import { criancasParaExportar } from '@/lib/dados/kids';
+import { apagarInscricoesDaPessoa, inscricoesParaExportar } from '@/lib/dados/inscricoes-push';
 
 export type GrupoQueOrganizo = {
   id: string;
@@ -46,6 +47,8 @@ export async function gruposQueOrganizo(usuarioId: string): Promise<GrupoQueOrga
 export async function prepararExclusaoDaConta(usuarioId: string, escolhas: Map<string, string>): Promise<string[]> {
   return sql.begin(async (tx) => {
     const capas = await sairDeTodosOsGrupos(tx, usuarioId, escolhas);
+    // Os avisos no navegador param já; a linha também sairia em cascata com o perfil.
+    await apagarInscricoesDaPessoa(tx, usuarioId);
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, 'conta.excluir', ${usuarioId})`;
     return capas;
   });
@@ -144,5 +147,6 @@ export async function exportarDados(usuarioId: string, email: string | null) {
     mensagensAnonimasQueVoceEscreveu: await mensagensQueEscrevi(usuarioId),
     mensagensComNomeQueVoceEscreveu: await mensagensPrivadasQueEscrevi(usuarioId),
     criancasDeQueVoceCuidaNoAmigosKids: await criancasParaExportar(usuarioId),
+    aparelhosComAvisosNoNavegador: await inscricoesParaExportar(usuarioId),
   };
 }

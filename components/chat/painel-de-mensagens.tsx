@@ -7,6 +7,7 @@ import { Conversa } from './conversa';
 import { EscolherConversa, ListaDeConversas } from './lista-de-conversas';
 import { IconeBalao, IconeFechar, IconeNovaMensagem, IconeRecolher, IconeVoltar } from './icones-do-chat';
 import { avisarNovas, EVENTO_ABRIR, useAtualizacao } from './sinais';
+import { pedirConviteDeAvisos } from '@/components/avisos-no-navegador/aparelho';
 
 const LARGO = '(min-width: 900px)';
 const CHAVE = 'amigos-de-sorte:chat';
@@ -168,6 +169,7 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
 
   const abrir = useCallback(() => {
     guardar({ aberto: true, alvo });
+    pedirConviteDeAvisos();
     requestAnimationFrame(() => corpo.current?.focus({ preventScroll: true }));
   }, [alvo]);
 
@@ -186,6 +188,8 @@ export function PainelDeMensagens({ novas }: { novas: number }) {
 
   function alternar() {
     guardar({ aberto: !aberto, alvo });
+    // Abrir o chat é um bom momento para o convite dos avisos no navegador.
+    if (!aberto) pedirConviteDeAvisos();
   }
   function recolher() {
     guardar({ aberto: false, alvo });

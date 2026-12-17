@@ -1087,6 +1087,46 @@ main.pagina > .faixa-restricao { width: 100%; }
 @media (hover: hover) { .dica-ajuda:hover .dica-ajuda-balao { opacity: 1; visibility: visible; } }
 @media (max-width: 480px) { .dica-ajuda-balao { left: -60px; transform: none; } .dica-ajuda-balao::before { left: 82px; } }
 
+/* ---- Avisos no navegador ---- */
+/* Convite: cartão discreto no canto, sem cobrir a navegação. Some com "Agora não". */
+.convite-avisos { position: fixed; z-index: 35; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 14px; align-items: flex-start; max-width: 440px; margin: 0 auto; padding: 16px 16px 16px 14px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .22); animation: convite-avisos-entra .28s cubic-bezier(.2,.8,.2,1) both; }
+@media (max-width: 899px) {
+  body:has(.abas-do-grupo) .convite-avisos { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* Com o botão redondo do chat no canto, o convite fica acima dele, na largura toda. */
+  body:has(.chat-painel) .convite-avisos { right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body:has(.chat-painel):has(.abas-do-grupo) .convite-avisos { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .convite-avisos-acoes .btn { flex: 1 1 140px; }
+}
+.convite-avisos-icone { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--red); }
+.convite-avisos-texto { flex: 1; min-width: 0; }
+.convite-avisos-titulo { margin: 2px 0 4px; font-size: 17px; font-weight: 700; color: var(--ink); }
+.convite-avisos p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.convite-avisos-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.convite-avisos-acoes .btn { flex: 1 1 auto; }
+.convite-avisos :focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
+@keyframes convite-avisos-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .convite-avisos { animation: none; } }
+@media (min-width: 900px) {
+  .convite-avisos { left: auto; right: 24px; bottom: 24px; margin: 0; width: 400px; }
+  /* O painel de mensagens ocupa o canto direito: o convite sobe acima da barra dele. */
+  body:has(.chat-painel) .convite-avisos { bottom: 76px; }
+  body:has(.chat-painel.aberto) .convite-avisos { right: 400px; }
+  .convite-avisos-acoes .btn { flex: 0 0 auto; }
+}
+
+/* Minha conta: interruptor por aparelho e o estado dele. */
+.avisos-navegador { margin-top: 16px; }
+.avisos-navegador-linha { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 16px; border-radius: 14px; background: var(--mint); }
+.avisos-navegador-rotulo { font-weight: 700; color: var(--ink); }
+.sheet .avisos-navegador-estado { margin: 10px 0 0; color: var(--ink-2); }
+.interruptor { position: relative; flex: 0 0 auto; width: 52px; height: 32px; padding: 0; border: 0; border-radius: 999px; background: oklch(72% 0.02 165); cursor: pointer; transition: background-color .18s; }
+.interruptor-bolinha { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .18s; }
+.interruptor[aria-checked='true'] { background: var(--g); }
+.interruptor[aria-checked='true'] .interruptor-bolinha { transform: translateX(20px); }
+.interruptor:disabled { opacity: .6; cursor: progress; }
+.interruptor:focus-visible { outline: 3px solid var(--g); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .interruptor, .interruptor-bolinha { transition: none; } }
+
 /* ---- Balão de avisos (sino), no mesmo desenho do menu da conta ---- */
 .menu-avisos { position: static; }
 .menu-avisos > summary { list-style: none; cursor: pointer; }

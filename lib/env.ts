@@ -19,6 +19,9 @@ const ONDE =
   'no ambiente certo (Production, Preview ou Development), e rode ' +
   '`vercel env pull .env.local` para trazer os valores de Development.';
 
+/** Variável opcional em que o valor vazio ("") conta como não definida. */
+const opcional = <T extends z.ZodType>(esquema: T) => z.preprocess((v) => (v === '' ? undefined : v), esquema.optional());
+
 const POSTGRES = { protocol: /^postgres(ql)?$/, error: 'precisa ser uma URL postgres:// ou postgresql://' };
 
 const EsquemaServidor = z.object({
@@ -50,6 +53,16 @@ const EsquemaServidor = z.object({
     .string()
     .refine((v) => Buffer.from(v, 'base64').length === 32, 'precisa ser 32 bytes em base64 (openssl rand -base64 32)')
     .optional(),
+
+  // Avisos no navegador (Web Push). Opcionais: sem a pública, a privada e o assunto, o
+  // recurso fica desligado e a interface não oferece. A pública pode vir com qualquer um
+  // dos dois nomes; ela chega ao navegador pela página, não pelo bundle.
+  // Gere o par com: npx web-push generate-vapid-keys
+  VAPID_PUBLIC_KEY: opcional(z.string().regex(/^[A-Za-z0-9_-]{87}$/, 'precisa ser a chave pública VAPID (87 caracteres base64url)')),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: opcional(z.string().regex(/^[A-Za-z0-9_-]{87}$/, 'precisa ser a chave pública VAPID (87 caracteres base64url)')),
+  // SECRETA: assina os envios. Nunca com o prefixo NEXT_PUBLIC_.
+  VAPID_PRIVATE_KEY: opcional(z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'precisa ser a chave privada VAPID (43 caracteres base64url)')),
+  VAPID_SUBJECT: opcional(z.string().regex(/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/, 'precisa ser mailto:seu@email ou https://seu-site')),
 
   // Administrador: a conta social com este e-mail vira administradora pelo seed.
   ADMIN_EMAIL: z.email('precisa ser um e-mail válido').optional(),

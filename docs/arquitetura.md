@@ -86,6 +86,41 @@ porta: a linha passa a levar ao canal anônimo, com "Mandar com meu nome" ao lad
 qualquer outra pessoa, a lista é igual e na mesma ordem. As conversas ficam no balão do
 topo (chat), não no menu.
 
+## Avisos no navegador (Web Push)
+
+Opcional: liga quando `VAPID_PUBLIC_KEY` (ou `NEXT_PUBLIC_VAPID_PUBLIC_KEY`),
+`VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` estão no ambiente (`lib/env.ts`). Sem elas,
+`chavePublicaDoPush()` devolve `null` e nem o convite nem a seção de Minha conta aparecem.
+
+- **Navegador**: `public/sw.js` (service worker sem cache e sem `fetch`) mostra a
+  notificação e, no clique, foca ou abre o caminho relativo que veio no conteúdo (qualquer
+  outra coisa cai em `/avisos`). `app/manifest.ts` e os ícones em `public/` permitem
+  instalar o site; no iPhone e no iPad, o push só funciona com o site na tela de início.
+- **Pedido de permissão**: nunca ao carregar. `components/avisos-no-navegador/convite.tsx`
+  (no layout logado) avalia o convite só ao abrir `/avisos`, `/mensagens` ou
+  `/grupos/[id]/mensagens`, ao abrir o painel de mensagens (evento
+  `amigos:momento-avisos-no-navegador`) ou logo depois de entrar num grupo (cookie
+  `convidar_avisos` de 10 minutos, gravado por `executarEntrada`). `Notification.requestPermission()`
+  só roda no clique em "Ligar avisos no navegador". "Agora não" fica em `localStorage`.
+  Minha conta tem o interruptor por aparelho (`secao-da-conta.tsx`).
+- **Inscrição**: `actions/avisos-no-navegador.ts` valida o endereço (só serviços de push
+  conhecidos, em https, contra SSRF) e as chaves, e grava pela via 2
+  (`lib/dados/inscricoes-push.ts`): até 10 aparelhos por pessoa, o mais antigo sai. Um
+  cookie `HttpOnly` guarda o id da inscrição do aparelho; `sair()` apaga essa linha.
+- **Envio**: `lib/push.ts` (biblioteca `web-push` 4.0.0, tipos em `types/web-push.d.ts`)
+  usa `after()` de `next/server`, então a ação não espera o serviço de push. Dispara em todo
+  aviso gravado por `criarAvisos` (relê os avisos pelo id depois da resposta: transação
+  desfeita não notifica), nos lembretes da tarefa diária, no alerta da administração e a
+  cada mensagem nova, anônima ou com nome (mensagem silenciada ou bloqueada nem é gravada,
+  então não notifica). Limite de 30 notificações por pessoa por hora; etiqueta por grupo ou
+  por conversa (`tag` e cabeçalho `Topic`), para não empilhar. Resposta 404 ou 410 apaga a
+  inscrição.
+- **Texto**: `lib/textos-do-push.ts`, puro e testado em `tests/unit/push.test.ts`. A
+  notificação aparece na tela bloqueada: só "Novidade no grupo {nome}", "Mensagem nova do
+  seu amigo secreto", "Resposta nova de quem você tirou" ou "Mensagem nova de {apelido}"
+  (só na conversa com nome). Nunca o texto de mensagem, nunca quem escreveu uma anônima,
+  nunca quem a pessoa tirou, e o conteúdo não leva id de pessoa.
+
 ## Amigos Kids
 
 O amigo secreto das crianças dentro do grupo (spec 0002), publicado em fatias. A fatia 1
