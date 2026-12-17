@@ -446,6 +446,15 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
    de dois segmentos no lugar de "Passo 2 de 2", "Você entrou pelo ..." junto da frase de
    apoio, a dica do nome em uma frase e nada escrito abaixo do botão.
 
+### CT-094 · Ajustes de usabilidade em Meus grupos
+1. Como Ana, abra Meus grupos. **Confira:** o "+" ao lado de "Deste ano" leva a Criar grupo e
+   tem o nome "Criar grupo" no leitor de tela; no computador aparece como pílula com o texto.
+2. Em Natais passados, **confira:** a capa do mesmo tamanho das de cima e, no grupo que Ana
+   organizou, o ícone de copiar à direita ("Copiar o grupo Natal 2025 da firma") leva a
+   Copiar grupo.
+3. Com uma conta sem grupo, **confira:** a caixa tracejada com a frase e o botão dourado
+   "Criar grupo", e o campo do código logo abaixo.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

@@ -1310,3 +1310,17 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .progresso-passos > span { width: 36px; height: 6px; border-radius: 999px; background: var(--g-line); }
 .progresso-passos > .feito { background: var(--g-text); }
 .progresso-passos > .atual { background: var(--gold); }
+
+/* Meus grupos: "+" de criar grupo ao lado de "Deste ano" (pílula com rótulo no computador). */
+.tela-grupos .sheet .list .ld-topo { margin-bottom: 8px; }
+.tela-grupos .sheet .list .ld-topo h2 { margin-bottom: 0; }
+.btn-mais-texto { display: none; }
+@media (min-width: 900px) {
+  .btn-mais-grupo { flex-basis: auto; width: auto; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px 0 14px; border-radius: 999px; font-weight: 700; }
+  .btn-mais-grupo .btn-mais-texto { display: inline; }
+}
+.tela-grupos .ld-vazia { margin-top: 8px; }
+/* Natais passados: mesma capa de 56 px dos grupos ativos; copiar é ícone à direita. */
+.tela-grupos .old .g.g-passado { grid-template-columns: 56px minmax(0, 1fr) auto; min-height: 60px; }
+.tela-grupos .old .g-passado .door { width: 56px; }
+.tela-grupos .old .g-passado .botao-icone { color: var(--g); margin-right: -10px; }

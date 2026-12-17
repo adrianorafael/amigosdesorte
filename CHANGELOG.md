@@ -194,6 +194,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Meus grupos: "+" redondo ao lado de "Deste ano" leva a Criar grupo (pílula com
+  o rótulo no computador); sem grupo, uma caixa com a frase e o botão dourado "Criar grupo".
+  Em Natais passados, a capa tem o mesmo tamanho dos grupos ativos e "Copiar grupo" vira o
+  ícone de copiar à direita da linha. O cartão do sorteio não repete mais "O sorteio saiu".
+
 - Usabilidade, páginas públicas: na página inicial, o campo vira "Código do convite", com
   caixa alta e hífen automáticos (`lib/mascaras.ts`, também em Meus grupos, onde "Abrir
   convite" passa a ser botão de contorno), e "Feito para o Natal" vira seis linhas com
