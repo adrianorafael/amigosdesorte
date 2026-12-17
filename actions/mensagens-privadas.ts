@@ -5,7 +5,7 @@
  * como membro do mesmo grupo. Nunca registra o texto em log.
  */
 import { exigirMembro } from '@/lib/acesso';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { bloquear, desbloquear, enviarMensagemPrivada as enviar, outraPessoaDoGrupo } from '@/lib/dados/mensagens-privadas';
 import { texto, uuidDe } from '@/lib/form';
 import { ERRO_INESPERADO, type Resultado } from '@/lib/resultado';
@@ -33,6 +33,8 @@ export async function bloquearNasMensagens(_: Resultado | null, dados: FormData)
   const outroId = uuidDe(dados, 'para');
   if (!grupoId || !outroId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await bloquear(grupoId, sessao.usuarioId, outroId))) return { erro: ERRO_INESPERADO };
   return { ok: true };
 }
@@ -42,6 +44,8 @@ export async function desbloquearNasMensagens(_: Resultado | null, dados: FormDa
   const outroId = uuidDe(dados, 'para');
   if (!grupoId || !outroId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await outraPessoaDoGrupo(grupoId, sessao.usuarioId, outroId))) return { erro: ERRO_INESPERADO };
   await desbloquear(grupoId, sessao.usuarioId, outroId);
   return { ok: true };

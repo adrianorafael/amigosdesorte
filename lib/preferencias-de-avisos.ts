@@ -42,6 +42,7 @@ export const LINHAS_DE_AVISO: readonly LinhaDeAviso[] = [
 /** Avisos que mudam o que a pessoa pode fazer: sempre saem, sem caixa. */
 export const TIPOS_SEMPRE_LIGADOS: readonly TipoAviso[] = [
   'removido', 'grupo_excluido', 'grupo_reaberto', 'organizacao_transferida', 'conta_restrita',
+  'conta_bloqueada', 'conta_desbloqueada', 'conta_reativada',
   'atendimento_respondido', 'alerta_administracao',
   // O convite para cuidar de uma criança só se responde pelo aviso: não dá para desligar.
   'kids_convite_responsavel',

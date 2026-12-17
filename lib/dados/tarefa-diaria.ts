@@ -111,7 +111,8 @@ export async function rodarTarefaDiaria(hoje: string): Promise<RelatorioDaTarefa
      where (acao not like 'admin.%' and criado_em < now() - interval '12 months')
         or (acao like 'admin.%' and criado_em < now() - interval '24 months') returning id
   `).length;
-  // Medidas: 24 meses depois do fim. Identidade banida: até expirar (24 meses).
+  // Medidas: 24 meses depois do fim. Identidade banida: até expirar (as de hoje não expiram,
+  // spec 0003, seção 15; as gravadas antes ficam com os 24 meses de então).
   r.medidasApagadas = (await sql`
     delete from public.sancoes
      where coalesce(desfeita_em, ate) is not null and coalesce(desfeita_em, ate) < now() - interval '24 months' returning id

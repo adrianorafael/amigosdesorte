@@ -103,9 +103,11 @@ export function sessaoEncerradaPelaAdministracao(sessao: Sessao, perfil: Perfil)
 
 /**
  * Exige login; sem sessão vai para /entrar. Com `cadastro`, exige também o cadastro completo.
- * Sessão encerrada pela administração vai para a saída (RN-211). Conta suspensa ou banida
- * vai para /conta-suspensa (RN-208), a não ser com `suspensa: true`, usado só pelas saídas
- * que a suspensão mantém: baixar os dados, excluir a conta e a própria página.
+ * Sessão encerrada pela administração vai para a saída (RN-211). Conta bloqueada
+ * (`sancoes.tipo = 'suspensao'`) ou banida vai para /conta-bloqueada (RN-208 e seção 15 da
+ * spec 0003), a não ser com `suspensa: true`, usado só pelas saídas que o bloqueio mantém: a
+ * própria página, baixar os dados e excluir a conta. A conta suspensa (`restricao`) entra e
+ * vê; quem recusa a escrita é `recusaDeEscrita()`.
  * Conta completa sem celular vai para /meu-celular (spec 0004, RN-243), a não ser com
  * `celular: false`, usado só pela própria tela do celular; quem passa `cadastro: false`
  * (concluir o cadastro, excluir a conta) também não é levado.
@@ -115,7 +117,7 @@ export async function exigirSessao(opcoes: { cadastro?: boolean; suspensa?: bool
   if (!sessao) redirect(rota.entrar());
   const perfil = await lerPerfil(sessao.usuarioId);
   if (sessaoEncerradaPelaAdministracao(sessao, perfil)) redirect(rota.sessaoEncerrada());
-  if (!opcoes.suspensa && perfil.medida && perfil.medida.tipo !== 'restricao') redirect(rota.contaSuspensa());
+  if (!opcoes.suspensa && perfil.medida && perfil.medida.tipo !== 'restricao') redirect(rota.contaBloqueada());
   if (opcoes.cadastro !== false && !perfil.cadastroCompleto) redirect(rota.concluirCadastro());
   if (opcoes.cadastro !== false && opcoes.celular !== false && !perfil.contaDeConvidado && !perfil.temCelular) {
     redirect(rota.meuCelular());

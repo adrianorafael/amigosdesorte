@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { exigirSessao, exigirOrganizador, ehUuid, ehContaDeConvidado, RECUSA_CONVIDADO } from '@/lib/acesso';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { esquemaGrupo, lerFormularioGrupo } from '@/lib/esquemas/grupo';
 import { criarGrupo as criarGrupoNoBanco, editarGrupo as editarNoBanco, contarOrganizando, lerGrupo, MAX_ORGANIZANDO, inserirCodigoNovo } from '@/lib/dados/grupos';
 import { processarCapa } from '@/lib/capa';
@@ -114,6 +114,8 @@ export async function gerarCodigoNovo(_: Resultado | null, dados: FormData): Pro
   const grupoId = String(dados.get('grupoId') ?? '');
   if (!ehUuid(grupoId)) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`codigo-novo:${grupoId}`, 5, DIA))) return { erro: ERRO_LIMITE };
   await sql.begin(async (tx) => {
     await tx`update public.convites set revogado_em = now() where grupo_id = ${grupoId} and revogado_em is null`;

@@ -3,6 +3,9 @@
  * unitário. Quem grava e lê fica em lib/admin/ e lib/dados/admin/.
  */
 import { createHmac } from 'node:crypto';
+import { ESTADOS_DA_CONTA, type EstadoDaConta } from '@/lib/servicos/estados-da-conta';
+
+export { ESTADOS_DA_CONTA, type EstadoDaConta };
 
 /** Motivos de consulta a dado pessoal (RN-201). */
 export const MOTIVOS_DE_CONSULTA = {
@@ -27,12 +30,66 @@ export type Categoria = keyof typeof CATEGORIAS;
 
 export type TipoDeMedida = 'restricao' | 'suspensao' | 'banimento';
 
-/** Prazos aceitos, em dias; nulo é sem prazo (tabela da seção 5.2). */
+/**
+ * Prazos aceitos, em dias; nulo é sem prazo, o padrão (seção 15). Suspensão e bloqueio se
+ * desfazem pela ficha a qualquer momento.
+ */
 export const PRAZOS: Record<TipoDeMedida, readonly (number | null)[]> = {
-  restricao: [7, 30],
-  suspensao: [7, 30, null],
+  restricao: [null, 7, 30],
+  suspensao: [null, 7, 30],
   banimento: [null],
 };
+
+/** Tipo da medida no banco para cada estado. */
+export const TIPO_DO_ESTADO: Record<Exclude<EstadoDaConta, 'ativa'>, TipoDeMedida> = {
+  suspensa: 'restricao',
+  bloqueada: 'suspensao',
+  banida: 'banimento',
+};
+
+/** Estado da conta a partir da medida mais grave que vale agora. */
+export function estadoDaMedida(tipo: TipoDeMedida | null): EstadoDaConta {
+  if (tipo === 'banimento') return 'banida';
+  if (tipo === 'suspensao') return 'bloqueada';
+  if (tipo === 'restricao') return 'suspensa';
+  return 'ativa';
+}
+
+/** Nome de cada medida na interface da administração. */
+export const NOME_DA_MEDIDA = {
+  restricao: 'Suspensão',
+  suspensao: 'Bloqueio',
+  banimento: 'Banimento',
+  saida_forcada: 'Sessões encerradas',
+} as const;
+
+/** Motivo é opcional na interface; sem ele, a medida grava esta frase (o banco pede 10 a 500). */
+export const MOTIVO_PADRAO = 'Sem motivo informado pela administração.';
+
+/** Motivo vazio vira o padrão; preenchido, precisa ter de 10 a 500 caracteres. */
+export function motivoOuPadrao(motivo: string): string | null {
+  const m = motivo.trim();
+  if (!m) return MOTIVO_PADRAO;
+  return motivoValido(m) ? m : null;
+}
+
+/** Banir pede que se digite esta palavra (seção 15). */
+export const PALAVRA_PARA_BANIR = 'BANIR';
+
+/** @returns true se o texto digitado, sem espaços nas pontas, é exatamente BANIR. */
+export function confirmouBanimento(digitado: string): boolean {
+  return digitado.trim() === PALAVRA_PARA_BANIR;
+}
+
+/**
+ * Trecho da busca da lista de usuários, para `ilike`: sem os curingas do usuário
+ * (% e _ viram texto) e com 2 a 80 caracteres. Null quando não há busca.
+ */
+export function padraoDeBusca(busca: string): string | null {
+  const b = busca.trim().slice(0, 80);
+  if (b.length < 2) return null;
+  return '%' + b.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+}
 
 export function prazoValido(tipo: TipoDeMedida, dias: number | null): boolean {
   return PRAZOS[tipo].includes(dias);
@@ -88,10 +145,20 @@ export function hmacDaIdentidade(segredo: Buffer | string, identidade: string): 
   return createHmac('sha256', segredo).update(identidade).digest('base64url');
 }
 
-/** Identidades de uma conta, no formato que vai para o HMAC. */
-export function identidadesDaConta(email: string | null, provedores: { provedor: string; idNoProvedor: string }[]): string[] {
+/** Identidade de um celular (só dígitos, DDD mais número), no formato que vai para o HMAC. */
+export function identidadeDoCelular(numero: string): string {
+  return `celular:${numero.replace(/\D/g, '')}`;
+}
+
+/** Identidades de uma conta, no formato que vai para o HMAC: e-mail, provedores e celular. */
+export function identidadesDaConta(
+  email: string | null,
+  provedores: { provedor: string; idNoProvedor: string }[],
+  celular: string | null = null,
+): string[] {
   const l = provedores.map((p) => `provedor:${p.provedor}:${p.idNoProvedor}`);
   if (email) l.unshift(`email:${normalizarEmail(email)}`);
+  if (celular) l.push(identidadeDoCelular(celular));
   return [...new Set(l)];
 }
 

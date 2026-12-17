@@ -52,11 +52,24 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
       const ate = typeof a.dados.ate === 'string' ? formatarData(hojeEmSaoPaulo(new Date(a.dados.ate))) : null;
       return {
         texto: ate
-          ? `O envio de posts e mensagens da sua conta está pausado até ${ate}. Você continua vendo seus grupos e quem tirou.`
-          : 'O envio de posts e mensagens da sua conta está pausado. Você continua vendo seus grupos e quem tirou.',
-        link: null,
+          ? `Sua conta foi suspensa até ${ate}. Você vê seus grupos e seus avisos, mas não muda nada. Se acha que foi engano, use o Fale conosco.`
+          : 'Sua conta foi suspensa. Você vê seus grupos e seus avisos, mas não muda nada. Se acha que foi engano, use o Fale conosco.',
+        link: rota.faleConosco(),
       };
     }
+    case 'conta_bloqueada': {
+      const ate = typeof a.dados.ate === 'string' ? formatarData(hojeEmSaoPaulo(new Date(a.dados.ate))) : null;
+      return {
+        texto: ate
+          ? `Sua conta foi bloqueada até ${ate}. Se acha que foi engano, use o Fale conosco.`
+          : 'Sua conta foi bloqueada. Se acha que foi engano, use o Fale conosco.',
+        link: rota.faleConosco(),
+      };
+    }
+    case 'conta_desbloqueada':
+      return { texto: 'Sua conta foi desbloqueada. Você já pode usar o site de novo.', link: rota.grupos() };
+    case 'conta_reativada':
+      return { texto: 'Sua conta foi reativada. Você já pode mudar e escrever no site de novo.', link: rota.grupos() };
     case 'alerta_administracao':
       return { texto: 'Uma conta da equipe chegou ao limite de ações da administração. Confira a auditoria.', link: rota.adminAuditoria() };
     case 'atendimento_respondido':

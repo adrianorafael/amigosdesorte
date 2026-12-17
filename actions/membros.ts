@@ -1,5 +1,6 @@
 'use server';
 /** Sair, remover, liberar, transferir, encerrar e excluir grupo. */
+import { recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
@@ -16,6 +17,8 @@ export async function sairDoGrupo(_: Resultado | null, dados: FormData): Promise
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await m.sairDoGrupo(grupoId, sessao.usuarioId);
   if (r === 'sorteado') return { erro: 'O sorteio já foi feito. Fale com quem organiza para sair.' };
   if (r === 'kids_sorteado') return { erro: 'O sorteio das crianças já foi feito. Fale com quem organiza para sair.' };
@@ -30,6 +33,8 @@ export async function removerParticipante(_: Resultado | null, dados: FormData):
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await m.removerParticipante(grupoId, sessao.usuarioId, alvoId);
   if (r === 'encerrado') return { erro: 'O grupo já foi encerrado. Não dá mais para remover ninguém.' };
   if (r === 'invalido') return { erro: 'Essa pessoa não está mais no grupo.' };
@@ -44,6 +49,8 @@ export async function liberarParticipante(_: Resultado | null, dados: FormData):
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   await m.liberarParticipante(grupoId, alvoId);
   revalidatePath(rota.participantes(grupoId));
   return { ok: true };
@@ -55,6 +62,8 @@ export async function transferirOrganizacao(_: Resultado | null, dados: FormData
   const alvoId = uuidDe(dados, 'usuarioId');
   if (!grupoId || !alvoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const ok = await sql.begin((tx) => m.transferirOrganizacao(tx, grupoId, sessao.usuarioId, alvoId));
   if (!ok) return { erro: 'Não deu para passar a organização. Confira se a pessoa ainda está no grupo.' };
   revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa
@@ -66,6 +75,8 @@ export async function excluirGrupo(_: Resultado | null, dados: FormData): Promis
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g) return { erro: ERRO_INESPERADO };
   if (texto(dados, 'confirmacao').trim() !== g.nome) {
@@ -82,6 +93,8 @@ export async function encerrarGrupo(_: Resultado | null, dados: FormData): Promi
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const ok = await m.encerrarGrupo(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Só dá para encerrar depois do sorteio.' };
   revalidatePath('/', 'layout'); // o cabeçalho lista os grupos da pessoa

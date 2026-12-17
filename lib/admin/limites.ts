@@ -11,6 +11,8 @@ import { auditarAdmin } from '@/lib/admin/auditoria';
 
 const LIMITES = {
   consulta: [[30, HORA], [200, DIA]],
+  /** Seção 15: páginas da lista de usuários (cada "Carregar mais" conta uma). */
+  lista: [[120, HORA], [600, DIA]],
   medida: [[30, HORA]],
   equipe: [[10, HORA]],
   atendimento: [[60, HORA]],

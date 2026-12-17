@@ -1,11 +1,105 @@
 /**
- * Administração: consulta e ficha de pessoa (spec 0003, RF-202, RN-202). Nunca lê o
- * sorteio, a lista de desejos, conversas nem bloqueios de mensagens. Só a via 2, depois
- * de exigirAdmin().
+ * Administração: lista, consulta e ficha de pessoa (spec 0003, RF-202, RN-202 e seção 15).
+ * Nunca lê o sorteio, a lista de desejos, conversas nem bloqueios de mensagens. Só a via 2,
+ * depois de exigirAdmin().
  */
 import 'server-only';
 import { sql } from '@/lib/db';
-import { normalizarEmail } from '@/lib/servicos/administracao';
+import { ehEmailInterno } from '@/lib/sessao-pelo-celular';
+import { normalizarEmail, padraoDeBusca, type EstadoDaConta } from '@/lib/servicos/administracao';
+
+/** Um grupo da pessoa, com o papel dela. Só nome e papel: nada do sorteio. */
+export type GrupoDaPessoa = { id: string; nome: string; papel: 'organizador' | 'participante'; status: string };
+
+export type PessoaDaLista = {
+  id: string;
+  apelido: string | null;
+  nomeCompleto: string | null;
+  /** E-mail de contato; null na conta que entra só pelo celular (e-mail interno). */
+  email: string | null;
+  celular: string | null;
+  criadoEm: Date;
+  ultimoLogin: Date | null;
+  estado: EstadoDaConta;
+  admin: boolean;
+  dono: boolean;
+  grupos: GrupoDaPessoa[];
+};
+
+/** Cursor da lista: a data do cadastro e o id da última linha da página anterior. */
+export type CursorDaLista = { criadoEm: string; id: string };
+
+export const TAMANHO_DA_PAGINA = 30;
+
+type LinhaDaLista = {
+  id: string; apelido: string | null; nome_completo: string | null; email: string | null; celular: string | null;
+  criado_em: Date; last_sign_in_at: Date | null; estado: EstadoDaConta; papel: string | null; dono: string | null;
+  grupos: GrupoDaPessoa[] | null;
+};
+
+/**
+ * Seção 15. Todas as contas, as mais novas primeiro, de 30 em 30 pelo cursor (sem query
+ * string). Filtro por estado e busca por nome, apelido, e-mail ou celular **da pessoa**,
+ * sempre parametrizada; nunca por nome de grupo.
+ */
+export async function listarUsuarios(filtro: {
+  estado: EstadoDaConta | null;
+  busca: string;
+  cursor: CursorDaLista | null;
+}): Promise<{ pessoas: PessoaDaLista[]; proximo: CursorDaLista | null }> {
+  const padrao = padraoDeBusca(filtro.busca);
+  const digitos = filtro.busca.replace(/\D/g, '');
+  const padraoDoCelular = digitos.length >= 4 ? `%${digitos}%` : null;
+  const cursorData = filtro.cursor?.criadoEm ?? null;
+  const cursorId = filtro.cursor?.id ?? null;
+  const linhas = await sql<LinhaDaLista[]>`
+    select * from (
+      select p.id, p.apelido, p.nome_completo, u.email, c.numero as celular, p.criado_em, u.last_sign_in_at,
+             case m.tipo when 'banimento' then 'banida' when 'suspensao' then 'bloqueada'
+                         when 'restricao' then 'suspensa' else 'ativa' end as estado,
+             u.raw_app_meta_data ->> 'papel' as papel, u.raw_app_meta_data ->> 'dono' as dono,
+             (select json_agg(json_build_object('id', g.id, 'nome', g.nome, 'papel', mb.papel, 'status', g.status)
+                              order by g.criado_em)
+                from public.membros mb join public.grupos g on g.id = mb.grupo_id
+               where mb.usuario_id = p.id) as grupos
+        from public.perfis p
+        join auth.users u on u.id = p.id
+        left join public.celulares c on c.usuario_id = p.id
+        left join lateral (
+          select s.tipo from public.sancoes s
+           where s.usuario_id = p.id and s.tipo in ('restricao', 'suspensao', 'banimento')
+             and s.desfeita_em is null and s.inicio <= now() and (s.ate is null or s.ate > now())
+           order by case s.tipo when 'banimento' then 0 when 'suspensao' then 1 else 2 end
+           limit 1
+        ) m on true
+       where (${padrao}::text is null
+              or p.nome_completo ilike ${padrao}::text or p.apelido ilike ${padrao}::text or u.email ilike ${padrao}::text
+              or (${padraoDoCelular}::text is not null and c.numero like ${padraoDoCelular}::text))
+         and (${cursorData}::timestamptz is null or (p.criado_em, p.id) < (${cursorData}::timestamptz, ${cursorId}::uuid))
+    ) x
+     where (${filtro.estado}::text is null or x.estado = ${filtro.estado}::text)
+     order by x.criado_em desc, x.id desc
+     limit ${TAMANHO_DA_PAGINA + 1}
+  `;
+  const pagina = linhas.slice(0, TAMANHO_DA_PAGINA);
+  const ultima = pagina[pagina.length - 1];
+  return {
+    pessoas: pagina.map((l) => ({
+      id: l.id,
+      apelido: l.apelido,
+      nomeCompleto: l.nome_completo,
+      email: ehEmailInterno(l.email) ? null : l.email,
+      celular: l.celular,
+      criadoEm: l.criado_em,
+      ultimoLogin: l.last_sign_in_at,
+      estado: l.estado,
+      admin: l.papel === 'admin',
+      dono: l.dono === 'true',
+      grupos: l.grupos ?? [],
+    })),
+    proximo: linhas.length > TAMANHO_DA_PAGINA && ultima ? { criadoEm: ultima.criado_em.toISOString(), id: ultima.id } : null,
+  };
+}
 
 /** RN-202: só e-mail exato (normalizado) ou id. */
 export async function acharPessoa(consulta: { email?: string; id?: string }): Promise<string | null> {
@@ -24,18 +118,16 @@ export async function acharPessoa(consulta: { email?: string; id?: string }): Pr
 }
 
 /**
- * A consulta auditada mais recente deste administrador a esta pessoa, nos últimos 30
- * minutos. Sem ela, a ficha não abre: toda leitura tem motivo (RN-201).
+ * Houve consulta auditada deste administrador a esta pessoa nos últimos 30 minutos? Sem ela,
+ * abrir a ficha grava uma nova (RN-201): toda leitura fica registrada.
  */
-export async function consultaRecente(adminId: string, alvoId: string): Promise<{ via: 'email' | 'id' } | null> {
-  const [a] = await sql<{ via: string | null }[]>`
-    select detalhes ->> 'via' as via from public.auditoria
+export async function consultaRecente(adminId: string, alvoId: string): Promise<boolean> {
+  const [a] = await sql<{ n: number }[]>`
+    select count(*)::int as n from public.auditoria
      where usuario_id = ${adminId} and acao = 'admin.usuario.consultar' and alvo = ${alvoId}
        and criado_em > now() - interval '30 minutes'
-     order by criado_em desc limit 1
   `;
-  if (!a) return null;
-  return { via: a.via === 'email' ? 'email' : 'id' };
+  return (a?.n ?? 0) > 0;
 }
 
 export type Medida = {
@@ -59,6 +151,9 @@ export type Ficha = {
   ultimoLogin: Date | null;
   participaDe: number;
   organiza: { id: string; nome: string; status: string }[];
+  /** Seção 15: todos os grupos da pessoa, com o papel. Nada do sorteio. */
+  grupos: GrupoDaPessoa[];
+  celular: string | null;
   admin: boolean;
   dono: boolean;
   medidas: Medida[];
@@ -67,9 +162,10 @@ export type Ficha = {
 export async function fichaDaPessoa(id: string): Promise<Ficha | null> {
   const [p] = await sql<{
     apelido: string | null; nome_completo: string | null; criado_em: Date; email: string | null;
-    last_sign_in_at: Date | null; papel: string | null; dono: string | null; participa: number;
+    last_sign_in_at: Date | null; papel: string | null; dono: string | null; participa: number; celular: string | null;
   }[]>`
     select p.apelido, p.nome_completo, p.criado_em, u.email, u.last_sign_in_at,
+           (select c.numero from public.celulares c where c.usuario_id = p.id) as celular,
            u.raw_app_meta_data ->> 'papel' as papel, u.raw_app_meta_data ->> 'dono' as dono,
            (select count(*)::int from public.membros m where m.usuario_id = p.id) as participa
       from public.perfis p join auth.users u on u.id = p.id
@@ -77,10 +173,11 @@ export async function fichaDaPessoa(id: string): Promise<Ficha | null> {
   `;
   if (!p) return null;
   const provedores = await sql<{ provider: string }[]>`select distinct provider from auth.identities where user_id = ${id} order by provider`;
-  const organiza = await sql<{ id: string; nome: string; status: string }[]>`
-    select g.id, g.nome, g.status from public.grupos g join public.membros m on m.grupo_id = g.id
-     where m.usuario_id = ${id} and m.papel = 'organizador' order by g.criado_em
+  const grupos = await sql<GrupoDaPessoa[]>`
+    select g.id, g.nome, m.papel, g.status from public.grupos g join public.membros m on m.grupo_id = g.id
+     where m.usuario_id = ${id} order by g.criado_em
   `;
+  const organiza = grupos.filter((g) => g.papel === 'organizador').map(({ id: gid, nome, status }) => ({ id: gid, nome, status }));
   const medidas = await sql<{
     id: string; tipo: Medida['tipo']; categoria: string; motivo: string; inicio: Date; ate: Date | null; desfeita_em: Date | null; ativa: boolean;
   }[]>`
@@ -92,7 +189,9 @@ export async function fichaDaPessoa(id: string): Promise<Ficha | null> {
     id,
     apelido: p.apelido,
     nomeCompleto: p.nome_completo,
-    email: p.email,
+    email: ehEmailInterno(p.email) ? null : p.email,
+    celular: p.celular,
+    grupos: [...grupos],
     provedores: provedores.map((x) => x.provider),
     criadoEm: p.criado_em,
     ultimoLogin: p.last_sign_in_at,

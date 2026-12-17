@@ -10,7 +10,7 @@ import { exigirOrganizador, type Membro, type Sessao } from '@/lib/acesso';
 import { lerRodaKids, papelNoKids } from '@/lib/acesso-kids';
 import { sortearAsCriancas } from '@/lib/sortear-criancas';
 import { texto } from '@/lib/form';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { executarSorteio, desfazerSorteio as desfazerNoBanco, type ResultadoDoSorteio } from '@/lib/dados/sorteio';
 import { consumir, DIA } from '@/lib/limite';
 import { uuidDe } from '@/lib/form';
@@ -88,6 +88,8 @@ export async function desfazerSorteio(_: unknown, dados: FormData): Promise<Resu
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };
   const ok = await desfazerNoBanco(grupoId, sessao.usuarioId);
   if (!ok) return { erro: 'Não há sorteio para desfazer.' };

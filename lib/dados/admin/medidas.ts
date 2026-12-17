@@ -50,12 +50,11 @@ export async function aplicarMedida(m: NovaMedida): Promise<void> {
               case when ${m.dias}::int is null then null else now() + make_interval(days => ${m.dias}::int) end, ${m.adminId})
       returning id, ate
     `;
-    if (m.tipo === 'restricao') {
-      await criarAvisos(tx, [{
-        usuarioId: m.usuarioId, grupoId: null, tipo: 'conta_restrita',
-        dados: { ate: s?.ate ? s.ate.toISOString() : null }, chaveUnica: `restrita:${s?.id}`,
-      }]);
-    }
+    // Sempre há aviso de suspensão e de bloqueio (pedido do dono, seção 15).
+    await criarAvisos(tx, [{
+      usuarioId: m.usuarioId, grupoId: null, tipo: m.tipo === 'restricao' ? 'conta_restrita' : 'conta_bloqueada',
+      dados: { ate: s?.ate ? s.ate.toISOString() : null }, chaveUnica: `${m.tipo === 'restricao' ? 'restrita' : 'bloqueada'}:${s?.id}`,
+    }]);
     await auditarAdmin(tx, {
       adminId: m.adminId, acao: m.tipo === 'restricao' ? 'admin.usuario.restringir' : 'admin.usuario.suspender',
       alvoTipo: 'usuario', alvoId: m.usuarioId, motivo: m.motivo, detalhes: { dias: m.dias, categoria: m.categoria },
@@ -64,9 +63,10 @@ export async function aplicarMedida(m: NovaMedida): Promise<void> {
 }
 
 /**
- * RN-209. Em transação: sai dos grupos como na exclusão de conta (transfere ou exclui os
- * que organiza, desfaz o sorteio dos grupos sorteados com o aviso de sempre), grava a
- * medida e os HMAC da identidade. Depois: banimento no Supabase Auth e fim das sessões.
+ * RN-209 e seção 15. Em transação: sai dos grupos como na exclusão de conta (transfere ou
+ * exclui os que organiza, desfaz o sorteio dos grupos sorteados com o aviso de sempre), grava
+ * a medida e os HMAC do e-mail, dos provedores e do celular, sem prazo. Depois: banimento
+ * no Supabase Auth e fim das sessões. Não se desfaz pela administração.
  */
 export async function banir(adminId: string, usuarioId: string, categoria: Categoria, motivo: string): Promise<void> {
   const hmacs = await hmacsDaConta(usuarioId);
@@ -78,8 +78,8 @@ export async function banir(adminId: string, usuarioId: string, categoria: Categ
     `;
     for (const h of hmacs) {
       await tx`
-        insert into public.identidades_banidas (identificador_hmac, sancao_id) values (${h}, ${s!.id})
-        on conflict (identificador_hmac) do update set sancao_id = excluded.sancao_id, expira_em = now() + interval '24 months'
+        insert into public.identidades_banidas (identificador_hmac, sancao_id, expira_em) values (${h}, ${s!.id}, 'infinity')
+        on conflict (identificador_hmac) do update set sancao_id = excluded.sancao_id, expira_em = 'infinity'
       `;
     }
     await auditarAdmin(tx, { adminId, acao: 'admin.usuario.banir', alvoTipo: 'usuario', alvoId: usuarioId, motivo, detalhes: { categoria } });
@@ -121,26 +121,27 @@ export async function encerrarSessoes(adminId: string | null, usuarioId: string,
   await apagarSessoes(usuarioId);
 }
 
-/** Desfaz restrição, suspensão ou banimento. Banimento desfeito: sai do Auth e da lista de identidades; os grupos não voltam. */
+/**
+ * Desfaz uma suspensão (`restricao`) ou um bloqueio (`suspensao`). O banimento não se desfaz
+ * pela administração (seção 15): a identidade banida fica sem prazo.
+ */
 export async function desfazerMedida(adminId: string, usuarioId: string, sancaoId: number, motivo: string): Promise<void> {
-  const tipo = await sql.begin(async (tx) => {
+  await sql.begin(async (tx) => {
     const [s] = await tx<{ tipo: string }[]>`
       update public.sancoes set desfeita_em = now(), desfeita_por = ${adminId}, motivo_da_reversao = ${motivo}
        where id = ${sancaoId} and usuario_id = ${usuarioId} and desfeita_em is null
-         and tipo in ('restricao', 'suspensao', 'banimento')
+         and tipo in ('restricao', 'suspensao')
       returning tipo
     `;
-    if (!s) throw new ErroDeNegocio('Essa medida já não está valendo.');
-    if (s.tipo === 'banimento') await tx`delete from public.identidades_banidas where sancao_id = ${sancaoId}`;
+    if (!s) throw new ErroDeNegocio('Essa medida já não está valendo ou não se desfaz por aqui.');
+    await criarAvisos(tx, [{
+      usuarioId, grupoId: null, tipo: s.tipo === 'restricao' ? 'conta_reativada' : 'conta_desbloqueada',
+      chaveUnica: `desfeita:${sancaoId}`,
+    }]);
     await auditarAdmin(tx, {
       adminId, acao: 'admin.usuario.desfazer_medida', alvoTipo: 'usuario', alvoId: usuarioId, motivo, detalhes: { tipo: s.tipo },
     });
-    return s.tipo;
   });
-  if (tipo === 'banimento') {
-    const { error } = await criarClienteAdmin().auth.admin.updateUserById(usuarioId, { ban_duration: 'none' });
-    if (error) throw new Error('desfazer banimento no Auth: ' + error.message);
-  }
 }
 
 /**

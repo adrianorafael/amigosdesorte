@@ -15,7 +15,7 @@ import {
   marcarQuemEntrou, situacaoDoNumero, type GrupoDoCelular,
 } from '@/lib/dados/entrada-pelo-celular';
 import { entrarPeloCodigo, TEXTO_DA_RECUSA } from '@/lib/dados/entrada';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { celularBanido, recusaDeEscrita } from '@/lib/dados/medidas';
 import {
   abrirSessao, apagarCelularPendente, apagarUsuario, criarUsuarioDeConvidado, guardarCelularPendente, lerCelularPendente,
 } from '@/lib/sessao-pelo-celular';
@@ -70,6 +70,8 @@ export async function informarCelular(_: Resultado | null, dados: FormData): Pro
   const v = validarCelular(texto(dados, 'celular'));
   if (!v.ok) return { erro: v.erro, campos: { celular: v.erro } };
   if (!(await cabeNoLimiteDoIp())) return { erro: ERRO_LIMITE };
+  // Spec 0003, seção 15: número banido recebe a mesma resposta de número fora da lista.
+  if (await celularBanido(v.numero)) return { erro: FORA_DA_LISTA, campos: { celular: 'Número fora da lista' } };
   const situacao = await situacaoDoNumero(ctx.grupo.grupoId, v.numero);
   if (situacao === 'fora') return { erro: FORA_DA_LISTA, campos: { celular: 'Número fora da lista' } };
   if (situacao === 'google') return { erro: CONTA_COMPLETA };

@@ -760,41 +760,47 @@ Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, 
 3. Abra `/administracao/denuncias` como `admin@example.com`. **Confira:** cai em
    Atendimentos, filtro Denúncias e abertos.
 
-### 0003 CT-211 · Achar uma pessoa
-1. Como `admin@example.com`, abra Usuários. Digite o e-mail exato da Carla, sem motivo, e
-   toque em "Abrir a ficha". **Confira:** o campo de motivo é exigido.
-2. Escolha um motivo e repita. **Confira:** a ficha abre com apelido, datas, grupos (só
-   nome e quantas pessoas) e medidas; a URL tem só o id, nunca o e-mail.
-3. Digite parte do e-mail (`carla@`). **Confira:** "Ninguém com esse e-mail.", sem lista
-   de parecidos. Digite só `Carla`. **Confira:** "Não buscamos por nome."
-4. Abra Auditoria. **Confira:** as duas consultas aparecem com o motivo.
-5. **Confira:** a ficha não mostra quem a Carla tirou, quem tirou a Carla, desejos nem
-   mensagens.
+### 0003 CT-211 · Lista de usuários (seção 15)
+1. Como admin, abra Administração > Usuários. **Confira:** cada conta com apelido, nome,
+   selo de estado (Ativa, Suspensa, Bloqueada, Banida), e-mail, celular, data do cadastro,
+   último login e os grupos com o papel ("organiza" ou "participa"). Nenhum par de sorteio.
+2. Busque "carla" e depois o celular dela. **Confira:** a Carla aparece nas duas buscas e a URL
+   continua `/administracao/usuarios`, sem `?`.
+3. Em Estado, escolha "Banida". **Confira:** só contas banidas (ou "Ninguém encontrado.").
+4. Com mais de 30 contas, toque em "Carregar mais". **Confira:** a lista cresce sem repetir.
+5. Toque no apelido da Carla. **Confira:** a ficha com contato, último login com hora, todos os
+   grupos com papel e o histórico de medidas. Em Auditoria, **confira** "admin.usuario.listar"
+   e "admin.usuario.consultar".
 
-### 0003 CT-212 · Restringir
-1. Na ficha da Carla, toque no ⋮ ao lado do nome ("Medidas para Carla"). **Confira:** as
-   opções Restringir, Suspender, Encerrar as sessões e, por último em vermelho, Banir.
-   Escolha "Restringir", categoria Spam, 7 dias, escreva o motivo e confirme no diálogo.
-2. Como Carla, **confira** a faixa no topo com a data de volta. Tente publicar no mural e
-   mandar mensagem com nome. **Confira:** a frase "Seu envio está pausado até ...".
-3. **Confira:** a Carla ainda vê quem tirou, lê a lista de quem tirou e as mensagens.
-4. Como admin, no ⋮ da medida, escolha "Desfazer a medida" e confirme com motivo. **Confira:** a faixa some para a Carla.
+### 0003 CT-212 · Suspender e reativar
+1. Na ficha da Carla, toque no ⋮ ("Ações para Carla"). **Confira:** Suspender, Bloquear,
+   Encerrar as sessões e, por último em vermelho, Banir. Escolha Suspender, categoria Spam,
+   prazo "Sem prazo", deixe o motivo em branco e confirme.
+2. Como Carla, **confira** a faixa fixa "Sua conta está suspensa..." em todas as telas logadas
+   e o aviso "Sua conta foi suspensa" no sino.
+3. Tente salvar o nome em Minha conta, publicar no mural, curtir, mudar a lista de desejos e
+   sair do grupo. **Confira:** todos recusados com a frase da suspensão; nada muda.
+4. **Confira:** ela ainda vê os grupos, quem tirou, os avisos (marca como lidos) e envia um
+   Fale conosco.
+5. Como admin, ⋮ > Reativar. **Confira:** a faixa some e a Carla recebe "Sua conta foi reativada".
 
-### 0003 CT-213 · Suspender
-1. Pelo ⋮, suspenda a Carla por 30 dias. **Confira:** Carla cai em `/conta-suspensa` em qualquer
-   página, com a data, o motivo em categoria e o caminho para Fale conosco.
-2. Em `/conta-suspensa`, toque em "Baixar meus dados". **Confira:** o JSON baixa.
-3. Como Ana, **confira** que o grupo sorteado segue igual: "Quem tirei" de quem tirou a Carla
-   ainda abre.
-4. Desfaça a suspensão. **Confira:** a Carla volta a usar tudo.
+### 0003 CT-213 · Bloquear e desbloquear
+1. Pelo ⋮, bloqueie a Carla. **Confira:** a Carla cai em `/conta-bloqueada` em qualquer
+   página (e `/conta-suspensa` também leva para lá), com a explicação, o botão Fale conosco e
+   Sair, e mais nada.
+2. Como Ana, **confira** que o grupo sorteado segue igual.
+3. ⋮ > Desbloquear. **Confira:** a Carla volta a usar tudo e vê "Sua conta foi desbloqueada".
 
-### 0003 CT-214 · Banir e desfazer
-1. Use uma conta de teste que esteja num grupo sem sorteio. Pelo ⋮, escolha Banir, digite
-   o apelido e o motivo.
-2. **Confira:** a pessoa sai dos grupos abertos, a sessão cai na próxima página e o login de
-   novo com a mesma conta vai para `/entrar/nao-deu-certo`.
-3. Desfaça o banimento em menos de 30 dias. **Confira:** a pessoa entra de novo (os grupos
-   não voltam; ela entra pelo convite).
+### 0003 CT-214 · Banir (sem volta)
+1. Use uma conta de teste com e-mail, celular e um grupo sem sorteio. ⋮ > Banir. **Confira:** o
+   diálogo diz que não tem volta e só confirma com BANIR digitado em maiúsculas.
+2. **Confira:** a ficha fica "Banida", sem o ⋮ de ações; a pessoa sai dos grupos e some das
+   listas do grupo; o login de novo é recusado.
+3. Na entrada pelo celular de um convite com esse número na lista, **confira:** "Esse número
+   não está na lista deste grupo."
+4. Depois que a conta sair do Auth (tarefa diária, 30 dias; no local, apague o usuário),
+   crie conta nova com o mesmo e-mail. **Confira:** ao concluir o cadastro, cai em
+   `/entrar/nao-deu-certo`.
 
 ### 0003 CT-215 · Encerrar sessões
 1. Com a Carla logada em duas janelas, escolha "Encerrar as sessões" no ⋮ da ficha.

@@ -1,7 +1,7 @@
 'use server';
 /** Mensagens anônimas e silêncio (RN-33, RN-35). Nunca registra o texto em log. */
 import { exigirMembro } from '@/lib/acesso';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { enviarMensagem, silenciar, type Lado } from '@/lib/dados/mensagens-anonimas';
 import { texto, uuidDe } from '@/lib/form';
 import { ERRO_INESPERADO, ERRO_LIMITE, type Resultado } from '@/lib/resultado';
@@ -31,6 +31,8 @@ export async function silenciarConversa(_: Resultado | null, dados: FormData): P
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await silenciar(grupoId, sessao.usuarioId))) return { erro: ERRO_LIMITE };
   return { ok: true };
 }

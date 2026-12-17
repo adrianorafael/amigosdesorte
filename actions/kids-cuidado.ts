@@ -6,6 +6,7 @@
  * para convidar, cancelar e deixar de cuidar; o próprio convite pendente para responder).
  * Nenhum log guarda nome de criança.
  */
+import { recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { exigirKidsAtivo, exigirResponsavel } from '@/lib/acesso-kids';
@@ -37,6 +38,8 @@ export async function convidarResponsavel(_: Resultado<string> | null, dados: Fo
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const convidadoId = uuidDe(dados, 'convidadoId');
   if (!convidadoId) return { erro: 'Escolha quem vai dividir o cuidado.', campos: { convidadoId: 'Escolha uma pessoa do grupo.' } };
   if (convidadoId === sessao.usuarioId) return { erro: `Você já cuida de ${crianca.nome}.` };
@@ -61,6 +64,8 @@ export async function cancelarConviteKids(_: Resultado | null, dados: FormData):
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await cancelarConvite(grupoId, criancaId, sessao.usuarioId);
   if (r !== 'ok') return { erro: 'Esse convite já foi respondido ou cancelado.' };
   revalidarCuidado(grupoId, criancaId);
@@ -77,6 +82,8 @@ export async function responderConviteKids(_: Resultado | null, dados: FormData)
   const resposta = texto(dados, 'resposta');
   if (!grupoId || !criancaId || (resposta !== 'aceitar' && resposta !== 'recusar')) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirKidsAtivo(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const aceitar = resposta === 'aceitar';
   if (aceitar && dados.get('aceite') !== 'sim') {
     return { erro: 'Marque a caixa para confirmar que você também é responsável pela criança.', campos: { aceite: 'Marque a caixa para aceitar.' } };
@@ -102,6 +109,8 @@ export async function deixarDeCuidar(_: Resultado | null, dados: FormData): Prom
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await deixar(grupoId, criancaId, sessao.usuarioId);
   if (r === 'encerrado') return { erro: ENCERRADO };
   if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Fale com quem organiza o Amigos Kids para deixar de cuidar.' };

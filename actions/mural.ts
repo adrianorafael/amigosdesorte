@@ -2,7 +2,7 @@
 /** Mural como feed (spec 0006): publicar, apagar, ver mais e fixar. */
 import { revalidatePath } from 'next/cache';
 import { exigirMembro, exigirOrganizador, ehUuid } from '@/lib/acesso';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { lerGrupo } from '@/lib/dados/grupos';
 import {
@@ -45,6 +45,8 @@ export async function apagarPost(_: Resultado | null, dados: FormData): Promise<
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
   await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g || g.status === 'encerrado') return { erro: SO_LEITURA };
   const supabase = await criarClienteServidor();
@@ -70,6 +72,8 @@ export async function fixarNoTopo(_: Resultado | null, dados: FormData): Promise
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g || g.status === 'encerrado') return { erro: SO_LEITURA };
   if (!(await consumir(`fixar:${grupoId}`, 30, HORA))) return { erro: ERRO_LIMITE };
@@ -84,6 +88,8 @@ export async function desafixar(_: Resultado | null, dados: FormData): Promise<R
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isSafeInteger(id)) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g || g.status === 'encerrado') return { erro: SO_LEITURA };
   await desafixarPost(grupoId, id);
@@ -104,6 +110,8 @@ export async function curtir(grupoId: string, recadoId: number): Promise<Resulta
   const a = alvo(grupoId, recadoId);
   if (!a) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(a.grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(a.grupoId);
   if (!g || g.status === 'encerrado') return { erro: SO_LEITURA };
   if (!(await jaCurti(a.grupoId, a.recadoId, sessao.usuarioId)) && !(await consumir(`curtida:${a.grupoId}:${sessao.usuarioId}`, 300, HORA))) {
@@ -162,6 +170,8 @@ export async function apagarComentario(_: unknown, dados: FormData): Promise<Res
   const recadoId = Number(texto(dados, 'recadoId'));
   if (!grupoId || !Number.isSafeInteger(id) || !Number.isSafeInteger(recadoId)) return { erro: ERRO_INESPERADO };
   await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g || g.status === 'encerrado') return { erro: SO_LEITURA };
   const supabase = await criarClienteServidor();

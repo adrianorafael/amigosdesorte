@@ -290,10 +290,12 @@ ação (`actions/admin-*.ts`) faz: guarda, validação, limite (`lib/admin/limit
 com `auditarAdmin()` na mesma transação.
 
 As medidas chegam ao resto do site por três pontos: `lerPerfil()` lê a medida ativa e o
-marco de saída forçada na mesma consulta do perfil; `exigirSessao()` manda a conta suspensa
-ou banida para `/conta-suspensa` e a sessão encerrada para `/sessao-encerrada`; e
-`recusaDeEscrita()` (`lib/dados/medidas.ts`) recusa escrita de quem está restrito. No banco,
-`privado.conta_liberada` corta a leitura pela API.
+marco de saída forçada na mesma consulta do perfil; `exigirSessao()` manda a conta bloqueada
+(`suspensao`) ou banida para `/conta-bloqueada` e a sessão encerrada para `/sessao-encerrada`;
+e `recusaDeEscrita()` / `recusaDeEscritaDaSessao()` (`lib/dados/medidas.ts`) recusam toda ação
+de escrita de quem está suspenso (`restricao`), menos Fale conosco, avisos, denúncias, sair e
+excluir a conta. No banco, `privado.conta_liberada` corta a leitura pela API e
+`privado.conta_pode_escrever` corta a escrita direta (spec 0003, seção 15).
 
 O Fale conosco (`/fale-conosco`) grava em `atendimentos` pela via 2; a tela Atendimentos
 junta esses pedidos e as denúncias. O botão de denunciar (`components/botao-denunciar.tsx`)

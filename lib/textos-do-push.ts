@@ -72,6 +72,9 @@ const DESTINO: Record<TipoAviso, ((grupoId: string) => string) | 'avisos' | 'men
   lembrete_porta: rota.quemTirei,
   lembrete_troca: rota.grupo,
   conta_restrita: 'avisos',
+  conta_bloqueada: 'avisos',
+  conta_desbloqueada: 'avisos',
+  conta_reativada: 'avisos',
   alerta_administracao: 'auditoria',
   atendimento_respondido: 'fale-conosco',
   kids_ligado: rota.amigosKids,
@@ -122,7 +125,7 @@ export function notificacaoDoAviso(a: AvisoParaPush): NotificacaoPush | null {
     ? corpoDoMural(a.tipo, g)
     : a.tipo === 'atendimento_respondido'
     ? 'Tem resposta para o seu atendimento.'
-    : a.tipo === 'conta_restrita'
+    : a.tipo.startsWith('conta_')
       ? 'Novidade na sua conta.'
       : a.tipo === 'alerta_administracao'
         ? 'Novidade na administração.'

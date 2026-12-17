@@ -1,8 +1,9 @@
 /** Spec 0003: regras puras da administração e do Fale conosco (CT-201 a CT-203). */
 import { describe, expect, it } from 'vitest';
 import {
-  detalhesValidos, efeitosDaMedida, hmacDaIdentidade, identidadesDaConta, mascararEmail, medidaVale,
-  motivoValido, normalizarEmail, prazoApertado, prazoValido,
+  confirmouBanimento, detalhesValidos, efeitosDaMedida, estadoDaMedida, hmacDaIdentidade, identidadeDoCelular,
+  identidadesDaConta, mascararEmail, medidaVale, MOTIVO_PADRAO, motivoOuPadrao, motivoValido, NOME_DA_MEDIDA,
+  normalizarEmail, padraoDeBusca, prazoApertado, prazoValido, TIPO_DO_ESTADO,
 } from '@/lib/servicos/administracao';
 import { esquemaAtendimento } from '@/lib/servicos/atendimentos';
 
@@ -64,7 +65,8 @@ describe('CT-203: o que cada medida recusa', () => {
 
   it('prazos aceitos por tipo', () => {
     expect(prazoValido('restricao', 7)).toBe(true);
-    expect(prazoValido('restricao', null)).toBe(false);
+    expect(prazoValido('restricao', null)).toBe(true); // seção 15: suspensão sem prazo é o padrão
+    expect(prazoValido('restricao', 3)).toBe(false);
     expect(prazoValido('suspensao', null)).toBe(true);
     expect(prazoValido('suspensao', 3)).toBe(false);
   });
@@ -97,5 +99,53 @@ describe('Fale conosco', () => {
     expect(prazoApertado(new Date('2026-12-22T12:00:00Z'), agora)).toBe(true);
     expect(prazoApertado(new Date('2026-12-30T12:00:00Z'), agora)).toBe(false);
     expect(prazoApertado(null, agora)).toBe(false);
+  });
+});
+
+describe('Seção 15: lista de usuários, estados e banimento', () => {
+  it('estado da conta pelo nome do dono: suspensa é restricao, bloqueada é suspensao', () => {
+    expect(estadoDaMedida(null)).toBe('ativa');
+    expect(estadoDaMedida('restricao')).toBe('suspensa');
+    expect(estadoDaMedida('suspensao')).toBe('bloqueada');
+    expect(estadoDaMedida('banimento')).toBe('banida');
+    expect(TIPO_DO_ESTADO.suspensa).toBe('restricao');
+    expect(TIPO_DO_ESTADO.bloqueada).toBe('suspensao');
+    expect(NOME_DA_MEDIDA.restricao).toBe('Suspensão');
+    expect(NOME_DA_MEDIDA.suspensao).toBe('Bloqueio');
+  });
+
+  it('suspensa entra e lê, mas não escreve; bloqueada não lê', () => {
+    expect(efeitosDaMedida('restricao')).toEqual({ entra: true, le: true, escreve: false });
+    expect(efeitosDaMedida('suspensao').le).toBe(false);
+  });
+
+  it('motivo opcional: vazio vira o padrão; curto é recusado', () => {
+    expect(motivoOuPadrao('')).toBe(MOTIVO_PADRAO);
+    expect(motivoOuPadrao('   ')).toBe(MOTIVO_PADRAO);
+    expect(motivoOuPadrao('curto')).toBeNull();
+    expect(motivoOuPadrao('  Spam repetido no mural  ')).toBe('Spam repetido no mural');
+    expect(motivoValido(MOTIVO_PADRAO)).toBe(true);
+  });
+
+  it('banir só com BANIR digitado', () => {
+    expect(confirmouBanimento('BANIR')).toBe(true);
+    expect(confirmouBanimento(' BANIR ')).toBe(true);
+    expect(confirmouBanimento('banir')).toBe(false);
+    expect(confirmouBanimento('Carla')).toBe(false);
+  });
+
+  it('busca sem curingas do usuário e com no mínimo 2 caracteres', () => {
+    expect(padraoDeBusca('')).toBeNull();
+    expect(padraoDeBusca(' a ')).toBeNull();
+    expect(padraoDeBusca('carla')).toBe('%carla%');
+    expect(padraoDeBusca('50%_x')).toBe('%50\\%\\_x%');
+    expect(padraoDeBusca('a\\b')).toBe('%a\\\\b%');
+    expect(padraoDeBusca('x'.repeat(200))!.length).toBe(82);
+  });
+
+  it('o celular entra nas identidades banidas, só com os dígitos', () => {
+    expect(identidadeDoCelular('(31) 99999-8888')).toBe('celular:31999998888'); // scan-secrets:allow (número de exemplo)
+    expect(identidadesDaConta('Ana@Example.com', [], '31999998888')).toEqual(['email:ana@example.com', 'celular:31999998888']);
+    expect(identidadesDaConta(null, [{ provedor: 'google', idNoProvedor: '1' }])).toEqual(['provedor:google:1']);
   });
 });

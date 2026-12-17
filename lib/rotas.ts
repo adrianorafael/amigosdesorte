@@ -79,7 +79,9 @@ export const rota = {
   atendimentosFiltro: (tipo: 'todos' | 'denuncias' | 'conta' | 'lgpd' | 'outros', situacao: 'abertos' | 'tratados') =>
     `/administracao/atendimentos/${tipo}/${situacao}`,
   atendimento: (id: number) => `/administracao/atendimentos/atendimento/${id}`,
+  /** Endereço antigo; redireciona para /conta-bloqueada (spec 0003, seção 15). */
   contaSuspensa: () => '/conta-suspensa',
+  contaBloqueada: () => '/conta-bloqueada',
   sessaoEncerrada: () => '/sessao-encerrada',
   faleConosco: () => '/fale-conosco',
   entrarDeTeste: () => '/entrar-de-teste',

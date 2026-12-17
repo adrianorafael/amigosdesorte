@@ -6,9 +6,9 @@
 import 'server-only';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
-import { lerPerfil } from '@/lib/acesso';
+import { lerPerfil, lerSessao } from '@/lib/acesso';
 import { derivar } from '@/lib/servicos/segredos';
-import { hmacDaIdentidade, identidadesDaConta } from '@/lib/servicos/administracao';
+import { hmacDaIdentidade, identidadeDoCelular, identidadesDaConta } from '@/lib/servicos/administracao';
 import { formatarData, hojeEmSaoPaulo } from '@/lib/servicos/datas';
 
 /** "24 de dezembro", no fuso de São Paulo. */
@@ -16,15 +16,19 @@ export function diaPorExtenso(d: Date): string {
   return formatarData(hojeEmSaoPaulo(d));
 }
 
-/** Frase da restrição (RN-207), usada na faixa e na recusa. */
+/**
+ * Frase da conta suspensa (`sancoes.tipo = 'restricao'`, seção 15 da spec 0003), usada na
+ * faixa fixa e na recusa de toda ação de escrita.
+ */
 export function fraseDaRestricao(ate: Date | null): string {
   return ate
-    ? `Sua conta está com o envio pausado até ${diaPorExtenso(ate)}. Você continua vendo seus grupos e quem tirou.`
-    : 'Sua conta está com o envio pausado. Você continua vendo seus grupos e quem tirou.';
+    ? `Sua conta está suspensa até ${diaPorExtenso(ate)}. Você vê seus grupos e seus avisos, mas não muda nada. Se acha que foi engano, fale com a gente pelo Fale conosco.`
+    : 'Sua conta está suspensa. Você vê seus grupos e seus avisos, mas não muda nada. Se acha que foi engano, fale com a gente pelo Fale conosco.';
 }
 
 /**
- * Guarda de escrita social (recado, mensagens, criar, entrar, editar, capa, sortear).
+ * Guarda de escrita: toda ação que grava, menos o Fale conosco, os avisos, sair e excluir a
+ * própria conta, chama esta função antes de qualquer efeito.
  *
  * @returns a frase de recusa, ou null se a pessoa pode escrever.
  */
@@ -32,7 +36,7 @@ export async function recusaDeEscrita(usuarioId: string): Promise<string | null>
   const perfil = await lerPerfil(usuarioId);
   if (!perfil.medida) return null;
   if (perfil.medida.tipo === 'restricao') return fraseDaRestricao(perfil.medida.ate);
-  return 'Sua conta está suspensa.';
+  return 'Sua conta está bloqueada.';
 }
 
 /** Segredo do HMAC da identidade banida, derivado do SAL_DO_IP (ADR 0005). */
@@ -40,15 +44,33 @@ function segredoDaIdentidade(): Buffer {
   return derivar(env.SAL_DO_IP, 'identidade-banida/v1');
 }
 
-/** E-mail e provedores da conta no Supabase Auth, só para montar os HMAC. */
+/** E-mail, provedores e celular da conta, só para montar os HMAC. */
 export async function hmacsDaConta(usuarioId: string): Promise<string[]> {
-  const [u] = await sql<{ email: string | null }[]>`select email from auth.users where id = ${usuarioId}`;
+  const [u] = await sql<{ email: string | null; celular: string | null }[]>`
+    select u.email, (select c.numero from public.celulares c where c.usuario_id = u.id) as celular
+      from auth.users u where u.id = ${usuarioId}
+  `;
   const provedores = await sql<{ provider: string; provider_id: string }[]>`
     select provider, provider_id from auth.identities where user_id = ${usuarioId}
   `;
   const segredo = segredoDaIdentidade();
-  return identidadesDaConta(u?.email ?? null, provedores.map((p) => ({ provedor: p.provider, idNoProvedor: p.provider_id })))
-    .map((i) => hmacDaIdentidade(segredo, i));
+  return identidadesDaConta(
+    u?.email ?? null,
+    provedores.map((p) => ({ provedor: p.provider, idNoProvedor: p.provider_id })),
+    u?.celular ?? null,
+  ).map((i) => hmacDaIdentidade(segredo, i));
+}
+
+/**
+ * Seção 15: o número de quem foi banido não abre conta nova nem entra numa conta que já
+ * existe. Usado na entrada pelo celular e no cadastro do celular da conta.
+ */
+export async function celularBanido(numero: string): Promise<boolean> {
+  const h = hmacDaIdentidade(segredoDaIdentidade(), identidadeDoCelular(numero));
+  const [x] = await sql<{ banido: boolean }[]>`
+    select exists (select 1 from public.identidades_banidas where identificador_hmac = ${h} and expira_em > now()) as banido
+  `;
+  return Boolean(x?.banido);
 }
 
 /**
@@ -65,4 +87,13 @@ export async function contaNovaDeIdentidadeBanida(usuarioId: string): Promise<bo
            exists (select 1 from public.sancoes where usuario_id = ${usuarioId} and tipo = 'banimento' and desfeita_em is null) as propria
   `;
   return Boolean(x?.banida && !x.propria);
+}
+
+/**
+ * A mesma guarda, pela sessão desta requisição (spec 0003, seção 15). Para as ações que
+ * conferem a sessão por `exigirMembro`, `exigirOrganizador` e afins.
+ */
+export async function recusaDeEscritaDaSessao(): Promise<string | null> {
+  const sessao = await lerSessao();
+  return sessao ? recusaDeEscrita(sessao.usuarioId) : null;
 }

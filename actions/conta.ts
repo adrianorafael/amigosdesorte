@@ -7,7 +7,7 @@ import { criarClienteServidor, criarClienteAdmin } from '@/lib/supabase/server';
 import { exigirSessao, ehUuid, lerSessao, ehContaDeConvidado, RECUSA_CONVIDADO } from '@/lib/acesso';
 import { esquecerInscricaoDesteAparelho } from '@/lib/push';
 import { prepararExclusaoDaConta } from '@/lib/dados/conta';
-import { contaNovaDeIdentidadeBanida } from '@/lib/dados/medidas';
+import { contaNovaDeIdentidadeBanida, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { recusarIdentidadeBanida } from '@/lib/dados/identidade-banida';
 import { apagarArquivos } from '@/lib/dados/capas';
 import { sql } from '@/lib/db';
@@ -49,6 +49,8 @@ export async function entrarCom(_: Resultado | null, dados: FormData): Promise<R
  */
 export async function completarContaComGoogle(): Promise<Resultado> {
   const sessao = await exigirSessao();
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await ehContaDeConvidado(sessao))) redirect(rota.minhaConta());
   const url = await comecarLigacaoDoGoogle();
   if (!url) return { erro: 'Não conseguimos abrir o Google agora. Tente de novo daqui a pouco.' };
@@ -91,6 +93,8 @@ const esquemaConta = esquemaCadastro.omit({ aceite: true });
 
 export async function salvarConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao();
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   // Spec 0004, RF-239: a conta de convidado não muda nome nem apelido.
   if (await ehContaDeConvidado(sessao)) return { erro: RECUSA_CONVIDADO };
   const v = esquemaConta.safeParse({ nomeCompleto: dados.get('nomeCompleto') ?? '', apelido: dados.get('apelido') ?? '' });
@@ -109,6 +113,8 @@ export async function salvarConta(_: Resultado | null, dados: FormData): Promise
  */
 export async function escolherAvatar(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao();
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const valor = texto(dados, 'avatar');
   if (valor !== '' && !ehAvatar(valor)) return { erro: 'Escolha um dos desenhos da lista ou as suas iniciais.' };
   if (!(await consumir(`avatar:${sessao.usuarioId}`, 60, HORA))) return { erro: ERRO_LIMITE };
@@ -131,7 +137,7 @@ export async function sair(): Promise<void> {
  * `assumir:<grupoId>` = usuarioId ou 'excluir'; o que não for válido cai no membro mais antigo.
  */
 export async function excluirMinhaConta(_: Resultado | null, dados: FormData): Promise<Resultado> {
-  // Quem está suspenso também exclui a própria conta, a partir de /conta-suspensa (spec 0003).
+  // Quem está bloqueado ou suspenso também exclui a própria conta (spec 0003, seção 15).
   const sessao = await exigirSessao({ cadastro: false, suspensa: true });
   if (String(dados.get('confirmacao') ?? '').trim().toUpperCase() !== 'EXCLUIR') {
     return { erro: 'Para confirmar, digite EXCLUIR.', campos: { confirmacao: 'Digite EXCLUIR' } };

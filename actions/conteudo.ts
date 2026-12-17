@@ -1,5 +1,6 @@
 'use server';
 /** Lista de desejos e casais que não se tiram. O mural fica em actions/mural.ts. */
+import { recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { revalidatePath } from 'next/cache';
 import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
 import { criarClienteServidor } from '@/lib/supabase/server';
@@ -16,6 +17,8 @@ export async function salvarDesejo(_: Resultado | null, dados: FormData): Promis
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { membro } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!membro.participaSorteio) return { erro: 'Quem só organiza não tem lista de desejos neste grupo.' };
   const v = esquemaDesejo.safeParse({
     titulo: texto(dados, 'titulo'),
@@ -46,6 +49,8 @@ export async function apagarDesejo(_: Resultado | null, dados: FormData): Promis
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
   await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (g?.status === 'encerrado') return { erro: 'Este grupo já foi encerrado. A lista fica só para leitura.' };
   const supabase = await criarClienteServidor();
@@ -63,6 +68,8 @@ export async function reordenarDesejos(_: Resultado | null, dados: FormData): Pr
   const direcao = texto(dados, 'direcao') === 'cima' ? -1 : 1;
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirMembro(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   await sql.begin(async (tx) => {
     const itens = await tx<{ id: string }[]>`
       select id from public.desejos where grupo_id = ${grupoId} and usuario_id = ${sessao.usuarioId} order by ordem, id for update
@@ -87,6 +94,8 @@ export async function salvarCasal(_: Resultado | null, dados: FormData): Promise
   const b = uuidDe(dados, 'pessoaB');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!a || !b) return { erro: 'Escolha as duas pessoas do casal.' };
   if (a === b) return { erro: 'Escolha duas pessoas diferentes.' };
   const [menor, maior] = a < b ? [a, b] : [b, a];
@@ -110,6 +119,8 @@ export async function apagarCasal(_: Resultado | null, dados: FormData): Promise
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id)) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (g?.status !== 'aberto') return { erro: 'Depois do sorteio os casais ficam travados. Desfaça o sorteio para mudar.' };
   await sql`delete from public.exclusoes where id = ${id} and grupo_id = ${grupoId}`;

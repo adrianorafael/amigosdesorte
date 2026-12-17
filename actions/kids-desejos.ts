@@ -6,6 +6,7 @@
  * aceito; convite pendente e o resto do grupo recebem 404). Nenhum log guarda nome de criança
  * nem texto de desejo.
  */
+import { recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { revalidatePath } from 'next/cache';
 import { exigirResponsavel } from '@/lib/acesso-kids';
 import {
@@ -45,6 +46,8 @@ export async function salvarDesejoKids(_: Resultado | null, dados: FormData): Pr
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerDesejo(dados);
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   if (!(await consumir(`kids-desejo:${sessao.usuarioId}`, 120, HORA))) return { erro: ERRO_LIMITE };
@@ -61,6 +64,8 @@ export async function apagarDesejoKids(_: Resultado | null, dados: FormData): Pr
   const id = idDe(dados);
   if (!grupoId || !criancaId || !id) return { erro: ERRO_INESPERADO };
   const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const f = falha(await apagarDesejoDaCrianca(grupoId, criancaId, sessao.usuarioId, id), crianca.nome);
   if (f) return f;
   revalidarLista(grupoId, criancaId);
@@ -74,6 +79,8 @@ export async function reordenarDesejosKids(_: Resultado | null, dados: FormData)
   const id = idDe(dados);
   if (!grupoId || !criancaId || !id) return { erro: ERRO_INESPERADO };
   const { sessao, crianca } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const direcao = texto(dados, 'direcao') === 'cima' ? -1 : 1;
   const f = falha(await reordenarDesejosDaCrianca(grupoId, criancaId, sessao.usuarioId, id, direcao), crianca.nome);
   if (f) return f;

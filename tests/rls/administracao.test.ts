@@ -135,6 +135,59 @@ describe('CT-SEC-203: suspensão corta a leitura na hora', () => {
   });
 });
 
+describe('Seção 15: conta suspensa (restricao) não grava pela API', () => {
+  // `b` tem restrição ativa desde o beforeAll; `carla` não tem medida.
+  it('não muda o perfil, não grava nem apaga desejo e não apaga recado', async () => {
+    const perfil = await cliente.b.from('perfis').update({ apelido: 'mudou-pela-api' }).eq('id', id.b).select('apelido');
+    expect(perfil.data ?? []).toEqual([]);
+    const [p] = await sql<{ apelido: string }[]>`select apelido from public.perfis where id = ${id.b}`;
+    expect(p!.apelido).toBe('adm-b');
+
+    const ins = await cliente.b.from('desejos').insert({ grupo_id: grupo, titulo: 'Livro pela API' });
+    expect(ins.error).not.toBeNull();
+
+    const [d] = await sql<{ id: string }[]>`insert into public.desejos (grupo_id, usuario_id, titulo) values (${grupo}, ${id.b}, 'Desejo do teste') returning id`;
+    const upd = await cliente.b.from('desejos').update({ titulo: 'trocado' }).eq('id', d!.id).select('id');
+    expect(upd.data ?? []).toEqual([]);
+    const del = await cliente.b.from('desejos').delete().eq('id', d!.id).select('id');
+    expect(del.data ?? []).toEqual([]);
+    expect(await sql`select 1 from public.desejos where id = ${d!.id} and titulo = 'Desejo do teste'`).toHaveLength(1);
+
+    const [r] = await sql<{ id: string }[]>`insert into public.mural_recados (grupo_id, autor_id, texto) values (${grupo}, ${id.b}, 'recado do b') returning id`;
+    const apagar = await cliente.b.from('mural_recados').delete().eq('id', r!.id).select('id');
+    expect(apagar.data ?? []).toEqual([]);
+    expect(await sql`select 1 from public.mural_recados where id = ${r!.id}`).toHaveLength(1);
+  });
+
+  it('continua lendo o grupo e marcando aviso como lido', async () => {
+    expect((await cliente.b.from('grupos').select('id').eq('id', grupo)).data).toHaveLength(1);
+    const [n] = await sql<{ id: string }[]>`
+      insert into public.notificacoes (usuario_id, tipo, dados) values (${id.b}, 'conta_restrita', '{}'::jsonb) returning id`;
+    const lida = await cliente.b.from('notificacoes').update({ lida_em: new Date().toISOString() }).eq('id', n!.id).select('id');
+    expect(lida.data).toHaveLength(1);
+  });
+
+  it('a conta sem medida grava normalmente', async () => {
+    const perfil = await cliente.carla.from('perfis').update({ apelido: 'adm-carla' }).eq('id', id.carla).select('apelido');
+    expect(perfil.data).toEqual([{ apelido: 'adm-carla' }]);
+    const ins = await cliente.carla.from('desejos').insert({ grupo_id: grupo, titulo: 'Livro da Carla' }).select('id');
+    expect(ins.data).toHaveLength(1);
+  });
+
+  it('a função da guarda não fica aberta para anon', async () => {
+    const r = await anonimo.schema('privado' as 'public').rpc('conta_pode_escrever' as never, { p_usuario: id.b } as never);
+    expect(r.error).not.toBeNull();
+    const [x] = await sql<{ b: boolean; c: boolean }[]>`select privado.conta_pode_escrever(${id.b}) as b, privado.conta_pode_escrever(${id.carla}) as c`;
+    expect(x).toEqual({ b: false, c: true });
+  });
+
+  it('identidade banida pode ficar sem prazo', async () => {
+    await sql`insert into public.identidades_banidas (identificador_hmac, expira_em) values (${'teste-rls-sem-prazo-' + 'y'.repeat(30)}, 'infinity')`;
+    const [x] = await sql<{ n: number }[]>`select count(*)::int as n from public.identidades_banidas where identificador_hmac like 'teste-rls-sem-prazo-%' and expira_em > now() + interval '100 years'`;
+    expect(x!.n).toBe(1);
+  });
+});
+
 describe('Fale conosco: atendimentos', () => {
   it('cada pessoa lê só os próprios; anon não lê nada', async () => {
     const c = await cliente.carla.from('atendimentos').select('id, texto');

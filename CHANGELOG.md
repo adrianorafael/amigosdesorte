@@ -7,6 +7,23 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Administração: lista de usuários, suspender, bloquear e banir (spec 0003, seção 15).
+  `/administracao/usuarios` lista todas as contas com apelido, nome, e-mail, celular,
+  cadastro, último login, estado (Ativa, Suspensa, Bloqueada, Banida) e grupos com o papel,
+  de 30 em 30 por "Carregar mais", com filtro por estado e busca pela pessoa (nome, apelido,
+  e-mail ou celular; nunca por grupo, e fora da URL). A ficha mostra o contato completo e
+  todos os grupos e grava a consulta na auditoria. Suspender: a pessoa entra e vê, mas toda
+  ação de escrita é recusada no servidor e na API, menos Fale conosco, denúncia, avisos, sair
+  e excluir a conta, com uma faixa fixa em todas as telas. Bloquear: a pessoa só vê
+  `/conta-bloqueada` (explicação, Fale conosco e Sair); `/conta-suspensa` redireciona para lá.
+  Os dois se desfazem pela ficha (Reativar e Desbloquear), com motivo opcional. Banir pede
+  BANIR digitado, não se desfaz pela interface e guarda sem prazo o HMAC do e-mail, dos
+  provedores e do celular: o login e o cadastro novo com o mesmo e-mail são recusados, e o
+  celular banido não entra pelo convite nem é cadastrado. A pessoa sempre recebe aviso ao ser
+  suspensa, bloqueada, reativada ou desbloqueada (avisos novos `conta_bloqueada`,
+  `conta_desbloqueada` e `conta_reativada`). Política de privacidade e Termos atualizados.
+  **Migração** `20261218000130_conta_suspensa_sem_escrita.sql` (expandir).
+
 - Sorteio das crianças mais à mão (spec 0002, RN-61b). Na confirmação do sorteio dos adultos
   (no Início do grupo e em "Organizar"), quem organiza o Amigos Kids vê a caixa "Sortear as
   crianças do Amigos Kids junto", marcada quando há pelo menos 3 crianças e o sorteio delas

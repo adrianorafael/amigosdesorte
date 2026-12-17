@@ -1,5 +1,6 @@
 'use server';
 /** Lembrete da organizadora e leitura dos avisos. */
+import { recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { revalidatePath } from 'next/cache';
 import { exigirOrganizador, exigirSessao } from '@/lib/acesso';
 import { sql } from '@/lib/db';
@@ -17,6 +18,8 @@ export async function mandarLembrete(_: Resultado | null, dados: FormData): Prom
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const g = await lerGrupo(grupoId);
   if (!g || g.status === 'encerrado') return { erro: 'Este grupo já foi encerrado.' };
   if (!(await consumir(`lembrete:${grupoId}`, 1, DIA))) {

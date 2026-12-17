@@ -28,7 +28,7 @@ import { revalidarKids, sortearAsCriancas } from '@/lib/sortear-criancas';
 import { quemACriancaTirou } from '@/lib/dados/kids-segredo';
 import { listaDaCriancaSorteada } from '@/lib/dados/kids-desejos';
 import type { Desejo } from '@/lib/dados/membros';
-import { recusaDeEscrita } from '@/lib/dados/medidas';
+import { recusaDeEscrita, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { esquemaCrianca } from '@/lib/esquemas/kids';
 import { formatarIdade } from '@/lib/servicos/kids';
 import { consumir, DIA, HORA } from '@/lib/limite';
@@ -53,6 +53,8 @@ export async function ligarAmigosKids(_: Resultado | null, dados: FormData): Pro
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await ligarKids(grupoId, sessao.usuarioId);
   if (r === 'encerrado') return { erro: 'Este grupo já foi encerrado. Não dá para ligar o Amigos Kids.' };
   revalidarKids(grupoId);
@@ -65,6 +67,8 @@ export async function desligarAmigosKids(_: Resultado | null, dados: FormData): 
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (texto(dados, 'confirmacao').trim().toLowerCase() !== 'desligar') return { erro: 'Digite desligar para confirmar.' };
   const r = await desligarKids(grupoId, sessao.usuarioId);
   if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Desfaça o sorteio antes de desligar.' };
@@ -78,6 +82,8 @@ export async function cadastrarCrianca(_: Resultado | null, dados: FormData): Pr
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirKidsAtivo(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerCrianca(dados);
   const campos = v.success ? {} : errosPorCampo(v.error.issues);
   if (dados.get('aceite') !== 'sim') campos.aceite = 'Marque a caixa para confirmar que você é responsável pela criança.';
@@ -101,6 +107,8 @@ export async function editarCrianca(_: Resultado | null, dados: FormData): Promi
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const v = lerCrianca(dados);
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   const r = await editar(grupoId, criancaId, sessao.usuarioId, v.data);
@@ -117,6 +125,8 @@ export async function escolherAvatarDaCrianca(_: Resultado | null, dados: FormDa
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const valor = texto(dados, 'avatar');
   if (valor !== '' && !ehAvatar(valor)) return { erro: 'Escolha um dos desenhos da lista ou a inicial.' };
   if (!(await consumir(`avatar:${sessao.usuarioId}`, 60, HORA))) return { erro: ERRO_LIMITE };
@@ -138,6 +148,8 @@ export async function tirarCrianca(_: Resultado | null, dados: FormData): Promis
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
   const { sessao, membro, roda } = await exigirKidsAtivo(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const papel = papelNoKids(sessao, membro, roda);
   const r = await tirar(grupoId, criancaId, sessao.usuarioId, papel.organizoOGrupo || papel.organizoOKids);
   if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Fale com quem organiza o Amigos Kids para tirar a criança.' };
@@ -153,6 +165,8 @@ export async function salvarParKids(_: Resultado | null, dados: FormData): Promi
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   await exigirOrganizadorKids(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const a = uuidDe(dados, 'criancaA');
   const b = uuidDe(dados, 'criancaB');
   if (!a || !b) return { erro: 'Escolha as duas crianças.' };
@@ -171,6 +185,8 @@ export async function apagarParKids(_: Resultado | null, dados: FormData): Promi
   const id = Number(texto(dados, 'id'));
   if (!grupoId || !Number.isInteger(id) || id <= 0) return { erro: ERRO_INESPERADO };
   await exigirOrganizadorKids(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if ((await apagarPar(grupoId, id)) === 'sorteado') return { erro: TRAVADO };
   revalidarKids(grupoId);
   return { ok: true };
@@ -182,6 +198,8 @@ export async function mudarIrmaosKids(_: Resultado | null, dados: FormData): Pro
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizador(grupoId);
   await exigirKidsAtivo(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   const r = await mudarIrmaos(grupoId, sessao.usuarioId, texto(dados, 'ligar') === 'sim');
   if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Desfaça o sorteio para mudar esta regra.' };
   revalidarKids(grupoId);
@@ -212,6 +230,8 @@ export async function desfazerSorteioKids(_: unknown, dados: FormData): Promise<
   const grupoId = uuidDe(dados, 'grupoId');
   if (!grupoId) return { erro: ERRO_INESPERADO };
   const { sessao } = await exigirOrganizadorKids(grupoId);
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (!(await consumir(`kids-desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };
   if (!(await desfazerNoBanco(grupoId, sessao.usuarioId))) return { erro: 'Não há sorteio das crianças para desfazer.' };
   revalidarKids(grupoId);

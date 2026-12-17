@@ -35,7 +35,7 @@ das políticas ficam no schema `privado`, que a API não expõe.
 | `denuncias` | Denúncias: tipo (`grupo`, `capa`, `recado`, `apelido`, `desejo`, `mensagem_anonima`, `mensagem_privada`), cópia do texto, `alvo_id`, `denunciado_id` (nunca em mensagem anônima nem em desejo) e `denunciante_id` (nunca em desejo) | Ninguém (spec 0003, RN-226) | Via 2 |
 | `auditoria` | Ações sensíveis; as da administração (`admin.*`) com `motivo`, `alvo_tipo` e `detalhes` de lista fechada | Ninguém | Via 2 |
 | `sancoes` | Medidas da administração: restrição, suspensão, banimento, saída forçada (e, nas próximas fatias, medidas em grupo), com categoria, motivo interno, prazo, quem aplicou e quem desfez | Ninguém | Via 2, depois de `exigirAdmin()`; gatilho recusa medida em pessoa ligada a denúncia de mensagem anônima |
-| `identidades_banidas` | Só o HMAC-SHA-256 do e-mail e de cada provedor de quem foi banido, por 24 meses | Ninguém | Via 2 |
+| `identidades_banidas` | Só o HMAC-SHA-256 do e-mail, de cada provedor e do celular de quem foi banido; sem prazo desde a seção 15 da spec 0003 (`expira_em = 'infinity'`), 24 meses nos anteriores | Ninguém | Via 2 |
 | `atendimentos` | Fale conosco: assunto, pedido da LGPD, texto, prazo, resposta; e-mail de contato só de quem escreveu sem login | A própria pessoa, sem `email_contato` e `respondido_por` | Via 2 |
 | `inscricoes_push` | Avisos no navegador: uma linha por aparelho (endereço do serviço de push, chaves públicas `p256dh` e `auth`, resumo curto do navegador, `criado_em`, `ultimo_uso_em`). No máximo 10 por pessoa; sai com a conta (cascata em `perfis`) e quando o serviço de push responde 404 ou 410 | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/inscricoes-push.ts`) |
 | `celulares` | Entrar pelo celular (spec 0004): o celular de cada conta, com 11 dígitos (`DD9XXXXXXXX`, DDD da lista da Anatel conferido por `privado.ddd_valido`), um por conta e um dono por número. Na conta de convidado, também o hash bcrypt do PIN (`extensions.crypt`, custo 10), os erros seguidos e o bloqueio de 15 minutos. Sai com a conta (cascata) | Ninguém (RLS ligada, sem política, sem grant para anon e authenticated) | Via 2 (`lib/dados/celulares.ts`) |
@@ -46,7 +46,10 @@ das políticas ficam no schema `privado`, que a API não expõe.
 As funções `privado.eh_membro`, `eh_organizador` e `compartilha_grupo` devolvem falso para
 quem tem suspensão ou banimento valendo (`privado.conta_liberada`, spec 0003, RN-208). A
 função `privado.ampliar_check` soma valores a um `check (coluna in (...))` a partir do que
-está no banco; só as migrações a usam.
+está no banco; só as migrações a usam. A função `privado.conta_pode_escrever` devolve falso
+para quem tem suspensão (`restricao`), bloqueio (`suspensao`) ou banimento valendo e entra
+nas políticas restritivas de escrita (spec 0003, seção 15). Na interface, `restricao` se
+chama "suspensa" e `suspensao` se chama "bloqueada".
 
 `privado.juntar_contas(origem, destino)` (spec 0004, RN-245) passa tudo da conta de
 convidado para a conta com Google numa transação: participações (a linha nova entra antes,
@@ -104,6 +107,7 @@ código: colunas novas entram com padrão, nada é renomeado ou apagado no mesmo
 | `20261218000050_perfil_e_avatar` | Perfil e avatar (spec 0005, expandir): `perfis.avatar` e `kids_criancas.avatar` (nulos, com `check` da lista de 24 chaves), grant de `select (avatar)` nas duas e de `update (avatar)` em `perfis` para authenticated, e `privado.perfis_convidado_trava` com o gatilho `perfis_convidado_trava`. O código anterior não lê a coluna nova e segue funcionando. Rollback no cabeçalho do arquivo |
 | `20261218000120_kids_dividir_o_cuidado` | Amigos Kids, fatia 2 (expandir): avisos `kids_convite_responsavel`, `kids_convite_aceito` e `kids_convite_recusado` (o `check` é ampliado a partir do que está no banco) e `kids_responsaveis.consentimento_versao` (nula, fora do grant). Rollback no cabeçalho do arquivo |
 | `20261218000121_cria_kids_desejos` | Amigos Kids, fatia 4 (expandir): `kids_desejos` com RLS e só grant de leitura, `privado.kids_desejos_antes` e `kids_desejos_contar`, `privado.cuido_de` e `privado.kids_tirei_no_grupo` (SQL dinâmico com parâmetro, só se `kids_atribuicoes` e `kids_sorteios` existirem; sem a fatia 3, devolve falso). Rollback no cabeçalho do arquivo |
+| `20261218000130_conta_suspensa_sem_escrita` | Administração, seção 15 (expandir): `privado.conta_pode_escrever(uuid)` e políticas restritivas que recusam a escrita pela API de quem está suspenso, bloqueado ou banido (perfis, desejos, apagar recado e comentário); avisos `conta_bloqueada`, `conta_desbloqueada` e `conta_reativada` |
 | `20261218000055_mais_avatares` | Mais 8 avatares (spec 0005, seção 4, expandir): os checks de `perfis.avatar` e `kids_criancas.avatar` ganham `batom`, `bolsa`, `salto`, `laco`, `coroa`, `flor`, `esmalte` e `espelho`. Rollback no cabeçalho do arquivo |
 
 Local: `npx supabase db reset`. Produção: o dono roda, depois do backup,

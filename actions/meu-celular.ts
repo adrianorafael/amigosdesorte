@@ -3,6 +3,7 @@
  * O celular da conta completa (spec 0004, RF-242 a RF-245). A conta vem da sessão; o
  * número e o PIN, do formulário, conferidos aqui a cada vez.
  */
+import { celularBanido, recusaDeEscritaDaSessao } from '@/lib/dados/medidas';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { exigirSessao, ehContaDeConvidado, RECUSA_CONVIDADO } from '@/lib/acesso';
@@ -45,6 +46,13 @@ export async function informarMeuCelular(_: Resultado<string> | null, dados: For
   if (!v.ok) return { erro: v.erro, campos: { celular: v.erro } };
   if (!(await cabeNoLimite(sessao.usuarioId))) return { erro: ERRO_LIMITE };
   const atual = await lerCelularDaConta(sessao.usuarioId);
+  // Conta suspensa não troca o número; quem ainda não tem celular cadastra, senão não entra (RN-243).
+  if (atual !== null) {
+    const recusaDaConta = await recusaDeEscritaDaSessao();
+    if (recusaDaConta) return { erro: recusaDaConta };
+  }
+  // Spec 0003, seção 15: número banido recebe a mesma resposta de número de outra conta.
+  if (await celularBanido(v.numero)) return { erro: DE_OUTRA_CONTA, campos: { celular: DE_OUTRA_CONTA } };
   const dono = await donoDoNumero(sessao.usuarioId, v.numero);
   if (dono === 'meu') return seguir(atual !== null && atual !== v.numero);
   if (dono === 'outra-conta') return { erro: DE_OUTRA_CONTA, campos: { celular: DE_OUTRA_CONTA } };
@@ -61,6 +69,8 @@ export async function informarMeuCelular(_: Resultado<string> | null, dados: For
  */
 export async function juntarComContaDoCelular(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const sessao = await exigirSessao({ celular: false });
+  const recusaDaConta = await recusaDeEscritaDaSessao();
+  if (recusaDaConta) return { erro: recusaDaConta };
   if (await ehContaDeConvidado(sessao)) return { erro: RECUSA_CONVIDADO };
   const v = validarCelular(texto(dados, 'celular'));
   const pin = texto(dados, 'pin');

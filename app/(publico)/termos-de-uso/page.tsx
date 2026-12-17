@@ -28,7 +28,7 @@ export default function Termos() {
       <h2>Denúncias</h2>
       <p>Qualquer pessoa pode denunciar um grupo pela página do convite. Dentro do site, a bandeira ao lado de posts e comentários do mural, desejos, apelidos, capas e mensagens serve para denunciar. Também dá para escrever pelo <Link href={rota.faleConosco()}>Fale conosco</Link>. Grupos e capas que desrespeitarem estes termos podem ser removidos.</p>
       <h2>Medidas da administração</h2>
-      <p>Quem desrespeitar estes termos pode ter o envio pausado (restrição), a conta suspensa por um tempo ou a conta banida. Com o banimento, a pessoa sai dos grupos e não pode voltar com outra conta. Toda medida tem um motivo registrado e você vê o prazo e a categoria. Se achar que foi um engano, peça a revisão pelo Fale conosco e a equipe olha de novo.</p>
+      <p>Quem desrespeitar estes termos pode ter a conta suspensa (entra e vê os grupos e os avisos, mas não muda nada), bloqueada (não acessa o site) ou banida. Você sempre recebe um aviso quando a conta é suspensa, bloqueada, reativada ou desbloqueada. Com o banimento, a pessoa sai dos grupos e não pode voltar com outra conta, nem com o mesmo e-mail nem com o mesmo celular. Toda medida tem um motivo registrado. Se achar que foi um engano, escreva pelo Fale conosco e a equipe olha de novo.</p>
       <h2>Responsabilidade</h2>
       <p>O site organiza o sorteio e as mensagens. A compra e a entrega dos presentes são combinadas entre as pessoas do grupo. O serviço pode ficar fora do ar por algum tempo, e fazemos o possível para que isso não aconteça em dezembro.</p>
       <h2>Seus dados</h2>

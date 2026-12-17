@@ -7,7 +7,7 @@ import { createServerClient } from '@supabase/ssr';
 import { OPCOES_COOKIE_SESSAO } from '@/lib/supabase/cookies';
 import { normalizarCodigo } from '@/lib/servicos/codigo-convite';
 
-const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/mensagens', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo', '/conta-suspensa'];
+const AREA_LOGADA = ['/grupos', '/criar-grupo', '/avisos', '/mensagens', '/minha-conta', '/administracao', '/concluir-cadastro', '/entrar-no-grupo', '/conta-suspensa', '/conta-bloqueada'];
 // /convite/ fica de fora: o código é em maiúsculas e é normalizado na página.
 const SEM_CANONICALIZACAO = ['/api/', '/convite/', '/autenticacao/'];
 

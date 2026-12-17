@@ -1498,3 +1498,14 @@ button.total-curtidas:hover { text-decoration: underline; text-underline-offset:
 .dialogo-excluir-conta { max-height: calc(100dvh - 32px); overflow: auto; }
 .dialogo-excluir-conta p + p { margin-top: 8px; }
 .menu-conta .item-sair { gap: 10px; }
+
+/* Administração, lista de usuários (spec 0003, seção 15). */
+.filtro-usuarios { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+.filtro-usuarios .field { flex: 1 1 220px; margin: 0; }
+.lista-usuarios > li { display: block; }
+.selo-estado { display: inline-flex; margin-left: 6px; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.selo-estado.selo-ativa { background: oklch(93% 0.05 150); color: oklch(35% 0.1 150); }
+.selo-estado.selo-suspensa { background: oklch(95% 0.05 85); color: var(--gold-ink); }
+.selo-estado.selo-bloqueada { background: oklch(95% 0.03 27); color: oklch(35% 0.12 27); }
+.selo-estado.selo-banida { background: oklch(30% 0.02 27); color: var(--paper); }
+.faixa-restricao { position: sticky; top: 8px; z-index: 5; }

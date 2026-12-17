@@ -89,6 +89,14 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/meu-celular` | "Qual é o seu celular?" para a conta completa sem número, "Este número ainda é seu?" e a troca de número | Quem está logado com conta completa |
 | `/minha-conta/nao-deu-certo` | O Google não ligou na conta de convidado, e a conta continua como estava | Quem está logado |
 
+### Administração de usuários (spec 0003, seção 15)
+
+| Rota | O que mostra | Quem abre |
+| --- | --- | --- |
+| `/administracao/usuarios` | Todas as contas: contato, último login, estado e grupos, com busca pela pessoa e filtro por estado | Administrador (os outros recebem 404) |
+| `/administracao/usuarios/{id}` | Ficha da conta e as ações Suspender, Reativar, Bloquear, Desbloquear, Encerrar as sessões e Banir | Administrador |
+| `/conta-bloqueada` | Aviso de conta bloqueada (ou encerrada), com o Fale conosco e Sair; `/conta-suspensa` redireciona para cá | Quem está com a conta bloqueada |
+
 Todas as rotas ficam em [`lib/rotas.ts`](lib/rotas.ts).
 
 ## Stack

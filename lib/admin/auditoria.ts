@@ -8,7 +8,7 @@ import { sql } from '@/lib/db';
 import { detalhesValidos } from '@/lib/servicos/administracao';
 
 export type AcaoAdmin =
-  | 'admin.usuario.consultar' | 'admin.usuario.restringir' | 'admin.usuario.suspender' | 'admin.usuario.banir'
+  | 'admin.usuario.consultar' | 'admin.usuario.listar' | 'admin.usuario.restringir' | 'admin.usuario.suspender' | 'admin.usuario.banir'
   | 'admin.usuario.encerrar_sessoes' | 'admin.usuario.desfazer_medida'
   | 'admin.equipe.dar_papel' | 'admin.equipe.tirar_papel'
   | 'admin.atendimento.responder' | 'admin.atendimento.arquivar' | 'admin.atendimento.ver_email'
