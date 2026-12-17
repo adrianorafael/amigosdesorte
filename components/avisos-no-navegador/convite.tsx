@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from '@/components/link';
-import { IconeSino } from '@/components/icones';
 import { rota } from '@/lib/rotas';
 import { COOKIE_MOMENTO_DO_CONVITE } from '@/lib/textos-do-push';
 import { conviteDispensado, dispensarConvite, EVENTO_MOMENTO_DO_CONVITE, lerEstado, ligar } from './aparelho';
@@ -73,7 +72,6 @@ export function ConviteAvisosNoNavegador({ chave }: { chave: string | null }) {
     <>
     <div className="convite-avisos-fundo" aria-hidden="true" />
     <section className="convite-avisos" aria-labelledby="convite-avisos-titulo" data-fase={fase}>
-      <span className="convite-avisos-icone"><IconeSino /></span>
       <div className="convite-avisos-texto" aria-live="polite">
         <h2 className="convite-avisos-titulo" id="convite-avisos-titulo">
           {fase === 'ligado' ? 'Avisos ligados' : 'Avisos no navegador'}

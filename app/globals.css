@@ -1089,9 +1089,8 @@ main.pagina > .faixa-restricao { width: 100%; }
 /* ---- Avisos no navegador ---- */
 /* Convite: cartão no topo, logo abaixo do cabeçalho, sem cobrir o menu, o sino e a conta.
    Volta a cada abertura do site até a pessoa responder. */
-.convite-avisos { position: fixed; z-index: 35; left: 12px; right: 12px; top: calc(72px + env(safe-area-inset-top)); display: flex; gap: 14px; align-items: flex-start; max-width: 440px; margin: 0 auto; padding: 16px 16px 16px 14px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .22); animation: convite-avisos-entra .28s cubic-bezier(.2,.8,.2,1) both; }
+.convite-avisos { position: fixed; z-index: 35; left: 12px; right: 12px; top: calc(72px + env(safe-area-inset-top)); display: flex; gap: 14px; align-items: flex-start; max-width: 440px; margin: 0 auto; padding: 16px 18px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .22); animation: convite-avisos-entra .28s cubic-bezier(.2,.8,.2,1) both; }
 @media (max-width: 899px) { .convite-avisos-acoes .btn { flex: 1 1 140px; } }
-.convite-avisos-icone { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--mint); color: var(--red); }
 .convite-avisos-texto { flex: 1; min-width: 0; }
 .convite-avisos-titulo { margin: 2px 0 4px; font-size: 17px; font-weight: 700; color: var(--ink); }
 .convite-avisos p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
