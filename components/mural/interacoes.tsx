@@ -175,7 +175,7 @@ export function ComentariosDoPost({ contexto, postId, autor, apelidos, ultimos, 
                   <p className="comentario-texto">
                     {noGrupo
                       ? <Link className="post-autor" href={rota.perfilNoGrupo(contexto.grupoId, c.autor!.id)}>{nome}</Link>
-                      : <span className="post-autor">{nome}</span>}{' '}
+                      : <span className="post-autor">{nome}</span>}{' comentou: '}
                     <TextoDoMural texto={c.texto} pessoas={apelidos} grupoId={contexto.grupoId} />
                   </p>
                   <time dateTime={new Date(c.criadoEm).toISOString()} suppressHydrationWarning>{haQuantoTempo(new Date(c.criadoEm))}</time>

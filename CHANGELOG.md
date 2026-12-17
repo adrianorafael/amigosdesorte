@@ -294,6 +294,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Mural: cada comentário aparece como "Adriano comentou: texto do comentário", com o apelido em
+  negrito (ainda levando ao perfil), seguido de "comentou:" e do texto. Data e botões seguem iguais.
 - O site para de falar em "porta" e "portinha": "Ver quem eu tirei", "O sorteio saiu", "Falta
   ver quem tirou", "Revelar quem você tirou" e "Página não encontrada", também nos avisos, nas
   conversas e nas dicas dos formulários. O endereço `/grupos/{id}/minha-porta` vira

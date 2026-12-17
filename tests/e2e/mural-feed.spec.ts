@@ -276,6 +276,7 @@ test('CT-245: comentar aparece embaixo, avisa quem postou, e "Ver os N comentár
   const lista = post.getByRole('list', { name: 'Comentários do post de Bruno' });
   await expect(lista.locator('.comentario')).toHaveCount(1);
   await expect(lista.locator('.comentario-texto strong')).toHaveText('levo');
+  await expect(lista.locator('.comentario-texto')).toHaveText('Carla comentou: Eu levo o refri');
   await expect(post.getByLabel('Comentar o post de Bruno')).toHaveValue('');
   expect(await avisos('bruno', 'mural_comentario')).toBe(1);
   expect(await avisos('carla', 'mural_comentario')).toBe(0);
