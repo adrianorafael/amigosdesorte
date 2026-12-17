@@ -15,7 +15,8 @@ export function pedirJanelaDoChat(intencao: Intencao | null = null): boolean {
 
 /**
  * A intenção que um endereço antigo do chat deixou no cookie de um minuto (lib/abrir-chat.ts).
- * Só a página para onde o endereço redirecionou toma o cookie: lê e apaga na mesma hora,
+ * Só a página para onde o endereço redirecionou (no mesmo caminho e carregada por
+ * redirecionamento) toma o cookie: lê e apaga na mesma hora,
  * para não abrir de novo na próxima página.
  */
 export function tomarIntencaoDoCookie(): Intencao | null {
@@ -28,6 +29,10 @@ export function tomarIntencaoDoCookie(): Intencao | null {
     valor = {};
   }
   if (typeof valor.em === 'string' && valor.em !== window.location.pathname) return null;
+  // A página nova chegou por redirecionamento; a antiga, que ainda pode estar montando a janela
+  // no mesmo endereço enquanto o navegador segue o redirecionamento, não.
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (nav && nav.redirectCount === 0) return null;
   document.cookie = `${COOKIE_ABRIR_CHAT}=; Max-Age=0; Path=/; SameSite=Lax`;
   return intencaoValida(valor.intencao);
 }
