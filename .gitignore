@@ -72,3 +72,4 @@ Thumbs.db
 
 # Testes de RLS
 !tests/rls/*.sql
+.claude/worktrees/
