@@ -543,6 +543,69 @@ Rodam em `npm run test:rls` (`tests/rls/kids-desejos.test.ts`) e em
 Rodam em `npm run test:rls` (`tests/rls/kids.test.ts`) e em
 `tests/e2e/amigos-kids.spec.ts`. **Confira:** todos passam.
 
+## Amigos Kids, fatia 3: sorteio e quem tirou (spec 0002)
+
+Aplique antes a migração `20261218000100_cria_kids_exclusoes_sorteios_e_atribuicoes`. Use um
+grupo aberto com Ana (organizadora), Bruno, Carla e Eva, e o Amigos Kids ligado. Ana cadastra
+`Alice` (5 anos) e `Theo` (8 meses); Bruno cadastra `Pedro` (7 anos). Os números são os da
+spec 0002. Em nenhuma tela deve aparecer a palavra "porta".
+
+### 0002 CT-084 · Quem não se tira e sorteio impossível
+1. Como Carla, no Amigos Kids, toque em "Quem não se tira". **Confira:** "Alice e Theo" com
+   "da mesma casa", a frase "Irmãos não se tiram" e nenhum botão de marcar par.
+2. Como Carla, abra `/grupos/<id>/amigos-kids/organizacao`. **Confira:** 404.
+3. Como Ana, em "Organizar o Amigos Kids", toque em "Sortear as crianças agora" e confirme.
+   **Confira:** "Com irmãos e pares que não se tiram, Alice só teria uma criança para tirar"
+   (ou Theo, ou Pedro); o sorteio continua "ainda não feito".
+4. Como Ana, em "Quem não se tira", marque `Pedro` e `Alice` e depois tire o par pela lixeira.
+   **Confira:** "Par marcado." e o par some da lista.
+5. Como Carla, cadastre `Lia` (4 anos); como Eva, `Caio` (9 anos). Como Ana, sorteie de novo
+   com 5 crianças. **Confira:** "Sorteio feito. Avise as famílias." e o botão "Avisar as
+   famílias no WhatsApp", com o texto sem nome de criança.
+6. Com o sorteio feito, **confira:** "Cadastrar uma criança" some, "Quem não se tira" fica
+   travado e, em "Organizar", "Desligar o Amigos Kids" dá lugar a "Desfaça o sorteio antes de
+   desligar.".
+
+### 0002 CT-084b · Irmãos podem se tirar
+1. Num grupo só com Alice, Theo e Pedro, como Ana, em "Organizar o Amigos Kids", toque em
+   "Deixar irmãos se tirarem". **Confira:** "Quem não se tira" diz "Irmãos podem se tirar. Os
+   responsáveis vão saber quem tirou cada irmão." e o sorteio com 3 crianças sai.
+2. Depois do sorteio, **confira:** a chave aparece travada até desfazer.
+
+### 0002 CT-085 · Quem a criança tirou
+1. Como Bruno, abra o aviso "O sorteio do Amigos Kids de <grupo> saiu." e, no Amigos Kids,
+   toque em "Ver quem Pedro tirou". **Confira:** o nome não aparece antes do toque (veja o
+   código-fonte da página: o nome sorteado não está lá).
+2. Toque no presente. **Confira:** "Pedro tirou <nome>, <idade>", os responsáveis da criança
+   tirada e "Só os responsáveis por Pedro veem quem Pedro tirou. Nem quem organiza vê.".
+   "Esconder de novo" fecha. Logo abaixo, "A lista de <nome>" com os desejos da criança
+   tirada, ou "<nome> ainda não tem lista de desejos. Vale perguntar aos responsáveis.".
+3. Com o movimento reduzido ligado no aparelho, repita. **Confira:** abre sem animação de giro.
+4. Como Carla e como Ana, abra o endereço de Pedro em `/quem-tirou`. **Confira:** 404.
+
+### 0002 CT-SEC-134 · Quem organiza não vê par alheio
+1. Como Ana, percorra Organizar, Organizar o Amigos Kids, Quem não se tira e o Amigos Kids.
+   **Confira:** nenhuma frase "<criança> tirou <criança>", a não ser a de Alice e a de Theo,
+   na página de cada uma e só depois do toque.
+
+### 0002 CT-087 · Sortear de novo e saída do responsável
+1. Como Ana, toque em "Sortear as crianças de novo" e confirme. **Confira:** Bruno recebe
+   "foi feito de novo (sorteio 2)".
+2. Como Eva, tente sair do grupo. **Confira:** "O sorteio das crianças já foi feito. Fale com
+   quem organiza para sair.".
+3. Como Ana, em Turma, remova Eva. **Confira:** a confirmação diz "Isso também tira Caio do
+   Amigos Kids e desfaz o sorteio das crianças."; depois, Caio some, o sorteio das crianças
+   volta a "ainda não feito" e Bruno recebe "O sorteio número 2 do Amigos Kids de <grupo> foi
+   desfeito.". O sorteio dos adultos não muda.
+4. Como Ana, em "Organizar o Amigos Kids", com o sorteio feito, tire Lia pela lixeira.
+   **Confira:** "Tirar Lia desfaz o sorteio das crianças." e Carla recebe "Quem organiza
+   <grupo> tirou uma criança sua do Amigos Kids.".
+
+### 0002 CT-SEC-133 · Par no banco
+Rodam em `npm run test:rls` (`tests/rls/kids-sorteio.test.ts`), em
+`tests/unit/kids-sorteio.test.ts` e no segundo caso de `tests/e2e/amigos-kids.spec.ts`.
+**Confira:** todos passam.
+
 ## Administração e Fale conosco (spec 0003, fatias 1 e 1b)
 
 Localmente, `admin@example.com` é o dono (o seed marca `dono`). Para a Equipe, use também

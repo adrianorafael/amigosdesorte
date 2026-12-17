@@ -22,8 +22,8 @@ grupo; quem escreve vem sempre da sessão.
 | `criarGrupo` | `grupo.ts` | Logada (com `origem`: organizadora do grupo encerrado) | 5/dia; 10 organizando |
 | `editarGrupo` | `grupo.ts` | Organizadora | Capa: 10/hora |
 | `gerarCodigoNovo` | `grupo.ts` | Organizadora | 5/dia por grupo |
-| `sairDoGrupo` | `membros.ts` | Participante, antes do sorteio | |
-| `removerParticipante`, `liberarParticipante` | `membros.ts` | Organizadora | |
+| `sairDoGrupo` | `membros.ts` | Participante, antes do sorteio. Com o sorteio das crianças feito, recusa quem é a única responsável por alguma criança | |
+| `removerParticipante`, `liberarParticipante` | `membros.ts` | Organizadora. Remover a única responsável por uma criança, com o sorteio das crianças feito, desfaz esse sorteio e avisa os outros responsáveis | |
 | `transferirOrganizacao` | `membros.ts` | Organizadora | |
 | `encerrarGrupo` | `membros.ts` | Organizadora, depois do sorteio | |
 | `excluirGrupo` | `membros.ts` | Organizadora, digitando o nome | |
@@ -53,7 +53,11 @@ grupo; quem escreve vem sempre da sessão.
 | `responderConviteKids` | `kids-cuidado.ts` | A pessoa convidada (o convite é procurado pela sessão). Aceitar exige a caixa do aceite e o Amigos Kids aberto; recusar vale sempre | |
 | `deixarDeCuidar` | `kids-cuidado.ts` | Responsável aceito, com o Amigos Kids aberto. O último responsável leva a criança junto (gatilho da fatia 1) | |
 | `salvarDesejoKids`, `apagarDesejoKids`, `reordenarDesejosKids` | `kids-desejos.ts` | Responsável aceito pela criança (`exigirResponsavel`), grupo não encerrado. Gravação pela via 2 com a criança travada; até 20 itens | Salvar: 120/hora por pessoa |
-| `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
+| `tirarCrianca` | `kids.ts` | Responsável aceito ou quem organiza o grupo ou o Amigos Kids (moderação). Com o sorteio das crianças feito, só quem organiza, e o sorteio é desfeito na mesma transação, com aviso. Com o grupo encerrado, só o responsável ("Apagar os dados") | |
+| `salvarParKids`, `apagarParKids` | `kids.ts` | Quem organiza o Amigos Kids, antes do sorteio das crianças | 50 pares |
+| `mudarIrmaosKids` | `kids.ts` | Quem organiza o grupo, antes do sorteio das crianças | |
+| `fazerSorteioKids`, `sortearDeNovoKids`, `desfazerSorteioKids` | `kids.ts` | Quem organiza o Amigos Kids (`kids_rodas.organizador_id` ou, sem ele, quem organiza o grupo). Pelo menos 3 crianças; a resposta traz só o número do sorteio | Sortear: 5 a cada 24 h por grupo, à parte do sorteio dos adultos; desfazer: 10 a cada 24 h |
+| `revelarQuemACriancaTirou` | `kids.ts` | Responsável aceito pela criança da página. Devolve nome, idade, avatar e responsáveis da criança tirada e a lista de desejos dela (`listaDaCriancaSorteada`, pela via 1: a RLS decide), e marca `revelado_em` | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |
 | `salvarEscolhaDeAviso` | `preferencias-avisos.ts` | Logada, só a própria escolha. Categoria da lista fechada e canal `no_site` ou `no_navegador`; a outra caixa da linha não muda | 300/hora por pessoa |

@@ -13,6 +13,7 @@ export type TipoAviso =
   | 'mensagem_privada'
   | 'conta_restrita' | 'alerta_administracao' | 'atendimento_respondido'
   | 'kids_ligado' | 'kids_desligado'
+  | 'kids_sorteio_feito' | 'kids_sorteio_refeito' | 'kids_sorteio_desfeito' | 'kids_crianca_removida'
   | 'todos_entraram'
   | 'mural_post' | 'mural_mencao' | 'mural_comentario' | 'mural_curtida' | 'mural_fixado'
   | 'kids_convite_responsavel' | 'kids_convite_aceito' | 'kids_convite_recusado';

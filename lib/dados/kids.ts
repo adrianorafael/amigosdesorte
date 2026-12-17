@@ -8,8 +8,12 @@ import 'server-only';
 import { sql } from '@/lib/db';
 import { criarAvisos } from '@/lib/dados/avisos';
 import type { StatusGrupo } from '@/lib/dados/grupos';
+import { cancelarSorteioKidsAtivo } from '@/lib/dados/kids-sorteio';
+import { quemAsMinhasCriancasTiraram } from '@/lib/dados/kids-segredo';
 import {
   MAX_CRIANCAS_POR_GRUPO,
+  MAX_PARES_KIDS,
+  paresDeIrmaos,
   MAX_CRIANCAS_POR_RESPONSAVEL,
   VERSAO_ACEITE_KIDS,
   type UnidadeIdade,
@@ -223,19 +227,20 @@ export async function editarCrianca(grupoId: string, criancaId: string, usuarioI
 
 /**
  * RN-53 e RN-48: tira a criança do Amigos Kids. Com o Amigos Kids aberto, qualquer
- * responsável aceito ou quem organiza o grupo (moderação). Com o grupo encerrado, o
- * responsável apaga os dados a qualquer momento. Com o sorteio das crianças feito e o grupo
- * aberto, recusa (fatia 3: quem organiza tira e desfaz o sorteio).
+ * responsável aceito ou quem organiza o grupo (moderação). Com o sorteio das crianças feito
+ * e o grupo aberto, só quem organiza o Amigos Kids ou o grupo, e isso desfaz o sorteio na
+ * mesma transação, com aviso aos responsáveis. Com o grupo encerrado, o responsável apaga
+ * os dados a qualquer momento, sem desfazer nada.
  */
 export async function tirarCrianca(
   grupoId: string,
   criancaId: string,
   usuarioId: string,
-  organizoOGrupo: boolean,
+  organizo: boolean,
 ): Promise<'ok' | 'sorteado' | 'nao_encontrada'> {
   return sql.begin(async (tx) => {
-    const [roda] = await tx<{ status: StatusKids; grupo_status: StatusGrupo }[]>`
-      select k.status, g.status as grupo_status
+    const [roda] = await tx<{ status: StatusKids; grupo_status: StatusGrupo; nome: string }[]>`
+      select k.status, g.status as grupo_status, g.nome
         from public.kids_rodas k join public.grupos g on g.id = k.grupo_id
        where k.grupo_id = ${grupoId} for update of k
     `;
@@ -247,10 +252,107 @@ export async function tirarCrianca(
     `;
     if (!c) return 'nao_encontrada' as const;
     const encerrado = roda.grupo_status === 'encerrado';
-    if (encerrado ? !c.cuido : !(c.cuido || organizoOGrupo)) return 'nao_encontrada' as const;
-    if (!encerrado && roda.status === 'sorteado') return 'sorteado' as const;
+    if (encerrado ? !c.cuido : !(c.cuido || organizo)) return 'nao_encontrada' as const;
+    const outros = await tx<{ usuario_id: string }[]>`
+      select usuario_id from public.kids_responsaveis
+       where crianca_id = ${criancaId} and aceito_em is not null and usuario_id <> ${usuarioId}
+    `;
+    if (!encerrado && roda.status === 'sorteado') {
+      if (!organizo) return 'sorteado' as const;
+      await cancelarSorteioKidsAtivo(tx, grupoId, 'crianca_saiu', true, outros.map((o) => o.usuario_id));
+    }
     await tx`delete from public.kids_criancas where id = ${criancaId} and grupo_id = ${grupoId}`;
+    // Quem organiza tirou a criança de outra família: os responsáveis dela são avisados, sem o nome.
+    if (!encerrado && !c.cuido) {
+      await criarAvisos(tx, outros.map((o) => ({ usuarioId: o.usuario_id, grupoId, tipo: 'kids_crianca_removida' as const, dados: { grupo: roda.nome } })));
+    }
     await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, ${encerrado ? 'kids.apagar_dados' : 'kids.tirar'}, ${criancaId})`;
+    return 'ok' as const;
+  });
+}
+
+export type ParQueNaoSeTira = { id: number | null; a: { id: string; nome: string }; b: { id: string; nome: string }; mesmaCasa: boolean };
+
+/**
+ * RN-55 e RN-57: quem não se tira, visto por todo o grupo. Os irmãos (responsável aceito em
+ * comum) entram com `mesmaCasa` e sem id, só com a chave "Irmãos podem se tirar" desligada;
+ * os pares marcados por quem organiza vêm com o id. Só chame depois de `exigirKidsAtivo`.
+ */
+export async function listarQuemNaoSeTira(grupoId: string, irmaosPodemSeTirar: boolean): Promise<ParQueNaoSeTira[]> {
+  const criancas = await sql<{ id: string; nome: string }[]>`select id, nome from public.kids_criancas where grupo_id = ${grupoId}`;
+  const nome = new Map(criancas.map((c) => [c.id, c.nome]));
+  const pares: ParQueNaoSeTira[] = [];
+  if (!irmaosPodemSeTirar) {
+    const vinculos = await sql<{ criancaId: string; usuarioId: string }[]>`
+      select crianca_id as "criancaId", usuario_id as "usuarioId" from public.kids_responsaveis
+       where grupo_id = ${grupoId} and aceito_em is not null
+    `;
+    for (const [a, b] of paresDeIrmaos(vinculos)) {
+      pares.push({ id: null, a: { id: a, nome: nome.get(a) ?? '' }, b: { id: b, nome: nome.get(b) ?? '' }, mesmaCasa: true });
+    }
+  }
+  const marcados = await sql<{ id: string; a: string; b: string }[]>`
+    select id, crianca_a_id as a, crianca_b_id as b from public.kids_exclusoes where grupo_id = ${grupoId} order by id
+  `;
+  for (const m of marcados) {
+    pares.push({ id: Number(m.id), a: { id: m.a, nome: nome.get(m.a) ?? '' }, b: { id: m.b, nome: nome.get(m.b) ?? '' }, mesmaCasa: false });
+  }
+  // Dentro do par, em ordem alfabética ("Alice e Theo").
+  for (const p of pares) if (p.a.nome.localeCompare(p.b.nome, 'pt-BR') > 0) [p.a, p.b] = [p.b, p.a];
+  const ordem = (p: ParQueNaoSeTira) => `${p.a.nome} ${p.b.nome}`.toLowerCase();
+  return pares.sort((x, y) => (x.mesmaCasa === y.mesmaCasa ? ordem(x).localeCompare(ordem(y), 'pt-BR') : x.mesmaCasa ? -1 : 1));
+}
+
+/** Contagem para a organização: irmãos (com a chave desligada) e pares marcados. */
+export async function contarQuemNaoSeTira(grupoId: string, irmaosPodemSeTirar: boolean): Promise<number> {
+  return (await listarQuemNaoSeTira(grupoId, irmaosPodemSeTirar)).length;
+}
+
+/** RN-57: marca um par que não se tira. Só com o Amigos Kids aberto, até 50 pares. */
+export async function salvarParKids(grupoId: string, a: string, b: string): Promise<'ok' | 'sorteado' | 'invalido' | 'limite'> {
+  const [menor, maior] = a < b ? [a, b] : [b, a];
+  return sql.begin(async (tx) => {
+    const [roda] = await tx<{ status: StatusKids; grupo_status: StatusGrupo }[]>`
+      select k.status, g.status as grupo_status from public.kids_rodas k join public.grupos g on g.id = k.grupo_id
+       where k.grupo_id = ${grupoId} for update of k
+    `;
+    if (!roda || roda.grupo_status === 'encerrado' || roda.status !== 'aberto') return 'sorteado' as const;
+    const achadas = await tx`select 1 from public.kids_criancas where grupo_id = ${grupoId} and id in (${menor}, ${maior})`;
+    if (achadas.length !== 2) return 'invalido' as const;
+    const [n] = await tx<{ n: number }[]>`select count(*)::int as n from public.kids_exclusoes where grupo_id = ${grupoId}`;
+    if ((n?.n ?? 0) >= MAX_PARES_KIDS) return 'limite' as const;
+    await tx`
+      insert into public.kids_exclusoes (grupo_id, crianca_a_id, crianca_b_id) values (${grupoId}, ${menor}, ${maior})
+      on conflict do nothing
+    `;
+    return 'ok' as const;
+  });
+}
+
+/** RN-57: tira um par marcado. Só com o Amigos Kids aberto. */
+export async function apagarParKids(grupoId: string, id: number): Promise<'ok' | 'sorteado'> {
+  return sql.begin(async (tx) => {
+    const [roda] = await tx<{ status: StatusKids; grupo_status: StatusGrupo }[]>`
+      select k.status, g.status as grupo_status from public.kids_rodas k join public.grupos g on g.id = k.grupo_id
+       where k.grupo_id = ${grupoId} for update of k
+    `;
+    if (!roda || roda.grupo_status === 'encerrado' || roda.status !== 'aberto') return 'sorteado' as const;
+    await tx`delete from public.kids_exclusoes where id = ${id} and grupo_id = ${grupoId}`;
+    return 'ok' as const;
+  });
+}
+
+/** RN-55: quem organiza o grupo liga ou desliga "Irmãos podem se tirar", só com o Amigos Kids aberto. */
+export async function mudarIrmaosKids(grupoId: string, usuarioId: string, ligar: boolean): Promise<'ok' | 'sorteado'> {
+  return sql.begin(async (tx) => {
+    const r = await tx`
+      update public.kids_rodas k set irmaos_podem_se_tirar = ${ligar}
+        from public.grupos g
+       where k.grupo_id = ${grupoId} and g.id = k.grupo_id and k.status = 'aberto' and g.status <> 'encerrado'
+      returning k.grupo_id
+    `;
+    if (!r.length) return 'sorteado' as const;
+    await tx`insert into public.auditoria (usuario_id, acao, alvo) values (${usuarioId}, ${ligar ? 'kids.irmaos_ligar' : 'kids.irmaos_desligar'}, ${grupoId})`;
     return 'ok' as const;
   });
 }
@@ -269,21 +371,23 @@ export async function criancasQueSaemComAConta(usuarioId: string): Promise<{ nom
   `;
 }
 
-/** RN-70, fatia 1: as crianças de que a pessoa é responsável, para a exportação de dados. */
+/** RN-70: as crianças de que a pessoa é responsável, para a exportação de dados. */
 export async function criancasParaExportar(usuarioId: string) {
-  const linhas = await sql<{ grupo: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade; consentimento_versao: string; consentimento_em: Date; criado_em: Date }[]>`
-    select g.nome as grupo, c.nome, c.idade_valor, c.idade_unidade, c.consentimento_versao, c.consentimento_em, c.criado_em
+  const linhas = await sql<{ id: string; grupo: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade; consentimento_versao: string; consentimento_em: Date; criado_em: Date }[]>`
+    select c.id, g.nome as grupo, c.nome, c.idade_valor, c.idade_unidade, c.consentimento_versao, c.consentimento_em, c.criado_em
       from public.kids_responsaveis r
       join public.kids_criancas c on c.id = r.crianca_id
       join public.grupos g on g.id = c.grupo_id
      where r.usuario_id = ${usuarioId} and r.aceito_em is not null
      order by g.nome, lower(c.nome)
   `;
+  const tiraram = await quemAsMinhasCriancasTiraram(usuarioId);
   return linhas.map((l) => ({
     grupo: l.grupo,
     nome: l.nome,
     idade: { valor: l.idade_valor, unidade: l.idade_unidade },
     cadastradaEm: l.criado_em,
     aceite: { versao: l.consentimento_versao, em: l.consentimento_em },
+    tirouNoSorteioDasCriancas: tiraram.get(l.id) ?? null,
   }));
 }

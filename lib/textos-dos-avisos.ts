@@ -82,6 +82,14 @@ export function textoDoAviso(a: AvisoLido): { texto: string; link: string | null
         texto: `${a.dados.apelido ?? 'A pessoa convidada'} recusou o convite para cuidar de ${a.crianca ?? 'uma criança sua'} em ${g}.`,
         link: linkDaCrianca(a),
       };
+    case 'kids_sorteio_feito':
+      return { texto: `O sorteio do Amigos Kids de ${g} saiu. Veja quem cada criança sua tirou.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_sorteio_refeito':
+      return { texto: `O sorteio do Amigos Kids de ${g} foi feito de novo (sorteio ${a.dados.numero}). O nome que cada criança tirou antes não vale mais: veja quem ela tirou agora.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_sorteio_desfeito':
+      return { texto: `O sorteio número ${a.dados.numero} do Amigos Kids de ${g} foi desfeito. O nome que cada criança tirou não vale mais. Espere o próximo sorteio.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
+    case 'kids_crianca_removida':
+      return { texto: `Quem organiza ${g} tirou uma criança sua do Amigos Kids.`, link: a.grupoId ? rota.amigosKids(a.grupoId) : null };
     case 'todos_entraram':
       return { texto: `Todo mundo da sua lista de celulares já entrou em ${g}. Está na hora de fazer o sorteio.`, link };
     // Spec 0006, RN-261: no sino pode ir o apelido de quem fez; o texto do post nunca vai.

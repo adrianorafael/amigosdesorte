@@ -3,6 +3,7 @@ import 'server-only';
 import { sql, type Transacao } from '@/lib/db';
 import { criarAvisos } from '@/lib/dados/avisos';
 import { cancelarSorteioAtivo } from '@/lib/dados/sorteio';
+import { desfazerKidsSeACriancaSair, saidaTravadaPeloKids } from '@/lib/dados/kids-sorteio';
 
 /** Apaga a participação, os desejos e as exclusões da pessoa no grupo; desconta do total. */
 async function tirarDoGrupo(tx: Transacao, grupoId: string, usuarioId: string): Promise<void> {
@@ -13,13 +14,15 @@ async function tirarDoGrupo(tx: Transacao, grupoId: string, usuarioId: string): 
   await tx`update public.grupos set total_membros = greatest(total_membros - 1, 0) where id = ${grupoId}`;
 }
 
-export async function sairDoGrupo(grupoId: string, usuarioId: string): Promise<'ok' | 'sorteado' | 'organizador'> {
+export async function sairDoGrupo(grupoId: string, usuarioId: string): Promise<'ok' | 'sorteado' | 'kids_sorteado' | 'organizador'> {
   return sql.begin(async (tx) => {
     const [g] = await tx<{ status: string }[]>`select status from public.grupos where id = ${grupoId} for update`;
     const [m] = await tx<{ papel: string }[]>`select papel from public.membros where grupo_id = ${grupoId} and usuario_id = ${usuarioId}`;
     if (!g || !m) return 'ok' as const;
     if (m.papel === 'organizador') return 'organizador' as const;
     if (g.status === 'sorteado') return 'sorteado' as const;
+    // RN-56: única responsável por uma criança do sorteio das crianças já feito não sai sozinha.
+    if (g.status === 'aberto' && (await saidaTravadaPeloKids(tx, grupoId, usuarioId))) return 'kids_sorteado' as const;
     await tirarDoGrupo(tx, grupoId, usuarioId);
     return 'ok' as const;
   });
@@ -41,6 +44,8 @@ export async function removerNaTransacao(tx: Transacao, grupoId: string, organiz
   const [m] = await tx<{ papel: string }[]>`select papel from public.membros where grupo_id = ${grupoId} and usuario_id = ${alvoId}`;
   if (!m || m.papel === 'organizador' || alvoId === organizadoraId) return 'invalido';
   if (g.status === 'sorteado') await cancelarSorteioAtivo(tx, grupoId, 'membro_removido', true);
+  // RN-56: se a pessoa era a única responsável por uma criança do sorteio das crianças, ele é desfeito.
+  await desfazerKidsSeACriancaSair(tx, grupoId, alvoId, 'crianca_saiu');
   await tirarDoGrupo(tx, grupoId, alvoId);
   await tx`insert into public.grupo_bloqueios (grupo_id, usuario_id) values (${grupoId}, ${alvoId}) on conflict do nothing`;
   await criarAvisos(tx, [{ usuarioId: alvoId, grupoId: null, tipo: 'removido', dados: { grupo: g.nome } }]);

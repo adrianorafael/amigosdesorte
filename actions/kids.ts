@@ -1,25 +1,36 @@
 'use server';
 /**
- * Amigos Kids, fatia 1 (spec 0002): ligar, desligar, cadastrar, editar e tirar criança; e o
- * avatar da criança (spec 0005, RF-255).
+ * Amigos Kids (spec 0002). Fatia 1: ligar, desligar, cadastrar, editar e tirar criança; e o
+ * avatar da criança (spec 0005, RF-255). Fatia 3: quem não se tira, a chave "Irmãos podem
+ * se tirar", sortear, desfazer, sortear de novo e ver quem a criança tirou. A resposta do
+ * sorteio nunca contém pares.
  * Só ações; as auxiliares ficam em `lib/dados/kids.ts` e `lib/acesso-kids.ts`. Quem age vem
  * sempre da sessão; `criancaId` vem do formulário e é conferido contra a sessão. Nenhum
  * log guarda nome de criança.
  */
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
-import { exigirKidsAtivo, exigirResponsavel } from '@/lib/acesso-kids';
+import { ehUuid, exigirOrganizador } from '@/lib/acesso';
+import { exigirKidsAtivo, exigirOrganizadorKids, exigirResponsavel, papelNoKids } from '@/lib/acesso-kids';
 import {
+  apagarParKids as apagarPar,
   cadastrarCrianca as cadastrar,
   desligarKids,
+  mudarIrmaosKids as mudarIrmaos,
+  salvarParKids as salvarPar,
   editarCrianca as editar,
   escolherAvatarDaCrianca as gravarAvatar,
   ligarKids,
   tirarCrianca as tirar,
 } from '@/lib/dados/kids';
+import { desfazerSorteioKids as desfazerNoBanco, executarSorteioKids, type ResultadoSorteioKids } from '@/lib/dados/kids-sorteio';
+import { quemACriancaTirou } from '@/lib/dados/kids-segredo';
+import { listaDaCriancaSorteada } from '@/lib/dados/kids-desejos';
+import type { Desejo } from '@/lib/dados/membros';
+import { recusaDeEscrita } from '@/lib/dados/medidas';
 import { esquemaCrianca } from '@/lib/esquemas/kids';
-import { consumir, HORA } from '@/lib/limite';
+import { formatarIdade, SORTEIOS_KIDS_POR_DIA, textoDoErroKids } from '@/lib/servicos/kids';
+import { consumir, DIA, HORA } from '@/lib/limite';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
 import { ehAvatar } from '@/lib/avatares';
@@ -32,6 +43,8 @@ function revalidarKids(grupoId: string) {
   revalidatePath(rota.grupo(grupoId));
   revalidatePath(rota.amigosKids(grupoId));
   revalidatePath(rota.organizacao(grupoId));
+  revalidatePath(rota.organizacaoKids(grupoId));
+  revalidatePath(rota.kidsQuemNaoSeTira(grupoId));
 }
 
 function lerCrianca(dados: FormData) {
@@ -123,18 +136,140 @@ export async function escolherAvatarDaCrianca(_: Resultado | null, dados: FormDa
 }
 
 /**
- * RF-083, RN-53, RN-48: tira a criança. Responsável aceito ou quem organiza o grupo
- * (moderação). Com o grupo encerrado, o responsável apaga os dados.
+ * RF-083, RN-53, RN-48: tira a criança. Responsável aceito ou quem organiza o grupo ou o
+ * Amigos Kids (moderação). Com o sorteio das crianças feito, só quem organiza tira, e isso
+ * desfaz o sorteio. Com o grupo encerrado, o responsável apaga os dados.
  */
 export async function tirarCrianca(_: Resultado | null, dados: FormData): Promise<Resultado> {
   const grupoId = uuidDe(dados, 'grupoId');
   const criancaId = uuidDe(dados, 'criancaId');
   if (!grupoId || !criancaId) return { erro: ERRO_INESPERADO };
-  const { sessao, membro } = await exigirMembro(grupoId);
-  await exigirKidsAtivo(grupoId);
-  const r = await tirar(grupoId, criancaId, sessao.usuarioId, membro.papel === 'organizador');
+  const { sessao, membro, roda } = await exigirKidsAtivo(grupoId);
+  const papel = papelNoKids(sessao, membro, roda);
+  const r = await tirar(grupoId, criancaId, sessao.usuarioId, papel.organizoOGrupo || papel.organizoOKids);
   if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Fale com quem organiza o Amigos Kids para tirar a criança.' };
   if (r === 'nao_encontrada') return { erro: ERRO_INESPERADO };
   revalidarKids(grupoId);
-  redirect(rota.amigosKids(grupoId));
+  redirect(dados.get('voltar') === 'organizacao' ? rota.organizacaoKids(grupoId) : rota.amigosKids(grupoId));
+}
+
+const TRAVADO = 'O sorteio das crianças já foi feito. Desfaça o sorteio para mudar quem não se tira.';
+
+/** RF-086, RN-57: quem organiza o Amigos Kids marca um par de crianças que não se tiram. */
+export async function salvarParKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  if (!grupoId) return { erro: ERRO_INESPERADO };
+  await exigirOrganizadorKids(grupoId);
+  const a = uuidDe(dados, 'criancaA');
+  const b = uuidDe(dados, 'criancaB');
+  if (!a || !b) return { erro: 'Escolha as duas crianças.' };
+  if (a === b) return { erro: 'Escolha duas crianças diferentes.' };
+  const r = await salvarPar(grupoId, a, b);
+  if (r === 'sorteado') return { erro: TRAVADO };
+  if (r === 'invalido') return { erro: 'Essas crianças não estão mais no Amigos Kids.' };
+  if (r === 'limite') return { erro: 'O Amigos Kids já tem 50 pares marcados, o máximo.' };
+  revalidarKids(grupoId);
+  return { ok: true };
+}
+
+/** RF-086, RN-57: quem organiza o Amigos Kids tira um par marcado. */
+export async function apagarParKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  const id = Number(texto(dados, 'id'));
+  if (!grupoId || !Number.isInteger(id) || id <= 0) return { erro: ERRO_INESPERADO };
+  await exigirOrganizadorKids(grupoId);
+  if ((await apagarPar(grupoId, id)) === 'sorteado') return { erro: TRAVADO };
+  revalidarKids(grupoId);
+  return { ok: true };
+}
+
+/** RF-086, RN-55: só quem organiza o grupo liga ou desliga "Irmãos podem se tirar". */
+export async function mudarIrmaosKids(_: Resultado | null, dados: FormData): Promise<Resultado> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  if (!grupoId) return { erro: ERRO_INESPERADO };
+  const { sessao } = await exigirOrganizador(grupoId);
+  await exigirKidsAtivo(grupoId);
+  const r = await mudarIrmaos(grupoId, sessao.usuarioId, texto(dados, 'ligar') === 'sim');
+  if (r === 'sorteado') return { erro: 'O sorteio das crianças já foi feito. Desfaça o sorteio para mudar esta regra.' };
+  revalidarKids(grupoId);
+  return { ok: true };
+}
+
+async function sortearKids(dados: FormData, refazer: boolean): Promise<Resultado<{ numero: number }>> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  if (!grupoId) return { erro: ERRO_INESPERADO };
+  const { sessao } = await exigirOrganizadorKids(grupoId);
+  const recusa = await recusaDeEscrita(sessao.usuarioId);
+  if (recusa) return { erro: recusa };
+  if (!(await consumir(`kids-sorteio:${grupoId}`, SORTEIOS_KIDS_POR_DIA, DIA))) {
+    return { erro: 'As crianças deste grupo já foram sorteadas 5 vezes nas últimas 24 horas. Espere até amanhã para sortear de novo.' };
+  }
+  let r: ResultadoSorteioKids;
+  try {
+    r = await executarSorteioKids(grupoId, sessao.usuarioId, refazer);
+  } catch {
+    return { erro: ERRO_INESPERADO };
+  }
+  if (!r.ok) return { erro: textoDoErroKids(r) };
+  revalidarKids(grupoId);
+  revalidatePath('/', 'layout');
+  return { ok: true, dados: { numero: r.numero } };
+}
+
+/** RF-087, RN-58: primeiro sorteio das crianças. */
+export async function fazerSorteioKids(_: unknown, dados: FormData) {
+  return sortearKids(dados, false);
+}
+
+/** RF-089, RN-61: desfaz e sorteia as crianças na mesma transação. */
+export async function sortearDeNovoKids(_: unknown, dados: FormData) {
+  return sortearKids(dados, true);
+}
+
+/** RF-089, RN-61: desfaz o sorteio das crianças; os responsáveis são avisados. */
+export async function desfazerSorteioKids(_: unknown, dados: FormData): Promise<Resultado> {
+  const grupoId = uuidDe(dados, 'grupoId');
+  if (!grupoId) return { erro: ERRO_INESPERADO };
+  const { sessao } = await exigirOrganizadorKids(grupoId);
+  if (!(await consumir(`kids-desfazer:${grupoId}`, 10, DIA))) return { erro: ERRO_LIMITE };
+  if (!(await desfazerNoBanco(grupoId, sessao.usuarioId))) return { erro: 'Não há sorteio das crianças para desfazer.' };
+  revalidarKids(grupoId);
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+export type RevelacaoKids = {
+  criancaId: string;
+  nome: string;
+  idade: string;
+  avatar: string | null;
+  responsaveis: string[];
+  mesmaCasa: boolean;
+  /** A lista da criança tirada, lida pela via 1: a RLS (`privado.kids_tirei_no_grupo`) decide. */
+  desejos: Desejo[];
+};
+
+const NAO_ABRIU = 'Não conseguimos mostrar quem a criança tirou. Tente de novo.';
+
+/**
+ * RF-090, RN-63: o nome que a criança tirou só sai daqui, no toque, para um responsável
+ * aceito dela. `criancaId` vem da página e é conferido contra a sessão.
+ */
+export async function revelarQuemACriancaTirou(grupoId: string, criancaId: string): Promise<Resultado<RevelacaoKids>> {
+  if (!ehUuid(grupoId) || !ehUuid(criancaId)) return { erro: NAO_ABRIU };
+  const { sessao } = await exigirResponsavel(grupoId, criancaId);
+  const par = await quemACriancaTirou(grupoId, criancaId, sessao.usuarioId);
+  if (!par) return { erro: 'O sorteio das crianças ainda não foi feito.' };
+  return {
+    ok: true,
+    dados: {
+      criancaId: par.criancaId,
+      nome: par.nome,
+      idade: formatarIdade(par.idadeValor, par.idadeUnidade),
+      avatar: par.avatar,
+      responsaveis: par.responsaveis,
+      mesmaCasa: par.mesmaCasa,
+      desejos: await listaDaCriancaSorteada(par.criancaId),
+    },
+  };
 }

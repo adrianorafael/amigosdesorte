@@ -13,6 +13,10 @@ import { rota } from '@/lib/rotas';
 import { liberarParticipante, removerParticipante, transferirOrganizacao } from '@/actions/membros';
 import { BotaoDenunciar } from '@/components/botao-denunciar';
 import { Avatar } from '@/components/avatar';
+import { lerRodaKids } from '@/lib/acesso-kids';
+import { criancasQueSaemComAPessoa } from '@/lib/dados/kids-sorteio';
+
+const juntarNomes = (n: string[]) => (n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}`);
 
 export const metadata: Metadata = { title: 'Turma' };
 
@@ -25,6 +29,12 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
   const souOrg = membro.papel === 'organizador';
   const [pessoas, bloqueados] = await Promise.all([listarParticipantes(id), souOrg ? listarBloqueados(id) : Promise.resolve([])]);
   const podeRemover = souOrg && grupo.status !== 'encerrado';
+  // RN-56: com o sorteio das crianças feito, a confirmação diz quais crianças saem junto.
+  const kids = podeRemover ? await lerRodaKids(id) : null;
+  const criancasQueSaem = new Map<string, string[]>();
+  if (kids?.status === 'sorteado') {
+    for (const p of pessoas) criancasQueSaem.set(p.usuarioId, await criancasQueSaemComAPessoa(id, p.usuarioId));
+  }
   // Mesmas condições da conversa com nome (outraPessoaDoGrupo): outra pessoa, do mesmo grupo, com o grupo ainda aberto.
   const mensagensValem = grupo.status !== 'encerrado';
   return (
@@ -88,9 +98,14 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                             confirmar: {
                               acao: removerParticipante, campos: { grupoId: id, usuarioId: p.usuarioId },
                               titulo: `Remover ${p.apelido} do grupo?`, botao: 'Remover', enviando: 'Removendo',
-                              texto: grupo.status === 'sorteado'
-                                ? <p>Isso desfaz o sorteio. Você vai precisar sortear de novo, e todo mundo é avisado. A lista de desejos de {p.apelido} neste grupo é apagada.</p>
-                                : <p>{p.apelido} sai do grupo e a lista de desejos neste grupo é apagada. A pessoa não volta pelo mesmo convite até você liberar. Se quiser, gere um código novo depois.</p>,
+                              texto: <>
+                                {grupo.status === 'sorteado'
+                                  ? <p>Isso desfaz o sorteio. Você vai precisar sortear de novo, e todo mundo é avisado. A lista de desejos de {p.apelido} neste grupo é apagada.</p>
+                                  : <p>{p.apelido} sai do grupo e a lista de desejos neste grupo é apagada. A pessoa não volta pelo mesmo convite até você liberar. Se quiser, gere um código novo depois.</p>}
+                                {(criancasQueSaem.get(p.usuarioId)?.length ?? 0) > 0 && (
+                                  <p>Isso também tira {juntarNomes(criancasQueSaem.get(p.usuarioId)!)} do Amigos Kids e desfaz o sorteio das crianças.</p>
+                                )}
+                              </>,
                             },
                           },
                         ]} />

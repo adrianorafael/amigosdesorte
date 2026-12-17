@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { ehUuid } from '@/lib/acesso';
-import { exigirKidsAtivo } from '@/lib/acesso-kids';
+import { exigirKidsAtivo, papelNoKids } from '@/lib/acesso-kids';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { listarCriancas, type Crianca } from '@/lib/dados/kids';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
@@ -22,7 +22,9 @@ const nomes = (c: Crianca) => c.responsaveis.map((r) => r.apelido).join(' e ') |
 /**
  * Início do Amigos Kids (spec 0002, RF-085): minhas crianças no topo, depois a lista de
  * todas, com primeiro nome, idade e responsáveis. Todo o grupo vê a lista (decisão do
- * dono); fora do grupo, 404. Cada nome leva ao perfil da criança (spec 0005, RF-252). Nada aqui fala de sorteio, que chega na fatia 3.
+ * dono); fora do grupo, 404. Cada nome leva ao perfil da criança (spec 0005, RF-252).
+ * Depois do sorteio das crianças, cada criança minha ganha o atalho "Ver quem ela tirou".
+ * Nada aqui mostra par: o nome sorteado só aparece na página de quem tirou, no toque.
  */
 export default async function AmigosKids({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,6 +40,8 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
   const encerrado = grupo.status === 'encerrado';
   const podeCadastrar = !encerrado && roda.status === 'aberto';
   const souOrg = membro.papel === 'organizador';
+  const { organizoOKids } = papelNoKids(sessao, membro, roda);
+  const sorteado = roda.status === 'sorteado';
 
   return (
     <div className="tela-grupo">
@@ -48,7 +52,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
           <section aria-labelledby="t-kids-sobre">
             <h2 className="sr-only" id="t-kids-sobre">Sobre o Amigos Kids</h2>
             <p>O amigo secreto das crianças deste grupo. Cada responsável cadastra as crianças da casa e, depois do sorteio, vê por elas quem elas tiraram.</p>
-            <p className="hint">{criancas(roda.totalCriancas)} até agora. O sorteio das crianças chega em breve.</p>
+            <p className="hint">{criancas(roda.totalCriancas)} até agora. {sorteado ? 'O sorteio das crianças já foi feito.' : 'O sorteio das crianças ainda não foi feito.'}</p>
             {grupo.status === 'sorteado' && podeCadastrar && (
               <p className="hint">O convite do grupo já fechou, mas quem está no grupo ainda cadastra crianças.</p>
             )}
@@ -57,6 +61,13 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                 <Link className="btn btn-gold" href={rota.cadastrarCrianca(id)}>Cadastrar uma criança</Link>
               </div>
             )}
+            <ul className="rows atalhos" style={{ marginTop: 14 }}>
+              <li><Link href={rota.kidsQuemNaoSeTira(id)}><span className="nm">Quem não se tira</span><span className="seta" aria-hidden="true">›</span></Link></li>
+              {(organizoOKids || souOrg) && (
+                <li><Link href={rota.organizacaoKids(id)}><span className="nm">Organizar o Amigos Kids</span><span className="seta" aria-hidden="true">›</span></Link></li>
+              )}
+            </ul>
+            <p className="hint" style={{ marginTop: 10 }}>Com poucas crianças, sobra pouco mistério. Quanto mais famílias, melhor o segredo.</p>
           </section>
 
           {convites.length > 0 && (
@@ -89,6 +100,9 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                           <span className="v"><span className="sr-only">, </span>{formatarIdade(c.idadeValor, c.idadeUnidade)}</span>
                           <span className="seta" aria-hidden="true">›</span>
                         </Link>
+                        {sorteado && (
+                          <Link className="btn btn-gold btn-small" href={rota.quemACriancaTirou(id, c.id)}>Ver quem {c.nome} tirou</Link>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -105,7 +119,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                           <Link className="nome-perfil" href={rota.crianca(id, c.id)}><b>{c.nome}</b></Link>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
                           <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
                         </span>
-                        {souOrg && !encerrado && roda.status === 'aberto' && (
+                        {souOrg && !encerrado && !sorteado && (
                           <BotaoDeIcone acao={tirarCrianca} campos={{ grupoId: id, criancaId: c.id }} rotulo={`Tirar ${c.nome}`} icone={<IconeLixeira />} perigo
                             confirmar={{ titulo: `Tirar ${c.nome} do Amigos Kids?`, botao: `Tirar ${c.nome}`, enviando: 'Tirando', texto: <p>Tirar {c.nome} do Amigos Kids apaga os dados da criança. Avise a família antes.</p> }} />
                         )}
