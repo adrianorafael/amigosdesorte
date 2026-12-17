@@ -25,9 +25,10 @@ function grupoEmFoco(caminho: string, grupos: GrupoDoMenu[]): GrupoDoMenu | null
 }
 
 /**
- * Menu de navegação, sempre à esquerda. O botão é um link para Meus grupos (funciona sem
- * JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque no fundo, o botão
- * Fechar, escolher um item ou mudar de rota fecham. Navegação comum, sem role="menu".
+ * Menu de navegação, sempre à esquerda. Em tela larga (CSS, a partir de 1100px) fica aberto
+ * como barra lateral fixa e o botão some. Em tela menor, o botão é um link para Meus grupos
+ * (funciona sem JS); depois de hidratar, abre a gaveta, um <dialog> modal: Esc, toque no
+ * fundo, o botão Fechar, escolher um item ou mudar de rota fecham. Sem role="menu".
  */
 export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[]; naoLidos: number }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -68,8 +69,91 @@ export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[];
     </li>
   );
 
+  const navegacao = (
+    <nav aria-label="Principal">
+      <ul>{item(rota.grupos(), 'Meus grupos', caminho === rota.grupos())}</ul>
+
+      {foco && (
+        <>
+          <h2 className="gaveta-secao">{foco.nome}</h2>
+          <ul>
+            {item(
+              rota.grupo(foco.id),
+              'Página do grupo',
+              [rota.grupo(foco.id), rota.participantes(foco.id), rota.mural(foco.id)].includes(caminho),
+            )}
+            {foco.participo && item(rota.listaDeDesejos(foco.id), 'Minha lista de desejos', sob(rota.listaDeDesejos(foco.id)))}
+            {foco.participo && foco.status !== 'aberto' && item(rota.minhaPorta(foco.id), 'Minha porta', sob(rota.minhaPorta(foco.id)))}
+            {item(
+              rota.mensagens(foco.id),
+              <>
+                Mensagens
+                {foco.mensagensNovas > 0 && (
+                  <>
+                    <span className="n" aria-hidden="true">{foco.mensagensNovas > 9 ? '9+' : foco.mensagensNovas}</span>
+                    <span className="sr-only">, {foco.mensagensNovas} sem ler</span>
+                  </>
+                )}
+              </>,
+              sob(rota.mensagens(foco.id)),
+            )}
+            {foco.status === 'aberto' && item(rota.chamarATurma(foco.id), 'Chame a turma', sob(rota.chamarATurma(foco.id)))}
+            {foco.organizo &&
+              item(
+                rota.organizacao(foco.id),
+                <>
+                  Organizar o grupo <small>só você vê</small>
+                </>,
+                [rota.organizacao(foco.id), rota.editarGrupo(foco.id), rota.casais(foco.id), rota.copiarGrupo(foco.id)].some(sob),
+              )}
+          </ul>
+        </>
+      )}
+
+      {outros.length > 0 && (
+        <>
+          <h2 className="gaveta-secao">{foco ? 'Outros grupos' : 'Seus grupos'}</h2>
+          <ul>
+            {outros.slice(0, MAX_OUTROS).map((g) => (
+              <li key={g.id}>
+                <Link href={rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}>
+                  <span className="nome">{g.nome}</span>
+                </Link>
+              </li>
+            ))}
+            {outros.length > MAX_OUTROS && item(rota.grupos(), 'Ver todos os grupos', false)}
+          </ul>
+        </>
+      )}
+
+      <ul className="gaveta-fim">
+        {item(rota.criarGrupo(), 'Criar um grupo novo', sob(rota.criarGrupo()))}
+      </ul>
+      <hr className="gaveta-divisa" />
+      <ul>
+        {item(
+          rota.avisos(),
+          <>
+            Avisos
+            {naoLidos > 0 && (
+              <>
+                <span className="n" aria-hidden="true">{naoLidos > 9 ? '9+' : naoLidos}</span>
+                <span className="sr-only">, {naoLidos} sem ler</span>
+              </>
+            )}
+          </>,
+          sob(rota.avisos()),
+        )}
+        {item(rota.ajuda(), 'Ajuda', sob(rota.ajuda()))}
+      </ul>
+    </nav>
+  );
+
   return (
     <>
+      <aside className="barra-lateral" aria-label="Menu de navegação">
+        {navegacao}
+      </aside>
       <Link
         href={rota.grupos()}
         className="botao-menu"
@@ -99,83 +183,7 @@ export function GavetaDeNavegacao({ grupos, naoLidos }: { grupos: GrupoDoMenu[];
             <span className="sr-only">Fechar menu</span>
           </button>
         </div>
-        <nav aria-label="Principal">
-          <ul>{item(rota.grupos(), 'Meus grupos', caminho === rota.grupos())}</ul>
-
-          {foco && (
-            <>
-              <h2 className="gaveta-secao">{foco.nome}</h2>
-              <ul>
-                {item(
-                  rota.grupo(foco.id),
-                  'Página do grupo',
-                  [rota.grupo(foco.id), rota.participantes(foco.id), rota.mural(foco.id)].includes(caminho),
-                )}
-                {foco.participo && item(rota.listaDeDesejos(foco.id), 'Minha lista de desejos', sob(rota.listaDeDesejos(foco.id)))}
-                {foco.participo && foco.status !== 'aberto' && item(rota.minhaPorta(foco.id), 'Minha porta', sob(rota.minhaPorta(foco.id)))}
-                {item(
-                  rota.mensagens(foco.id),
-                  <>
-                    Mensagens
-                    {foco.mensagensNovas > 0 && (
-                      <>
-                        <span className="n" aria-hidden="true">{foco.mensagensNovas > 9 ? '9+' : foco.mensagensNovas}</span>
-                        <span className="sr-only">, {foco.mensagensNovas} sem ler</span>
-                      </>
-                    )}
-                  </>,
-                  sob(rota.mensagens(foco.id)),
-                )}
-                {foco.status === 'aberto' && item(rota.chamarATurma(foco.id), 'Chame a turma', sob(rota.chamarATurma(foco.id)))}
-                {foco.organizo &&
-                  item(
-                    rota.organizacao(foco.id),
-                    <>
-                      Organizar o grupo <small>só você vê</small>
-                    </>,
-                    [rota.organizacao(foco.id), rota.editarGrupo(foco.id), rota.casais(foco.id), rota.copiarGrupo(foco.id)].some(sob),
-                  )}
-              </ul>
-            </>
-          )}
-
-          {outros.length > 0 && (
-            <>
-              <h2 className="gaveta-secao">{foco ? 'Outros grupos' : 'Seus grupos'}</h2>
-              <ul>
-                {outros.slice(0, MAX_OUTROS).map((g) => (
-                  <li key={g.id}>
-                    <Link href={rota.grupo(g.id)} transitionTypes={['nav-fade']} onClick={fechar}>
-                      <span className="nome">{g.nome}</span>
-                    </Link>
-                  </li>
-                ))}
-                {outros.length > MAX_OUTROS && item(rota.grupos(), 'Ver todos os grupos', false)}
-              </ul>
-            </>
-          )}
-
-          <ul className="gaveta-fim">
-            {item(rota.criarGrupo(), 'Criar um grupo novo', sob(rota.criarGrupo()))}
-          </ul>
-          <hr className="gaveta-divisa" />
-          <ul>
-            {item(
-              rota.avisos(),
-              <>
-                Avisos
-                {naoLidos > 0 && (
-                  <>
-                    <span className="n" aria-hidden="true">{naoLidos > 9 ? '9+' : naoLidos}</span>
-                    <span className="sr-only">, {naoLidos} sem ler</span>
-                  </>
-                )}
-              </>,
-              sob(rota.avisos()),
-            )}
-            {item(rota.ajuda(), 'Ajuda', sob(rota.ajuda()))}
-          </ul>
-        </nav>
+        {navegacao}
       </dialog>
     </>
   );

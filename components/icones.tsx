@@ -50,3 +50,8 @@ export const IconeLixeira = ({ className }: P) => (
     <path d="M3.5 6h15M8.5 6V4h5v2M5.5 6l1 13h9l1-13M9.5 10v5.5M12.5 10v5.5" />
   </svg>
 );
+export const IconeMensagem = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="20" height="20" className={className} {...base}>
+    <path d="M4 4.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3.5V16H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5z" />
+  </svg>
+);
