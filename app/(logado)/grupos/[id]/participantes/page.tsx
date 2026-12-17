@@ -6,12 +6,13 @@ import { listarParticipantes } from '@/lib/dados/membros';
 import { listarBloqueados } from '@/lib/dados/membresia';
 import { BotaoDeAcao } from '@/components/botao-de-acao';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
-import { MenuDeOpcoes } from '@/components/menu-de-opcoes';
+import { MenuDeOpcoes, type ItemDoMenu } from '@/components/menu-de-opcoes';
 import { IconeMensagem } from '@/components/icones';
 import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { liberarParticipante, removerParticipante, transferirOrganizacao } from '@/actions/membros';
-import { BotaoDenunciar } from '@/components/botao-denunciar';
+import { itemDeDenuncia } from '@/components/denuncia-no-menu';
+import { IconeCadeado } from '@/components/icones';
 import { Avatar } from '@/components/avatar';
 import { lerRodaKids } from '@/lib/acesso-kids';
 import { criancasQueSaemComAPessoa } from '@/lib/dados/kids-sorteio';
@@ -40,7 +41,7 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
   return (
     <div className="tela-grupo">
       <TopoDoGrupo naAba grupoId={id} nome={grupo.nome} titulo="Turma"
-        quemVe={`${grupo.totalMembros} de ${grupo.limite} pessoas. Só quem entrou no grupo vê esta lista. Ninguém vê o e-mail de ninguém.`} />
+        quemVe={`${grupo.totalMembros} de ${grupo.limite} pessoas`} />
       <div className="sheet">
         <div className="wrap miolo">
           {souOrg && grupo.status === 'aberto' && (
@@ -54,9 +55,40 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
             {pessoas.map((p) => {
               const eu = p.usuarioId === sessao.usuarioId;
               // O selo aparece à direita em telas largas e embaixo do nome em telas estreitas (só um fica visível).
-              const estado = p.participa
-                ? <span className={`pilula ${p.listaPronta ? 'ok' : 'no'}`}>{p.listaPronta ? 'lista pronta' : 'sem lista ainda'}</span>
-                : <span className="pilula fora">fora do sorteio</span>;
+              // "sem lista" só para quem organiza (é quem cobra); para os outros, nenhum selo de lista.
+              const estado = !p.participa
+                ? <span className="pilula fora">fora do sorteio</span>
+                : souOrg && !p.listaPronta && grupo.status !== 'encerrado' ? <span className="pilula alerta">sem lista</span> : null;
+              const itens: ItemDoMenu[] = [];
+              if (!eu && podeRemover && !p.organizador) {
+                // A conta de convidado não recebe a organização (spec 0004, RF-239).
+                if (!p.convidado) {
+                  itens.push({
+                    rotulo: 'Passar a organização',
+                    confirmar: {
+                      acao: transferirOrganizacao, campos: { grupoId: id, usuarioId: p.usuarioId },
+                      titulo: `Passar a organização para ${p.apelido}?`, botao: 'Passar a organização', enviando: 'Passando', classeBotao: 'btn btn-green',
+                      texto: <p>{p.apelido} passa a organizar o grupo e você vira participante. Só {p.apelido} poderá desfazer isso.</p>,
+                    },
+                  });
+                }
+                itens.push({
+                  rotulo: 'Remover do grupo', perigo: true,
+                  confirmar: {
+                    acao: removerParticipante, campos: { grupoId: id, usuarioId: p.usuarioId },
+                    titulo: `Remover ${p.apelido} do grupo?`, botao: 'Remover', enviando: 'Removendo',
+                    texto: <>
+                      {grupo.status === 'sorteado'
+                        ? <p>Isso desfaz o sorteio. Você vai precisar sortear de novo, e todo mundo é avisado. A lista de desejos de {p.apelido} neste grupo é apagada.</p>
+                        : <p>{p.apelido} sai do grupo e a lista de desejos neste grupo é apagada. A pessoa não volta pelo mesmo convite até você liberar. Se quiser, gere um código novo depois.</p>}
+                      {(criancasQueSaem.get(p.usuarioId)?.length ?? 0) > 0 && (
+                        <p>Isso também tira {juntarNomes(criancasQueSaem.get(p.usuarioId)!)} do Amigos Kids e desfaz o sorteio das crianças.</p>
+                      )}
+                    </>,
+                  },
+                });
+              }
+              if (!eu) itens.push(itemDeDenuncia({ tipo: 'apelido', oQue: `o apelido ${p.apelido}`, campos: { grupoId: id, id: p.usuarioId }, separar: true }));
               return (
                 <li key={p.usuarioId}>
                   <Avatar id={p.usuarioId} nome={p.nomeCompleto} apelido={p.apelido} avatar={p.avatar} />
@@ -64,11 +96,10 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                     <span className="nm">
                       <Link className="nome-perfil" href={rota.perfilNoGrupo(id, p.usuarioId)}>{p.apelido}</Link>
                       {eu ? <span className="voce"> (você)</span> : null}
-                      {!eu && <BotaoDenunciar tipo="apelido" oQue={`o apelido ${p.apelido}`} campos={{ grupoId: id, id: p.usuarioId }} />}
                       {p.organizador ? <span className="pilula organiza">organiza</span> : null}
                     </span>
                     <span className="sub">{p.nomeCompleto}</span>
-                    <span className="estado-estreito">{estado}</span>
+                    {estado && <span className="estado-estreito">{estado}</span>}
                   </span>
                   <span className="estado-largo">{estado}</span>
                   {mensagensValem && (
@@ -80,45 +111,16 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                       )
                       : <span className="mensagem-vaga" aria-hidden="true" />
                   )}
-                  {podeRemover && (
-                    !p.organizador
-                      ? (
-                        <MenuDeOpcoes rotulo={`Opções para ${p.apelido}`} itens={[
-                          // A conta de convidado não recebe a organização (spec 0004, RF-239).
-                          ...(p.convidado ? [] : [{
-                            rotulo: 'Passar a organização',
-                            confirmar: {
-                              acao: transferirOrganizacao, campos: { grupoId: id, usuarioId: p.usuarioId },
-                              titulo: `Passar a organização para ${p.apelido}?`, botao: 'Passar a organização', enviando: 'Passando', classeBotao: 'btn btn-green',
-                              texto: <p>{p.apelido} passa a organizar o grupo e você vira participante. Só {p.apelido} poderá desfazer isso.</p>,
-                            },
-                          }]),
-                          {
-                            rotulo: 'Remover do grupo', perigo: true,
-                            confirmar: {
-                              acao: removerParticipante, campos: { grupoId: id, usuarioId: p.usuarioId },
-                              titulo: `Remover ${p.apelido} do grupo?`, botao: 'Remover', enviando: 'Removendo',
-                              texto: <>
-                                {grupo.status === 'sorteado'
-                                  ? <p>Isso desfaz o sorteio. Você vai precisar sortear de novo, e todo mundo é avisado. A lista de desejos de {p.apelido} neste grupo é apagada.</p>
-                                  : <p>{p.apelido} sai do grupo e a lista de desejos neste grupo é apagada. A pessoa não volta pelo mesmo convite até você liberar. Se quiser, gere um código novo depois.</p>}
-                                {(criancasQueSaem.get(p.usuarioId)?.length ?? 0) > 0 && (
-                                  <p>Isso também tira {juntarNomes(criancasQueSaem.get(p.usuarioId)!)} do Amigos Kids e desfaz o sorteio das crianças.</p>
-                                )}
-                              </>,
-                            },
-                          },
-                        ]} />
-                      )
-                      : <span className="opcoes-vaga" aria-hidden="true" />
-                  )}
+                  {itens.length
+                    ? <MenuDeOpcoes rotulo={`Opções para ${p.apelido}`} itens={itens} />
+                    : <span className="opcoes-vaga" aria-hidden="true" />}
                 </li>
               );
             })}
           </ul>
           {souOrg && bloqueados.length > 0 && (
-            <section style={{ marginTop: 34 }}>
-              <h2 className="slab h3">Removidos</h2>
+            <details className="fora-do-grupo">
+              <summary>Fora do grupo ({bloqueados.length})</summary>
               <span className="hint">Estas pessoas não voltam pelo convite até você liberar.</span>
               <div className="rows">
                 {bloqueados.map((b) => (
@@ -128,8 +130,9 @@ export default async function Participantes({ params }: { params: Promise<{ id: 
                   </div>
                 ))}
               </div>
-            </section>
+            </details>
           )}
+          <p className="linha-privada"><IconeCadeado />Só quem entrou no grupo vê esta lista. Ninguém vê o e-mail de ninguém.</p>
         </div>
       </div>
     </div>

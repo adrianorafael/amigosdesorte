@@ -23,7 +23,7 @@ export default async function Entrar() {
     <div className="tela-entrar">
       <header className="wrap topbar">
         <Link className="logo" href={rota.inicio()}>Amigos de Sorte</Link>
-        <Link className="cap" href={codigo ? rota.convite(codigo) : rota.inicio()}>Voltar</Link>
+        <Link className="cap voltar" transitionTypes={['nav-back']} href={codigo ? rota.convite(codigo) : rota.inicio()}><span aria-hidden="true">‹</span>&nbsp;Voltar</Link>
       </header>
       <main id="conteudo" className="wrap split">
         <section>

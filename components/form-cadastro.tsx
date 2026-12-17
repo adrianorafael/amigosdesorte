@@ -13,10 +13,10 @@ export function FormCadastro({ nome, apelido, comGrupo }: { nome: string; apelid
   return (
     <form action={acao} noValidate>
       <MensagemDoFormulario estado={estado} />
-      <Campo id="nomeCompleto" rotulo="Nome completo" dica="Só a turma do grupo vê. Ajuda quem vai te tirar a saber quem é você." erro={erros.nomeCompleto}>
+      <Campo id="nomeCompleto" rotulo="Nome completo" dica="Só a turma do grupo vê." erro={erros.nomeCompleto}>
         {(p) => <input {...p} name="nomeCompleto" className="input" defaultValue={nome} autoComplete="name" maxLength={80} required />}
       </Campo>
-      <Campo id="apelido" rotulo="Como te chamam" dica="É o nome que aparece no sorteio e na lista do grupo." erro={erros.apelido}>
+      <Campo id="apelido" rotulo="Como te chamam" dica="Aparece no sorteio e na lista do grupo." erro={erros.apelido}>
         {(p) => <input {...p} name="apelido" className="input" defaultValue={apelido} autoComplete="nickname" maxLength={24} required />}
       </Campo>
       <label className="caixa check-row">
@@ -28,7 +28,6 @@ export function FormCadastro({ nome, apelido, comGrupo }: { nome: string; apelid
       </label>
       {erros.aceite && <p className="erro" id="aceite-erro">{erros.aceite}</p>}
       <BotaoEnviar enviando="Salvando">{comGrupo ? 'Concluir e entrar no grupo' : 'Concluir cadastro'}</BotaoEnviar>
-      <p className="next">Depois você escreve a sua lista de desejos.</p>
     </form>
   );
 }

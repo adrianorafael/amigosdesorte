@@ -19,9 +19,12 @@ export type Confirmacao = {
   enviando: string;
   /** Padrão: btn btn-red. */
   classeBotao?: string;
+  /** Com ele, o diálogo não fecha sozinho ao dar certo: mostra a frase e o botão Fechar. */
+  sucesso?: string;
 };
 
-export type ItemDoMenu = { rotulo: string; perigo?: boolean; confirmar: Confirmacao };
+/** `separar` põe um fio antes do item (por exemplo, antes de Denunciar). */
+export type ItemDoMenu = { rotulo: string; perigo?: boolean; separar?: boolean; confirmar: Confirmacao };
 
 /**
  * Botão de mais opções (⋮) com um menu pequeno ancorado a ele. Escape fecha e devolve o
@@ -92,14 +95,15 @@ export function MenuDeOpcoes({ rotulo, itens }: { rotulo: string; itens: ItemDoM
       </button>
       {aberto && (
         <ul id={idMenu} ref={menu} role="menu" aria-label={rotulo} className="opcoes-menu" onKeyDown={teclaNoMenu}>
-          {itens.map((it, i) => (
+          {itens.map((it, i) => [
+            it.separar && i > 0 ? <li role="separator" key={`${it.rotulo}-fio`} className="opcoes-fio" /> : null,
             <li role="none" key={it.rotulo}>
               <button type="button" role="menuitem" tabIndex={-1} className={it.perigo ? 'perigo' : undefined}
                 onClick={() => { setAberto(false); setEscolha(i); }}>
                 {it.rotulo}
               </button>
-            </li>
-          ))}
+            </li>,
+          ])}
         </ul>
       )}
       {item && (
@@ -124,8 +128,21 @@ export function DialogoDeConfirmacao({ confirmar, aoFechar }: { confirmar: Confi
   }, []);
 
   useEffect(() => {
-    if (estado?.ok) ref.current?.close();
-  }, [estado]);
+    if (estado?.ok && !confirmar.sucesso) ref.current?.close();
+  }, [estado, confirmar.sucesso]);
+
+  if (estado?.ok && confirmar.sucesso) {
+    return (
+      <dialog ref={ref} className="dialogo-confirmar" aria-labelledby={idTitulo} onClose={aoFechar}>
+        <div className="pilha">
+          <p id={idTitulo} className="sucesso" role="status">{confirmar.sucesso}</p>
+          <div className="acoes">
+            <button type="button" className="btn btn-outline" autoFocus onClick={() => ref.current?.close()}>Fechar</button>
+          </div>
+        </div>
+      </dialog>
+    );
+  }
 
   return (
     <dialog ref={ref} className="dialogo-confirmar" aria-labelledby={idTitulo} onClose={aoFechar}>

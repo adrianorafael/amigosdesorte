@@ -95,3 +95,13 @@ export const IconeBandeira = ({ className }: P) => (
     <path d="M5 19.5V3.5M5 4h10.5l-2 4 2 4H5" />
   </svg>
 );
+export const IconeBaixar = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M11 3v11M6.5 9.5L11 14l4.5-4.5M4 18h14" />
+  </svg>
+);
+export const IconeSair = ({ className }: P) => (
+  <svg viewBox="0 0 22 22" width="22" height="22" className={className} {...base}>
+    <path d="M9 4H5a1.5 1.5 0 00-1.5 1.5v11A1.5 1.5 0 005 18h4M14 7l4 4-4 4M18 11H8.5" />
+  </svg>
+);

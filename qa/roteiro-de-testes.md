@@ -451,6 +451,99 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 4. Na Ajuda, no celular, **confira:** perguntas separadas por um fio e nenhuma palavra
    quebrada com hífen.
 
+### CT-093 · Ajustes de usabilidade nas páginas públicas
+1. Deslogado, abra a página inicial. **Confira:** o campo tem o rótulo "Código do convite";
+   ao digitar `k7qm4xzp` aparece `K7QM-4XZP` (caixa alta e hífen sozinhos), e colar com
+   espaços ou sem hífen dá no mesmo. "Feito para o Natal" mostra seis linhas, cada uma com
+   ícone, título e uma frase.
+2. Em Como funciona, **confira:** os cinco passos com número em círculo dourado e título
+   curto, o botão dourado "Criar grupo" no fim e nenhuma palavra quebrada com hífen nem texto
+   justificado, no celular e no computador.
+3. No rodapé de qualquer página pública, **confira:** os links sem sublinhado, que só
+   aparece com o mouse em cima ou no foco do teclado.
+4. Abra o convite de um grupo aberto no celular. **Confira:** "Entrar no grupo" dourado, de
+   largura total, preso ao pé da tela enquanto o topo verde aparece; os passos com número
+   em círculo; "Denunciar este grupo" como botão pequeno com bandeira; e "Conhecer o Amigos
+   de Sorte" no rodapé, sem sublinhado.
+5. Em Entrar, **confira:** "‹ Voltar" com seta. Em Concluir cadastro, **confira:** a barra
+   de dois segmentos no lugar de "Passo 2 de 2", "Você entrou pelo ..." junto da frase de
+   apoio, a dica do nome em uma frase e nada escrito abaixo do botão.
+
+### CT-094 · Ajustes de usabilidade em Meus grupos
+1. Como Ana, abra Meus grupos. **Confira:** o "+" ao lado de "Deste ano" leva a Criar grupo e
+   tem o nome "Criar grupo" no leitor de tela; no computador aparece como pílula com o texto.
+2. Em Natais passados, **confira:** a capa do mesmo tamanho das de cima e, no grupo que Ana
+   organizou, o ícone de copiar à direita ("Copiar o grupo Natal 2025 da firma") leva a
+   Copiar grupo.
+3. Com uma conta sem grupo, **confira:** a caixa tracejada com a frase e o botão dourado
+   "Criar grupo", e o campo do código logo abaixo.
+
+### CT-095 · Ajustes de usabilidade no formulário do grupo
+1. Como Ana, abra Criar grupo no celular. **Confira:** três seções, "O grupo", "A troca" e "O
+   sorteio", sem fio atravessando os títulos; as capas numa fileira que rola para o lado, com
+   "Sua foto" primeiro; dicas de uma frase só.
+2. Digite `100` no valor e saia do campo. **Confira:** vira `100,00`, com "R$" fixo à esquerda.
+   Crie o grupo e **confira** no Início "até R$ 100".
+3. Abra Editar de um grupo já sorteado. **Confira:** "Eu também participo: sim. Travado depois
+   do sorteio." com cadeado, sem caixa de seleção apagada, e Salvar continua funcionando.
+
+### CT-096 · Ajustes de usabilidade no início do grupo
+1. Como Ana, no celular, abra o grupo sorteado. **Confira:** a contagem numa linha, as
+   portinhas pequenas numa fileira, "até R$ 100 · Casa da vó Cida" e o selo "você organiza";
+   o cartão "Seu próximo passo" aparece sem rolar muito.
+2. Como Carla, no mesmo grupo, toque no ⋮ ao lado do nome. **Confira:** "Denunciar o grupo"
+   (e "Denunciar a capa", se a capa for foto). Denuncie com "Outro". **Confira:** o diálogo
+   mostra "Recebemos. Obrigado por avisar." e "Fechar" devolve o foco ao ⋮. No pé da página
+   não há mais "Denunciar este grupo".
+3. Num grupo ainda aberto, como participante, **confira** que "Sair do grupo" é o último item
+   do ⋮, em vermelho.
+
+### CT-097 · Ajustes de usabilidade em Turma
+1. Como Ana (organiza), abra Turma. **Confira:** "sem lista" em dourado só em quem não tem
+   lista, nenhum "lista pronta"; o ⋮ de Bruno tem "Passar a organização", "Remover do grupo"
+   (vermelho), um fio e "Denunciar o apelido Bruno".
+2. Como Carla (participa), abra Turma. **Confira:** nenhum selo de lista; cada outra pessoa
+   tem o balão e o ⋮ só com "Denunciar o apelido ..."; nenhuma bandeirinha ao lado do nome.
+3. Com alguém removido, **confira** a seção recolhida "Fora do grupo (1)", que abre com
+   "Liberar". No fim da folha, a linha com cadeado sobre quem vê a lista.
+
+### CT-098 · Ajustes de usabilidade em Minha lista
+1. Como Carla, abra Minha lista e o "+". **Confira:** só o campo do link tem dica; "Salvar" é
+   dourado; o preço tem "R$" fixo e `59,9` vira `59,90` ao sair do campo.
+2. Cole `loja.com.br/caneca` no link e salve. **Confira:** o item abre
+   `https://loja.com.br/caneca` em "Ver na loja". Com `javascript:alert(1)`, **confira** o erro
+   no campo e nada salvo.
+3. **Confira** a linha com cadeado sobre quem vê a lista no fim da folha, e não no topo verde.
+
+### CT-099 · Convite fechado e casais travados
+1. Como Ana, num grupo já sorteado, abra Convidar. **Confira:** um quadro com cadeado diz que o
+   convite está fechado, com o botão "Ver a turma" que leva à Turma.
+2. Abra Casais. **Confira:** cada par (ou o quadro vazio) tem o cadeado e "Travado depois do
+   sorteio", e a dica manda desfazer o sorteio em Organizar para mudar.
+3. Num grupo aberto só com a Ana, abra Casais. **Confira:** o quadro vazio diz que dá para marcar
+   quando tiver mais gente no grupo.
+
+### CT-100 · Quem tirei com botão para abrir
+1. Como Carla, num grupo sorteado, abra Quem tirei. **Confira:** abaixo do presente há o botão
+   dourado "Ver quem eu tirei", e não há "Voltar para o grupo".
+2. Toque em "Ver quem eu tirei". **Confira:** aparece quem a Carla tirou e a lista da pessoa, com
+   "Mandar mensagem anônima" (balão, contorno dourado) e "Esconder de novo".
+3. Toque em "Mandar mensagem anônima". **Confira:** abre a conversa anônima com quem ela tirou.
+
+### CT-101 · Organizar mais enxuto
+1. Como Ana, num grupo aberto, abra Organizar. **Confira:** em Dados do grupo, cada atalho tem
+   ícone, "Convite" leva a Convidar e não há "Ver participantes e remover alguém".
+2. Num grupo sorteado, **confira** uma seção "Encerrar ou excluir" com "Encerrar o grupo" e
+   "Excluir o grupo" em vermelho, e nenhum "Convite" na lista.
+
+### CT-102 · Minha conta com a seção Sua conta
+1. Como Ana, abra Minha conta. **Confira:** o e-mail aparece em "Seu perfil" com cadeado, sem
+   campo para editar; no fim, "Sua conta" tem as linhas "Baixar meus dados", "Sair da conta" e
+   "Excluir minha conta" (vermelha).
+2. Toque em "Excluir minha conta". **Confira:** abre um diálogo com o texto do que acontece, quem
+   assume cada grupo e o campo EXCLUIR. "Cancelar" e Esc fecham, e o foco volta para a linha.
+3. "Baixar meus dados" baixa o arquivo; "Sair da conta" sai.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra a janela do chat e a Nova mensagem antes de ver
    quem tirou. **Confira:** a conversa anônima "Quem você tirou", sem nome, e as pessoas na

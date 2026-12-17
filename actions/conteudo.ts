@@ -5,9 +5,8 @@ import { exigirMembro, exigirOrganizador } from '@/lib/acesso';
 import { criarClienteServidor } from '@/lib/supabase/server';
 import { sql } from '@/lib/db';
 import { lerGrupo } from '@/lib/dados/grupos';
-import { reaisParaCentavos } from '@/lib/esquemas/grupo';
 import { esquemaDesejo } from '@/lib/esquemas/desejo';
-import { consumir, MINUTO } from '@/lib/limite';
+import { completarLink } from '@/lib/mascaras';
 import { texto, uuidDe } from '@/lib/form';
 import { rota } from '@/lib/rotas';
 import { ERRO_INESPERADO, errosPorCampo, type Resultado } from '@/lib/resultado';
@@ -22,7 +21,7 @@ export async function salvarDesejo(_: Resultado | null, dados: FormData): Promis
     titulo: texto(dados, 'titulo'),
     observacao: texto(dados, 'observacao'),
     preco: texto(dados, 'preco'),
-    link: texto(dados, 'link'),
+    link: completarLink(texto(dados, 'link')),
   });
   if (!v.success) return { erro: 'Confira os campos marcados.', campos: errosPorCampo(v.error.issues) };
   const supabase = await criarClienteServidor();

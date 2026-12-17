@@ -4,7 +4,8 @@ import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { codigoAtivoDoGrupo } from '@/lib/dados/convites';
 import { BotaoDeIcone } from '@/components/botao-de-icone';
-import { IconeAtualizar } from '@/components/icones';
+import { IconeAtualizar, IconeCadeado } from '@/components/icones';
+import Link from '@/components/link';
 import { ChameATurma } from '@/components/chame-a-turma';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
 import { gerarCodigoNovo } from '@/actions/grupo';
@@ -35,7 +36,11 @@ export default async function ChamarATurma({ params }: { params: Promise<{ id: s
                 ) : null} />
             </section>
           ) : (
-            <p>O sorteio já foi feito, então o convite está fechado.</p>
+            <div className="ld-vazia vazio-com-icone">
+              <span className="vazio-icone" aria-hidden="true"><IconeCadeado /></span>
+              <p>{grupo.status === 'encerrado' ? 'Este amigo secreto já aconteceu, então o convite está fechado.' : 'O sorteio já foi feito, então o convite está fechado.'}</p>
+              <Link className="btn btn-gold" href={rota.participantes(id)}>Ver a turma</Link>
+            </div>
           )}
         </div>
       </div>

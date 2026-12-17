@@ -7,7 +7,8 @@ import { listarParticipantes, listarCasais, sorteioAtivo } from '@/lib/dados/mem
 import { BotaoDeAcao } from '@/components/botao-de-acao';
 import { BotaoWhatsApp } from '@/components/botao-whatsapp';
 import { TopoDoGrupo } from '@/components/voltar-ao-grupo';
-import { IconeSino } from '@/components/icones';
+import { IconeCadeado, IconeLapis, IconeSino } from '@/components/icones';
+import { IconeEnvelope, IconePessoas } from '@/components/icones-de-navegacao';
 import { fazerSorteio, sortearDeNovo, desfazerSorteio } from '@/actions/sorteio';
 import { encerrarGrupo, excluirGrupo } from '@/actions/membros';
 import { mandarLembrete } from '@/actions/avisos';
@@ -100,11 +101,11 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
 
               <section aria-labelledby="t-dados">
                 <h2 className="slab h3" id="t-dados">Dados do grupo</h2>
-                <ul className="rows atalhos">
-                  <li><Link href={rota.editarGrupo(id)}><span className="nm">Editar nome, data, valor e regras</span><span className="seta" aria-hidden="true">›</span></Link></li>
-                  <li><Link href={rota.casais(id)}><span className="nm">Casais que não se tiram</span><span className="v"><span className="sr-only">, </span>{pares(casais.length)}</span><span className="seta" aria-hidden="true">›</span></Link></li>
-                  <li><Link href={rota.participantes(id)}><span className="nm">Ver participantes e remover alguém</span><span className="seta" aria-hidden="true">›</span></Link></li>
-                  <li><Link href={rota.celularesDoGrupo(id)}><span className="nm">Entrar pelo celular</span><span className="v"><span className="sr-only">, </span>{grupo.entrarPeloCelular ? 'ligado' : 'desligado'}</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                <ul className="rows atalhos com-icones">
+                  {aberto && <li><Link href={rota.chamarATurma(id)}><span className="ico" aria-hidden="true"><IconeEnvelope /></span><span className="nm">Convite</span><span className="v"><span className="sr-only">, </span>link e código</span><span className="seta" aria-hidden="true">›</span></Link></li>}
+                  <li><Link href={rota.editarGrupo(id)}><span className="ico" aria-hidden="true"><IconeLapis /></span><span className="nm">Editar nome, data, valor e regras</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.casais(id)}><span className="ico" aria-hidden="true"><IconePessoas /></span><span className="nm">Casais que não se tiram</span><span className="v"><span className="sr-only">, </span>{pares(casais.length)}</span><span className="seta" aria-hidden="true">›</span></Link></li>
+                  <li><Link href={rota.celularesDoGrupo(id)}><span className="ico" aria-hidden="true"><IconeCadeado /></span><span className="nm">Entrar pelo celular</span><span className="v"><span className="sr-only">, </span>{grupo.entrarPeloCelular ? 'ligado' : 'desligado'}</span><span className="seta" aria-hidden="true">›</span></Link></li>
                 </ul>
               </section>
 
@@ -140,23 +141,24 @@ export default async function Organizacao({ params }: { params: Promise<{ id: st
                 )}
               </section>
 
-              {grupo.status === 'sorteado' && (
-                <section aria-labelledby="t-encerrar">
-                  <h2 className="slab h3" id="t-encerrar">Encerrar</h2>
-                  <p>A troca já aconteceu? O grupo fica só para leitura e, ano que vem, você copia.</p>
-                  <BotaoDeAcao acao={encerrarGrupo} campos={{ grupoId: id }} rotulo="Encerrar o grupo" enviando="Encerrando" className="btn btn-outline"
-                    confirmar={{ botao: 'Encerrar o grupo', texto: <p>A troca já aconteceu? O grupo fica só para leitura e não dá para reabrir. Ano que vem você copia o grupo.</p> }} />
-                </section>
-              )}
             </>
           )}
 
-          <section aria-labelledby="t-excluir" className="zona-perigo">
-            <h2 className="slab h3" id="t-excluir">Excluir o grupo</h2>
-            <p>Não dá para desfazer.</p>
-            <BotaoDeAcao acao={excluirGrupo} campos={{ grupoId: id }} rotulo="Excluir o grupo" enviando="Excluindo" className="btn btn-outline"
-              digitarParaConfirmar={{ rotulo: `Digite ${grupo.nome} para confirmar`, esperado: grupo.nome }}
-              confirmar={{ botao: 'Excluir para sempre', texto: <p>O grupo some para todo mundo, com sorteio, listas, mural e mensagens. Os membros recebem um aviso. Não dá para desfazer.</p> }} />
+          <section aria-labelledby="t-fim" className="zona-perigo">
+            <h2 className="slab h3" id="t-fim">{grupo.status === 'sorteado' ? 'Encerrar ou excluir' : 'Excluir o grupo'}</h2>
+            <div className="pilha">
+              {grupo.status === 'sorteado' && (
+                <>
+                  <p>A troca já aconteceu? Encerrado, o grupo fica só para leitura e, ano que vem, você copia.</p>
+                  <BotaoDeAcao acao={encerrarGrupo} campos={{ grupoId: id }} rotulo="Encerrar o grupo" enviando="Encerrando" className="btn btn-outline"
+                    confirmar={{ botao: 'Encerrar o grupo', texto: <p>A troca já aconteceu? O grupo fica só para leitura e não dá para reabrir. Ano que vem você copia o grupo.</p> }} />
+                </>
+              )}
+              <p>{grupo.status === 'sorteado' ? 'Excluir não dá para desfazer.' : 'Não dá para desfazer.'}</p>
+              <BotaoDeAcao acao={excluirGrupo} campos={{ grupoId: id }} rotulo="Excluir o grupo" enviando="Excluindo" className="btn btn-outline btn-perigo"
+                digitarParaConfirmar={{ rotulo: `Digite ${grupo.nome} para confirmar`, esperado: grupo.nome }}
+                confirmar={{ botao: 'Excluir para sempre', texto: <p>O grupo some para todo mundo, com sorteio, listas, mural e mensagens. Os membros recebem um aviso. Não dá para desfazer.</p> }} />
+            </div>
           </section>
         </div>
       </div>
