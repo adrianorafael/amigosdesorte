@@ -31,3 +31,5 @@ Primeira versão. Tudo grátis, para todos.
 - RLS em todas as tabelas, Storage privado e conferência de permissão no servidor.
 - Mensagens anônimas guardadas cifradas e sem autor.
 - Limites de taxa por pessoa e por IP (o IP só entra como hash com sal).
+- A conexão ao banco descarta os parâmetros extras que a integração Vercel e Supabase põe
+  na `POSTGRES_URL` e mantém só o `sslmode`.

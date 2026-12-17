@@ -7,11 +7,12 @@
 import 'server-only';
 import postgres from 'postgres';
 import { env } from '@/lib/env';
+import { urlDoBanco } from '@/lib/servicos/url-do-banco';
 
 const global_ = globalThis as unknown as { __sql?: postgres.Sql };
 
 export const sql: postgres.Sql =
-  global_.__sql ?? postgres(env.POSTGRES_URL, { prepare: false, max: 5, idle_timeout: 20 });
+  global_.__sql ?? postgres(urlDoBanco(env.POSTGRES_URL), { prepare: false, max: 5, idle_timeout: 20 });
 if (process.env.NODE_ENV !== 'production') global_.__sql = sql;
 
 export type Transacao = postgres.TransactionSql;

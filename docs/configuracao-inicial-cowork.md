@@ -52,7 +52,10 @@ Environment Variables, para Production e Preview:
 
 A senha do banco não aparece em lugar nenhum. Se o dono não souber, redefina em Supabase,
 Project Settings, Database, **Reset database password**, gerando uma senha forte. Ela vai
-direto para a `POSTGRES_URL` e para o passo 3, nunca para o chat.
+direto para a `POSTGRES_URL`, nunca para o chat.
+
+**Se a conexão pela aba Storage deu certo, nunca redefina a senha do banco:** a
+`POSTGRES_URL` que a integração criou leva a senha atual e pararia de funcionar.
 
 ## Passo 2. Cadastrar os segredos do app
 
@@ -77,7 +80,8 @@ Crie também, tipo **Plain**, para Production e Preview:
 máquina local.
 
 **Confira:** `NEXT_PUBLIC_SITE_URL` já existe com `https://amigos-de-sorte.vercel.app`.
-Não mexa nela.
+Não mexa nela, nem nas variáveis extras que a integração criou (`SUPABASE_JWT_SECRET`,
+`SUPABASE_SERVICE_ROLE_KEY`, `POSTGRES_PASSWORD` e outras).
 
 ## Passo 3. Criar as tabelas no Supabase
 
@@ -100,7 +104,8 @@ npx supabase db push --remote=kzqlmuptzmcjcgthxfzw --dry-run
 ```
 
 **Confira:** a lista mostra 13 migrações, de `20261216000001_cria_funcoes_privadas.sql` a
-`20261216000013_cria_bucket_capas.sql`. Então aplique (a senha pedida é a do banco):
+`20261216000013_cria_bucket_capas.sql`. Então aplique. Com o `supabase login` feito, o
+comando não pede a senha do banco; se pedir, pare e avise o dono, sem redefinir a senha:
 
 ```bash
 npx supabase db push --remote=kzqlmuptzmcjcgthxfzw
