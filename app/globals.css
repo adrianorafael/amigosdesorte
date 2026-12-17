@@ -1324,3 +1324,27 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-grupos .old .g.g-passado { grid-template-columns: 56px minmax(0, 1fr) auto; min-height: 60px; }
 .tela-grupos .old .g-passado .door { width: 56px; }
 .tela-grupos .old .g-passado .botao-icone { color: var(--g); margin-right: -10px; }
+
+/* Formulário do grupo: três seções (O grupo, A troca, O sorteio) separadas por espaço, sem fios. */
+.tela-criar .part { border-top: 0; padding: 0; }
+.tela-criar .part + .part { margin-top: 48px; }
+.tela-criar .part .secao { margin: 0 0 12px; }
+.tela-criar .part > .field + .field, .tela-criar .part > .field + .two, .tela-criar .part > .two + .field { margin-top: 24px; }
+.tela-criar .campo-capa { margin: 24px 0 0; padding: 0; border: 0; min-width: 0; }
+.tela-criar .campo-capa legend { padding: 0; margin-bottom: 8px; }
+.tela-criar .campo-capa .hint { display: block; margin-top: 8px; }
+.tela-criar .two { align-items: start; }
+.tela-criar .actions { margin-top: 32px; }
+.tela-criar .regras { margin-top: 24px; }
+.regra-travada { align-items: center !important; color: var(--ink-2); }
+.regra-travada svg { flex: 0 0 auto; color: var(--ink-2); }
+/* Capa: fileira rolável de 72 px no celular, com "Sua foto" primeiro. */
+@media (max-width: 899px) {
+  .tela-criar .capas { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -4px; scroll-snap-type: x proximity; }
+  .tela-criar .capas .door { flex: 0 0 72px; width: 72px; height: 72px; aspect-ratio: auto; scroll-snap-align: start; }
+  .tela-criar .capas .up { font-size: 13px; line-height: 1.2; }
+}
+/* Valor com "R$" fixo dentro do campo. */
+.campo-reais { position: relative; display: block; }
+.campo-reais .prefixo { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-2); pointer-events: none; }
+.campo-reais .input { padding-left: 48px; }

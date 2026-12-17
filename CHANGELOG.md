@@ -194,6 +194,14 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, criar, editar e copiar grupo: o formulário vira três seções sem fios, "O
+  grupo" (nome, descrição e capa), "A troca" (dia, valor e local) e "O sorteio" (quantas
+  pessoas e as regras). Dicas de uma frase ("Aparece no convite.", "Não coloque endereço nem
+  telefone.", "De 3 a 200."), descrição marcada como opcional, valor com "R$" fixo no campo e
+  formatado ao sair (`100` vira `100,00`). No celular, as capas ficam numa fileira rolável de
+  72 px, com "Sua foto" (ícone de câmera) primeiro. Sai a frase sobre o código de 8
+  caracteres. Com o sorteio feito, as regras travadas viram linhas de leitura com cadeado.
+
 - Usabilidade, Meus grupos: "+" redondo ao lado de "Deste ano" leva a Criar grupo (pílula com
   o rótulo no computador); sem grupo, uma caixa com a frase e o botão dourado "Criar grupo".
   Em Natais passados, a capa tem o mesmo tamanho dos grupos ativos e "Copiar grupo" vira o

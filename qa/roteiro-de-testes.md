@@ -455,6 +455,15 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 3. Com uma conta sem grupo, **confira:** a caixa tracejada com a frase e o botão dourado
    "Criar grupo", e o campo do código logo abaixo.
 
+### CT-095 · Ajustes de usabilidade no formulário do grupo
+1. Como Ana, abra Criar grupo no celular. **Confira:** três seções, "O grupo", "A troca" e "O
+   sorteio", sem fio atravessando os títulos; as capas numa fileira que rola para o lado, com
+   "Sua foto" primeiro; dicas de uma frase só.
+2. Digite `100` no valor e saia do campo. **Confira:** vira `100,00`, com "R$" fixo à esquerda.
+   Crie o grupo e **confira** no Início "até R$ 100".
+3. Abra Editar de um grupo já sorteado. **Confira:** "Eu também participo: sim. Travado depois
+   do sorteio." com cadeado, sem caixa de seleção apagada, e Salvar continua funcionando.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.
