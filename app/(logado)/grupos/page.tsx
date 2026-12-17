@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { exigirSessao } from '@/lib/acesso';
 import { listarMeusGrupos, type ItemMeusGrupos } from '@/lib/dados/grupos';
 import { CampoCodigo } from '@/components/campo-codigo';

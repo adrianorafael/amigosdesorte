@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { IconeSino } from './icones';
 import { LinkDoCabecalho } from './link-do-cabecalho';

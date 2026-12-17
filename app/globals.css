@@ -549,17 +549,12 @@ a:not(.btn):active, .btn-link:active, summary:active { opacity: .55; }
 @keyframes vt-some { from { opacity: 1; } to { opacity: 0; } }
 @keyframes vt-aparece { from { opacity: 0; } to { opacity: 1; } }
 
-/* Esqueleto enquanto a página carrega. */
-.carregando { padding-top: 8px; display: grid; gap: 14px; }
-.carregando .esq { border-radius: 10px; background: color-mix(in oklab, var(--paper) 10%, transparent); animation: esq-pulsa 1.1s ease-in-out infinite alternate; }
-.carregando .esq-volta { height: 18px; width: 150px; }
-.carregando .esq-titulo { height: 44px; width: min(420px, 80%); }
-.carregando .esq-linha { height: 18px; width: min(560px, 95%); }
-.carregando .esq-folha { height: 260px; margin-top: 18px; border-radius: 18px; background: color-mix(in oklab, var(--paper) 14%, transparent); }
-@keyframes esq-pulsa { from { opacity: .55; } to { opacity: 1; } }
+/* Barra de progresso no topo enquanto a próxima página chega. */
+.link-progresso { position: fixed; top: 0; left: 0; z-index: 200; height: 3px; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); animation: progresso 2.4s cubic-bezier(.1,.7,.2,1) 120ms forwards; pointer-events: none; }
+@keyframes progresso { 0% { transform: scaleX(0); } 100% { transform: scaleX(.85); } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .btn:active:not(:disabled) { transform: none; }
-  .carregando .esq { animation: none; }
+  .link-progresso { animation: none; transform: scaleX(.6); }
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { exigirSessao, lerPerfil } from '@/lib/acesso';
 import { gruposQueOrganizo } from '@/lib/dados/conta';
 import { FormConta } from '@/components/form-conta';

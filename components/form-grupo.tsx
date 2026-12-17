@@ -1,6 +1,6 @@
 'use client';
 import { useActionState, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { criarGrupo, editarGrupo } from '@/actions/grupo';
 import { ARTES, NOME_DA_ARTE, CapaPorta, type Arte } from './porta';
 import { Campo } from './campo';
@@ -173,7 +173,7 @@ export function FormGrupo({
             {(origemId || valores.evitarParAnterior || modo === 'editar') && (origemId || origemNome) ? (
               <label className="rule caixa">
                 <input type="checkbox" name="evitarParAnterior" value="sim" defaultChecked={valores.evitarParAnterior} disabled={travadoPeloSorteio} />
-                <p><b>Ninguém repete o par do ano passado.</b> Vale para quem estava em {origemNome ?? 'o grupo de origem'}. Se não der, o sorteio sai sem essa regra e você fica sabendo.</p>
+                <p><b>Ninguém repete o par do ano passado.</b> Vale para quem estava em {origemNome ?? 'o grupo de origem'}. Quando dá, o sorteio evita repetir os pares do ano passado. Em grupo com menos de 6 pessoas, a regra não entra.</p>
               </label>
             ) : null}
             <label className="rule caixa">

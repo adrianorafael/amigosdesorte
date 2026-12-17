@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { notFound } from 'next/navigation';
 import { exigirMembro, ehUuid } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';

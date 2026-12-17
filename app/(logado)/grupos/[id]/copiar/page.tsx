@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { exigirOrganizador } from '@/lib/acesso';
 import { lerGrupo } from '@/lib/dados/grupos';
 import { FormGrupo } from '@/components/form-grupo';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { hojeEmSaoPaulo, somarDias } from '@/lib/servicos/datas';
 import { valoresDoGrupo, nomeComAnoNovo, anoDaCopia } from '@/lib/valores-do-grupo';
 import { rota } from '@/lib/rotas';

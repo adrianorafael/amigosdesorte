@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { PRAZO_DO_BACKUP } from '@/lib/textos-legais';
 

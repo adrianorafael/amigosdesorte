@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import type { Metadata } from 'next';
 import { exigirPapel } from '@/lib/acesso';

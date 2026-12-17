@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/link';
 
 /** Erro inesperado: mensagem curta, tentar de novo e o código para o suporte. Nunca o detalhe técnico. */
 export default function Erro({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {

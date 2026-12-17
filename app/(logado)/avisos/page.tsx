@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 import { exigirSessao } from '@/lib/acesso';
 import { listarAvisos } from '@/lib/dados/avisos';

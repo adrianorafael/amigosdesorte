@@ -87,6 +87,8 @@ Navegação:
 - **Transições** (`components/transicao-de-pagina.tsx`, no layout raiz): `<ViewTransition>`
   do React com chave pela rota. Avançar desliza da direita (padrão), links de voltar levam
   `transitionTypes={['nav-back']}` e os itens do topo e do menu, `nav-fade`. O cabeçalho tem
-  `viewTransitionName: 'site-header'` e fica parado. `loading.tsx` em `(logado)` e em
-  `grupos/[id]` mostra um esqueleto no instante do toque. O CSS fica no fim de
+  `viewTransitionName: 'site-header'` e fica parado. Todo link usa `components/link.tsx`,
+  que mostra uma barra fina no topo enquanto a próxima página chega (`useLinkStatus`). Não
+  há `loading.tsx` na área logada: ele faria a página de grupo alheio responder 200 em vez
+  de 404. O CSS fica no fim de
   `app/globals.css` e respeita `prefers-reduced-motion`.

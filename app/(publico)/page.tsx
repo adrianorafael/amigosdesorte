@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Cabecalho } from '@/components/cabecalho';
 import { dadosDoCabecalho } from '@/lib/dados-do-cabecalho';
 import { Rodape } from '@/components/rodape';

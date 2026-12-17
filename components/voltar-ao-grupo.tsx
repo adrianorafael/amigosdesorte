@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { rota } from '@/lib/rotas';
 
 /** Cabeçalho das subpáginas do grupo: volta, título e a linha de quem vê. */

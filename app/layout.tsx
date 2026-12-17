@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: '#173f33', width: 'device-width'
 
 export default function LayoutRaiz({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${slab.variable} ${texto.variable}`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${slab.variable} ${texto.variable}`}>
       <body>
         <a className="pular" href="#conteudo">Pular para o conteúdo</a>
         <TransicaoDePagina>{children}</TransicaoDePagina>

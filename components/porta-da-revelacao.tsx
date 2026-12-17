@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { abrirPorta, type Revelacao } from '@/actions/porta';
 import { formatarReais } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
