@@ -62,7 +62,8 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 | `/grupos/{id}/organizacao/celulares` | Entrar pelo celular: a opção, a lista de números e quem entrou com cada um | Organizadora (os demais recebem 404) |
 | `/grupos/{id}/amigos-kids` | Crianças do Amigos Kids, com nome, idade e responsáveis | Membro, com o Amigos Kids ligado |
 | `/grupos/{id}/amigos-kids/cadastrar-crianca` | Cadastro de uma criança, com o aceite do responsável | Membro, com o Amigos Kids ligado |
-| `/grupos/{id}/amigos-kids/{criancaId}` e `.../editar` | Ficha da criança, editar e tirar | Responsáveis pela criança |
+| `/grupos/{id}/amigos-kids/{criancaId}` | Perfil da criança: avatar, nome, idade e "Filho(a) de"; para os responsáveis, também a ficha e o avatar | Membros, com o Amigos Kids ligado |
+| `/grupos/{id}/amigos-kids/{criancaId}/editar` | Editar e tirar a criança | Responsáveis pela criança |
 
 ### Entrar pelo celular (spec 0004)
 

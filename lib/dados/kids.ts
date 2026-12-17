@@ -43,10 +43,7 @@ export async function contarCriancas(grupoId: string): Promise<number> {
  * Só chame depois de `exigirMembro` e `exigirKidsAtivo`.
  */
 export async function listarCriancas(grupoId: string, usuarioId: string): Promise<Crianca[]> {
-  const linhas = await sql<{
-    id: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade;
-    responsaveis: { usuario_id: string; apelido: string | null }[] | null; minha: boolean; avatar: string | null;
-  }[]>`
+  const linhas = await sql<LinhaDaCrianca[]>`
     select c.id, c.nome, c.idade_valor, c.idade_unidade, c.avatar,
            (select json_agg(json_build_object('usuario_id', r.usuario_id, 'apelido', p.apelido) order by r.aceito_em, r.usuario_id)
               from public.kids_responsaveis r join public.perfis p on p.id = r.usuario_id
@@ -57,7 +54,16 @@ export async function listarCriancas(grupoId: string, usuarioId: string): Promis
      where c.grupo_id = ${grupoId}
      order by minha desc, lower(c.nome), c.criado_em, c.id
   `;
-  return linhas.map((l) => ({
+  return linhas.map(paraCrianca);
+}
+
+type LinhaDaCrianca = {
+  id: string; nome: string; idade_valor: number; idade_unidade: UnidadeIdade;
+  responsaveis: { usuario_id: string; apelido: string | null }[] | null; minha: boolean; avatar: string | null;
+};
+
+function paraCrianca(l: LinhaDaCrianca): Crianca {
+  return {
     id: l.id,
     nome: l.nome,
     idadeValor: l.idade_valor,
@@ -65,7 +71,51 @@ export async function listarCriancas(grupoId: string, usuarioId: string): Promis
     responsaveis: (l.responsaveis ?? []).map((r) => ({ usuarioId: r.usuario_id, apelido: r.apelido ?? 'Sem nome' })),
     minha: l.minha,
     avatar: l.avatar,
-  }));
+  };
+}
+
+/**
+ * Uma criança do grupo, para o perfil dela (spec 0005, RF-252): os mesmos dados que a lista
+ * mostra a todo o grupo. null se a criança não é deste grupo ou foi apagada.
+ * Só chame depois de `exigirKidsAtivo`.
+ */
+export async function lerCrianca(grupoId: string, criancaId: string, usuarioId: string): Promise<Crianca | null> {
+  const [l] = await sql<LinhaDaCrianca[]>`
+    select c.id, c.nome, c.idade_valor, c.idade_unidade, c.avatar,
+           (select json_agg(json_build_object('usuario_id', r.usuario_id, 'apelido', p.apelido) order by r.aceito_em, r.usuario_id)
+              from public.kids_responsaveis r join public.perfis p on p.id = r.usuario_id
+             where r.crianca_id = c.id and r.aceito_em is not null) as responsaveis,
+           exists (select 1 from public.kids_responsaveis r
+                    where r.crianca_id = c.id and r.usuario_id = ${usuarioId} and r.aceito_em is not null) as minha
+      from public.kids_criancas c
+     where c.grupo_id = ${grupoId} and c.id = ${criancaId}
+  `;
+  return l ? paraCrianca(l) : null;
+}
+
+/**
+ * RF-255: o responsável aceito troca o avatar da criança (uma chave já conferida contra a
+ * lista, ou null para a inicial). Só a coluna `avatar`; com o grupo encerrado, recusa.
+ */
+export async function escolherAvatarDaCrianca(
+  grupoId: string,
+  criancaId: string,
+  usuarioId: string,
+  avatar: string | null,
+): Promise<'ok' | 'encerrado' | 'nao_encontrada'> {
+  return sql.begin(async (tx) => {
+    const [g] = await tx<{ status: StatusGrupo }[]>`select status from public.grupos where id = ${grupoId}`;
+    if (!g || g.status === 'encerrado') return 'encerrado' as const;
+    const r = await tx`
+      update public.kids_criancas c
+         set avatar = ${avatar}
+       where c.id = ${criancaId} and c.grupo_id = ${grupoId}
+         and exists (select 1 from public.kids_responsaveis r
+                      where r.crianca_id = c.id and r.usuario_id = ${usuarioId} and r.aceito_em is not null)
+      returning c.id
+    `;
+    return r.length ? ('ok' as const) : ('nao_encontrada' as const);
+  });
 }
 
 /**

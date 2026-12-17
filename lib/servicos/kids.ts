@@ -28,3 +28,14 @@ export function formatarIdade(valor: number, unidade: UnidadeIdade): string {
 
 /** "1 criança", "6 crianças". */
 export const criancas = (n: number) => (n === 1 ? '1 criança' : `${n} crianças`);
+
+/**
+ * "Filho(a) de Ana", "Filho(a) de Ana e Bruno", "Filho(a) de Ana, Bruno e Carla" (spec 0005,
+ * RF-252), com os apelidos dos responsáveis aceitos. Sem responsável, null: a linha some.
+ */
+export function filhoDe(apelidos: string[]): string | null {
+  const nomes = apelidos.map((a) => a.trim()).filter(Boolean);
+  if (!nomes.length) return null;
+  const juntos = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+  return `Filho(a) de ${juntos}`;
+}

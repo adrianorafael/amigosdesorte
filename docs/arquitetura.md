@@ -209,8 +209,11 @@ crianças. Tudo é gravado pela via 2 (`lib/dados/kids.ts`), com a roda travada
 (`FOR UPDATE`) no cadastro para não estourar os limites. A regra pura (idade, aceite)
 fica em `lib/servicos/kids.ts` e a validação em `lib/esquemas/kids.ts`. O Início do grupo mostra
 a linha "Amigos Kids" só com ele ligado. Rotas: `/grupos/[id]/amigos-kids`, `.../cadastrar-crianca`,
-`.../[criancaId]` e `.../[criancaId]/editar`; `[criancaId]` é sempre uma criança da própria
-pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
+`.../[criancaId]` e `.../[criancaId]/editar`. `.../[criancaId]` é o perfil da criança para todo
+o grupo (spec 0005, RF-252), lido por `lerCrianca` depois de `exigirKidsAtivo` (criança de outro
+grupo dá 404); a ficha e a grade do avatar aparecem só para os responsáveis aceitos. Em
+`.../editar` e nas ações da ficha (`editarCrianca`, `escolherAvatarDaCrianca`), `[criancaId]` é
+sempre uma criança da própria pessoa, conferida por `exigirResponsavel`. Sorteio, porta, lista, conversas e mural chegam
 nas fatias seguintes.
 
 ## Interface

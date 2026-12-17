@@ -474,8 +474,8 @@ Use um grupo aberto com Ana (organizadora), Bruno e Carla. Aplique antes a migra
 1. Como Bruno, cadastre `Lia`, 4 anos. Como Carla, que não tem criança, abra o Amigos Kids.
    **Confira:** "Lia, 4 anos" e "Responsável: Bruno", sem sobrenome, data ou foto; a linha
    "Só as pessoas deste grupo veem esta lista. Fora do grupo, ninguém."
-2. Como Carla, abra o endereço da ficha da Lia (copie do Bruno) e o de editar. **Confira:**
-   404 nos dois.
+2. Como Carla, abra o endereço da Lia (copie do Bruno). **Confira:** o perfil da Lia, sem a
+   ficha (veja o 0005 CT-238). Abra o de editar. **Confira:** 404.
 3. Sem login, abra a página do convite. **Confira:** nenhuma palavra sobre Amigos Kids ou
    criança, nem no título nem na prévia do WhatsApp.
 4. Como Ana, na lista, toque na lixeira "Tirar Lia" e confirme. **Confira:** a Lia sai da lista.
@@ -762,6 +762,12 @@ A Ana organiza um grupo com a Carla e o Bruno. Use nomes completos com dois nome
 ### 0005 CT-240 · Conta de convidado escolhe o avatar
 1. Entre com uma conta de convidado (pelo celular) e escolha a "Fatia de pizza" em Minha
    conta. **Confira:** "Avatar salvo." e o nome continua o mesmo, sem campo para trocar.
+
+### 0005 CT-238 · Perfil da criança
+1. Com o Amigos Kids ligado, como Bruno, cadastre `Lia`, 4 anos, e na ficha dela toque no
+   "Foguete", em "Avatar de Lia". **Confira:** "Avatar salvo." e o foguete na lista de crianças.
+2. Como Carla, que não é responsável, toque no nome da Lia na lista. **Confira:** o foguete, "Lia",
+   "4 anos" e "Filho(a) de Bruno"; sem "Ficha", sem a grade de avatares e sem "Editar dados".
 
 ### 0005 CT-SEC-215 · Avatar fora da lista
 1. Pelas ferramentas do navegador, mande a ação com `avatar` igual a um endereço de imagem ou

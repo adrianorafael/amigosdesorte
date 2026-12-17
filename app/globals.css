@@ -724,6 +724,8 @@ html:has(.ld-folha[open]) { overflow: hidden; }
 .lista-pessoas .voce { font-weight: 500; color: var(--ink-2); margin-left: -4px; }
 .lista-pessoas .nome-perfil { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .lista-pessoas .nome-perfil:hover { text-decoration-color: var(--g); }
+.amigos-kids .lista-criancas .nome-perfil { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.amigos-kids .lista-criancas .nome-perfil:hover { text-decoration-color: var(--g); }
 .sheet .lista-pessoas .sub { font-size: 14px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
 .pilula { display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; background: oklch(95% 0.01 165); color: var(--ink-2); }
 .pilula.ok { background: oklch(93% 0.05 160); color: oklch(36% 0.09 160); }

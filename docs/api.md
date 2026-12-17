@@ -41,6 +41,7 @@ grupo; quem escreve vem sempre da sessão.
 | `ligarAmigosKids`, `desligarAmigosKids` | `kids.ts` | Organizadora. Desligar exige digitar "desligar" e recusa com o sorteio das crianças feito | |
 | `cadastrarCrianca` | `kids.ts` | Membro, com o Amigos Kids ligado e aberto, com o aceite marcado. Até 6 crianças por pessoa e 100 por grupo | 10/hora por pessoa |
 | `editarCrianca` | `kids.ts` | Responsável aceito pela criança, grupo não encerrado | |
+| `escolherAvatarDaCrianca` | `kids.ts` | Responsável aceito pela criança, grupo não encerrado. Grava só a coluna `avatar`: uma das 24 chaves ou vazio para a inicial | 60/hora por pessoa, junto com `escolherAvatar` |
 | `tirarCrianca` | `kids.ts` | Responsável aceito ou organizadora (moderação); com o grupo encerrado, só o responsável ("Apagar os dados") | |
 | `mandarLembrete` | `avisos.ts` | Organizadora | 1/dia por grupo |
 | `marcarAvisosComoLidos` | `avisos.ts` | Logada | |

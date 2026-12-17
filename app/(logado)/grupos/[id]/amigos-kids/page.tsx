@@ -20,7 +20,7 @@ const nomes = (c: Crianca) => c.responsaveis.map((r) => r.apelido).join(' e ') |
 /**
  * Início do Amigos Kids (spec 0002, RF-085): minhas crianças no topo, depois a lista de
  * todas, com primeiro nome, idade e responsáveis. Todo o grupo vê a lista (decisão do
- * dono); fora do grupo, 404. Nada aqui fala de sorteio, que chega na fatia 3.
+ * dono); fora do grupo, 404. Cada nome leva ao perfil da criança (spec 0005, RF-252). Nada aqui fala de sorteio, que chega na fatia 3.
  */
 export default async function AmigosKids({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -84,7 +84,7 @@ export default async function AmigosKids({ params }: { params: Promise<{ id: str
                       <li key={c.id}>
                         <Avatar id={c.id} nome={c.nome} apelido={null} avatar={c.avatar} />
                         <span className="crianca-quem">
-                          <b>{c.nome}</b>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
+                          <Link className="nome-perfil" href={rota.crianca(id, c.id)}><b>{c.nome}</b></Link>, {formatarIdade(c.idadeValor, c.idadeUnidade)}
                           <span className="sub" style={{ display: 'block' }}>Responsável: {nomes(c)}</span>
                         </span>
                         {souOrg && !encerrado && roda.status === 'aberto' && (

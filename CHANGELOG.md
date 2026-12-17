@@ -7,6 +7,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Perfil e avatar, fatia 4: a criança do Amigos Kids tem perfil em
+  `/grupos/[id]/amigos-kids/[criancaId]` para todo o grupo, com avatar, primeiro nome, idade e
+  "Filho(a) de" com os responsáveis aceitos (RF-252); na lista, cada nome leva ao perfil. Os
+  responsáveis veem, na mesma página, a ficha e a grade para escolher o avatar da criança
+  (RF-255, ação `escolherAvatarDaCrianca`). Editar continua só para os responsáveis.
 - Perfil e avatar, fatia 3: em Minha conta, a seção "Avatar" (`/minha-conta#avatar`) com 24
   desenhos de objetos de Natal, comida e brinquedos, em SVG do próprio site, e "Usar as
   iniciais" (RF-254). O avatar escolhido aparece em Turma, no perfil, no menu da conta, no
@@ -184,6 +189,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Amigos Kids: o endereço da criança, que dava 404 para quem não é responsável, agora mostra o
+  perfil dela a todo o grupo, com os mesmos dados da lista (spec 0005, RF-252).
 - Página inicial: o título vira "Amigo secreto sem papelzinho e sem confusão", o texto de
   apoio vira "Monte o amigo secreto, convide sua turma pelo link e divirtam-se!" e "Feito
   para dezembro" vira "Feito para o Natal".

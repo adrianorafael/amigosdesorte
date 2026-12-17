@@ -14,8 +14,11 @@ type Acao = (estado: Resultado | null, dados: FormData) => Promise<Resultado>;
  *
  * @param pessoa de quem é o avatar, para mostrar as iniciais certas no primeiro botão
  * @param campos o que a ação precisa além da chave (o grupo e a criança, no Amigos Kids)
+ * @param rotuloDasIniciais o nome do primeiro botão ("Usar a inicial", para a criança)
  */
-export function GradeDeAvatares({ acao, pessoa, campos = {}, rotulo }: { acao: Acao; pessoa: PessoaDoAvatar; campos?: Record<string, string>; rotulo: string }) {
+export function GradeDeAvatares({ acao, pessoa, campos = {}, rotulo, rotuloDasIniciais = 'Usar as iniciais' }: {
+  acao: Acao; pessoa: PessoaDoAvatar; campos?: Record<string, string>; rotulo: string; rotuloDasIniciais?: string;
+}) {
   const [estado, executar, salvando] = useActionState(acao, null);
   const salvo = pessoa.avatar ?? '';
   // O toque marca na hora. Depois de salvar, a página volta com o avatar novo; se a resposta
@@ -37,7 +40,7 @@ export function GradeDeAvatares({ acao, pessoa, campos = {}, rotulo }: { acao: A
     <form action={executar} className="grade-avatares">
       {Object.entries(campos).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <ul aria-label={rotulo}>
-        {botao('', 'Usar as iniciais', iniciais(pessoa.nome, pessoa.apelido), `av-cor-${corDoAvatar(pessoa.id)} grade-iniciais`)}
+        {botao('', rotuloDasIniciais, iniciais(pessoa.nome, pessoa.apelido), `av-cor-${corDoAvatar(pessoa.id)} grade-iniciais`)}
         {AVATARES.map((a) => botao(a.chave, a.nome, <DesenhoDoAvatar chave={a.chave} />, 'av-com-desenho'))}
       </ul>
       <p className="grade-avatares-aviso" role="status" aria-live="polite">
