@@ -7,6 +7,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Adicionado
 
+- Amigos Kids, fatia 3 (banco): migração `20261218000100_cria_kids_exclusoes_sorteios_e_atribuicoes`
+  (expandir), com `kids_exclusoes`, `kids_sorteios` e `kids_atribuicoes`, RLS e grants só de
+  leitura (o par só para os responsáveis de quem tira), as funções `privado.cuido_de` e
+  `privado.eh_do_kids`, os gatilhos que recusam par de irmãos e desfazem o sorteio quando uma
+  criança sorteada sai, e quatro avisos novos. Casos em `tests/rls/kids-sorteio.test.ts`.
 - Chat: botão de emoji ao lado do campo, com uma grade de 48 emojis comuns que aparecem em
   qualquer celular. O emoji entra onde está o cursor; Esc ou um toque fora fecha a grade.
 - Avatares: mais 8 desenhos, com um tom rosa: batom, bolsa, sapato de salto, laço de fita,

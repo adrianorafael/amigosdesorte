@@ -173,7 +173,9 @@ describe('escrita', () => {
              has_table_privilege('authenticated', c.oid, 'insert,update,delete') as escrita
         from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'kids\\_%' order by 1`;
-    expect(r).toEqual(TABELAS.slice().sort().map((t) => ({ relname: t, relrowsecurity: true, anon: false, escrita: false })));
+    // Toda tabela kids_* (as desta fatia e as das fatias seguintes) segue a mesma regra.
+    expect(r.map((t) => t.relname)).toEqual(expect.arrayContaining([...TABELAS]));
+    for (const t of r) expect(t, t.relname).toEqual({ relname: t.relname, relrowsecurity: true, anon: false, escrita: false });
   });
 });
 
