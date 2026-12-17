@@ -194,6 +194,11 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Usabilidade, Quem tirei: abaixo do presente fechado entra o botão dourado "Ver quem eu tirei",
+  além do toque no presente. Sai "Voltar para o grupo" (as abas já levam de volta) e sai a faixa
+  que repetia o nome do grupo. Depois de aberto, o atalho vira "Mandar mensagem anônima", com o
+  balão, em contorno.
+
 - Usabilidade, Convidar e Casais: com o convite fechado, Convidar mostra um quadro com cadeado,
   o motivo e o botão "Ver a turma". Em Casais, depois do sorteio, cada par e o quadro vazio
   ganham o cadeado com "Travado depois do sorteio", e a dica diz onde desfazer o sorteio. Com

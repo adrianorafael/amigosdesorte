@@ -6,7 +6,7 @@ import { lerGrupo } from '@/lib/dados/grupos';
 import { sorteioAtivo } from '@/lib/dados/membros';
 import { lerConversa } from '@/lib/dados/mensagens-anonimas';
 import { PortaDaRevelacao } from '@/components/porta-da-revelacao';
-import { diasEntre, formatarData, hojeEmSaoPaulo, textoDias } from '@/lib/servicos/datas';
+import { diasEntre, hojeEmSaoPaulo, textoDias } from '@/lib/servicos/datas';
 import { rota } from '@/lib/rotas';
 import { IconeCadeado } from '@/components/icones';
 
@@ -27,7 +27,6 @@ export default async function MinhaPorta({ params }: { params: Promise<{ id: str
   const numero = grupo.dataTroca ? Number(grupo.dataTroca.slice(8, 10)) : Number(hoje.slice(8, 10));
   return (
     <div className="tela-porta wrap">
-      {sorteio && <div className="bar"><span>{grupo.nome}</span><span>{formatarData(hoje)}</span></div>}
       {sorteio ? (
         <div className="split">
           <h1 className="sr-only">Quem tirei</h1>

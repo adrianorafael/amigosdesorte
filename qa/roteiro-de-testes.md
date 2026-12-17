@@ -500,6 +500,13 @@ Use o grupo sorteado do CT-044 e o grupo do CT-081.
 3. Num grupo aberto só com a Ana, abra Casais. **Confira:** o quadro vazio diz que dá para marcar
    quando tiver mais gente no grupo.
 
+### CT-100 · Quem tirei com botão para abrir
+1. Como Carla, num grupo sorteado, abra Quem tirei. **Confira:** abaixo do presente há o botão
+   dourado "Ver quem eu tirei", e não há "Voltar para o grupo".
+2. Toque em "Ver quem eu tirei". **Confira:** aparece quem a Carla tirou e a lista da pessoa, com
+   "Mandar mensagem anônima" (balão, contorno dourado) e "Esconder de novo".
+3. Toque em "Mandar mensagem anônima". **Confira:** abre a conversa anônima com quem ela tirou.
+
 ### CT-082 · Quem eu tirei, depois do sorteio
 1. Como Ana, faça o sorteio. Como Carla, abra "Mensagens" antes de ver quem tirou.
    **Confira:** todas as linhas iguais, na mesma ordem de antes.

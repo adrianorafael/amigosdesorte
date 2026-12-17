@@ -1385,3 +1385,9 @@ html:has(.convite-avisos-fundo) { overflow: hidden; }
 .tela-grupo .travado { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .tela-grupo .travado svg { width: 16px; height: 16px; }
 @media (max-width: 480px) { .tela-grupo .travado > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* Quem tirei: botão dourado abaixo da porta, além do toque nela */
+.tela-porta .abrir-revelacao { width: 100%; margin-top: 16px; }
+@media (min-width: 900px) { .tela-porta .abrir-revelacao { width: auto; } }
+/* Sobre o verde, o outline de Mandar mensagem anônima usa contorno dourado e texto claro */
+.tela-porta .foot .btn-outline { box-shadow: inset 0 0 0 2px var(--gold); color: var(--paper); }
