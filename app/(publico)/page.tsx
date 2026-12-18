@@ -12,7 +12,7 @@ import { IconeEnvelope, IconeLista, IconeMural, IconePresente } from '@/componen
 
 /** "Feito para o Natal": uma linha por recurso, com ícone, título e uma frase. */
 const RECURSOS = [
-  { icone: <IconeEnvelope />, titulo: 'Convite pelo WhatsApp.', frase: 'Um link só. A pessoa entra com Google, Facebook ou Microsoft e já cai no grupo.' },
+  { icone: <IconeEnvelope />, titulo: 'Convite pelo WhatsApp.', frase: 'Um link só. A pessoa entra com a conta do Google e já cai no grupo.' },
   { icone: <IconeLista />, titulo: 'Lista de desejos.', frase: 'Cada um escreve o que quer ganhar, com tamanho e cor.' },
   { icone: <IconePresente />, titulo: 'Sorteio justo.', frase: 'Ninguém tira o próprio nome, e casais podem ficar de fora um do outro.' },
   { icone: <IconeMensagem />, titulo: 'Mensagens anônimas.', frase: 'Pergunte o tamanho do sapato para quem você tirou sem se entregar.' },

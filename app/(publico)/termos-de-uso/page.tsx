@@ -18,7 +18,7 @@ export default function Termos() {
       <h2>O que é o site</h2>
       <p>O Amigos de Sorte organiza amigo secreto (amigo oculto) entre pessoas que se conhecem. Todas as funções são gratuitas. Não há plano pago nem anúncio.</p>
       <h2>Sua conta</h2>
-      <p>Você entra com uma conta do Google, do Facebook ou da Microsoft. Informe um nome verdadeiro, pelo qual a turma te reconheça. Menores de 13 anos só usam o site com um responsável. Crianças não usam o site. No Amigos Kids, quem usa é o responsável, que declara cuidar da criança ao cadastrá-la.</p>
+      <p>Você entra com a sua conta do Google. Informe um nome verdadeiro, pelo qual a turma te reconheça. Menores de 13 anos só usam o site com um responsável. Crianças não usam o site. No Amigos Kids, quem usa é o responsável, que declara cuidar da criança ao cadastrá-la.</p>
       <h2>O que não pode</h2>
       <ul>
         <li>Usar o site para ofender, ameaçar, enganar ou expor alguém, inclusive pelas mensagens anônimas.</li>

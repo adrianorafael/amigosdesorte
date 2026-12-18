@@ -53,7 +53,9 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos), `tests/rl
 
 ## Outras defesas
 
-- Login só por Google, Facebook e Microsoft. Em produção, o provedor de e-mail e senha fica
+- Login só pelos provedores de `PROVEDORES_ATIVOS` (`lib/provedores.ts`), hoje só o Google;
+  a ação `entrarCom` recusa qualquer outro (`tests/unit/provedores.test.ts`). Facebook e
+  Microsoft estão ocultos por ora. Em produção, o provedor de e-mail e senha fica
   **desligado** no Supabase; `/entrar-de-teste` responde 404.
 - Sessão lida com `getClaims()`; papel de administrador só em `app_metadata`. A área de
   administração confere o papel também com `getUser()`, no Supabase Auth: quem perde o papel
@@ -108,7 +110,7 @@ Os testes que provam isso: `tests/rls/privacidade.test.ts` (19 casos), `tests/rl
 | Squad sequencial numa sessão só, sem subagentes | Pedido do dono | Quem escreveu também revisou; mitigado com testes de RLS e E2E automáticos (veja [`squad.md`](squad.md)) |
 | Repositório público | Escolha do dono | Nenhum segredo no repositório; scanners no `pre-commit` |
 | O dono tem o painel do Supabase e a chave secreta | Inerente a quem opera o site | Tecnicamente, o dono lê o banco inteiro. A promessa vale para o produto (nenhum caminho do site entrega par) e para a conduta do dono, que se compromete a nunca consultar `atribuicoes` nem decifrar mensagens (spec 0003, seção 1) |
-| Verificação em duas etapas da administração só na fatia 7 | Decisão do dono | Até lá, o dono e a equipe ligam a verificação em duas etapas no Google (ou Microsoft, Facebook) que usam para entrar |
+| Verificação em duas etapas da administração só na fatia 7 | Decisão do dono | Até lá, o dono e a equipe ligam a verificação em duas etapas no Google que usam para entrar |
 | Entrada pelo celular sem verificação por mensagem (spec 0004, D3 e 9.2) | Sem custo até o lançamento; a verificação pelo WhatsApp vem depois | Quem tem o link e sabe um número da lista entra antes da pessoa certa. Mitigado: só números da lista, o organizador vê o nome de quem entrou e libera o número, e depois do primeiro acesso ninguém entra sem o PIN |
 | Tarefa diária por rota pública com segredo | A spec pediu assim | Rota protegida por `CRON_SECRET` em tempo constante; trocar por alvo `function` do Vercel Schedules é melhoria futura |
 
@@ -120,7 +122,7 @@ Cópias guardadas por até 30 dias, como diz a Política de privacidade.
 
 ## Ações manuais do dono
 
-- Configurar os apps OAuth no Google, Facebook e Microsoft e colar os segredos no painel do
+- Configurar o app OAuth no Google (e, quando forem ligados, no Facebook e na Microsoft) e colar os segredos no painel do
   Supabase (Authentication, Providers), nunca no repositório.
 - Desligar o provedor de e-mail e senha no Supabase de produção. A entrada pelo celular
   continua funcionando assim: ela usa a API de administração e o link mágico conferido no
@@ -138,8 +140,8 @@ Cópias guardadas por até 30 dias, como diz a Política de privacidade.
 - Conferir Site URL e Redirect URLs do Auth: só o domínio de produção com
   `/autenticacao/retorno`.
 - Fazer e testar o backup.
-- Ligar a verificação em duas etapas na conta do Google (ou Microsoft, Facebook) que usa
-  para entrar, e pedir o mesmo a quem entrar na equipe.
+- Ligar a verificação em duas etapas na conta do Google que usa para
+  entrar, e pedir o mesmo a quem entrar na equipe.
 
 ## Como reportar uma falha
 

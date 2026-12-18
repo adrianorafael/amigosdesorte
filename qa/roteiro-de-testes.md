@@ -47,7 +47,7 @@ Automatizados que cobrem parte disto: `npm test` (35 unitários), `npm run test:
 ### CT-001 · Entrar pelo convite sem conta
 1. Na janela anônima do CT-006, toque em "Entrar com email" (botão dourado, com envelope).
    **Confira:** o topo do convite não tem "Entrar", só "Como funciona" e "Ajuda".
-2. **Confira:** vai para `/entrar`, com os botões Google, Facebook e Microsoft.
+2. **Confira:** vai para `/entrar`, só com o botão Google (Facebook e Microsoft estão ocultos por ora).
 3. Abra `/entrar-de-teste` e entre como `novo@example.com`.
 4. **Confira:** cai em "Concluir cadastro". Preencha nome `Nina Souza`, apelido `Nina`,
    marque o aceite e toque em "Concluir e entrar no grupo".

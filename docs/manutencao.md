@@ -61,7 +61,7 @@ where email = 'email-antigo';` (depois disso, a conta antiga perde o acesso na p
 requisição).
 
 **Segurança da conta.** Até a fatia 7 (verificação em duas etapas dentro do site), ligue a
-verificação em duas etapas na conta do Google (ou Microsoft, Facebook) que usa para entrar,
+verificação em duas etapas na conta do Google que usa para entrar,
 e peça o mesmo a quem entrar na equipe.
 
 **Rotina.** Abra o Painel em `/administracao` toda semana, e todo dia de 15 de novembro a 10

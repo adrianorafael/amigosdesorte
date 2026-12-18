@@ -52,7 +52,7 @@ Quem organiza um amigo secreto cria um grupo, manda um link no WhatsApp e faz o 
 
 | # | Requisito |
 | --- | --- |
-| RF-001 | O visitante entra ou cria conta com Google, Facebook ou Microsoft, sem senha nova. |
+| RF-001 | O visitante entra ou cria conta com Google, Facebook ou Microsoft, sem senha nova. *Nota de dezembro de 2026: Facebook e Microsoft estão ocultos por ora, até serem ligados no Supabase de produção; a lista dos ligados fica em `lib/provedores.ts`.* |
 | RF-002 | A mesma pessoa que entra por provedores diferentes com o mesmo e-mail verificado cai na mesma conta. |
 | RF-003 | No primeiro acesso, a pessoa conclui o cadastro informando nome completo, como é chamada e aceitando os Termos e a Política de privacidade. Sem isso, nenhuma tela da área logada abre. |
 | RF-004 | A pessoa altera o nome completo e o apelido em Minha conta. |
@@ -512,7 +512,7 @@ Quem não é membro recebe **404** em toda rota de `/grupos/[id]`, nunca 403. O 
 
 ### Conta e acesso
 
-- **RN-01.** Login só pelo Supabase Auth, com `google`, `facebook` e `azure` (Microsoft, tenant `common`, contas pessoais e de trabalho). Escopos mínimos: identidade e e-mail. Nunca publique nada nas redes da pessoa. O app não guarda senha, não guarda token de provedor e não guarda foto de perfil.
+- **RN-01.** Login só pelo Supabase Auth, com `google`, `facebook` e `azure` (Microsoft, tenant `common`, contas pessoais e de trabalho). Escopos mínimos: identidade e e-mail. Nunca publique nada nas redes da pessoa. O app não guarda senha, não guarda token de provedor e não guarda foto de perfil. *Nota: por ora só o Google está ligado; Facebook e Microsoft ficam ocultos no site e recusados pela ação até entrarem em `PROVEDORES_ATIVOS` (`lib/provedores.ts`).*
 - **RN-02.** O vínculo de identidades do mesmo e-mail verificado é do Supabase Auth. Não escreva vínculo próprio. Confira na Fase 1 como ele trata e-mail não verificado de cada provedor e registre.
 - **RN-03.** Facebook sem e-mail (conta criada por telefone) é aceito, se o Supabase Auth permitir usuário sem e-mail para o provedor. O app não envia e-mail, então nada depende dele.
 - **RN-04.** O servidor identifica a pessoa com `getClaims()`, nunca com `getSession()`. O papel de administrador vem de `app_metadata.papel`.

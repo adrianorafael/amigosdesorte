@@ -401,6 +401,13 @@ Formato de [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versõe
 
 ### Alterado
 
+- Login só com o Google por ora. Os botões do Facebook e da Microsoft saíram do site (davam
+  erro: os dois não estão ligados no Supabase de produção). A lista dos provedores ligados
+  fica em `PROVEDORES_ATIVOS` (`lib/provedores.ts`); a ação `entrarCom` recusa qualquer
+  provedor fora dela. Para religar, basta ligar no Supabase e acrescentar `'facebook'` ou
+  `'azure'` na lista. Início, Como funciona, Termos, Política de privacidade, convite,
+  README, roteiro de QA e docs passaram a falar só do Google; a versão dos Termos e da
+  Política passou para 2026-12-18. Sem migração.
 - Identidade banida (spec 0003, seção 15, decisão do dono): o HMAC do e-mail, dos provedores
   e do celular de quem foi banido vale 24 meses a partir do banimento, não mais sem prazo. A
   checagem do cadastro, do login e do celular ignora a identidade vencida (vale o que vencer

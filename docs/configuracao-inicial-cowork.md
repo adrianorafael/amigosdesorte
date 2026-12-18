@@ -124,7 +124,8 @@ Em Supabase, projeto `amigos-de-sorte`, **Authentication**:
      Nunca um padrão com `*`.
 2. **Sign In / Providers**
    - **Email**: desligue. Em produção não existe login por e-mail e senha.
-   - Google, Facebook e Azure: passos 5, 6 e 7.
+   - Google: passo 5. Facebook e Azure (passos 6 e 7) estão ocultos no site por ora; só
+     faça esses passos quando o dono pedir.
 
 ## Passo 5. Google
 
@@ -150,6 +151,9 @@ Em Supabase, projeto `amigos-de-sorte`, **Authentication**:
 
 ## Passo 6. Facebook (Meta)
 
+Oculto no site por ora. Depois de ligar no Supabase, acrescente `'facebook'` em
+`PROVEDORES_ATIVOS` (`lib/provedores.ts`) para o botão voltar.
+
 1. Abra `https://developers.facebook.com`, **My Apps, Create App**, caso de uso "Autenticar
    e solicitar dados de usuários com o Login do Facebook". Nome "Amigos de Sorte".
 2. Em **Login do Facebook, Configurações**: em "URIs de redirecionamento do OAuth válidos",
@@ -164,6 +168,9 @@ Em Supabase, projeto `amigos-de-sorte`, **Authentication**:
    pare e avise o dono: até lá, só quem tem papel no app consegue entrar.
 
 ## Passo 7. Microsoft
+
+Oculto no site por ora. Depois de ligar no Supabase, acrescente `'azure'` em
+`PROVEDORES_ATIVOS` (`lib/provedores.ts`) para o botão voltar.
 
 1. Abra `https://entra.microsoft.com`, **App registrations, New registration**.
    - Nome: "Amigos de Sorte"
@@ -192,7 +199,7 @@ Responda OK ou FALTOU em cada linha, com o motivo quando faltar. Sem valores de 
 - [ ] Supabase: Site URL e a única Redirect URL estão certas
 - [ ] Supabase: provedor Email desligado
 - [ ] Google ligado no Supabase, app publicado
-- [ ] Facebook ligado no Supabase, app em modo Live (ou o que a Meta pediu)
-- [ ] Microsoft ligado no Supabase; data de vencimento do secret anotada
+- [ ] Facebook ligado no Supabase, app em modo Live (ou o que a Meta pediu), só quando o dono pedir
+- [ ] Microsoft ligado no Supabase; data de vencimento do secret anotada, só quando o dono pedir
 
 Com tudo OK, o dono avisa o Claude Code para publicar.

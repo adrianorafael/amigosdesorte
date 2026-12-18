@@ -117,7 +117,7 @@ export default async function Convite({ params }: Props) {
             <div>
               <h2 className="slab h3">Como funciona</h2>
               <ol className="passos">
-                <li><span className="passo-n" aria-hidden="true">1</span><p>{grupo.entrarPeloCelular ? 'Entre com Google, Facebook ou Microsoft, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com Google, Facebook ou Microsoft e confirme o seu nome.'}</p></li>
+                <li><span className="passo-n" aria-hidden="true">1</span><p>{grupo.entrarPeloCelular ? 'Entre com o Google, ou com o celular que você passou para quem organiza, e confirme o seu nome.' : 'Entre com o Google e confirme o seu nome.'}</p></li>
                 <li><span className="passo-n" aria-hidden="true">2</span><p>Você cai direto no grupo e escreve a sua lista de desejos.</p></li>
                 <li><span className="passo-n" aria-hidden="true">3</span><p>Quando quem organiza sortear, você descobre aqui quem tirou.</p></li>
               </ol>

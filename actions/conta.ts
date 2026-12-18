@@ -21,24 +21,25 @@ import { ehAvatar } from '@/lib/avatares';
 import { consumir, HORA } from '@/lib/limite';
 import { texto } from '@/lib/form';
 import { comecarLigacaoDoGoogle } from '@/lib/sessao-pelo-celular';
+import { ehProvedorAtivo, NOME_DO_PROVEDOR, nomesDosProvedoresAtivos } from '@/lib/provedores';
 
-const PROVEDORES = { google: 'Google', facebook: 'Facebook', azure: 'Microsoft' } as const;
-type Provedor = keyof typeof PROVEDORES;
+/** Escopos mínimos de cada provedor (RN-01). Valem quando Facebook e Microsoft forem ligados. */
+const ESCOPOS: Record<string, string | undefined> = { google: undefined, facebook: 'email public_profile', azure: 'email openid profile' };
 
 /** Começa o login social. O destino depois do provedor é sempre o mesmo caminho fixo. */
 export async function entrarCom(_: Resultado | null, dados: FormData): Promise<Resultado> {
-  const provedor = String(dados.get('provedor') ?? '') as Provedor;
-  if (!(provedor in PROVEDORES)) return { erro: 'Escolha Google, Facebook ou Microsoft.' };
+  const provedor = dados.get('provedor');
+  if (!ehProvedorAtivo(provedor)) return { erro: `Entre com ${nomesDosProvedoresAtivos()}.` };
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provedor,
     options: {
       redirectTo: `${env.NEXT_PUBLIC_SITE_URL}${rota.retornoDoLogin()}`,
-      scopes: provedor === 'azure' ? 'email openid profile' : provedor === 'facebook' ? 'email public_profile' : undefined,
+      scopes: ESCOPOS[provedor],
     },
   });
   if (error || !data.url) {
-    return { erro: `Não conseguimos concluir a entrada com o ${PROVEDORES[provedor]}. Tente de novo ou use outra conta.` };
+    return { erro: `Não conseguimos concluir a entrada com o ${NOME_DO_PROVEDOR[provedor]}. Tente de novo ou use outra conta.` };
   }
   redirect(data.url);
 }

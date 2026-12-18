@@ -10,8 +10,9 @@ Tudo é de graça, para todo mundo, sem anúncio e sem plano pago.
 
 ## O que o site faz
 
-- Login com Google, Facebook ou Microsoft; quem chega por um convite entra no grupo
-  sozinho ao terminar o cadastro.
+- Login com Google; quem chega por um convite entra no grupo sozinho ao terminar o cadastro.
+  Facebook e Microsoft estão ocultos por ora: para ligar, ative o provedor no Supabase e
+  acrescente `'facebook'` ou `'azure'` em `PROVEDORES_ATIVOS` (`lib/provedores.ts`).
 - Entrar pelo celular (spec 0004), opcional por grupo: quem organiza cadastra os celulares e
   manda o mesmo link; quem está na lista entra com o número e um PIN de 6 números, numa conta
   de convidado que participa mas não cria nem organiza grupos até completar a conta com o

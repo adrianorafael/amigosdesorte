@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const campos: [string, string, string][] = [
-  ['E-mail da conta', 'Identificar a sua conta no login e juntar Google, Facebook e Microsoft da mesma pessoa. Nunca aparece para outra pessoa e não mandamos e-mail.', 'Até você excluir a conta'],
-  ['Identificador do Google, Facebook ou Microsoft', 'Fazer o login', 'Até você excluir a conta'],
+  ['E-mail da conta', 'Identificar a sua conta no login e juntar as contas da mesma pessoa. Nunca aparece para outra pessoa e não mandamos e-mail.', 'Até você excluir a conta'],
+  ['Identificador do Google', 'Fazer o login', 'Até você excluir a conta'],
   ['Nome completo', 'Quem te tirou saber quem você é; lista de participantes do grupo', 'Até você excluir a conta'],
   ['Como te chamam (apelido)', 'Nome mostrado no grupo, no sorteio e no mural', 'Até você excluir a conta'],
   ['Aceite dos termos (versão e data)', 'Provar o seu consentimento', 'Até você excluir a conta'],
